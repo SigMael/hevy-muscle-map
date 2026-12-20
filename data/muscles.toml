@@ -1,0 +1,201 @@
+# Muscle referential v1.
+#
+# Each muscle belongs to a body region (for display) and to the Hevy muscle group
+# it would be counted under in Hevy, so results can always be compared with
+# Hevy's own split.
+
+[[muscle]]
+id = "chest_clavicular"
+name = "Upper chest (clavicular head)"
+name_fr = "Haut des pectoraux (faisceau claviculaire)"
+region = "chest"
+hevy_group = "chest"
+
+[[muscle]]
+id = "chest_sternal"
+name = "Mid & lower chest (sternal head)"
+name_fr = "Milieu et bas des pectoraux (faisceau sterno-costal)"
+region = "chest"
+hevy_group = "chest"
+
+[[muscle]]
+id = "delt_front"
+name = "Front delts"
+name_fr = "Deltoïde antérieur"
+region = "shoulders"
+hevy_group = "shoulders"
+
+[[muscle]]
+id = "delt_side"
+name = "Side delts"
+name_fr = "Deltoïde latéral"
+region = "shoulders"
+hevy_group = "shoulders"
+
+[[muscle]]
+id = "delt_rear"
+name = "Rear delts"
+name_fr = "Deltoïde postérieur"
+region = "shoulders"
+hevy_group = "shoulders"
+
+[[muscle]]
+id = "biceps_brachii"
+name = "Biceps brachii"
+name_fr = "Biceps brachial"
+region = "arms"
+hevy_group = "biceps"
+
+[[muscle]]
+id = "brachialis"
+name = "Brachialis"
+name_fr = "Brachial"
+region = "arms"
+hevy_group = "biceps"
+
+[[muscle]]
+id = "brachioradialis"
+name = "Brachioradialis"
+name_fr = "Brachio-radial"
+region = "arms"
+hevy_group = "forearms"
+
+[[muscle]]
+id = "triceps_long"
+name = "Triceps long head"
+name_fr = "Triceps, chef long"
+region = "arms"
+hevy_group = "triceps"
+
+[[muscle]]
+id = "triceps_lateral_medial"
+name = "Triceps lateral & medial heads"
+name_fr = "Triceps, chefs latéral et médial"
+region = "arms"
+hevy_group = "triceps"
+
+[[muscle]]
+id = "forearm_flexors"
+name = "Forearm flexors (grip)"
+name_fr = "Fléchisseurs de l'avant-bras (préhension)"
+region = "arms"
+hevy_group = "forearms"
+
+[[muscle]]
+id = "forearm_extensors"
+name = "Forearm extensors"
+name_fr = "Extenseurs de l'avant-bras"
+region = "arms"
+hevy_group = "forearms"
+
+[[muscle]]
+id = "lats"
+name = "Lats"
+name_fr = "Grand dorsal"
+region = "back"
+hevy_group = "lats"
+
+[[muscle]]
+id = "traps_upper"
+name = "Upper traps"
+name_fr = "Trapèze supérieur"
+region = "back"
+hevy_group = "traps"
+
+[[muscle]]
+id = "mid_back"
+name = "Mid & lower traps, rhomboids"
+name_fr = "Trapèze moyen et inférieur, rhomboïdes"
+region = "back"
+hevy_group = "upper_back"
+
+[[muscle]]
+id = "lower_back"
+name = "Lower back (erectors)"
+name_fr = "Lombaires (érecteurs du rachis)"
+region = "back"
+hevy_group = "lower_back"
+
+[[muscle]]
+id = "rectus_abdominis"
+name = "Abs (rectus abdominis)"
+name_fr = "Grand droit de l'abdomen"
+region = "core"
+hevy_group = "abdominals"
+
+[[muscle]]
+id = "obliques"
+name = "Obliques"
+name_fr = "Obliques"
+region = "core"
+hevy_group = "abdominals"
+
+[[muscle]]
+id = "hip_flexors"
+name = "Hip flexors"
+name_fr = "Fléchisseurs de hanche"
+region = "core"
+hevy_group = "abdominals"
+
+[[muscle]]
+id = "quads_rectus_femoris"
+name = "Rectus femoris"
+name_fr = "Droit fémoral"
+region = "legs"
+hevy_group = "quadriceps"
+
+[[muscle]]
+id = "quads_vasti"
+name = "Vasti (outer, inner, mid quads)"
+name_fr = "Vastes (vaste latéral, médial, intermédiaire)"
+region = "legs"
+hevy_group = "quadriceps"
+
+[[muscle]]
+id = "hamstrings"
+name = "Hamstrings"
+name_fr = "Ischio-jambiers"
+region = "legs"
+hevy_group = "hamstrings"
+
+[[muscle]]
+id = "glute_max"
+name = "Gluteus maximus"
+name_fr = "Grand fessier"
+region = "legs"
+hevy_group = "glutes"
+
+[[muscle]]
+id = "glute_med"
+name = "Gluteus medius & minimus"
+name_fr = "Moyen et petit fessier"
+region = "legs"
+hevy_group = "abductors"
+
+[[muscle]]
+id = "adductors"
+name = "Adductors"
+name_fr = "Adducteurs"
+region = "legs"
+hevy_group = "adductors"
+
+[[muscle]]
+id = "gastrocnemius"
+name = "Gastrocnemius"
+name_fr = "Gastrocnémiens (jumeaux)"
+region = "legs"
+hevy_group = "calves"
+
+[[muscle]]
+id = "soleus"
+name = "Soleus"
+name_fr = "Soléaire"
+region = "legs"
+hevy_group = "calves"
+
+[[muscle]]
+id = "neck"
+name = "Neck"
+name_fr = "Cou"
+region = "neck"
+hevy_group = "neck"

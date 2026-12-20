@@ -1,0 +1,68 @@
+# Used for any exercise that has no explicit mapping (custom exercises, new Hevy
+# exercises): its Hevy primary group gets the profile below, each secondary group
+# gets the same profile at half weight. Results built this way are flagged as
+# estimated in the UI.
+#
+# Groups with no entry (full_body, cardio, other) are not attributed to any muscle.
+
+[group.chest]
+chest_sternal = 1.0
+chest_clavicular = 0.5
+
+[group.shoulders]
+delt_front = 0.5
+delt_side = 0.5
+delt_rear = 0.25
+
+[group.biceps]
+biceps_brachii = 1.0
+brachialis = 0.5
+brachioradialis = 0.25
+
+[group.triceps]
+triceps_lateral_medial = 1.0
+triceps_long = 0.75
+
+[group.forearms]
+forearm_flexors = 1.0
+forearm_extensors = 0.5
+brachioradialis = 0.25
+
+[group.lats]
+lats = 1.0
+
+[group.upper_back]
+mid_back = 1.0
+
+[group.traps]
+traps_upper = 1.0
+
+[group.lower_back]
+lower_back = 1.0
+
+[group.abdominals]
+rectus_abdominis = 1.0
+obliques = 0.5
+
+[group.quadriceps]
+quads_vasti = 1.0
+quads_rectus_femoris = 0.5
+
+[group.hamstrings]
+hamstrings = 1.0
+
+[group.glutes]
+glute_max = 1.0
+
+[group.abductors]
+glute_med = 1.0
+
+[group.adductors]
+adductors = 1.0
+
+[group.calves]
+gastrocnemius = 1.0
+soleus = 0.5
+
+[group.neck]
+neck = 1.0

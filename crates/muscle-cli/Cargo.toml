@@ -1,0 +1,11 @@
+[package]
+name = "muscle-cli"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Runs the muscle engine on a local export of Hevy data"
+
+[dependencies]
+chrono = { workspace = true, features = ["clock"] }
+muscle-engine = { path = "../muscle-engine" }
+serde_json.workspace = true

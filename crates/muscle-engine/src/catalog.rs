@@ -1,0 +1,422 @@
+use std::collections::{BTreeMap, HashMap};
+
+use serde::Deserialize;
+
+use crate::hevy::ExerciseTemplate;
+use crate::{DataError, MuscleId, Referential};
+
+/// Weight of each muscle in one working set of an exercise, between 0 (excluded) and 1.
+pub type Profile = BTreeMap<MuscleId, f64>;
+
+/// Weight given to each Hevy secondary group when falling back on Hevy's classification.
+const SECONDARY_GROUP_WEIGHT: f64 = 0.5;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ExerciseKind {
+    /// Resistance work, attributed to muscles.
+    Strength,
+    Cardio,
+    Conditioning,
+    Mobility,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExerciseMapping {
+    pub kind: ExerciseKind,
+    pub muscles: Profile,
+}
+
+/// Where an exercise's muscle profile comes from, from most to least trusted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Source {
+    /// The user's own correction.
+    Override,
+    /// Our curated mapping of a Hevy built-in exercise.
+    Curated,
+    /// Derived from Hevy's primary and secondary groups: an estimate.
+    Fallback,
+}
+
+/// Why a set is not attributed to any muscle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum NotAttributed {
+    /// Cardio, conditioning or mobility work.
+    Kind(ExerciseKind),
+    /// Hevy files the exercise under `full_body`, `cardio` or `other`, which say nothing about muscles.
+    NoMuscleGroup,
+    /// The workout references an exercise template we do not know.
+    UnknownTemplate,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Attribution {
+    Muscles { profile: Profile, source: Source },
+    NotAttributed(NotAttributed),
+}
+
+/// Curated mappings of Hevy built-in exercises, plus the per-group fallback profiles.
+#[derive(Debug, Clone)]
+pub struct Catalog {
+    exercises: HashMap<String, ExerciseMapping>,
+    fallback: HashMap<String, Profile>,
+}
+
+/// A user's own corrections, keyed by exercise template id. Same format as the catalog.
+#[derive(Debug, Clone, Default)]
+pub struct Overrides(HashMap<String, ExerciseMapping>);
+
+#[derive(Deserialize)]
+struct RawExercises {
+    #[serde(default)]
+    exercise: HashMap<String, RawExercise>,
+}
+
+#[derive(Deserialize)]
+struct RawExercise {
+    title: String,
+    kind: ExerciseKind,
+    #[serde(default)]
+    muscles: Profile,
+}
+
+#[derive(Deserialize)]
+struct RawFallback {
+    group: HashMap<String, Profile>,
+}
+
+impl Catalog {
+    pub fn from_toml(
+        exercises: &str,
+        fallback: &str,
+        referential: &Referential,
+    ) -> Result<Self, DataError> {
+        let exercises = parse_exercises(exercises, referential)?;
+        let raw: RawFallback = toml::from_str(fallback)?;
+        for (group, profile) in &raw.group {
+            validate_profile(
+                &format!("fallback for group `{group}`"),
+                profile,
+                referential,
+            )?;
+        }
+        Ok(Self {
+            exercises,
+            fallback: raw.group,
+        })
+    }
+
+    pub fn len(&self) -> usize {
+        self.exercises.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.exercises.is_empty()
+    }
+
+    /// How one working set of `template_id` is attributed. `template` is Hevy's
+    /// definition of the exercise, used for the fallback; `None` when it is unknown.
+    pub fn attribute(
+        &self,
+        template_id: &str,
+        template: Option<&ExerciseTemplate>,
+        overrides: &Overrides,
+    ) -> Attribution {
+        if let Some(mapping) = overrides.0.get(template_id) {
+            return attribution_of(mapping, Source::Override);
+        }
+        if let Some(mapping) = self.exercises.get(template_id) {
+            return attribution_of(mapping, Source::Curated);
+        }
+        match template {
+            Some(template) => self.fallback_for(template),
+            None => Attribution::NotAttributed(NotAttributed::UnknownTemplate),
+        }
+    }
+
+    fn fallback_for(&self, template: &ExerciseTemplate) -> Attribution {
+        let Some(primary) = self.fallback.get(&template.primary_muscle_group) else {
+            return Attribution::NotAttributed(NotAttributed::NoMuscleGroup);
+        };
+        let mut profile = primary.clone();
+        let secondaries = template
+            .secondary_muscle_groups
+            .iter()
+            .filter_map(|group| self.fallback.get(group));
+        for secondary in secondaries {
+            for (muscle, weight) in secondary {
+                let total = profile.entry(muscle.clone()).or_default();
+                *total = (*total + weight * SECONDARY_GROUP_WEIGHT).min(1.0);
+            }
+        }
+        Attribution::Muscles {
+            profile,
+            source: Source::Fallback,
+        }
+    }
+}
+
+impl Overrides {
+    pub fn from_toml(source: &str, referential: &Referential) -> Result<Self, DataError> {
+        parse_exercises(source, referential).map(Self)
+    }
+}
+
+fn attribution_of(mapping: &ExerciseMapping, source: Source) -> Attribution {
+    match mapping.kind {
+        ExerciseKind::Strength => Attribution::Muscles {
+            profile: mapping.muscles.clone(),
+            source,
+        },
+        kind => Attribution::NotAttributed(NotAttributed::Kind(kind)),
+    }
+}
+
+fn parse_exercises(
+    source: &str,
+    referential: &Referential,
+) -> Result<HashMap<String, ExerciseMapping>, DataError> {
+    let raw: RawExercises = toml::from_str(source)?;
+    raw.exercise
+        .into_iter()
+        .map(|(id, exercise)| {
+            let context = format!("exercise `{}` ({id})", exercise.title);
+            match (exercise.kind, exercise.muscles.is_empty()) {
+                (ExerciseKind::Strength, true) => {
+                    return Err(DataError::MissingMuscles { context });
+                }
+                (ExerciseKind::Strength, false) => {
+                    validate_profile(&context, &exercise.muscles, referential)?
+                }
+                (_, false) => return Err(DataError::UnexpectedMuscles { context }),
+                (_, true) => {}
+            }
+            Ok((
+                id,
+                ExerciseMapping {
+                    kind: exercise.kind,
+                    muscles: exercise.muscles,
+                },
+            ))
+        })
+        .collect()
+}
+
+fn validate_profile(
+    context: &str,
+    profile: &Profile,
+    referential: &Referential,
+) -> Result<(), DataError> {
+    for (muscle, &value) in profile {
+        if !referential.contains(muscle) {
+            return Err(DataError::UnknownMuscle {
+                context: context.to_owned(),
+                muscle: muscle.to_string(),
+            });
+        }
+        if !(value > 0.0 && value <= 1.0) {
+            return Err(DataError::InvalidCoefficient {
+                context: context.to_owned(),
+                muscle: muscle.to_string(),
+                value,
+            });
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+
+    pub(crate) const MUSCLES: &str = r#"
+        [[muscle]]
+        id = "biceps_brachii"
+        name = "Biceps brachii"
+        name_fr = "Biceps brachial"
+        region = "arms"
+        hevy_group = "biceps"
+
+        [[muscle]]
+        id = "brachialis"
+        name = "Brachialis"
+        name_fr = "Brachial"
+        region = "arms"
+        hevy_group = "biceps"
+
+        [[muscle]]
+        id = "forearm_flexors"
+        name = "Forearm flexors"
+        name_fr = "Fléchisseurs"
+        region = "arms"
+        hevy_group = "forearms"
+    "#;
+
+    pub(crate) const EXERCISES: &str = r#"
+        [exercise."HAMMER"]
+        title = "Hammer Curl"
+        kind = "strength"
+        muscles = { brachialis = 1.0, biceps_brachii = 0.5 }
+
+        [exercise."RUN"]
+        title = "Running"
+        kind = "cardio"
+    "#;
+
+    pub(crate) const FALLBACK: &str = r#"
+        [group.biceps]
+        biceps_brachii = 1.0
+        brachialis = 0.5
+
+        [group.forearms]
+        forearm_flexors = 1.0
+        brachialis = 0.75
+    "#;
+
+    pub(crate) fn referential() -> Referential {
+        Referential::from_toml(MUSCLES).unwrap()
+    }
+
+    pub(crate) fn catalog() -> Catalog {
+        Catalog::from_toml(EXERCISES, FALLBACK, &referential()).unwrap()
+    }
+
+    pub(crate) fn template(id: &str, primary: &str, secondary: &[&str]) -> ExerciseTemplate {
+        ExerciseTemplate {
+            id: id.to_owned(),
+            title: id.to_owned(),
+            primary_muscle_group: primary.to_owned(),
+            secondary_muscle_groups: secondary.iter().map(|s| (*s).to_owned()).collect(),
+            is_custom: true,
+        }
+    }
+
+    fn profile(entries: &[(&str, f64)]) -> Profile {
+        entries
+            .iter()
+            .map(|(muscle, weight)| (MuscleId::new(*muscle), *weight))
+            .collect()
+    }
+
+    #[test]
+    fn uses_the_curated_mapping_of_a_known_exercise() {
+        let attribution = catalog().attribute("HAMMER", None, &Overrides::default());
+
+        assert_eq!(
+            attribution,
+            Attribution::Muscles {
+                profile: profile(&[("brachialis", 1.0), ("biceps_brachii", 0.5)]),
+                source: Source::Curated,
+            }
+        );
+    }
+
+    #[test]
+    fn user_overrides_win_over_the_curated_mapping() {
+        let overrides = Overrides::from_toml(
+            r#"
+            [exercise."HAMMER"]
+            title = "Hammer Curl"
+            kind = "strength"
+            muscles = { brachialis = 1.0 }
+            "#,
+            &referential(),
+        )
+        .unwrap();
+
+        let attribution = catalog().attribute("HAMMER", None, &overrides);
+
+        assert_eq!(
+            attribution,
+            Attribution::Muscles {
+                profile: profile(&[("brachialis", 1.0)]),
+                source: Source::Override
+            }
+        );
+    }
+
+    #[test]
+    fn cardio_is_not_attributed_to_muscles() {
+        let attribution = catalog().attribute("RUN", None, &Overrides::default());
+
+        assert_eq!(
+            attribution,
+            Attribution::NotAttributed(NotAttributed::Kind(ExerciseKind::Cardio))
+        );
+    }
+
+    #[test]
+    fn falls_back_on_hevy_groups_with_secondary_groups_at_half_weight_capped_at_one() {
+        let custom = template("CUSTOM", "biceps", &["forearms"]);
+
+        let attribution = catalog().attribute("CUSTOM", Some(&custom), &Overrides::default());
+
+        assert_eq!(
+            attribution,
+            Attribution::Muscles {
+                profile: profile(&[
+                    ("biceps_brachii", 1.0),
+                    ("brachialis", 0.875),
+                    ("forearm_flexors", 0.5)
+                ]),
+                source: Source::Fallback,
+            }
+        );
+    }
+
+    #[test]
+    fn groups_without_muscles_and_unknown_templates_are_not_attributed() {
+        let catalog = catalog();
+        let olympic_lift = template("SNATCH", "full_body", &[]);
+
+        assert_eq!(
+            catalog.attribute("SNATCH", Some(&olympic_lift), &Overrides::default()),
+            Attribution::NotAttributed(NotAttributed::NoMuscleGroup)
+        );
+        assert_eq!(
+            catalog.attribute("GONE", None, &Overrides::default()),
+            Attribution::NotAttributed(NotAttributed::UnknownTemplate)
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_muscles_and_out_of_range_coefficients() {
+        let unknown = r#"
+            [exercise."X"]
+            title = "X"
+            kind = "strength"
+            muscles = { calves = 1.0 }
+        "#;
+        let too_heavy = r#"
+            [exercise."X"]
+            title = "X"
+            kind = "strength"
+            muscles = { brachialis = 1.5 }
+        "#;
+
+        assert!(matches!(
+            Catalog::from_toml(unknown, FALLBACK, &referential()),
+            Err(DataError::UnknownMuscle { muscle, .. }) if muscle == "calves"
+        ));
+        assert!(matches!(
+            Catalog::from_toml(too_heavy, FALLBACK, &referential()),
+            Err(DataError::InvalidCoefficient { value, .. }) if value == 1.5
+        ));
+    }
+
+    #[test]
+    fn rejects_strength_without_muscles_and_cardio_with_muscles() {
+        let empty_strength = "[exercise.X]\ntitle = \"X\"\nkind = \"strength\"\n";
+        let cardio_with_muscles =
+            "[exercise.X]\ntitle = \"X\"\nkind = \"cardio\"\nmuscles = { brachialis = 1.0 }\n";
+
+        assert!(matches!(
+            Catalog::from_toml(empty_strength, FALLBACK, &referential()),
+            Err(DataError::MissingMuscles { .. })
+        ));
+        assert!(matches!(
+            Catalog::from_toml(cardio_with_muscles, FALLBACK, &referential()),
+            Err(DataError::UnexpectedMuscles { .. })
+        ));
+    }
+}

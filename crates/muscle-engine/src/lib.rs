@@ -1,0 +1,24 @@
+//! Fine-grained muscle volume computed from Hevy workouts.
+//!
+//! Hevy attributes every exercise to one of a fixed list of 20 muscle groups. This crate
+//! keeps Hevy as the source of truth for what was lifted, and recomputes where the work
+//! went with a finer muscle referential (for example biceps brachii, brachialis and
+//! brachioradialis instead of "biceps") and weighted contributions per exercise.
+//!
+//! - [`Referential`]: the muscles we track, each tied back to a Hevy group.
+//! - [`Catalog`]: how each exercise contributes to those muscles, with a fallback built
+//!   from Hevy's own classification for exercises nobody has mapped yet.
+//! - [`VolumeCalculator`]: fractional working sets per muscle, overall or per ISO week.
+
+mod catalog;
+mod error;
+pub mod hevy;
+mod referential;
+mod volume;
+
+pub use catalog::{
+    Attribution, Catalog, ExerciseKind, ExerciseMapping, NotAttributed, Overrides, Profile, Source,
+};
+pub use error::DataError;
+pub use referential::{Muscle, MuscleId, Referential};
+pub use volume::{Volume, VolumeCalculator, VolumeReport, Week};
