@@ -173,5 +173,30 @@ describe('DashboardPage', () => {
       expect(counts(element)[2]).toEqual(['Maintenance', '2']);
       expect(light.getAttribute('aria-pressed')).toBe('false');
     });
+
+    it('shows a muscle picked in Hevy’s view as its group, split into its muscles', async () => {
+      const fixture = await render();
+      const element: HTMLElement = fixture.nativeElement;
+      element.querySelectorAll<HTMLButtonElement>('.views button')[1].click();
+      await fixture.whenStable();
+
+      element
+        .querySelector('app-body-map polygon[aria-label^="delt_rear"]')!
+        .dispatchEvent(new Event('click'));
+      await fixture.whenStable();
+
+      const panel = element.querySelector('.panel')!;
+      expect(panel.querySelector('.muscle-name')!.textContent!.trim()).toBe('Shoulders');
+      expect(panel.querySelector('.hero-value')!.textContent!.trim()).toBe('6.0');
+      expect(
+        [...panel.querySelectorAll('.split li')].map((li) => [
+          li.querySelector('.part')!.textContent!.trim(),
+          li.querySelector('.value')!.textContent!.trim(),
+        ]),
+      ).toEqual([
+        ['delt_front', '12.0'],
+        ['delt_rear', '2.0'],
+      ]);
+    });
   });
 });

@@ -61,16 +61,18 @@ const TURN_MS = 700;
       }
       @if (hover(); as h) {
         <div class="tooltip" [style.left.px]="h.x" [style.top.px]="h.y">
-          <strong>{{ name(h.muscle) }}</strong>
-          <span>{{ i18n.number(h.muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</span>
+          @let hovered = describe()(h.muscle);
+          <strong>{{ hovered.name }}</strong>
+          <span>{{ i18n.number(hovered.value) }} {{ 'unit.setsPerWeek' | t }}</span>
         </div>
       }
       @if (selectedLine(); as muscle) {
         <div class="chip-bar">
           <span class="dot" [style.background]="fills().get(muscle.id)"></span>
           <span class="chip-text">
-            <strong>{{ name(muscle) }}</strong>
-            <span>{{ i18n.number(muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</span>
+            @let picked = describe()(muscle);
+            <strong>{{ picked.name }}</strong>
+            <span>{{ i18n.number(picked.value) }} {{ 'unit.setsPerWeek' | t }}</span>
           </span>
           @if (detailsBase(); as base) {
             <a [routerLink]="[base, muscle.id]">{{ 'panel.details' | t }} →</a>
@@ -235,6 +237,13 @@ export class Body3d {
   readonly fills = input.required<Map<string, string>>();
   /** Muscles kept in full colour, the others fade; null for all. */
   readonly shown = input<ReadonlySet<string> | null>(null);
+  /** Muscles merged into groups (muscle id to group key), seams and selection included. */
+  readonly groups = input<ReadonlyMap<string, string> | null>(null);
+  /** What the tooltip and the selection strip say about a muscle (or its group). */
+  readonly describe = input<(muscle: MuscleLine) => { name: string; value: number }>((muscle) => ({
+    name: shortName(muscle, this.i18n.lang()),
+    value: muscle.sets_per_week,
+  }));
   /** The selected muscle, also set from outside (a list, a card). */
   readonly selected = model<string | null>(null);
   /** Where a muscle's page is, for the link under a selection; none when null. */
@@ -287,6 +296,12 @@ export class Body3d {
       this.kick();
     });
     effect(() => {
+      const scene = this.scene();
+      if (!scene) return;
+      scene.setGroups(this.groups());
+      this.kick();
+    });
+    effect(() => {
       // Turn the selected muscle towards the viewer, whoever selected it.
       const scene = this.scene();
       const selected = this.selected();
@@ -297,10 +312,6 @@ export class Body3d {
       cancelAnimationFrame(this.frame);
       this.scene()?.dispose();
     });
-  }
-
-  protected name(muscle: MuscleLine): string {
-    return shortName(muscle, this.i18n.lang());
   }
 
   protected turnTo(target: number, exact = false): void {

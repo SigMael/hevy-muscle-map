@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine, Report } from '../../core/models';
-import { muscleName } from '../../core/muscles';
+import { muscleName, shortName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
 import {
@@ -108,6 +108,38 @@ export class DashboardPage {
       [...this.values()].filter(([id, sets]) => inZone(id, sets, zone)).map(([id]) => id),
     );
   });
+  /** In Hevy's view each muscle merges into the Hevy group it is counted in. */
+  protected readonly groups = computed<ReadonlyMap<string, string> | null>(() =>
+    this.view() === 'hevy'
+      ? new Map((this.shown()?.muscles ?? []).map((m) => [m.id, m.hevy_group]))
+      : null,
+  );
+  /** What the figure says about a muscle: itself, or its Hevy group in Hevy's view. */
+  protected readonly describe = computed(() => {
+    const report = this.shown();
+    if (this.view() === 'hevy' && report) {
+      const groups = new Map(report.hevy_groups.map((g) => [g.group, g.sets_per_week]));
+      return (muscle: MuscleLine) => ({
+        name: this.i18n.hevyGroup(muscle.hevy_group),
+        value: groups.get(muscle.hevy_group) ?? 0,
+      });
+    }
+    return (muscle: MuscleLine) => ({
+      name: shortName(muscle, this.i18n.lang()),
+      value: muscle.sets_per_week,
+    });
+  });
+  /** Hevy's view of the selected muscle: its group's one number, and what it is made of. */
+  protected readonly selectedGroup = computed(() => {
+    const report = this.shown();
+    const muscle = this.selectedLine();
+    if (this.view() !== 'hevy' || !report || !muscle) return undefined;
+    return {
+      key: muscle.hevy_group,
+      hevy: report.hevy_groups.find((g) => g.group === muscle.hevy_group)?.sets_per_week ?? 0,
+      muscles: report.muscles.filter((m) => m.hevy_group === muscle.hevy_group),
+    };
+  });
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
   );
@@ -148,6 +180,10 @@ export class DashboardPage {
 
   protected name(muscle: MuscleLine): string {
     return muscleName(muscle, this.i18n.lang());
+  }
+
+  protected short(muscle: MuscleLine): string {
+    return shortName(muscle, this.i18n.lang());
   }
 
   protected zoneOf(muscle: MuscleLine): Zone {

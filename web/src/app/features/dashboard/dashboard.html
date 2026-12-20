@@ -19,6 +19,8 @@
             [fills]="fills()"
             [shown]="highlighted()"
             [(selected)]="selected"
+            [groups]="groups()"
+            [describe]="describe()"
             [detailsBase]="musclesPath()"
             (unsupported)="flat.set(true)"
           />
@@ -40,7 +42,42 @@
         </div>
       </div>
 
-      @if (selectedLine(); as muscle) {
+      @if (selectedGroup(); as group) {
+        <div class="summary panel" aria-live="polite">
+          <div class="panel-head">
+            <p class="kicker">{{ 'panel.hevyKicker' | t }}</p>
+            <button
+              type="button"
+              class="close"
+              [attr.aria-label]="'panel.close' | t"
+              (click)="selected.set(null)"
+            >
+              ×
+            </button>
+          </div>
+          <h2 class="muscle-name">{{ i18n.hevyGroup(group.key) }}</h2>
+          <p class="total">
+            <span class="hero-value">{{ i18n.number(group.hevy) }}</span>
+            <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
+          </p>
+          <p class="verdict">{{ 'panel.hevySplit' | t: { n: group.muscles.length } }}</p>
+          <ul class="split">
+            @for (part of group.muscles; track part.id) {
+              <li>
+                <a [routerLink]="[musclesPath(), part.id]">
+                  <span class="part">{{ short(part) }}</span>
+                  <app-volume-bar [value]="part.sets_per_week" />
+                  <span class="value">{{ i18n.number(part.sets_per_week) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+          <p class="source">{{ 'panel.hevyHow' | t }}</p>
+          <button type="button" class="link-button" (click)="setView('muscles')">
+            {{ 'panel.backToMuscles' | t }}
+          </button>
+        </div>
+      } @else if (selectedLine(); as muscle) {
         <div class="summary panel" aria-live="polite">
           <div class="panel-head">
             <p class="kicker">

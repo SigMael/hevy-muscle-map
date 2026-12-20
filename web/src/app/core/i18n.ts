@@ -195,11 +195,16 @@ const EN = {
   'view.muscles': 'Muscle Map',
   'view.hevy': 'As in Hevy',
   'view.hevyNote':
-    'Hevy gives one number per group: every muscle of a group gets the same colour. Switch back to see what it hides.',
+    'Hevy gives one number per group: each group is one patch of colour. Tap one to see what it hides.',
   'zones.hint': 'Tap a zone to show only its muscles.',
   'panel.details': 'Details',
   'zones.accessories':
     '{n} small accessory muscles (neck, forearms, hip flexors…) left untrained stay grey: few people train them on purpose.',
+  'panel.hevyKicker': 'In Hevy, a single group',
+  'panel.hevySplit': 'Muscle Map splits it into {n} muscles:',
+  'panel.hevyHow':
+    "Hevy counts a whole set for each exercise's main group only; Muscle Map shares every set among the muscles it works.",
+  'panel.backToMuscles': 'Back to the detailed view',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -405,11 +410,16 @@ const FR: Record<TranslationKey, string> = {
   'view.muscles': 'Muscle Map',
   'view.hevy': 'Comme Hevy',
   'view.hevyNote':
-    'Hevy donne un seul chiffre par groupe : tous les muscles d’un groupe ont la même couleur. Revenez à Muscle Map pour voir ce que ça cache.',
+    'Hevy donne un seul chiffre par groupe : chaque groupe forme un seul bloc de couleur. Touchez-en un pour voir ce qu’il cache.',
   'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
   'panel.details': 'Détails',
   'zones.accessories':
     '{n} petits muscles annexes (cou, avant-bras, fléchisseurs de hanche…) non travaillés restent en gris : peu de gens les travaillent exprès.',
+  'panel.hevyKicker': 'Dans Hevy, un seul groupe',
+  'panel.hevySplit': 'Muscle Map le découpe en {n} muscles :',
+  'panel.hevyHow':
+    'Hevy compte une série entière pour le groupe principal de chaque exercice ; Muscle Map répartit chaque série entre les muscles qu’il travaille.',
+  'panel.backToMuscles': 'Revenir à la vue détaillée',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };

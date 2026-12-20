@@ -247,3 +247,41 @@
     display: none;
   }
 }
+
+/* Hevy's one group, split into its muscles. */
+.split {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.split a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 2.6em;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.split a:hover .part {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.part,
+.split .value {
+  font-size: 14px;
+}
+
+.split .value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.panel .link-button {
+  align-self: flex-start;
+  text-align: left;
+}

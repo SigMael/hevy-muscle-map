@@ -217,6 +217,7 @@ const INSTANCES = REGIONS.flatMap((region) =>
   }),
 );
 const COUNT = INSTANCES.length;
+const MUSCLES = [...new Set(INSTANCES.map((i) => i.muscle))];
 
 const VERTEX_HEAD = /* glsl */ `
 varying vec3 vFigure;
@@ -226,12 +227,18 @@ varying vec3 vFigure;
 uniform mat4 uToUnit[${COUNT}];
 uniform vec3 uFill[${COUNT}];
 uniform float uGlow[${COUNT}];
+uniform float uGroup[${COUNT}];
 uniform vec3 uBody;
 `;
-/** The deepest region wins; a groove where the two deepest are nearly level. */
+/**
+ * The deepest region wins; a groove where the two deepest are nearly level, unless they
+ * belong to the same group (Hevy's view merges its groups into one patch).
+ */
 const FRAGMENT_COLOR = /* glsl */ `
 float best = 1.0;
 float second = 1.0;
+float bestGroup = -1.0;
+float secondGroup = -2.0;
 vec3 fill = uBody;
 float regionGlow = 0.0;
 for (int i = 0; i < ${COUNT}; i++) {
@@ -239,14 +246,18 @@ for (int i = 0; i < ${COUNT}; i++) {
   float depth = dot(local, local);
   if (depth < best) {
     second = best;
+    secondGroup = bestGroup;
     best = depth;
+    bestGroup = uGroup[i];
     fill = uFill[i];
     regionGlow = uGlow[i];
   } else if (depth < second) {
     second = depth;
+    secondGroup = uGroup[i];
   }
 }
-float edge = min(second - best, 1.0 - best);
+float seam = secondGroup == bestGroup ? 1.0 : second - best;
+float edge = min(seam, 1.0 - best);
 float groove = best < 1.0 ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.06, edge)) : 1.0;
 diffuseColor.rgb = fill * groove;
 `;
@@ -286,6 +297,9 @@ export class BodyScene {
   private readonly material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   private readonly fills = Array.from({ length: COUNT }, () => new Color());
   private readonly glows = new Array<number>(COUNT).fill(0);
+  /** Each region's group: its own muscle, or the Hevy group that muscle is counted in. */
+  private readonly groupIndex = INSTANCES.map((i) => MUSCLES.indexOf(i.muscle));
+  private groupOf = new Map<string, string>();
   private readonly body = new Color();
   private readonly raycaster = new Raycaster();
 
@@ -319,6 +333,7 @@ export class BodyScene {
       shader.uniforms['uToUnit'] = { value: INSTANCES.map((i) => i.toUnit) };
       shader.uniforms['uFill'] = { value: this.fills };
       shader.uniforms['uGlow'] = { value: this.glows };
+      shader.uniforms['uGroup'] = { value: this.groupIndex };
       shader.uniforms['uBody'] = { value: this.body };
       shader.vertexShader =
         VERTEX_HEAD +
@@ -357,6 +372,19 @@ export class BodyScene {
   setColors(colors: BodyColors, instant = false): void {
     this.colors = colors;
     this.retarget(instant);
+  }
+
+  /**
+   * Merges muscles into groups (muscle id to group key), seams and selection included;
+   * null keeps every muscle on its own.
+   */
+  setGroups(groups: ReadonlyMap<string, string> | null): void {
+    this.groupOf = new Map(groups ?? []);
+    const keys = [...new Set(MUSCLES.map((m) => this.groupKey(m)))];
+    INSTANCES.forEach((instance, i) => {
+      this.groupIndex[i] = keys.indexOf(this.groupKey(instance.muscle));
+    });
+    this.retarget(false);
   }
 
   setFocus(focus: Focus): void {
@@ -403,12 +431,11 @@ export class BodyScene {
     for (let i = 0; i < COUNT; i++) this.fills[i].copy(this.from[i]).lerp(this.to[i], eased);
     const pulse = 0.75 + 0.25 * Math.sin(now / 260);
     INSTANCES.forEach((instance, i) => {
-      this.glows[i] =
-        instance.muscle === this.focus.selected
-          ? 0.6 * pulse
-          : instance.muscle === this.focus.hovered
-            ? 0.3
-            : 0;
+      this.glows[i] = this.together(instance.muscle, this.focus.selected)
+        ? 0.6 * pulse
+        : this.together(instance.muscle, this.focus.hovered)
+          ? 0.3
+          : 0;
     });
     const v = Math.min(1, (now - this.viewStart) / CAMERA_MS);
     const e = ease(v);
@@ -454,6 +481,15 @@ export class BodyScene {
     this.renderer.dispose();
   }
 
+  private groupKey(muscle: string): string {
+    return this.groupOf.get(muscle) ?? muscle;
+  }
+
+  /** Whether a muscle belongs with another, alone or in its group. */
+  private together(muscle: string, other: string | null): boolean {
+    return other !== null && this.groupKey(muscle) === this.groupKey(other);
+  }
+
   private centreOf(muscle: string): Vector3 | null {
     const centres = INSTANCES.filter((i) => i.muscle === muscle).map((i) => i.centre);
     if (centres.length === 0) return null;
@@ -471,7 +507,8 @@ export class BodyScene {
       this.from[i].copy(this.from[i]).lerp(this.to[i], t);
       const fill = new Color(this.colors.muscles.get(instance.muscle) ?? this.colors.body);
       const faded = this.focus.shown !== null && !this.focus.shown.has(instance.muscle);
-      const dimmed = this.focus.selected !== null && this.focus.selected !== instance.muscle;
+      const dimmed =
+        this.focus.selected !== null && !this.together(instance.muscle, this.focus.selected);
       if (faded) fill.lerp(body, 0.82);
       else if (dimmed) fill.lerp(body, 0.62);
       this.to[i].copy(fill);
