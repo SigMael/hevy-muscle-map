@@ -2,6 +2,7 @@
 //! e.g. `http://localhost:8000` (the CI starts DynamoDB Local as a service).
 
 use std::env;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use aws_sdk_dynamodb::Client;
 use aws_sdk_dynamodb::config::{BehaviorVersion, Credentials, Region};
@@ -13,6 +14,9 @@ use muscle_api::{Correction, DynamoStore, StoreError, SyncChanges, Tokens, UserS
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use serde_json::json;
 
+/// Tests run in parallel: a clock reading alone gave two of them the same table.
+static NEXT_TABLE: AtomicU32 = AtomicU32::new(0);
+
 async fn store() -> Option<DynamoStore> {
     let endpoint = env::var("DYNAMODB_ENDPOINT").ok()?;
     let config = aws_sdk_dynamodb::Config::builder()
@@ -22,7 +26,12 @@ async fn store() -> Option<DynamoStore> {
         .endpoint_url(endpoint)
         .build();
     let client = Client::from_conf(config);
-    let table = format!("test-{}", Utc::now().timestamp_nanos_opt().unwrap());
+    let table = format!(
+        "test-{}-{}-{}",
+        std::process::id(),
+        Utc::now().timestamp_nanos_opt().unwrap(),
+        NEXT_TABLE.fetch_add(1, Ordering::Relaxed)
+    );
     client
         .create_table()
         .table_name(&table)
