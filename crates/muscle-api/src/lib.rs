@@ -14,6 +14,8 @@ mod corrections;
 mod dynamo;
 mod error;
 mod hevy;
+mod library;
+mod period;
 mod report;
 mod store;
 mod sync;
@@ -33,8 +35,11 @@ use muscle_engine::{Catalog, Referential};
 use tokio::sync::Mutex;
 
 pub use config::{Config, ConfigError, PARAMETER_NAMES, from_ssm};
+pub use corrections::{CustomExercises, build as build_custom_exercises, overrides_of};
 pub use dynamo::DynamoStore;
 pub use hevy::HevyClient;
+pub use library::{Library, build as build_library};
+pub use report::{Report, build as build_report};
 pub use store::{Account, Correction, MemoryStore, StoreError, SyncChanges, Tokens, UserStore};
 
 /// The muscle referential and exercise catalog, shipped with the binary.
@@ -101,6 +106,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/logout", post(auth::logout))
         .route("/api/report", get(report::report))
         .route("/api/me", delete(auth::forget_me))
+        .route("/api/exercises", get(library::library))
         .route("/api/custom-exercises", get(corrections::list))
         .route(
             "/api/corrections/{template_id}",

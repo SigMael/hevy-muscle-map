@@ -1,70 +1,322 @@
-[
- {
-  "template_id": "demo-1",
-  "title": "Cable curl with cuff",
-  "working_sets": 64,
-  "correction": null,
-  "suggestions": [
-   {
-    "template_id": "B33B526E",
-    "title": "Single Arm Curl (Cable)",
-    "confidence": "high"
-   },
-   {
-    "template_id": "ADA8623C",
-    "title": "Bicep Curl (Cable)",
-    "confidence": "high"
-   },
-   {
-    "template_id": "36E8F14E",
-    "title": "Hammer Curl (Cable)",
-    "confidence": "medium"
-   }
+{
+  "muscles": [
+    {
+      "id": "chest_clavicular",
+      "name": "Upper chest (clavicular head)",
+      "name_fr": "Haut des pectoraux (faisceau claviculaire)",
+      "region": "chest",
+      "hevy_group": "chest"
+    },
+    {
+      "id": "chest_sternal",
+      "name": "Mid & lower chest (sternal head)",
+      "name_fr": "Milieu et bas des pectoraux (faisceau sterno-costal)",
+      "region": "chest",
+      "hevy_group": "chest"
+    },
+    {
+      "id": "delt_front",
+      "name": "Front delts",
+      "name_fr": "Deltoïde antérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders"
+    },
+    {
+      "id": "delt_side",
+      "name": "Side delts",
+      "name_fr": "Deltoïde latéral",
+      "region": "shoulders",
+      "hevy_group": "shoulders"
+    },
+    {
+      "id": "delt_rear",
+      "name": "Rear delts",
+      "name_fr": "Deltoïde postérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders"
+    },
+    {
+      "id": "biceps_brachii",
+      "name": "Biceps brachii",
+      "name_fr": "Biceps brachial",
+      "region": "arms",
+      "hevy_group": "biceps"
+    },
+    {
+      "id": "brachialis",
+      "name": "Brachialis",
+      "name_fr": "Brachial",
+      "region": "arms",
+      "hevy_group": "biceps"
+    },
+    {
+      "id": "brachioradialis",
+      "name": "Brachioradialis",
+      "name_fr": "Brachio-radial",
+      "region": "arms",
+      "hevy_group": "forearms"
+    },
+    {
+      "id": "triceps_long",
+      "name": "Triceps long head",
+      "name_fr": "Triceps, chef long",
+      "region": "arms",
+      "hevy_group": "triceps"
+    },
+    {
+      "id": "triceps_lateral_medial",
+      "name": "Triceps lateral & medial heads",
+      "name_fr": "Triceps, chefs latéral et médial",
+      "region": "arms",
+      "hevy_group": "triceps"
+    },
+    {
+      "id": "forearm_flexors",
+      "name": "Forearm flexors (grip)",
+      "name_fr": "Fléchisseurs de l'avant-bras (préhension)",
+      "region": "arms",
+      "hevy_group": "forearms"
+    },
+    {
+      "id": "forearm_extensors",
+      "name": "Forearm extensors",
+      "name_fr": "Extenseurs de l'avant-bras",
+      "region": "arms",
+      "hevy_group": "forearms"
+    },
+    {
+      "id": "lats",
+      "name": "Lats",
+      "name_fr": "Grand dorsal",
+      "region": "back",
+      "hevy_group": "lats"
+    },
+    {
+      "id": "traps_upper",
+      "name": "Upper traps",
+      "name_fr": "Trapèze supérieur",
+      "region": "back",
+      "hevy_group": "traps"
+    },
+    {
+      "id": "mid_back",
+      "name": "Mid & lower traps, rhomboids",
+      "name_fr": "Trapèze moyen et inférieur, rhomboïdes",
+      "region": "back",
+      "hevy_group": "upper_back"
+    },
+    {
+      "id": "lower_back",
+      "name": "Lower back (erectors)",
+      "name_fr": "Lombaires (érecteurs du rachis)",
+      "region": "back",
+      "hevy_group": "lower_back"
+    },
+    {
+      "id": "rectus_abdominis",
+      "name": "Abs (rectus abdominis)",
+      "name_fr": "Grand droit de l'abdomen",
+      "region": "core",
+      "hevy_group": "abdominals"
+    },
+    {
+      "id": "obliques",
+      "name": "Obliques",
+      "name_fr": "Obliques",
+      "region": "core",
+      "hevy_group": "abdominals"
+    },
+    {
+      "id": "hip_flexors",
+      "name": "Hip flexors",
+      "name_fr": "Fléchisseurs de hanche",
+      "region": "core",
+      "hevy_group": "abdominals"
+    },
+    {
+      "id": "quads_rectus_femoris",
+      "name": "Rectus femoris",
+      "name_fr": "Droit fémoral",
+      "region": "legs",
+      "hevy_group": "quadriceps"
+    },
+    {
+      "id": "quads_vasti",
+      "name": "Vasti (outer, inner, mid quads)",
+      "name_fr": "Vastes (vaste latéral, médial, intermédiaire)",
+      "region": "legs",
+      "hevy_group": "quadriceps"
+    },
+    {
+      "id": "hamstrings",
+      "name": "Hamstrings",
+      "name_fr": "Ischio-jambiers",
+      "region": "legs",
+      "hevy_group": "hamstrings"
+    },
+    {
+      "id": "glute_max",
+      "name": "Gluteus maximus",
+      "name_fr": "Grand fessier",
+      "region": "legs",
+      "hevy_group": "glutes"
+    },
+    {
+      "id": "glute_med",
+      "name": "Gluteus medius & minimus",
+      "name_fr": "Moyen et petit fessier",
+      "region": "legs",
+      "hevy_group": "abductors"
+    },
+    {
+      "id": "adductors",
+      "name": "Adductors",
+      "name_fr": "Adducteurs",
+      "region": "legs",
+      "hevy_group": "adductors"
+    },
+    {
+      "id": "gastrocnemius",
+      "name": "Gastrocnemius",
+      "name_fr": "Gastrocnémiens (jumeaux)",
+      "region": "legs",
+      "hevy_group": "calves"
+    },
+    {
+      "id": "soleus",
+      "name": "Soleus",
+      "name_fr": "Soléaire",
+      "region": "legs",
+      "hevy_group": "calves"
+    },
+    {
+      "id": "neck",
+      "name": "Neck",
+      "name_fr": "Cou",
+      "region": "neck",
+      "hevy_group": "neck"
+    }
+  ],
+  "exercises": [
+    {
+      "template_id": "demo-2",
+      "title": "Lateral raise machine (single arm)",
+      "working_sets": 96,
+      "correction": {
+        "same_as": "D5D0354D"
+      },
+      "muscles": {
+        "delt_front": 0.25,
+        "delt_rear": 0.25,
+        "delt_side": 1.0,
+        "traps_upper": 0.25
+      },
+      "suggestions": [
+        {
+          "template_id": "DE68C825",
+          "title": "Single Arm Lateral Raise (Cable)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "D5D0354D",
+          "title": "Lateral Raise (Machine)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "BE289E45",
+          "title": "Lateral Raise (Cable)",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "template_id": "demo-4",
+      "title": "Brachialis cable curl",
+      "working_sets": 72,
+      "correction": {
+        "muscles": {
+          "biceps_brachii": 0.5,
+          "brachialis": 1.0,
+          "brachioradialis": 0.5
+        }
+      },
+      "muscles": {
+        "biceps_brachii": 0.5,
+        "brachialis": 1.0,
+        "brachioradialis": 0.5
+      },
+      "suggestions": [
+        {
+          "template_id": "ADA8623C",
+          "title": "Bicep Curl (Cable)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "AF328E3D",
+          "title": "Bicep Curl (Machine)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "B33B526E",
+          "title": "Single Arm Curl (Cable)",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "template_id": "demo-3",
+      "title": "Old school hack squat",
+      "working_sets": 72,
+      "correction": null,
+      "muscles": {
+        "quads_rectus_femoris": 0.5,
+        "quads_vasti": 1.0
+      },
+      "suggestions": [
+        {
+          "template_id": "1E42FD5F",
+          "title": "Hack Squat (Machine)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "AC5A4C58",
+          "title": "Hack Squat",
+          "confidence": "high"
+        },
+        {
+          "template_id": "CC35A01F",
+          "title": "Squat (Machine)",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "template_id": "demo-1",
+      "title": "Cable curl with cuff",
+      "working_sets": 46,
+      "correction": null,
+      "muscles": {
+        "biceps_brachii": 1.0,
+        "brachialis": 0.75,
+        "brachioradialis": 0.25
+      },
+      "suggestions": [
+        {
+          "template_id": "ADA8623C",
+          "title": "Bicep Curl (Cable)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "AF328E3D",
+          "title": "Bicep Curl (Machine)",
+          "confidence": "high"
+        },
+        {
+          "template_id": "B33B526E",
+          "title": "Single Arm Curl (Cable)",
+          "confidence": "high"
+        }
+      ]
+    }
   ]
- },
- {
-  "template_id": "demo-2",
-  "title": "Lateral raise machine (single arm)",
-  "working_sets": 48,
-  "correction": {
-   "same_as": "D5D0354D"
-  },
-  "suggestions": [
-   {
-    "template_id": "D5D0354D",
-    "title": "Lateral Raise (Machine)",
-    "confidence": "high"
-   },
-   {
-    "template_id": "DE68C825",
-    "title": "Single Arm Lateral Raise (Cable)",
-    "confidence": "medium"
-   }
-  ]
- },
- {
-  "template_id": "demo-3",
-  "title": "Old school hack squat",
-  "working_sets": 36,
-  "correction": null,
-  "suggestions": [
-   {
-    "template_id": "1E42FD5F",
-    "title": "Hack Squat (Machine)",
-    "confidence": "high"
-   },
-   {
-    "template_id": "AC5A4C58",
-    "title": "Hack Squat",
-    "confidence": "high"
-   }
-  ]
- },
- {
-  "template_id": "demo-4",
-  "title": "Brachialis cable curl",
-  "working_sets": 20,
-  "correction": null,
-  "suggestions": []
- }
-]
+}

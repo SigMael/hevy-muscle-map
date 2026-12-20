@@ -1,0 +1,165 @@
+:host {
+  display: block;
+}
+
+.title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.title select {
+  justify-self: start;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.hevy {
+  margin: 0 0 0 2px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.hero-detail a {
+  color: var(--link);
+}
+
+/* Where the sets come from: one bar per exercise, a single hue like the map. */
+.sources {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sources th {
+  width: 45%;
+  padding: 5px 8px 5px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.bar-cell {
+  padding: 0;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--series-1);
+}
+
+.value {
+  width: 3.5em;
+  padding-left: 8px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+input[type='search'] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.level {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.level h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+.level h3 .hint {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.level .none {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.more {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 6px 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+li.done .exercise {
+  font-weight: 600;
+}
+
+.tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.others {
+  width: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.sets {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+li .link-button {
+  margin-top: 4px;
+  font-size: 13px;
+}

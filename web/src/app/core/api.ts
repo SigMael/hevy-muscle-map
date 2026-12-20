@@ -9,8 +9,13 @@ import { Correction } from './models';
 export class Api {
   private readonly http = inject(HttpClient);
 
+  /** The demo files exist for each of `Period.options`. */
   reportUrl(weeks: number, demo: boolean): string {
-    return demo ? 'demo/report.json' : `api/report?weeks=${weeks}`;
+    return demo ? `demo/report-${weeks}.json` : `api/report?weeks=${weeks}`;
+  }
+
+  libraryUrl(weeks: number, demo: boolean): string {
+    return demo ? `demo/exercises-${weeks}.json` : `api/exercises?weeks=${weeks}`;
   }
 
   customExercisesUrl(demo: boolean): string {

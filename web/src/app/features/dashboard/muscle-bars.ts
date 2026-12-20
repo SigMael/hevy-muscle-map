@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine, Region } from '../../core/models';
-
-const REGIONS: Region[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'legs', 'neck'];
+import { REGIONS } from '../../core/muscles';
 
 /** Every muscle as a row with a bar, grouped by region: the map's table view. */
 @Component({
   selector: 'app-muscle-bars',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (group of groups(); track group.region) {
@@ -27,7 +28,7 @@ const REGIONS: Region[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'legs',
           @for (muscle of group.muscles; track muscle.id) {
             <tr>
               <th scope="row">
-                <span>{{ name(muscle) }}</span>
+                <a [routerLink]="[linkBase(), muscle.id]">{{ name(muscle) }}</a>
                 @if (muscle.estimated_share >= 0.25) {
                   <small>{{ 'map.estimated' | t: { pct: percent(muscle.estimated_share) } }}</small>
                 }
@@ -70,9 +71,17 @@ const REGIONS: Region[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'legs',
       text-align: left;
       vertical-align: middle;
     }
-    th span,
+    th a,
     th small {
       display: block;
+    }
+    th a {
+      color: inherit;
+      text-decoration: none;
+    }
+    th a:hover {
+      color: var(--link);
+      text-decoration: underline;
     }
     small {
       color: var(--text-secondary);
@@ -99,6 +108,8 @@ const REGIONS: Region[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'legs',
 })
 export class MuscleBars {
   readonly muscles = input.required<MuscleLine[]>();
+  /** Each muscle links to `linkBase/<muscle id>`. */
+  readonly linkBase = input.required<string>();
 
   protected readonly i18n = inject(I18n);
   private readonly max = computed(() =>

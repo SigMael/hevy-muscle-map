@@ -18,7 +18,10 @@ import { I18n, TranslatePipe } from './core/i18n';
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
         >
-          {{ 'nav.muscles' | t }}
+          {{ 'nav.overview' | t }}
+        </a>
+        <a [routerLink]="demo() ? '/demo/muscles' : '/muscles'" routerLinkActive="active">
+          {{ 'nav.byMuscle' | t }}
         </a>
         <a [routerLink]="demo() ? '/demo/exercises' : '/exercises'" routerLinkActive="active">
           {{ 'nav.exercises' | t }}

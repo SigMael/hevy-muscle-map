@@ -45,7 +45,8 @@ workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the 
 | `GET /auth/login`, `GET /auth/callback` | Hevy OAuth (state checked, client secret kept server side) |
 | `POST /auth/logout` | Ends the session |
 | `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own split for comparison |
-| `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with suggested built-in matches |
+| `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
+| `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}` for a custom exercise |
 | `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
 | `DELETE /api/me` | Deletes the user's tokens, data and corrections |
@@ -65,9 +66,11 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 ## Web front
 
 `web/` is the Angular app: front and back body map coloured by sets per week, every
-muscle as a bar, Hevy's groups split into the muscles they hide, the weightlifting view,
-and the page that matches custom exercises to built-in ones. English and French, light and
-dark. `/demo` runs on synthetic data. See `web/README.md`.
+muscle as a bar, Hevy's groups split into the muscles they hide, the weightlifting view.
+Each muscle has its own page: where its sets come from, and every exercise that trains it,
+by level (target, strong, synergist, minor), yours first. Custom exercises are matched to
+built-in ones, or given their muscles by hand in an editor. English and French, light and
+dark. `/demo` runs on a made-up year of training. See `web/README.md`.
 
 ## Deployment (AWS)
 

@@ -1,15 +1,20 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { Api } from '../../core/api';
-import { TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Correction, CustomExercise, Suggestion } from '../../core/models';
+import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
+import { Correction, CustomExercise, CustomExercises, Suggestion } from '../../core/models';
+import { byWeight, levelOf, muscleName } from '../../core/muscles';
+import { MuscleEditor } from '../../shared/muscle-editor';
 import { ConnectPanel } from '../connect/connect';
 
-/** The user's custom exercises, with the built-in exercises that move the same way. */
+/**
+ * The user's custom exercises, with the built-in exercises that move the same way, or an
+ * editor to choose their muscles by hand.
+ */
 @Component({
   selector: 'app-exercises',
-  imports: [TranslatePipe, ConnectPanel],
+  imports: [TranslatePipe, ConnectPanel, MuscleEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (notConnected()) {
@@ -21,7 +26,8 @@ import { ConnectPanel } from '../connect/connect';
         <p class="badge">{{ 'exercises.demoReadOnly' | t }}</p>
       }
       @if (exercises.hasValue()) {
-        @for (exercise of exercises.value(); track exercise.template_id) {
+        @let referential = exercises.value().muscles;
+        @for (exercise of exercises.value().exercises; track exercise.template_id) {
           <article class="card">
             <header>
               <h2>{{ exercise.title }}</h2>
@@ -30,15 +36,39 @@ import { ConnectPanel } from '../connect/connect';
             <p class="status" [class.done]="exercise.correction">
               {{ statusKey(exercise) | t: { title: matchedTitle(exercise) } }}
             </p>
-            @if (exercise.correction) {
-              <button
-                type="button"
-                class="link-button"
-                [disabled]="demo()"
-                (click)="undo(exercise)"
-              >
-                {{ 'exercises.undo' | t }}
-              </button>
+            @if (countsFor(exercise, referential); as list) {
+              <p class="counts">{{ 'exercises.countsFor' | t: { list } }}</p>
+            }
+            @if (editing() === exercise.template_id) {
+              <app-muscle-editor
+                [templateId]="exercise.template_id"
+                [exerciseTitle]="exercise.title"
+                [muscles]="referential"
+                [initial]="exercise.muscles"
+                [readOnly]="demo()"
+                (saved)="edited()"
+                (cancelled)="editing.set(null)"
+              />
+            } @else if (exercise.correction) {
+              <div class="actions">
+                @if ('muscles' in exercise.correction) {
+                  <button
+                    type="button"
+                    class="link-button"
+                    (click)="editing.set(exercise.template_id)"
+                  >
+                    {{ 'exercises.editMuscles' | t }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="link-button"
+                  [disabled]="demo()"
+                  (click)="undo(exercise)"
+                >
+                  {{ 'exercises.undo' | t }}
+                </button>
+              </div>
             } @else if (exercise.suggestions.length === 0) {
               <p class="none">{{ 'exercises.none' | t }}</p>
             } @else {
@@ -53,6 +83,15 @@ import { ConnectPanel } from '../connect/connect';
                 }
               </ul>
             }
+            @if (!exercise.correction && editing() !== exercise.template_id) {
+              <button
+                type="button"
+                class="link-button choose"
+                (click)="editing.set(exercise.template_id)"
+              >
+                {{ 'exercises.chooseMuscles' | t }}
+              </button>
+            }
           </article>
         } @empty {
           <p class="none">{{ 'exercises.empty' | t }}</p>
@@ -65,6 +104,7 @@ import { ConnectPanel } from '../connect/connect';
   styles: `
     :host {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       max-width: 760px;
     }
@@ -115,6 +155,19 @@ import { ConnectPanel } from '../connect/connect';
       margin: 6px 0;
       font-size: 14px;
     }
+    .counts {
+      margin: 0 0 6px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .choose {
+      margin-top: 10px;
+    }
     .status.done::before {
       content: '✓ ';
       font-weight: 700;
@@ -138,9 +191,12 @@ export class ExercisesPage {
   readonly demo = input(false);
 
   private readonly api = inject(Api);
-  protected readonly exercises = httpResource<CustomExercise[]>(() =>
+  private readonly i18n = inject(I18n);
+  protected readonly exercises = httpResource<CustomExercises>(() =>
     this.api.customExercisesUrl(this.demo()),
   );
+  /** The exercise whose muscles are being chosen. */
+  protected readonly editing = signal<string | null>(null);
   protected readonly notConnected = computed(() => {
     const error = this.exercises.error();
     return error instanceof HttpErrorResponse && error.status === 401;
@@ -171,5 +227,20 @@ export class ExercisesPage {
 
   protected undo(exercise: CustomExercise): void {
     this.api.deleteCorrection(exercise.template_id).subscribe(() => this.exercises.reload());
+  }
+
+  protected edited(): void {
+    this.editing.set(null);
+    this.exercises.reload();
+  }
+
+  /** "Brachialis (target), Biceps brachii (synergist)…", in the current language. */
+  protected countsFor(exercise: CustomExercise, referential: CustomExercises['muscles']): string {
+    return byWeight(exercise.muscles, referential)
+      .map((muscle) => {
+        const level = this.i18n.t(`level.${levelOf(exercise.muscles[muscle.id])}`);
+        return `${muscleName(muscle, this.i18n.lang())} (${level.toLocaleLowerCase(this.i18n.lang())})`;
+      })
+      .join(', ');
   }
 }

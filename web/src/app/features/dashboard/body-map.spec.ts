@@ -34,6 +34,20 @@ describe('BodyMap', () => {
     expect(brachialis.getAttribute('aria-label')).toBe('brachialis: 6.0 sets/week');
   });
 
+  it('opens a muscle when it is clicked', async () => {
+    const fixture = TestBed.createComponent(BodyMap);
+    fixture.componentRef.setInput('muscles', [muscle('neck', 0), muscle('lats', 9)]);
+    const picked: string[] = [];
+    fixture.componentInstance.picked.subscribe((id) => picked.push(id));
+    await fixture.whenStable();
+
+    fixture.nativeElement
+      .querySelector('polygon[aria-label^="lats"]')
+      .dispatchEvent(new Event('click'));
+
+    expect(picked).toEqual(['lats']);
+  });
+
   it('paints an untrained muscle with the neutral fill', async () => {
     const fixture = TestBed.createComponent(BodyMap);
     fixture.componentRef.setInput('muscles', [muscle('neck', 0), muscle('lats', 9)]);

@@ -11,12 +11,16 @@ export interface Report {
   hevy_groups: GroupLine[];
 }
 
-export interface MuscleLine {
+/** A muscle of the referential. */
+export interface MuscleInfo {
   id: string;
   name: string;
   name_fr: string;
   region: Region;
   hevy_group: string;
+}
+
+export interface MuscleLine extends MuscleInfo {
   sets_per_week: number;
   /** Share of the sets estimated from Hevy's groups, 0 to 1. */
   estimated_share: number;
@@ -49,14 +53,43 @@ export interface GroupLine {
   sets_per_week: number;
 }
 
-export type Correction = { same_as: string } | { muscles: Record<string, number> };
+/** Weight of each muscle in one working set, by muscle id: 1, 0.75, 0.5 or 0.25. */
+export type MuscleWeights = Record<string, number>;
+
+export type Correction = { same_as: string } | { muscles: MuscleWeights };
+
+export interface CustomExercises {
+  muscles: MuscleInfo[];
+  exercises: CustomExercise[];
+}
 
 export interface CustomExercise {
   template_id: string;
   title: string;
   working_sets: number;
   correction: Correction | null;
+  /** What one set counts for now: the correction, else the estimate from Hevy's groups. */
+  muscles: MuscleWeights;
   suggestions: Suggestion[];
+}
+
+/** Every exercise that trains a muscle, with the user's sets over the period. */
+export interface Library {
+  weeks: number;
+  muscles: MuscleLine[];
+  exercises: LibraryExercise[];
+}
+
+export interface LibraryExercise {
+  template_id: string;
+  title: string;
+  equipment?: string;
+  custom: boolean;
+  source: 'curated' | 'correction' | 'estimate';
+  /** Competition lifts (snatch, clean, jerk, clean and jerk) stay out of the muscle map. */
+  weightlifting?: LiftFamily;
+  muscles: MuscleWeights;
+  working_sets: number;
 }
 
 export interface Suggestion {

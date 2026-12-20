@@ -6,13 +6,14 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { Report } from '../../core/models';
+import { Period } from '../../core/period';
+import { PeriodPicker } from '../../shared/period-picker';
 import { ConnectPanel } from '../connect/connect';
 import { BodyMap } from './body-map';
 import { HevyComparison } from './hevy-comparison';
@@ -29,6 +30,7 @@ import { Weightlifting } from './weightlifting';
     MuscleBars,
     HevyComparison,
     Weightlifting,
+    PeriodPicker,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
@@ -40,12 +42,14 @@ export class DashboardPage {
 
   protected readonly i18n = inject(I18n);
   private readonly api = inject(Api);
+  private readonly router = inject(Router);
+  private readonly period = inject(Period);
 
-  protected readonly periods = [4, 12, 26, 52];
-  protected readonly weeks = signal(12);
   protected readonly report = httpResource<Report>(() =>
-    this.api.reportUrl(this.weeks(), this.demo()),
+    this.api.reportUrl(this.period.weeks(), this.demo()),
   );
+  /** Where a muscle's own page is. */
+  protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
   /** The last report received, kept on screen while the next one loads. */
   protected readonly shown = linkedSignal<Report | undefined, Report | undefined>({
     source: () => (this.report.hasValue() ? this.report.value() : undefined),
@@ -68,8 +72,8 @@ export class DashboardPage {
     return total > 0 ? Math.round((estimated / total) * 100) : 0;
   });
 
-  protected select(weeks: number): void {
-    this.weeks.set(weeks);
+  protected open(muscleId: string): void {
+    this.router.navigate([this.musclesPath(), muscleId]);
   }
 
   protected forget(): void {

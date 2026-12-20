@@ -302,10 +302,8 @@ fn sign(body: &[u8]) -> String {
     format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
 }
 
-#[tokio::test]
-async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estimate() {
-    let mut test = TestApp::start().await;
-    test.connect(3600).await;
+/// A user who did 3 sets of a custom cable curl yesterday; Hevy also knows the built-in one.
+async fn mount_custom_curl(test: &TestApp) {
     let start = (Utc::now() - Duration::days(1)).to_rfc3339();
     let sets: Vec<_> = (0..3)
         .map(|_| json!({ "type": "normal", "reps": 12, "weight_kg": 20.0 }))
@@ -330,29 +328,59 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         .expect(1)
         .mount(&test.hevy)
         .await;
-    let put = |body: Value, id: &str| {
-        Request::put(format!("/api/corrections/{id}"))
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(body.to_string()))
-            .unwrap()
-    };
+}
+
+fn put_correction(id: &str, body: Value) -> Request<Body> {
+    Request::put(format!("/api/corrections/{id}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
+fn exercise<'v>(list: &'v Value, id: &str) -> &'v Value {
+    list["exercises"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["template_id"] == id)
+        .unwrap_or_else(|| panic!("{id} is listed"))
+}
+
+#[tokio::test]
+async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estimate() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    mount_custom_curl(&test).await;
 
     let customs = json_body(test.get("/api/custom-exercises").await).await;
     let estimated = json_body(test.get("/api/report?weeks=4").await).await;
     let unknown_muscle = test
-        .send(put(json!({ "muscles": { "biceps": 1.0 } }), "custom-1"))
+        .send(put_correction(
+            "custom-1",
+            json!({ "muscles": { "biceps": 1.0 } }),
+        ))
+        .await;
+    let no_muscle = test
+        .send(put_correction("custom-1", json!({ "muscles": {} })))
         .await;
     let built_in = test
-        .send(put(json!({ "same_as": "ADA8623C" }), "ADA8623C"))
+        .send(put_correction("ADA8623C", json!({ "same_as": "ADA8623C" })))
         .await;
     let accepted = test
-        .send(put(json!({ "same_as": "ADA8623C" }), "custom-1"))
+        .send(put_correction("custom-1", json!({ "same_as": "ADA8623C" })))
         .await;
     let corrected = json_body(test.get("/api/report?weeks=4").await).await;
 
-    assert_eq!(customs[0]["template_id"], "custom-1");
-    assert_eq!(customs[0]["working_sets"], 3);
-    assert_eq!(customs[0]["suggestions"][0]["template_id"], "ADA8623C");
+    assert_eq!(customs["muscles"].as_array().unwrap().len(), 28);
+    let custom = &customs["exercises"][0];
+    assert_eq!(custom["template_id"], "custom-1");
+    assert_eq!(custom["working_sets"], 3);
+    assert_eq!(
+        custom["muscles"],
+        json!({ "biceps_brachii": 1.0, "brachialis": 0.75, "brachioradialis": 0.25 }),
+        "Hevy's biceps group, until corrected"
+    );
+    assert_eq!(custom["suggestions"][0]["template_id"], "ADA8623C");
     let share = |report: &Value| {
         report["muscles"]
             .as_array()
@@ -365,6 +393,7 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
     };
     assert_eq!(share(&estimated), 1.0);
     assert_eq!(unknown_muscle.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(no_muscle.status(), StatusCode::BAD_REQUEST);
     assert_eq!(built_in.status(), StatusCode::BAD_REQUEST);
     assert_eq!(accepted.status(), StatusCode::NO_CONTENT);
     assert_eq!(share(&corrected), 0.0);
@@ -372,6 +401,70 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         muscle(&corrected, "brachialis"),
         0.56,
         "the cable curl's profile now applies"
+    );
+}
+
+#[tokio::test]
+async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    mount_custom_curl(&test).await;
+
+    let before = json_body(test.get("/api/exercises?weeks=4").await).await;
+    let own_muscles = test
+        .send(put_correction(
+            "custom-1",
+            json!({ "muscles": { "brachialis": 1.0, "brachioradialis": 0.5 } }),
+        ))
+        .await;
+    let after = json_body(test.get("/api/exercises?weeks=4").await).await;
+    let customs = json_body(test.get("/api/custom-exercises").await).await;
+
+    assert_eq!(before["weeks"], 4);
+    assert_eq!(before["muscles"].as_array().unwrap().len(), 28);
+    assert_eq!(
+        muscle(&before, "biceps_brachii"),
+        0.75,
+        "3 estimated sets over 4 weeks, as in the report"
+    );
+    assert!(before["exercises"].as_array().unwrap().len() > 400);
+    let built_in = exercise(&before, "ADA8623C");
+    assert_eq!(built_in["title"], "Bicep Curl (Cable)");
+    assert_eq!(built_in["source"], "curated");
+    assert_eq!(built_in["custom"], false);
+    assert_eq!(built_in["equipment"], "machine");
+    assert_eq!(built_in["working_sets"], 0);
+    let snatch = exercise(&before, "FB09C938");
+    assert_eq!(
+        snatch["title"], "Snatch",
+        "the catalog's title when Hevy's is unknown"
+    );
+    assert_eq!(snatch["weightlifting"], "snatch");
+    assert!(
+        before["exercises"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| !e["muscles"].as_object().unwrap().is_empty()),
+        "cardio and mobility are left out"
+    );
+    let custom = exercise(&before, "custom-1");
+    assert_eq!(custom["source"], "estimate");
+    assert_eq!(custom["custom"], true);
+    assert_eq!(custom["working_sets"], 3);
+
+    assert_eq!(own_muscles.status(), StatusCode::NO_CONTENT);
+    let custom = exercise(&after, "custom-1");
+    assert_eq!(custom["source"], "correction");
+    assert_eq!(
+        custom["muscles"],
+        json!({ "brachialis": 1.0, "brachioradialis": 0.5 })
+    );
+    assert_eq!(muscle(&after, "brachialis"), 0.75);
+    assert_eq!(muscle(&after, "biceps_brachii"), 0.0);
+    assert_eq!(
+        customs["exercises"][0]["correction"],
+        json!({ "muscles": { "brachialis": 1.0, "brachioradialis": 0.5 } })
     );
 }
 

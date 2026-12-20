@@ -63,6 +63,7 @@ pub enum Attribution {
 #[derive(Debug, Clone)]
 pub struct Catalog {
     exercises: HashMap<String, ExerciseMapping>,
+    titles: HashMap<String, String>,
     fallback: HashMap<String, Profile>,
 }
 
@@ -97,7 +98,14 @@ impl Catalog {
         fallback: &str,
         referential: &Referential,
     ) -> Result<Self, DataError> {
-        let exercises = parse_exercises(exercises, referential)?;
+        let (exercises, titles) = parse_exercises(exercises, referential)?.into_iter().fold(
+            (HashMap::new(), HashMap::new()),
+            |(mut exercises, mut titles), (id, title, mapping)| {
+                titles.insert(id.clone(), title);
+                exercises.insert(id, mapping);
+                (exercises, titles)
+            },
+        );
         let raw: RawFallback = toml::from_str(fallback)?;
         for (group, profile) in &raw.group {
             validate_profile(
@@ -108,6 +116,7 @@ impl Catalog {
         }
         Ok(Self {
             exercises,
+            titles,
             fallback: raw.group,
         })
     }
@@ -132,6 +141,13 @@ impl Catalog {
 
     pub fn is_empty(&self) -> bool {
         self.exercises.is_empty()
+    }
+
+    /// Every mapped built-in exercise as `(template id, English title, mapping)`, in no order.
+    pub fn exercises(&self) -> impl Iterator<Item = (&str, &str, &ExerciseMapping)> {
+        self.exercises
+            .iter()
+            .map(|(id, mapping)| (id.as_str(), self.titles[id].as_str(), mapping))
     }
 
     /// How one working set of `template_id` is attributed. `template` is Hevy's
@@ -178,7 +194,13 @@ impl Catalog {
 
 impl Overrides {
     pub fn from_toml(source: &str, referential: &Referential) -> Result<Self, DataError> {
-        parse_exercises(source, referential).map(Self)
+        let entries = parse_exercises(source, referential)?;
+        Ok(Self(
+            entries
+                .into_iter()
+                .map(|(id, _, mapping)| (id, mapping))
+                .collect(),
+        ))
     }
 
     /// Adds or replaces the correction of one exercise, after checking its muscles.
@@ -249,10 +271,11 @@ fn attribution_of(mapping: &ExerciseMapping, source: Source) -> Attribution {
     }
 }
 
+/// The entries of an exercises TOML file as `(template id, title, mapping)`, checked.
 fn parse_exercises(
     source: &str,
     referential: &Referential,
-) -> Result<HashMap<String, ExerciseMapping>, DataError> {
+) -> Result<Vec<(String, String, ExerciseMapping)>, DataError> {
     let raw: RawExercises = toml::from_str(source)?;
     raw.exercise
         .into_iter()
@@ -270,6 +293,7 @@ fn parse_exercises(
             }
             Ok((
                 id,
+                exercise.title,
                 ExerciseMapping {
                     kind: exercise.kind,
                     muscles: exercise.muscles,
@@ -423,6 +447,26 @@ pub(crate) mod tests {
                 profile: profile(&[("brachialis", 1.0)]),
                 source: Source::Override
             }
+        );
+    }
+
+    #[test]
+    fn lists_every_built_in_exercise_with_its_title() {
+        let catalog = catalog();
+        let mut listed: Vec<_> = catalog
+            .exercises()
+            .map(|(id, title, mapping)| (id, title, mapping.kind))
+            .collect();
+        listed.sort();
+
+        assert_eq!(
+            listed,
+            [
+                ("HAMMER", "Hammer Curl", ExerciseKind::Strength),
+                ("LIFT_PULL", "Clean Pull", ExerciseKind::Strength),
+                ("LIFT_SNATCH", "Snatch", ExerciseKind::Strength),
+                ("RUN", "Running", ExerciseKind::Cardio),
+            ]
         );
     }
 

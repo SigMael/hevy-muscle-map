@@ -1,0 +1,330 @@
+{
+  "weeks": 12,
+  "workouts": 44,
+  "working_sets": 814,
+  "muscles": [
+    {
+      "id": "chest_clavicular",
+      "name": "Upper chest (clavicular head)",
+      "name_fr": "Haut des pectoraux (faisceau claviculaire)",
+      "region": "chest",
+      "hevy_group": "chest",
+      "sets_per_week": 5.27,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "chest_sternal",
+      "name": "Mid & lower chest (sternal head)",
+      "name_fr": "Milieu et bas des pectoraux (faisceau sterno-costal)",
+      "region": "chest",
+      "hevy_group": "chest",
+      "sets_per_week": 6.42,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "delt_front",
+      "name": "Front delts",
+      "name_fr": "Deltoïde antérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 7.56,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "delt_side",
+      "name": "Side delts",
+      "name_fr": "Deltoïde latéral",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 5.73,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "delt_rear",
+      "name": "Rear delts",
+      "name_fr": "Deltoïde postérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 6.19,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "biceps_brachii",
+      "name": "Biceps brachii",
+      "name_fr": "Biceps brachial",
+      "region": "arms",
+      "hevy_group": "biceps",
+      "sets_per_week": 8.02,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "brachialis",
+      "name": "Brachialis",
+      "name_fr": "Brachial",
+      "region": "arms",
+      "hevy_group": "biceps",
+      "sets_per_week": 10.08,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "brachioradialis",
+      "name": "Brachioradialis",
+      "name_fr": "Brachio-radial",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 6.42,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "triceps_long",
+      "name": "Triceps long head",
+      "name_fr": "Triceps, chef long",
+      "region": "arms",
+      "hevy_group": "triceps",
+      "sets_per_week": 7.79,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "triceps_lateral_medial",
+      "name": "Triceps lateral & medial heads",
+      "name_fr": "Triceps, chefs latéral et médial",
+      "region": "arms",
+      "hevy_group": "triceps",
+      "sets_per_week": 10.08,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "forearm_flexors",
+      "name": "Forearm flexors (grip)",
+      "name_fr": "Fléchisseurs de l'avant-bras (préhension)",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 2.75,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "forearm_extensors",
+      "name": "Forearm extensors",
+      "name_fr": "Extenseurs de l'avant-bras",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 0.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "lats",
+      "name": "Lats",
+      "name_fr": "Grand dorsal",
+      "region": "back",
+      "hevy_group": "lats",
+      "sets_per_week": 9.63,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "traps_upper",
+      "name": "Upper traps",
+      "name_fr": "Trapèze supérieur",
+      "region": "back",
+      "hevy_group": "traps",
+      "sets_per_week": 3.67,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "mid_back",
+      "name": "Mid & lower traps, rhomboids",
+      "name_fr": "Trapèze moyen et inférieur, rhomboïdes",
+      "region": "back",
+      "hevy_group": "upper_back",
+      "sets_per_week": 10.54,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "lower_back",
+      "name": "Lower back (erectors)",
+      "name_fr": "Lombaires (érecteurs du rachis)",
+      "region": "back",
+      "hevy_group": "lower_back",
+      "sets_per_week": 8.48,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "rectus_abdominis",
+      "name": "Abs (rectus abdominis)",
+      "name_fr": "Grand droit de l'abdomen",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 3.44,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "obliques",
+      "name": "Obliques",
+      "name_fr": "Obliques",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 1.38,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "hip_flexors",
+      "name": "Hip flexors",
+      "name_fr": "Fléchisseurs de hanche",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 2.75,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "quads_rectus_femoris",
+      "name": "Rectus femoris",
+      "name_fr": "Droit fémoral",
+      "region": "legs",
+      "hevy_group": "quadriceps",
+      "sets_per_week": 0.92,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "quads_vasti",
+      "name": "Vasti (outer, inner, mid quads)",
+      "name_fr": "Vastes (vaste latéral, médial, intermédiaire)",
+      "region": "legs",
+      "hevy_group": "quadriceps",
+      "sets_per_week": 5.73,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "hamstrings",
+      "name": "Hamstrings",
+      "name_fr": "Ischio-jambiers",
+      "region": "legs",
+      "hevy_group": "hamstrings",
+      "sets_per_week": 11.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "glute_max",
+      "name": "Gluteus maximus",
+      "name_fr": "Grand fessier",
+      "region": "legs",
+      "hevy_group": "glutes",
+      "sets_per_week": 10.31,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "glute_med",
+      "name": "Gluteus medius & minimus",
+      "name_fr": "Moyen et petit fessier",
+      "region": "legs",
+      "hevy_group": "abductors",
+      "sets_per_week": 0.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "adductors",
+      "name": "Adductors",
+      "name_fr": "Adducteurs",
+      "region": "legs",
+      "hevy_group": "adductors",
+      "sets_per_week": 6.19,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "gastrocnemius",
+      "name": "Gastrocnemius",
+      "name_fr": "Gastrocnémiens (jumeaux)",
+      "region": "legs",
+      "hevy_group": "calves",
+      "sets_per_week": 4.13,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "soleus",
+      "name": "Soleus",
+      "name_fr": "Soléaire",
+      "region": "legs",
+      "hevy_group": "calves",
+      "sets_per_week": 2.06,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "neck",
+      "name": "Neck",
+      "name_fr": "Cou",
+      "region": "neck",
+      "hevy_group": "neck",
+      "sets_per_week": 0.0,
+      "estimated_share": 0.0
+    }
+  ],
+  "weightlifting": [
+    {
+      "family": "snatch",
+      "sets": 55,
+      "reps": 110,
+      "tonnage_kg": 5500.0
+    },
+    {
+      "family": "clean",
+      "sets": 55,
+      "reps": 165,
+      "tonnage_kg": 11550.0
+    }
+  ],
+  "not_attributed": [
+    {
+      "reason": "weightlifting",
+      "sets": 110
+    }
+  ],
+  "estimated_exercises": [],
+  "hevy_groups": [
+    {
+      "group": "abdominals",
+      "sets_per_week": 2.75
+    },
+    {
+      "group": "biceps",
+      "sets_per_week": 5.5
+    },
+    {
+      "group": "calves",
+      "sets_per_week": 2.75
+    },
+    {
+      "group": "chest",
+      "sets_per_week": 6.42
+    },
+    {
+      "group": "full_body",
+      "sets_per_week": 9.17
+    },
+    {
+      "group": "glutes",
+      "sets_per_week": 5.5
+    },
+    {
+      "group": "hamstrings",
+      "sets_per_week": 8.25
+    },
+    {
+      "group": "lats",
+      "sets_per_week": 5.5
+    },
+    {
+      "group": "quadriceps",
+      "sets_per_week": 3.67
+    },
+    {
+      "group": "shoulders",
+      "sets_per_week": 9.17
+    },
+    {
+      "group": "triceps",
+      "sets_per_week": 5.5
+    },
+    {
+      "group": "upper_back",
+      "sets_per_week": 3.67
+    }
+  ]
+}

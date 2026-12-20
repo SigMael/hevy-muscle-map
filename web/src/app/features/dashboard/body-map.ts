@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 
@@ -25,7 +26,7 @@ interface Figure {
   geometry: FigureGeometry;
 }
 
-/** Front and back figures, each muscle filled by its sets per week. */
+/** Front and back figures, each muscle filled by its sets per week. A muscle opens its page. */
 @Component({
   selector: 'app-body-map',
   imports: [TranslatePipe],
@@ -49,7 +50,7 @@ interface Figure {
                 <polygon
                   class="muscle"
                   tabindex="0"
-                  role="img"
+                  role="link"
                   [attr.points]="shape.points"
                   [attr.fill]="fill(line)"
                   [attr.aria-label]="ariaLabel(line)"
@@ -58,6 +59,8 @@ interface Figure {
                   (pointerleave)="hide()"
                   (focus)="showAt(line, $event)"
                   (blur)="hide()"
+                  (click)="picked.emit(line.id)"
+                  (keydown.enter)="picked.emit(line.id)"
                 />
                 <polygon
                   class="muscle"
@@ -67,6 +70,7 @@ interface Figure {
                   [class.active]="hover()?.muscle?.id === line.id"
                   (pointermove)="show(line, $event)"
                   (pointerleave)="hide()"
+                  (click)="picked.emit(line.id)"
                 />
               }
             }
@@ -111,6 +115,8 @@ interface Figure {
 })
 export class BodyMap {
   readonly muscles = input.required<MuscleLine[]>();
+  /** The id of the muscle clicked, or chosen with Enter. */
+  readonly picked = output<string>();
 
   protected readonly i18n = inject(I18n);
   private readonly host = inject(ElementRef<HTMLElement>);

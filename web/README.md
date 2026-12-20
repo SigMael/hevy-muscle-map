@@ -9,4 +9,6 @@ npm test           # unit tests (Vitest)
 npm run build      # dist/web
 ```
 
-`/demo` shows the dashboard with synthetic data (`public/demo/`), no account needed.
+`/demo` shows the app on a made-up year of training, no account needed. The files in
+`public/demo/` are computed by the real engine; after a change of coefficients, write them
+again with `UPDATE_DEMO=1 cargo test -p muscle-api --test demo` (the test fails until then).

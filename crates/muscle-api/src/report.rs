@@ -1,20 +1,24 @@
 //! `GET /api/report`: the fine-grained muscle report of the connected user.
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
-use chrono::{Duration, Utc};
-use muscle_engine::{NotAttributed, VolumeCalculator, hevy_primary_groups};
+use chrono::{DateTime, Utc};
+use muscle_engine::{
+    NotAttributed, Overrides, VolumeCalculator, VolumeReport, hevy_primary_groups,
+};
 use serde::{Deserialize, Serialize};
 
-use crate::AppState;
 use crate::auth::session_user;
 use crate::corrections::overrides_of;
 use crate::error::ApiError;
+use crate::store::Account;
 use crate::sync::synced_account;
+use crate::{AppState, Engine, period};
 
 const DEFAULT_WEEKS: u32 = 12;
-const MAX_WEEKS: u32 = 520;
 const ESTIMATED_EXERCISES_SHOWN: usize = 20;
 
 #[derive(Deserialize)]
@@ -36,13 +40,20 @@ pub struct Report {
     hevy_groups: Vec<GroupLine>,
 }
 
+/// A muscle of the referential, as the front names and groups it.
 #[derive(Serialize)]
-struct MuscleLine {
+pub struct MuscleInfo {
     id: String,
     name: String,
     name_fr: String,
     region: String,
     hevy_group: String,
+}
+
+#[derive(Serialize)]
+pub struct MuscleLine {
+    #[serde(flatten)]
+    muscle: MuscleInfo,
     sets_per_week: f64,
     /// Share of the sets estimated from Hevy's groups, between 0 and 1.
     estimated_share: f64,
@@ -81,50 +92,32 @@ pub async fn report(
     Query(params): Query<ReportParams>,
 ) -> Result<Json<Report>, ApiError> {
     let user_id = session_user(&jar)?;
-    let weeks = params.weeks.unwrap_or(DEFAULT_WEEKS);
-    if !(1..=MAX_WEEKS).contains(&weeks) {
-        return Err(ApiError::BadRequest("weeks must be between 1 and 520"));
-    }
+    let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
-    let since = Utc::now() - Duration::weeks(i64::from(weeks));
-    let period: Vec<_> = account
-        .workouts
-        .values()
-        .filter(|w| w.start_time >= since)
-        .collect();
-
-    let engine = &state.engine;
     let corrections = state.store.corrections(&user_id).await?;
-    let overrides = overrides_of(engine, &corrections);
-    let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, &overrides);
+    let overrides = overrides_of(&state.engine, &corrections);
+    Ok(Json(build(
+        &state.engine,
+        &account,
+        &overrides,
+        weeks,
+        Utc::now(),
+    )))
+}
+
+/// The report of the `weeks` weeks before `now`.
+pub fn build(
+    engine: &Engine,
+    account: &Account,
+    overrides: &Overrides,
+    weeks: u32,
+    now: DateTime<Utc>,
+) -> Report {
+    let period = period::workouts(account, weeks, now);
+    let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, overrides);
     let volume = calculator.report(period.iter().copied());
     let per_week = |sets: f64| round(sets / f64::from(weeks));
 
-    let muscles = engine
-        .referential
-        .muscles()
-        .iter()
-        .map(|muscle| {
-            let v = volume
-                .by_muscle
-                .get(&muscle.id)
-                .copied()
-                .unwrap_or_default();
-            MuscleLine {
-                id: muscle.id.to_string(),
-                name: muscle.name.clone(),
-                name_fr: muscle.name_fr.clone(),
-                region: muscle.region.clone(),
-                hevy_group: muscle.hevy_group.clone(),
-                sets_per_week: per_week(v.sets),
-                estimated_share: if v.sets > 0.0 {
-                    round(v.estimated_sets / v.sets)
-                } else {
-                    0.0
-                },
-            }
-        })
-        .collect();
     let weightlifting = volume
         .weightlifting
         .iter()
@@ -143,7 +136,7 @@ pub async fn report(
             sets,
         })
         .collect();
-    let titles: std::collections::HashMap<&str, &str> = account
+    let titles: HashMap<&str, &str> = account
         .templates
         .iter()
         .map(|t| (t.id.as_str(), t.title.as_str()))
@@ -167,16 +160,56 @@ pub async fn report(
         })
         .collect();
 
-    Ok(Json(Report {
+    Report {
         weeks,
         workouts: volume.workouts,
         working_sets: volume.working_sets,
-        muscles,
+        muscles: muscle_lines(engine, &volume, weeks),
         weightlifting,
         not_attributed,
         estimated_exercises,
         hevy_groups,
-    }))
+    }
+}
+
+/// Every muscle of the referential, in its order.
+pub fn muscle_infos(engine: &Engine) -> Vec<MuscleInfo> {
+    engine
+        .referential
+        .muscles()
+        .iter()
+        .map(|muscle| MuscleInfo {
+            id: muscle.id.to_string(),
+            name: muscle.name.clone(),
+            name_fr: muscle.name_fr.clone(),
+            region: muscle.region.clone(),
+            hevy_group: muscle.hevy_group.clone(),
+        })
+        .collect()
+}
+
+/// Every muscle with its sets per week over the period.
+pub fn muscle_lines(engine: &Engine, volume: &VolumeReport, weeks: u32) -> Vec<MuscleLine> {
+    muscle_infos(engine)
+        .into_iter()
+        .zip(engine.referential.muscles())
+        .map(|(info, muscle)| {
+            let v = volume
+                .by_muscle
+                .get(&muscle.id)
+                .copied()
+                .unwrap_or_default();
+            MuscleLine {
+                muscle: info,
+                sets_per_week: round(v.sets / f64::from(weeks)),
+                estimated_share: if v.sets > 0.0 {
+                    round(v.estimated_sets / v.sets)
+                } else {
+                    0.0
+                },
+            }
+        })
+        .collect()
 }
 
 fn reason_code(reason: &NotAttributed) -> &'static str {
@@ -189,6 +222,6 @@ fn reason_code(reason: &NotAttributed) -> &'static str {
 }
 
 /// Two decimals are plenty for sets per week.
-fn round(value: f64) -> f64 {
+pub fn round(value: f64) -> f64 {
     (value * 100.0).round() / 100.0
 }

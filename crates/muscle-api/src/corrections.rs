@@ -1,33 +1,41 @@
 //! The user's custom exercises: suggestions, and the corrections they choose.
 //!
 //! - `GET /api/custom-exercises?weeks=52`: custom exercises used over the period, most used
-//!   first, with their current correction and the best built-in matches.
+//!   first, with their current correction, the muscles they count for and the best built-in
+//!   matches. The muscles of the referential come along, for the muscle editor.
 //! - `PUT /api/corrections/{template_id}`: `{"same_as": "<built-in id>"}` or
 //!   `{"muscles": {"brachialis": 1.0, ...}}`.
 //! - `DELETE /api/corrections/{template_id}`: back to the estimate from Hevy's groups.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum_extra::extract::SignedCookieJar;
-use chrono::{Duration, Utc};
-use muscle_engine::{ExerciseKind, ExerciseMapping, MuscleId, Overrides, Suggester};
+use chrono::{DateTime, Utc};
+use muscle_engine::{Attribution, ExerciseKind, ExerciseMapping, MuscleId, Overrides, Suggester};
 use serde::{Deserialize, Serialize};
 
 use crate::auth::session_user;
 use crate::error::ApiError;
+use crate::report::{MuscleInfo, muscle_infos};
 use crate::store::{Account, Correction};
 use crate::sync::synced_account;
-use crate::{AppState, Engine};
+use crate::{AppState, Engine, period};
 
 const SUGGESTIONS_SHOWN: usize = 3;
-const DEFAULT_WEEKS: i64 = 52;
+const DEFAULT_WEEKS: u32 = 52;
 
 #[derive(Deserialize)]
 pub struct ListParams {
     weeks: Option<u32>,
+}
+
+#[derive(Serialize)]
+pub struct CustomExercises {
+    muscles: Vec<MuscleInfo>,
+    exercises: Vec<CustomExercise>,
 }
 
 #[derive(Serialize)]
@@ -36,6 +44,9 @@ pub struct CustomExercise {
     title: String,
     working_sets: usize,
     correction: Option<Correction>,
+    /// What one working set counts for now: the correction, else the estimate from Hevy's
+    /// groups. Empty when Hevy's group says nothing about muscles.
+    muscles: BTreeMap<String, f64>,
     suggestions: Vec<SuggestionLine>,
 }
 
@@ -50,15 +61,34 @@ pub async fn list(
     State(state): State<AppState>,
     jar: SignedCookieJar,
     Query(params): Query<ListParams>,
-) -> Result<Json<Vec<CustomExercise>>, ApiError> {
+) -> Result<Json<CustomExercises>, ApiError> {
     let user_id = session_user(&jar)?;
+    let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
-    let weeks = params.weeks.map_or(DEFAULT_WEEKS, i64::from);
-    let sets = working_sets_since(&account, Utc::now() - Duration::weeks(weeks));
-    let suggester = Suggester::new(&state.engine.catalog, &account.templates);
+    Ok(Json(build(
+        &state.engine,
+        &account,
+        &corrections,
+        weeks,
+        Utc::now(),
+    )))
+}
 
-    let mut customs: Vec<_> = account
+/// The custom exercises used in the `weeks` weeks before `now`.
+pub fn build(
+    engine: &Engine,
+    account: &Account,
+    corrections: &BTreeMap<String, Correction>,
+    weeks: u32,
+    now: DateTime<Utc>,
+) -> CustomExercises {
+    let workouts = period::workouts(account, weeks, now);
+    let sets = period::working_sets(&workouts);
+    let overrides = overrides_of(engine, corrections);
+    let suggester = Suggester::new(&engine.catalog, &account.templates);
+
+    let mut exercises: Vec<_> = account
         .templates
         .iter()
         .filter(|t| t.is_custom && sets.contains_key(t.id.as_str()))
@@ -67,6 +97,16 @@ pub async fn list(
             title: template.title.clone(),
             working_sets: sets[template.id.as_str()],
             correction: corrections.get(&template.id).cloned(),
+            muscles: match engine
+                .catalog
+                .attribute(&template.id, Some(template), &overrides)
+            {
+                Attribution::Muscles { profile, .. } => profile
+                    .into_iter()
+                    .map(|(muscle, weight)| (muscle.to_string(), weight))
+                    .collect(),
+                Attribution::NotAttributed(_) => BTreeMap::new(),
+            },
             suggestions: suggester
                 .suggest(template, SUGGESTIONS_SHOWN)
                 .into_iter()
@@ -78,12 +118,15 @@ pub async fn list(
                 .collect(),
         })
         .collect();
-    customs.sort_by(|a, b| {
+    exercises.sort_by(|a, b| {
         b.working_sets
             .cmp(&a.working_sets)
             .then(a.title.cmp(&b.title))
     });
-    Ok(Json(customs))
+    CustomExercises {
+        muscles: muscle_infos(engine),
+        exercises,
+    }
 }
 
 pub async fn put(
@@ -155,19 +198,4 @@ fn mapping_of(engine: &Engine, correction: &Correction) -> Result<ExerciseMappin
             weightlifting: None,
         }),
     }
-}
-
-fn working_sets_since(account: &Account, since: chrono::DateTime<Utc>) -> HashMap<&str, usize> {
-    let mut sets = HashMap::new();
-    let exercises = account
-        .workouts
-        .values()
-        .filter(|w| w.start_time >= since)
-        .flat_map(|w| &w.exercises);
-    for exercise in exercises {
-        *sets
-            .entry(exercise.exercise_template_id.as_str())
-            .or_default() += exercise.working_sets();
-    }
-    sets
 }

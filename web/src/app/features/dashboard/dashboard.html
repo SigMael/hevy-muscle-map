@@ -6,23 +6,11 @@
     <button type="button" (click)="report.reload()">{{ 'error.retry' | t }}</button>
   </div>
 } @else if (shown(); as data) {
-  <div class="filters" role="group" [attr.aria-label]="'period.label' | t">
-    <span class="filter-label">{{ 'period.label' | t }}</span>
-    @for (period of periods; track period) {
-      <button
-        type="button"
-        class="segment"
-        [class.selected]="weeks() === period"
-        [attr.aria-pressed]="weeks() === period"
-        (click)="select(period)"
-      >
-        {{ 'period.weeks' | t: { n: period } }}
-      </button>
-    }
+  <app-period-picker>
     @if (demo()) {
       <span class="badge">{{ 'nav.demo' | t }}</span>
     }
-  </div>
+  </app-period-picker>
 
   <div class="content" [class.reloading]="report.isLoading()">
     <section class="hero">
@@ -35,7 +23,8 @@
 
     <section class="card">
       <h2>{{ 'map.title' | t }}</h2>
-      <app-body-map [muscles]="data.muscles" />
+      <p class="note">{{ 'map.open' | t }}</p>
+      <app-body-map [muscles]="data.muscles" (picked)="open($event)" />
       @if (estimatedPercent() >= 10) {
         <p class="callout">
           {{ 'estimated.callout' | t: { pct: estimatedPercent() } }}
@@ -49,7 +38,7 @@
     <section class="card">
       <h2>{{ 'muscles.title' | t }}</h2>
       <p class="note">{{ 'muscles.note' | t }}</p>
-      <app-muscle-bars [muscles]="data.muscles" />
+      <app-muscle-bars [muscles]="data.muscles" [linkBase]="musclesPath()" />
     </section>
 
     <section class="card">
