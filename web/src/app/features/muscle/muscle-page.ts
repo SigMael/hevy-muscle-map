@@ -26,7 +26,7 @@ import {
 } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
-import { GROWTH_FROM, Zone, zoneColor, zoneOf } from '../../core/zones';
+import { GROWTH_FROM, Zone, muscleColor, zoneOf } from '../../core/zones';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -109,7 +109,10 @@ export class MusclePage {
   );
 
   protected readonly zone = computed<Zone>(() => zoneOf(this.selected()?.sets_per_week ?? 0));
-  protected readonly zoneColor = computed(() => zoneColor(this.zone(), this.dark()));
+  protected readonly zoneColor = computed(() => {
+    const muscle = this.selected();
+    return muscle ? muscleColor(muscle.id, muscle.sets_per_week, this.dark()) : '';
+  });
   protected readonly missing = computed(() =>
     Math.max(0, Math.ceil(GROWTH_FROM - (this.selected()?.sets_per_week ?? 0))),
   );

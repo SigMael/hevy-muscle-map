@@ -16,7 +16,15 @@ import { MuscleLine, Report } from '../../core/models';
 import { muscleName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
-import { GROWTH_FROM, ZONES, Zone, zoneColor, zoneOf } from '../../core/zones';
+import {
+  ACCESSORY_MUSCLES,
+  GROWTH_FROM,
+  ZONES,
+  Zone,
+  muscleColor,
+  zoneColor,
+  zoneOf,
+} from '../../core/zones';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
 import { ConnectPanel } from '../connect/connect';
@@ -91,14 +99,13 @@ export class DashboardPage {
     return new Map(report.muscles.map((m) => [m.id, groups.get(m.hevy_group) ?? 0]));
   });
   protected readonly fills = computed(
-    () =>
-      new Map([...this.values()].map(([id, sets]) => [id, zoneColor(zoneOf(sets), this.dark())])),
+    () => new Map([...this.values()].map(([id, sets]) => [id, muscleColor(id, sets, this.dark())])),
   );
   protected readonly highlighted = computed<ReadonlySet<string> | null>(() => {
     const zone = this.zoneFilter();
     if (zone === null) return null;
     return new Set(
-      [...this.values()].filter(([, sets]) => zoneOf(sets) === zone).map(([id]) => id),
+      [...this.values()].filter(([id, sets]) => inZone(id, sets, zone)).map(([id]) => id),
     );
   });
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
@@ -114,13 +121,20 @@ export class DashboardPage {
   });
   /** How many muscles fall in each zone, most volume first. */
   protected readonly zones = computed(() => {
-    const values = [...this.values().values()];
+    const values = [...this.values()];
     return [...ZONES].reverse().map((zone) => ({
       zone,
-      count: values.filter((sets) => zoneOf(sets) === zone).length,
+      count: values.filter(([id, sets]) => inZone(id, sets, zone)).length,
       color: zoneColor(zone, this.dark()),
     }));
   });
+  /** Small accessory muscles left untrained: neutral on the figure, not counted as lacking. */
+  protected readonly restingAccessories = computed(
+    () =>
+      [...this.values()].filter(
+        ([id, sets]) => zoneOf(sets) === 'none' && ACCESSORY_MUSCLES.has(id),
+      ).length,
+  );
 
   protected toggleZone(zone: Zone): void {
     this.selected.set(null);
@@ -141,7 +155,7 @@ export class DashboardPage {
   }
 
   protected zoneColorOf(muscle: MuscleLine): string {
-    return zoneColor(zoneOf(muscle.sets_per_week), this.dark());
+    return muscleColor(muscle.id, muscle.sets_per_week, this.dark());
   }
 
   protected verdictKey(zone: Zone): TranslationKey {
@@ -170,4 +184,9 @@ export class DashboardPage {
     const error = this.report.error();
     return error instanceof HttpErrorResponse ? error.status : undefined;
   }
+}
+
+/** Whether a muscle counts in a zone: an accessory muscle at zero is in none of them. */
+function inZone(id: string, sets: number, zone: Zone): boolean {
+  return zoneOf(sets) === zone && !(zone === 'none' && ACCESSORY_MUSCLES.has(id));
 }

@@ -1,6 +1,6 @@
 import { imbalances, mostHiddenSplit, priorities, recommendations } from './insights';
 import { Library, LibraryExercise, MuscleLine } from './models';
-import { zoneOf } from './zones';
+import { muscleColor, zoneOf } from './zones';
 
 function muscle(id: string, setsPerWeek: number, hevyGroup = 'shoulders'): MuscleLine {
   return {
@@ -41,6 +41,15 @@ describe('zones', () => {
       'growth',
       'high',
     ]);
+  });
+});
+
+describe('muscle colours', () => {
+  it('marks an untrained muscle in red, but leaves small accessory muscles neutral', () => {
+    expect(muscleColor('glute_med', 0, false)).toBe('#dc3c3d');
+    expect(muscleColor('glute_med', 0, true)).toBe('#dc3c3d');
+    expect(muscleColor('neck', 0, false)).toBe('#d9d9d9');
+    expect(muscleColor('neck', 2, false)).toBe('#84b9f3');
   });
 });
 

@@ -120,6 +120,9 @@
               </li>
             }
           </ul>
+          @if (restingAccessories() > 0) {
+            <p class="source">{{ 'zones.accessories' | t: { n: restingAccessories() } }}</p>
+          }
           <p class="source">{{ 'zones.hint' | t }} {{ 'zones.source' | t }}</p>
         </div>
       }

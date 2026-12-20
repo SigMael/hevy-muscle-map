@@ -12,7 +12,7 @@ import {
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { BACK, FRONT, FigureGeometry, mirror } from './body-map.geometry';
-import { zoneColor, zoneOf } from '../../core/zones';
+import { muscleColor } from '../../core/zones';
 import { prefersDark } from '../../core/theme';
 
 interface Hover {
@@ -117,7 +117,7 @@ export class BodyMap {
   }
 
   protected fill(line: MuscleLine): string {
-    return zoneColor(zoneOf(line.sets_per_week), this.dark());
+    return muscleColor(line.id, line.sets_per_week, this.dark());
   }
 
   protected name(line: MuscleLine): string {

@@ -198,6 +198,8 @@ const EN = {
     'Hevy gives one number per group: every muscle of a group gets the same colour. Switch back to see what it hides.',
   'zones.hint': 'Tap a zone to show only its muscles.',
   'panel.details': 'Details',
+  'zones.accessories':
+    '{n} small accessory muscles (neck, forearms, hip flexors…) left untrained stay grey: few people train them on purpose.',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -406,6 +408,8 @@ const FR: Record<TranslationKey, string> = {
     'Hevy donne un seul chiffre par groupe : tous les muscles d’un groupe ont la même couleur. Revenez à Muscle Map pour voir ce que ça cache.',
   'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
   'panel.details': 'Détails',
+  'zones.accessories':
+    '{n} petits muscles annexes (cou, avant-bras, fléchisseurs de hanche…) non travaillés restent en gris : peu de gens les travaillent exprès.',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };
