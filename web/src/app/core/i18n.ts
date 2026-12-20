@@ -12,9 +12,9 @@ const EN = {
   'nav.logout': 'Log out',
   'nav.language': 'Français',
 
-  'connect.title': 'Hevy counts “shoulders”. Your training has three delts.',
+  'connect.title': 'See which muscles your workouts really train',
   'connect.pitch':
-    'Hevy files every exercise under one of 20 fixed muscle groups. Muscle Map recomputes your volume over 28 muscles, with research-based weights for every exercise: front, side and rear delts, biceps, brachialis and brachioradialis, upper and lower chest…',
+    'Hevy sorts each exercise into one broad muscle group: “Shoulders” lumps the front, side and rear delts together, “Biceps” hides the brachialis… Muscle Map splits your Hevy workouts over 28 muscles, with research-based weights for every exercise.',
   'connect.button': 'Connect with Hevy',
   'connect.demo': 'Try the demo first',
   'connect.privacy.title': 'What happens with your data',
@@ -125,9 +125,9 @@ const FR: Record<TranslationKey, string> = {
   'nav.logout': 'Se déconnecter',
   'nav.language': 'English',
 
-  'connect.title': 'Hevy compte « épaules ». Votre entraînement a trois deltoïdes.',
+  'connect.title': 'Voyez quels muscles vos séances travaillent vraiment',
   'connect.pitch':
-    'Hevy range chaque exercice dans un de 20 groupes musculaires figés. Muscle Map recalcule votre volume sur 28 muscles, avec des coefficients tirés de la recherche pour chaque exercice : deltoïdes antérieur, latéral et postérieur, biceps, brachial et brachio-radial, haut et bas des pectoraux…',
+    'Hevy range chaque exercice dans un seul grand groupe musculaire : « Épaules » mélange l’avant, le côté et l’arrière de l’épaule, « Biceps » cache le brachial… Muscle Map répartit vos séances Hevy sur 28 muscles, avec pour chaque exercice des coefficients tirés de la recherche.',
   'connect.button': 'Se connecter avec Hevy',
   'connect.demo': 'Voir la démo d’abord',
   'connect.privacy.title': 'Ce que deviennent vos données',
