@@ -10,6 +10,7 @@
 //!   from Hevy's own classification for exercises nobody has mapped yet.
 //! - [`VolumeCalculator`]: fractional working sets per muscle, overall or per ISO week.
 //! - [`Suggester`]: for a custom exercise, the built-in exercise whose mapping fits best.
+//! - [`LiftFamily`]: olympic weightlifting, tracked as its own discipline.
 
 mod catalog;
 mod error;
@@ -18,6 +19,7 @@ mod referential;
 mod suggest;
 mod text;
 mod volume;
+mod weightlifting;
 
 pub use catalog::{
     Attribution, Catalog, ExerciseKind, ExerciseMapping, NotAttributed, Overrides, Profile, Source,
@@ -27,3 +29,4 @@ pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
 pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week};
+pub use weightlifting::{LiftFamily, LiftVolume};

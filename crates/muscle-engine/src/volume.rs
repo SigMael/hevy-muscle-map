@@ -3,8 +3,11 @@ use std::fmt;
 
 use chrono::Datelike;
 
-use crate::hevy::{ExerciseTemplate, Workout};
-use crate::{Attribution, Catalog, MuscleId, NotAttributed, Overrides, Source};
+use crate::hevy::{ExerciseTemplate, Workout, WorkoutExercise};
+use crate::{
+    Attribution, Catalog, LiftFamily, LiftVolume, MuscleId, NotAttributed, Overrides, Profile,
+    Source,
+};
 
 /// Fractional working sets for one muscle.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -25,6 +28,8 @@ pub struct VolumeReport {
     /// Working sets attributed through the fallback, by exercise template id: the
     /// exercises most worth mapping.
     pub estimated_exercises: BTreeMap<String, usize>,
+    /// Olympic weightlifting, by family.
+    pub weightlifting: BTreeMap<LiftFamily, LiftVolume>,
 }
 
 /// An ISO 8601 week, such as `2026-W51`.
@@ -55,6 +60,7 @@ pub struct VolumeCalculator<'a> {
     catalog: &'a Catalog,
     templates: HashMap<&'a str, &'a ExerciseTemplate>,
     overrides: &'a Overrides,
+    competition_lifts_in_muscles: bool,
 }
 
 impl<'a> VolumeCalculator<'a> {
@@ -71,7 +77,14 @@ impl<'a> VolumeCalculator<'a> {
             catalog,
             templates,
             overrides,
+            competition_lifts_in_muscles: false,
         }
+    }
+
+    /// Also counts the weightlifting competition lifts in the muscle map.
+    pub fn with_competition_lifts_in_muscles(mut self) -> Self {
+        self.competition_lifts_in_muscles = true;
+        self
     }
 
     pub fn report<'w>(&self, workouts: impl IntoIterator<Item = &'w Workout>) -> VolumeReport {
@@ -102,29 +115,56 @@ impl<'a> VolumeCalculator<'a> {
             }
             report.working_sets += sets;
             let id = exercise.exercise_template_id.as_str();
-            match self
-                .catalog
-                .attribute(id, self.templates.get(id).copied(), self.overrides)
-            {
+            if let Some(family) = self.catalog.weightlifting(id, self.overrides) {
+                add_lift(report.weightlifting.entry(family).or_default(), exercise);
+                if family.is_competition_lift() && !self.competition_lifts_in_muscles {
+                    *report
+                        .not_attributed
+                        .entry(NotAttributed::CompetitionLift)
+                        .or_default() += sets;
+                    continue;
+                }
+            }
+            let template = self.templates.get(id).copied();
+            match self.catalog.attribute(id, template, self.overrides) {
                 Attribution::Muscles { profile, source } => {
-                    let estimated = source == Source::Fallback;
-                    if estimated {
-                        *report.estimated_exercises.entry(id.to_owned()).or_default() += sets;
-                    }
-                    for (muscle, weight) in profile {
-                        let volume = report.by_muscle.entry(muscle).or_default();
-                        let added = weight * sets as f64;
-                        volume.sets += added;
-                        if estimated {
-                            volume.estimated_sets += added;
-                        }
-                    }
+                    add_muscles(report, id, &profile, source, sets);
                 }
                 Attribution::NotAttributed(reason) => {
-                    *report.not_attributed.entry(reason).or_default() += sets
+                    *report.not_attributed.entry(reason).or_default() += sets;
                 }
             }
         }
+    }
+}
+
+fn add_muscles(
+    report: &mut VolumeReport,
+    id: &str,
+    profile: &Profile,
+    source: Source,
+    sets: usize,
+) {
+    let estimated = source == Source::Fallback;
+    if estimated {
+        *report.estimated_exercises.entry(id.to_owned()).or_default() += sets;
+    }
+    for (muscle, weight) in profile {
+        let volume = report.by_muscle.entry(muscle.clone()).or_default();
+        let added = weight * sets as f64;
+        volume.sets += added;
+        if estimated {
+            volume.estimated_sets += added;
+        }
+    }
+}
+
+fn add_lift(volume: &mut LiftVolume, exercise: &WorkoutExercise) {
+    for set in exercise.sets.iter().filter(|set| set.is_working()) {
+        let reps = set.reps.unwrap_or(0);
+        volume.sets += 1;
+        volume.reps += u64::from(reps);
+        volume.tonnage_kg += f64::from(reps) * set.weight_kg.unwrap_or(0.0);
     }
 }
 
@@ -215,6 +255,83 @@ mod tests {
             1
         );
         assert_eq!(report.not_attributed[&NotAttributed::UnknownTemplate], 1);
+    }
+
+    /// A workout of working sets given as `(reps, kg)` per exercise.
+    fn lifting(exercises: &[(&str, &[(u32, f64)])]) -> Workout {
+        let exercises: Vec<_> = exercises
+            .iter()
+            .map(|(id, sets)| {
+                let sets: Vec<_> = sets
+                    .iter()
+                    .map(|(reps, kg)| serde_json::json!({ "type": "normal", "reps": reps, "weight_kg": kg }))
+                    .collect();
+                serde_json::json!({ "exercise_template_id": id, "sets": sets })
+            })
+            .collect();
+        let start = "2026-12-14T18:00:00+00:00";
+        serde_json::from_value(
+            serde_json::json!({ "id": start, "start_time": start, "exercises": exercises }),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn keeps_competition_lifts_out_of_the_muscle_map_and_tracks_them_as_weightlifting() {
+        let catalog = catalog();
+        let overrides = Overrides::default();
+        let calculator = VolumeCalculator::new(&catalog, &[], &overrides);
+        let session = lifting(&[
+            ("LIFT_SNATCH", &[(2, 60.0), (2, 60.0), (2, 60.0)]),
+            ("LIFT_PULL", &[(3, 100.0), (3, 100.0)]),
+        ]);
+
+        let report = calculator.report([&session]);
+
+        let snatch = LiftVolume {
+            sets: 3,
+            reps: 6,
+            tonnage_kg: 360.0,
+        };
+        let pull = LiftVolume {
+            sets: 2,
+            reps: 6,
+            tonnage_kg: 600.0,
+        };
+        assert_eq!(report.weightlifting[&LiftFamily::Snatch], snatch);
+        assert_eq!(report.weightlifting[&LiftFamily::Pull], pull);
+        assert_eq!(report.not_attributed[&NotAttributed::CompetitionLift], 3);
+        let flexors = Volume {
+            sets: 2.0,
+            estimated_sets: 0.0,
+        };
+        assert_eq!(
+            report.by_muscle[&MuscleId::new("forearm_flexors")],
+            flexors,
+            "only the pull counts"
+        );
+    }
+
+    #[test]
+    fn can_count_competition_lifts_in_the_muscle_map_too() {
+        let catalog = catalog();
+        let overrides = Overrides::default();
+        let calculator =
+            VolumeCalculator::new(&catalog, &[], &overrides).with_competition_lifts_in_muscles();
+        let session = lifting(&[("LIFT_SNATCH", &[(2, 60.0), (2, 60.0)])]);
+
+        let report = calculator.report([&session]);
+
+        assert_eq!(
+            report.by_muscle[&MuscleId::new("forearm_flexors")].sets,
+            1.0
+        );
+        assert!(
+            !report
+                .not_attributed
+                .contains_key(&NotAttributed::CompetitionLift)
+        );
+        assert_eq!(report.weightlifting[&LiftFamily::Snatch].sets, 2);
     }
 
     #[test]

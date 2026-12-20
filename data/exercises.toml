@@ -8,6 +8,9 @@
 #   0.25 = minor synergist or stabiliser worth counting
 #
 # kind: strength (attributed to muscles), cardio, conditioning or mobility (not attributed).
+# weightlifting: family of an olympic weightlifting movement. The competition lifts
+# (snatch, clean, jerk, clean_and_jerk) get their own view and stay out of the muscle map
+# by default; pull and squat count in both.
 # The comment above each entry is Hevy's own classification: primary | secondary.
 
 # abdominals | -
@@ -1059,18 +1062,21 @@ kind = "conditioning"
 [exercise."ABB00838"]
 title = "Clean"
 kind = "strength"
+weightlifting = "clean"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
 [exercise."652FEA39"]
 title = "Clean Pull"
 kind = "strength"
+weightlifting = "pull"
 muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5, forearm_flexors = 0.25 }
 
 # full_body | -
 [exercise."9E09CEC3"]
 title = "Clean and Jerk"
 kind = "strength"
+weightlifting = "clean_and_jerk"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, delt_front = 0.75, traps_upper = 0.75, hamstrings = 0.75, triceps_lateral_medial = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25 }
 
 # full_body | -
@@ -1083,6 +1089,7 @@ muscles = { delt_front = 1.0, glute_max = 1.0, traps_upper = 0.75, quads_vasti =
 [exercise."FA5D0DE1"]
 title = "Deadlift High Pull"
 kind = "strength"
+weightlifting = "pull"
 muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, delt_side = 0.5, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5 }
 
 # full_body | -
@@ -1124,12 +1131,14 @@ muscles = { delt_front = 1.0, triceps_lateral_medial = 0.5, traps_upper = 0.5, r
 [exercise."BD4E7E53"]
 title = "Hang Clean"
 kind = "strength"
+weightlifting = "clean"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
 [exercise."F4E77594"]
 title = "Hang Snatch"
 kind = "strength"
+weightlifting = "snatch"
 muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
@@ -1146,6 +1155,7 @@ kind = "conditioning"
 [exercise."BA3DE542"]
 title = "Jump Shrug"
 kind = "strength"
+weightlifting = "pull"
 muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5, forearm_flexors = 0.25 }
 
 # full_body | -
@@ -1204,6 +1214,7 @@ muscles = { lats = 1.0, triceps_lateral_medial = 0.75, chest_sternal = 0.5, bice
 [exercise."2CFED196"]
 title = "Overhead Squat"
 kind = "strength"
+weightlifting = "squat"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, traps_upper = 0.5, mid_back = 0.5, rectus_abdominis = 0.5, quads_rectus_femoris = 0.5, adductors = 0.5, delt_front = 0.25 }
 
 # full_body | -
@@ -1215,18 +1226,21 @@ kind = "mobility"
 [exercise."C628D768"]
 title = "Power Clean"
 kind = "strength"
+weightlifting = "clean"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
 [exercise."E22F9358"]
 title = "Power Snatch"
 kind = "strength"
+weightlifting = "snatch"
 muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
 [exercise."84A77566"]
 title = "Press Under"
 kind = "strength"
+weightlifting = "snatch"
 muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, traps_upper = 0.5, quads_vasti = 0.25 }
 
 # full_body | -
@@ -1245,12 +1259,14 @@ muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, delt_front
 [exercise."FB09C938"]
 title = "Snatch"
 kind = "strength"
+weightlifting = "snatch"
 muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
 
 # full_body | -
 [exercise."E764B907"]
 title = "Split Jerk"
 kind = "strength"
+weightlifting = "jerk"
 muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, quads_vasti = 0.5, glute_max = 0.5, traps_upper = 0.25 }
 
 # full_body | -

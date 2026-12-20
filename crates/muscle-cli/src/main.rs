@@ -33,6 +33,9 @@ enum Command {
         /// A user's own corrections, in the catalog's TOML format.
         #[arg(long)]
         overrides: Option<PathBuf>,
+        /// Also count the weightlifting competition lifts (snatch, clean, jerk) in the muscles.
+        #[arg(long)]
+        lifts_in_muscles: bool,
     },
     /// Suggest a built-in mapping for each custom exercise used over the last weeks.
     Suggest {
@@ -125,7 +128,11 @@ impl Account {
 
 fn main() -> Result<(), Box<dyn Error>> {
     match Cli::parse().command {
-        Command::Report { input, overrides } => {
+        Command::Report {
+            input,
+            overrides,
+            lifts_in_muscles,
+        } => {
             let account = Account::load(&input)?;
             let overrides = match overrides {
                 Some(path) => {
@@ -133,7 +140,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
                 None => Overrides::default(),
             };
-            report(&account, &overrides, input.weeks as f64);
+            report(&account, &overrides, lifts_in_muscles, input.weeks as f64);
         }
         Command::Suggest {
             input,
@@ -159,14 +166,18 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn report(account: &Account, overrides: &Overrides, weeks: f64) {
-    let calculator = VolumeCalculator::new(&account.catalog, &account.templates, overrides);
+fn report(account: &Account, overrides: &Overrides, lifts_in_muscles: bool, weeks: f64) {
+    let mut calculator = VolumeCalculator::new(&account.catalog, &account.templates, overrides);
+    if lifts_in_muscles {
+        calculator = calculator.with_competition_lifts_in_muscles();
+    }
     let report = calculator.report(&account.workouts);
     println!(
         "{} workouts, {} working sets\n",
         report.workouts, report.working_sets
     );
     print_muscles(&report, &account.referential, weeks);
+    print_weightlifting(&report);
     print_hevy_groups(account, weeks);
     print_gaps(&report, &account.templates);
 }
@@ -269,6 +280,24 @@ fn print_muscles(report: &VolumeReport, referential: &Referential, weeks: f64) {
     }
 }
 
+fn print_weightlifting(report: &VolumeReport) {
+    if report.weightlifting.is_empty() {
+        return;
+    }
+    println!(
+        "\nWeightlifting (snatch, clean and jerk are not in the muscle map unless --lifts-in-muscles):"
+    );
+    for (family, volume) in &report.weightlifting {
+        println!(
+            "  {:<15} {:>5} sets {:>6} reps {:>9.0} kg",
+            family.as_str(),
+            volume.sets,
+            volume.reps,
+            volume.tonnage_kg
+        );
+    }
+}
+
 /// Hevy's own view, counting each working set once under the exercise's primary group.
 fn print_hevy_groups(account: &Account, weeks: f64) {
     let groups: BTreeMap<&str, &str> = account
@@ -297,6 +326,7 @@ fn print_gaps(report: &VolumeReport, templates: &[ExerciseTemplate]) {
             NotAttributed::Kind(kind) => kind.as_str().to_owned(),
             NotAttributed::NoMuscleGroup => "Hevy group full_body/other".to_owned(),
             NotAttributed::UnknownTemplate => "unknown exercise".to_owned(),
+            NotAttributed::CompetitionLift => "weightlifting lifts".to_owned(),
         };
         println!("  {label:<28} {sets:>5} sets");
     }

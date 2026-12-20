@@ -10,6 +10,8 @@ the work went with a finer muscle referential and weighted contributions per exe
 - `data/muscles.toml`: the 28 muscles tracked, each tied to the Hevy group it is counted under.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
   (fractional sets: 1 = target muscle, 0.5 = significant synergist...).
+  Olympic weightlifting movements also carry a family (snatch, clean, jerk, pull...):
+  they get their own view, and the competition lifts stay out of the muscle map by default.
 - `data/fallback.toml`: profile used for exercises with no mapping (custom exercises),
   derived from Hevy's primary and secondary groups and flagged as estimated.
 - `crates/muscle-engine`: the computation, as a library, and the suggestions that match

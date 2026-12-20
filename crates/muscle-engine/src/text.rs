@@ -11,6 +11,12 @@ const PHRASES: &[(&str, &str)] = &[
     ("tirage lourd d epaule", "clean pull"),
     ("tirage lourd d arrache", "snatch pull"),
     ("epaule jete", "clean jerk"),
+    ("clean jete", "clean jerk"),
+    // Snatch pulls load the body like clean pulls; jerks share one family whatever the style.
+    ("snatch pull", "clean pull"),
+    ("power jerk", "split jerk"),
+    ("push jerk", "split jerk"),
+    ("en force", "power"),
     ("souleve de terre jambes tendues", "straight leg deadlift"),
     ("souleve de terre roumain", "romanian deadlift"),
     ("souleve de terre", "deadlift"),
@@ -190,7 +196,7 @@ const WORDS: &[(&str, &str)] = &[
     ("supi", "supinated"),
     ("developpe", "press"),
     ("arrache", "snatch"),
-    ("jete", "jerk"),
+    ("jete", "split jerk"),
     ("suspendu", "hanging"),
     ("abdominal", "crunch"),
     ("abdominals", "crunch"),
@@ -304,6 +310,11 @@ pub(crate) const MUSCLE_WORDS: &[&str] =
 
 /// Canonical tokens of a title, in order, without duplicates.
 pub(crate) fn tokens(title: &str) -> Vec<String> {
+    // "épaulé" (the clean) and "épaule" (the shoulder) only differ by the accent.
+    let title = title
+        .to_lowercase()
+        .replace("épaulés", " clean ")
+        .replace("épaulé", " clean ");
     let folded: String = title.chars().flat_map(fold).collect();
     let mut text = format!(
         " {} ",
@@ -383,6 +394,16 @@ mod tests {
         );
         assert_eq!(tokens("Pull Up (Weighted)"), ["pullup", "weighted"]);
         assert_eq!(tokens("Rear dealt fly"), ["rear", "delt", "fly"]);
+    }
+
+    #[test]
+    fn reads_french_weightlifting_terms_without_confusing_the_clean_with_the_shoulder() {
+        assert_eq!(tokens("Épaulé-jeté"), ["clean", "jerk"]);
+        assert_eq!(tokens("Jeté technique"), ["split", "jerk", "technique"]);
+        assert_eq!(tokens("Tirage lourd d'arraché"), ["clean", "pull"]);
+        assert_eq!(tokens("Arraché en force"), ["snatch", "power"]);
+        assert_eq!(tokens("Tirage lourd d'épaulé"), ["pull", "clean"]);
+        assert_eq!(tokens("Développé épaules"), ["shoulder", "press"]);
     }
 
     #[test]

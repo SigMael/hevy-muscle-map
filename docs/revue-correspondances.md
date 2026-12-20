@@ -204,3 +204,18 @@ Coefficients : 1 = muscle cible, 0,75 = forte contribution, 0,5 = synergiste imp
 - **Cardio** : Aerobics, Air Bike, Battle Ropes, Boxing, Climbing, Cycling, Elliptical Trainer, HIIT, Hiking, Jump Rope, Recumbent Bike, Rowing Machine, Running, Skating, Ski Erg, Skiing, Snowboarding, Spinning, Sprints, Stair Machine (Floors), Stair Machine (Steps), Swimming, Treadmill, Walking
 - **Conditionnement** : Ball Slams, Bear Crawl, Burpee, Burpee Broad Jumps, Burpee Over the Bar, High Knee Skips, High Knees, Jumping Jack, Mountain Climber
 - **Mobilité** : Downward Dog, Pilates, Stretching, Warm Up, Yoga
+
+## Haltérophilie
+
+Vue à part : séries, répétitions et tonnage par famille. Les mouvements complets sortent de la carte des muscles par défaut (`--lifts-in-muscles` pour les y remettre) ; les tirages et les squats spécifiques comptent aussi dans les muscles. Leurs profils ci-dessus ne servent que si on les remet dans la carte.
+
+| Famille | Dans la carte des muscles | Exercices de base |
+|---|---|---|
+| Arraché | non | Snatch, Power Snatch, Hang Snatch, Press Under |
+| Épaulé | non | Clean, Power Clean, Hang Clean |
+| Jeté | non | Split Jerk |
+| Épaulé-jeté | non | Clean and Jerk |
+| Tirages | oui | Clean Pull, Jump Shrug, Deadlift High Pull |
+| Squats spécifiques | oui | Overhead Squat |
+
+Volontairement hors haltérophilie, car très pratiqués ailleurs : Dumbbell Snatch, Kettlebell Snatch, Kettlebell Clean, Clean and Press, Push Press, Front Squat.

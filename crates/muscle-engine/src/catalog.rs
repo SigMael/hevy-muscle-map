@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use serde::Deserialize;
 
 use crate::hevy::ExerciseTemplate;
-use crate::{DataError, MuscleId, Referential};
+use crate::{DataError, LiftFamily, MuscleId, Referential};
 
 /// Weight of each muscle in one working set of an exercise, between 0 (excluded) and 1.
 pub type Profile = BTreeMap<MuscleId, f64>;
@@ -25,6 +25,8 @@ pub enum ExerciseKind {
 pub struct ExerciseMapping {
     pub kind: ExerciseKind,
     pub muscles: Profile,
+    /// Set when the exercise belongs to olympic weightlifting.
+    pub weightlifting: Option<LiftFamily>,
 }
 
 /// Where an exercise's muscle profile comes from, from most to least trusted.
@@ -47,6 +49,8 @@ pub enum NotAttributed {
     NoMuscleGroup,
     /// The workout references an exercise template we do not know.
     UnknownTemplate,
+    /// A weightlifting competition lift, kept out of the muscle map: see the weightlifting view.
+    CompetitionLift,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -78,6 +82,8 @@ struct RawExercise {
     kind: ExerciseKind,
     #[serde(default)]
     muscles: Profile,
+    #[serde(default)]
+    weightlifting: Option<LiftFamily>,
 }
 
 #[derive(Deserialize)]
@@ -108,6 +114,15 @@ impl Catalog {
 
     pub fn len(&self) -> usize {
         self.exercises.len()
+    }
+
+    /// The weightlifting family of an exercise, from the user's overrides first.
+    pub fn weightlifting(&self, template_id: &str, overrides: &Overrides) -> Option<LiftFamily> {
+        overrides
+            .0
+            .get(template_id)
+            .or_else(|| self.exercises.get(template_id))
+            .and_then(|mapping| mapping.weightlifting)
     }
 
     /// The curated mapping of a built-in exercise.
@@ -188,6 +203,9 @@ pub fn exercises_to_toml<'m>(
         out.push_str(&format!("[exercise.{}]\n", toml::Value::from(id)));
         out.push_str(&format!("title = {}\n", toml::Value::from(title)));
         out.push_str(&format!("kind = \"{}\"\n", mapping.kind.as_str()));
+        if let Some(family) = mapping.weightlifting {
+            out.push_str(&format!("weightlifting = \"{}\"\n", family.as_str()));
+        }
         if !mapping.muscles.is_empty() {
             let muscles: Vec<String> = mapping
                 .muscles
@@ -235,6 +253,7 @@ fn parse_exercises(
                 ExerciseMapping {
                     kind: exercise.kind,
                     muscles: exercise.muscles,
+                    weightlifting: exercise.weightlifting,
                 },
             ))
         })
@@ -300,6 +319,18 @@ pub(crate) mod tests {
         [exercise."RUN"]
         title = "Running"
         kind = "cardio"
+
+        [exercise."LIFT_SNATCH"]
+        title = "Snatch"
+        kind = "strength"
+        weightlifting = "snatch"
+        muscles = { forearm_flexors = 0.5 }
+
+        [exercise."LIFT_PULL"]
+        title = "Clean Pull"
+        kind = "strength"
+        weightlifting = "pull"
+        muscles = { forearm_flexors = 1.0 }
     "#;
 
     pub(crate) const FALLBACK: &str = r#"
@@ -424,9 +455,18 @@ pub(crate) mod tests {
         let catalog = catalog();
         let hammer = catalog.mapping("HAMMER").unwrap();
 
-        let written = exercises_to_toml([("my-custom-id", "Curl \"marteau\" poulie", hammer)]);
+        let snatch = catalog.mapping("LIFT_SNATCH").unwrap();
+
+        let written = exercises_to_toml([
+            ("my-custom-id", "Curl \"marteau\" poulie", hammer),
+            ("my-snatch", "Arraché technique", snatch),
+        ]);
         let overrides = Overrides::from_toml(&written, &referential()).unwrap();
 
+        assert_eq!(
+            catalog.weightlifting("my-snatch", &overrides),
+            Some(LiftFamily::Snatch)
+        );
         assert_eq!(
             catalog.attribute("my-custom-id", None, &overrides),
             Attribution::Muscles {

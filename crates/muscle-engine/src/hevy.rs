@@ -39,6 +39,10 @@ pub struct WorkoutSet {
     /// `warmup`, `normal`, `failure` or `dropset`.
     #[serde(rename = "type")]
     pub set_type: String,
+    #[serde(default)]
+    pub reps: Option<u32>,
+    #[serde(default)]
+    pub weight_kg: Option<f64>,
 }
 
 impl WorkoutSet {
