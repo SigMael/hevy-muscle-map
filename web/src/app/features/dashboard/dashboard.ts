@@ -160,7 +160,6 @@ export class DashboardPage {
     return `period.long.${this.period.weeks()}` as TranslationKey;
   }
 
-
   protected forget(): void {
     if (confirm(this.i18n.t('settings.forgetConfirm'))) {
       this.api.forgetMe().subscribe(() => this.report.reload());
