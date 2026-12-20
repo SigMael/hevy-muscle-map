@@ -41,9 +41,12 @@ fi
 
 step "Synthèse de la stack CI (Gradle)"
 if [ -n "${AWS_CONTAINER_CREDENTIALS_FULL_URI:-}" ]; then
-    # CloudShell has 2 GB of memory: one JVM at a time, with a small heap.
+    # CloudShell has 2 GB of memory and 1 GB in $HOME: one JVM at a time with a small heap, and the downloads
+    # (Gradle, JDK, libraries, CDK) in /tmp, which is not limited.
     export GRADLE_OPTS="-Dorg.gradle.daemon=false"
     export JAVA_TOOL_OPTIONS="-Xmx384m"
+    export GRADLE_USER_HOME=/tmp/gradle-home
+    export npm_config_cache=/tmp/npm-cache
     echo "CloudShell : mémoire $(free -m | awk '/Mem:/ {print $7}') Mo libre, disque $(df -h "$HOME" | awk 'NR==2 {print $4}') libre."
 fi
 cd "$root/infra"
