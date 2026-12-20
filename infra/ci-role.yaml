@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Lets the main branch of SigMael/hevy-muscle-map deploy Muscle Map from GitHub Actions, without any stored key:
+  GitHub proves who it is through OpenID Connect, and the role can only take the roles CDK deploys with and read
+  the app stack. Deployed once by infra/scripts/bootstrap-ci.sh, with the AWS CLI alone (CloudShell works).
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hevy-muscle-map-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated:
+                Fn::Sub: arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": repo:SigMael@37075165/hevy-muscle-map@1504496051:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy-through-cdk
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sts:AssumeRole
+                Resource:
+                  Fn::Sub: arn:aws:iam::${AWS::AccountId}:role/cdk-hnb659fds-*
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource:
+                  Fn::Sub: arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/HevyMuscleMap/*
+      Tags:
+        - Key: app
+          Value: hevy-muscle-map
+
+Outputs:
+  DeployRoleArn:
+    Value:
+      Fn::GetAtt: [DeployRole, Arn]

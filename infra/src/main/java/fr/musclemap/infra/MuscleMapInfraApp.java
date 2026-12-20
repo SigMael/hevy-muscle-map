@@ -9,9 +9,9 @@ import software.amazon.awscdk.App;
 import software.amazon.awscdk.StackProps;
 
 /**
- * The two stacks of Muscle Map: HevyMuscleMapCi, deployed once from my computer, lets GitHub Actions deploy;
- * HevyMuscleMap is the app. The app is left out until the API and the front are built and the owner's address is
- * given, so that HevyMuscleMapCi can be deployed on its own.
+ * The app stack of Muscle Map, deployed by GitHub Actions. The role GitHub Actions deploys with is not part of it:
+ * ci-role.yaml, deployed once with the AWS CLI by infra/scripts/bootstrap-ci.sh. The app is left out until the API
+ * and the front are built and the owner's address is given.
  */
 public final class MuscleMapInfraApp {
 
@@ -21,7 +21,6 @@ public final class MuscleMapInfraApp {
     public static void main(String[] args) {
         App app = new App();
         StackProps paris = StackProps.builder().env(AwsTarget.paris()).build();
-        new MuscleMapCiStack(app, "HevyMuscleMapCi", paris);
         Sources.Check sources = Sources.fromWorkspace(Path.of("..").toAbsolutePath().normalize(),
                 Optional.ofNullable(System.getenv("OWNER_EMAIL")).filter(not(String::isBlank)));
         sources.ready().ifPresentOrElse(

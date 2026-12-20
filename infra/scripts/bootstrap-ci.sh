@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Run once by the owner, from the repository root (Git Bash on Windows works):
-# deploys HevyMuscleMapCi (the role GitHub Actions deploys with) and puts the API's settings in SSM.
+# Run once by the owner, from the repository root, with the AWS CLI alone (AWS CloudShell works, from a phone too):
+# deploys the role GitHub Actions deploys with (infra/ci-role.yaml) and puts the API's settings in SSM.
 # Safe to run again: existing parameters are kept unless --replace-hevy-credentials is given.
 set -euo pipefail
 source "$(dirname "$0")/aws-session.sh"
 
-readonly CDK="npx --yes aws-cdk@2.1149.0"
 readonly PREFIX=/hevy-muscle-map
+readonly STACK=HevyMuscleMapCi
+readonly GITHUB_ISSUER=token.actions.githubusercontent.com
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 replace_credentials=false
 [ "${1:-}" = "--replace-hevy-credentials" ] && replace_credentials=true
@@ -14,7 +15,7 @@ replace_credentials=false
 step() { printf '\n== %s\n' "$1"; }
 exists() { aws ssm get-parameter --name "$1" > /dev/null 2>&1; }
 
-step "Compte AWS (profil ${AWS_PROFILE:-aucun, clés fournies})"
+step "Compte AWS (profil ${AWS_PROFILE:-aucun, identifiants fournis})"
 if ! account=$(aws sts get-caller-identity --query Account --output text 2>/dev/null); then
     echo "Pas de session AWS pour le profil ${AWS_PROFILE:-jardin}. Lance d'abord : aws sso login --profile ${AWS_PROFILE:-jardin} (ou aws login selon le profil)." >&2
     exit 1
@@ -26,41 +27,24 @@ if [ "$answer" != "o" ] && [ "$answer" != "O" ]; then
 fi
 
 step "Fournisseur OIDC GitHub (un seul par compte, partagé avec MyGarden et MyDog)"
-provider=$(aws iam list-open-id-connect-providers --output text --query \
-    "OpenIDConnectProviderList[?ends_with(Arn, 'token.actions.githubusercontent.com')].Arn")
-owned_here=$(aws cloudformation describe-stack-resources --stack-name HevyMuscleMapCi --output text --query \
-    "StackResources[?ResourceType=='Custom::AWSCDKOpenIdConnectProvider'].PhysicalResourceId" 2>/dev/null || true)
-if [ -n "$owned_here" ]; then
-    echo "Créé par HevyMuscleMapCi, qui le garde : $owned_here"
-    provider=""
-elif [ -n "$provider" ]; then
-    echo "Déjà présent, réutilisé : $provider"
+provider="arn:aws:iam::$account:oidc-provider/$GITHUB_ISSUER"
+if aws iam get-open-id-connect-provider --open-id-connect-provider-arn "$provider" > /dev/null 2>&1; then
+    echo "Déjà présent, réutilisé."
 else
-    echo "Absent, HevyMuscleMapCi le crée."
+    aws iam create-open-id-connect-provider --url "https://$GITHUB_ISSUER" --client-id-list sts.amazonaws.com > /dev/null
+    echo "Créé : $provider"
 fi
 
-step "Synthèse de la stack CI (Gradle)"
-if [ -n "${AWS_CONTAINER_CREDENTIALS_FULL_URI:-}" ]; then
-    # CloudShell has 2 GB of memory and 1 GB in $HOME: one JVM at a time with a small heap, and the downloads
-    # (Gradle, JDK, libraries, CDK) in /tmp, which is not limited.
-    export GRADLE_OPTS="-Dorg.gradle.daemon=false"
-    export JAVA_TOOL_OPTIONS="-Xmx384m"
-    export GRADLE_USER_HOME=/tmp/gradle-home
-    export npm_config_cache=/tmp/npm-cache
-    echo "CloudShell : mémoire $(free -m | awk '/Mem:/ {print $7}') Mo libre, disque $(df -h "$HOME" | awk 'NR==2 {print $4}') libre."
+step "Bootstrap CDK de $AWS_REGION (fait une fois par compte et région)"
+if aws ssm get-parameter --name /cdk-bootstrap/hnb659fds/version > /dev/null 2>&1; then
+    echo "Déjà fait (par MyGarden ou MyDog)."
+else
+    npx --yes aws-cdk@2.1149.0 bootstrap "aws://$account/$AWS_REGION"
 fi
-cd "$root/infra"
-CDK_CONTEXT_JSON=$(node -e '
-    const context = require("./cdk.json").context ?? {};
-    if (process.argv[1]) context.githubOidcProviderArn = process.argv[1];
-    console.log(JSON.stringify(context));' "$provider") CDK_OUTDIR=cdk.out ./gradlew -q run
-cd "$root"
 
-step "Bootstrap CDK (sans effet s'il est déjà fait)"
-(cd "$root/infra" && $CDK bootstrap --app cdk.out "aws://$account/$AWS_REGION")
-
-step "Déploiement de HevyMuscleMapCi"
-(cd "$root/infra" && $CDK deploy --app cdk.out HevyMuscleMapCi --require-approval never)
+step "Rôle de déploiement de GitHub Actions (stack $STACK)"
+aws cloudformation deploy --stack-name "$STACK" --template-file "$root/infra/ci-role.yaml" \
+    --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset --tags app=hevy-muscle-map
 
 step "Identifiants de l'app OAuth Hevy (developers.hevy.com)"
 if exists "$PREFIX/hevy-client-secret" && [ "$replace_credentials" = false ]; then
@@ -89,9 +73,9 @@ else
 fi
 
 step "À mettre dans GitHub (Settings > Secrets and variables > Actions)"
-role_arn=$(aws cloudformation describe-stacks --stack-name HevyMuscleMapCi \
+role_arn=$(aws cloudformation describe-stacks --stack-name "$STACK" \
     --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue" --output text)
 echo "AWS_DEPLOY_ROLE_ARN = $role_arn"
 echo "OWNER_EMAIL         = ton adresse e-mail (alertes du budget)"
 echo
-echo "Ensuite : un push sur main (ou « Run workflow » sur Deploy) déploie l'app."
+echo "Ensuite : « Run workflow » sur Deploy (ou un push sur main) déploie l'app."

@@ -87,17 +87,19 @@ browser ─▶ CloudFront ─┬─▶ S3 (private): the Angular front
 - **Security:** the bucket is private (CloudFront origin access control); the API refuses
   requests without the secret header CloudFront adds; the OAuth client secret and the
   cookie key are SecureString parameters, never in the repository or in CloudFormation.
-- **Infrastructure as code:** `infra/` (CDK Java, same layout as MyGarden and MyDog): stacks
-  `HevyMuscleMap` (the app) and `HevyMuscleMapCi` (the role GitHub Actions deploys with,
-  through OpenID Connect, for the `main` branch only). `cd infra && ./gradlew build` runs
-  the template tests without AWS.
+- **Infrastructure as code:** `infra/` (CDK Java, same layout as MyGarden and MyDog): the app
+  stack `HevyMuscleMap`, deployed by GitHub Actions; and `infra/ci-role.yaml`, the role GitHub
+  Actions deploys with (OpenID Connect, `main` branch only), a plain CloudFormation template
+  so that the bootstrap needs nothing but the AWS CLI. `cd infra && ./gradlew build` runs the
+  template tests without AWS.
 
 First deployment, once:
 
 1. On developers.hevy.com, the OAuth app needs the scopes `read-workout` and `read-exercise`.
-2. `aws sso login --profile jardin`, then `infra/scripts/bootstrap-ci.sh` from the repository
-   root: it deploys `HevyMuscleMapCi`, asks for the OAuth client id and secret (stored in SSM),
-   and generates the cookie key and CloudFront's secret header.
+2. From the repository root, `infra/scripts/bootstrap-ci.sh`, with the AWS CLI logged in
+   (`aws sso login --profile jardin`), or in AWS CloudShell, which works from a phone: it
+   deploys the deploy role, asks for the OAuth client id and secret (stored in SSM), and
+   generates the cookie key and CloudFront's secret header.
 3. In GitHub, Settings › Secrets and variables › Actions: `AWS_DEPLOY_ROLE_ARN` (printed by the
    script) and `OWNER_EMAIL`.
 4. Run the **Deploy** workflow (or push to `main`). Its summary gives the app's address, the
