@@ -1,0 +1,77 @@
+@if (notConnected()) {
+  <app-connect />
+} @else if (failed() && !shown()) {
+  <div class="card state">
+    <p>{{ 'error.hevy' | t }}</p>
+    <button type="button" (click)="report.reload()">{{ 'error.retry' | t }}</button>
+  </div>
+} @else if (shown(); as data) {
+  <div class="filters" role="group" [attr.aria-label]="'period.label' | t">
+    <span class="filter-label">{{ 'period.label' | t }}</span>
+    @for (period of periods; track period) {
+      <button
+        type="button"
+        class="segment"
+        [class.selected]="weeks() === period"
+        [attr.aria-pressed]="weeks() === period"
+        (click)="select(period)"
+      >
+        {{ 'period.weeks' | t: { n: period } }}
+      </button>
+    }
+    @if (demo()) {
+      <span class="badge">{{ 'nav.demo' | t }}</span>
+    }
+  </div>
+
+  <div class="content" [class.reloading]="report.isLoading()">
+    <section class="hero">
+      <span class="hero-value">{{ i18n.number(setsPerWeek()) }}</span>
+      <span class="hero-label">{{ 'hero.sets' | t }}</span>
+      <span class="hero-detail">{{
+        'hero.workouts' | t: { n: data.workouts, weeks: data.weeks }
+      }}</span>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'map.title' | t }}</h2>
+      <app-body-map [muscles]="data.muscles" />
+      @if (estimatedPercent() >= 10) {
+        <p class="callout">
+          {{ 'estimated.callout' | t: { pct: estimatedPercent() } }}
+          <a [routerLink]="demo() ? '/demo/exercises' : '/exercises'"
+            >{{ 'estimated.link' | t }} →</a
+          >
+        </p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'muscles.title' | t }}</h2>
+      <p class="note">{{ 'muscles.note' | t }}</p>
+      <app-muscle-bars [muscles]="data.muscles" />
+    </section>
+
+    <section class="card">
+      <h2>{{ 'compare.title' | t }}</h2>
+      <app-hevy-comparison [muscles]="data.muscles" [hevyGroups]="data.hevy_groups" />
+    </section>
+
+    @if (data.weightlifting.length > 0) {
+      <section class="card">
+        <h2>{{ 'lifting.title' | t }}</h2>
+        <app-weightlifting [lifts]="data.weightlifting" />
+      </section>
+    }
+
+    @if (!demo()) {
+      <p class="forget">
+        <button type="button" class="link-button" (click)="forget()">
+          {{ 'settings.forget' | t }}
+        </button>
+      </p>
+    }
+  </div>
+} @else {
+  <p class="state" role="status">{{ 'loading' | t }}</p>
+}

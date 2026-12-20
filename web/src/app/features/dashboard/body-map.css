@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+
+.figures {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+figure {
+  margin: 0;
+  text-align: center;
+}
+
+svg {
+  width: 100%;
+  max-height: 560px;
+}
+
+figcaption {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.body {
+  fill: var(--body);
+}
+
+.muscle {
+  stroke: var(--surface-1);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 120ms;
+}
+
+.muscle.active {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.muscle:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 4px 16px rgb(0 0 0 / 12%);
+  color: var(--text-primary);
+  font-size: 13px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.tooltip strong {
+  font-size: 15px;
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}

@@ -61,10 +61,17 @@ cargo run -p muscle-api
 
 Storage is in memory for now (lost on restart); a DynamoDB store comes next.
 
+## Web front
+
+`web/` is the Angular app: front and back body map coloured by sets per week, every
+muscle as a bar, Hevy's groups split into the muscles they hide, the weightlifting view,
+and the page that matches custom exercises to built-in ones. English and French, light and
+dark. `/demo` runs on synthetic data. See `web/README.md`.
+
 ## Status
 
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
-The API works against Hevy's documented endpoints (tested with a fake Hevy); persistent
-storage, deployment and the Angular front are still to come.
+The API works against Hevy's documented endpoints (tested with a fake Hevy) and the front
+runs on demo data; persistent storage and deployment are still to come.
 
 Independent project, not affiliated with or endorsed by Hevy.

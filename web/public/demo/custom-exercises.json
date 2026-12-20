@@ -1,0 +1,70 @@
+[
+ {
+  "template_id": "demo-1",
+  "title": "Cable curl with cuff",
+  "working_sets": 64,
+  "correction": null,
+  "suggestions": [
+   {
+    "template_id": "B33B526E",
+    "title": "Single Arm Curl (Cable)",
+    "confidence": "high"
+   },
+   {
+    "template_id": "ADA8623C",
+    "title": "Bicep Curl (Cable)",
+    "confidence": "high"
+   },
+   {
+    "template_id": "36E8F14E",
+    "title": "Hammer Curl (Cable)",
+    "confidence": "medium"
+   }
+  ]
+ },
+ {
+  "template_id": "demo-2",
+  "title": "Lateral raise machine (single arm)",
+  "working_sets": 48,
+  "correction": {
+   "same_as": "D5D0354D"
+  },
+  "suggestions": [
+   {
+    "template_id": "D5D0354D",
+    "title": "Lateral Raise (Machine)",
+    "confidence": "high"
+   },
+   {
+    "template_id": "DE68C825",
+    "title": "Single Arm Lateral Raise (Cable)",
+    "confidence": "medium"
+   }
+  ]
+ },
+ {
+  "template_id": "demo-3",
+  "title": "Old school hack squat",
+  "working_sets": 36,
+  "correction": null,
+  "suggestions": [
+   {
+    "template_id": "1E42FD5F",
+    "title": "Hack Squat (Machine)",
+    "confidence": "high"
+   },
+   {
+    "template_id": "AC5A4C58",
+    "title": "Hack Squat",
+    "confidence": "high"
+   }
+  ]
+ },
+ {
+  "template_id": "demo-4",
+  "title": "Brachialis cable curl",
+  "working_sets": 20,
+  "correction": null,
+  "suggestions": []
+ }
+]
