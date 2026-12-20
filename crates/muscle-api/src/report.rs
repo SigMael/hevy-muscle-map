@@ -46,6 +46,9 @@ pub struct MuscleInfo {
     id: String,
     name: String,
     name_fr: String,
+    /// The name again, shorter, for lists.
+    short: String,
+    short_fr: String,
     region: String,
     hevy_group: String,
 }
@@ -182,6 +185,11 @@ pub fn muscle_infos(engine: &Engine) -> Vec<MuscleInfo> {
             id: muscle.id.to_string(),
             name: muscle.name.clone(),
             name_fr: muscle.name_fr.clone(),
+            short: muscle.short.clone().unwrap_or_else(|| muscle.name.clone()),
+            short_fr: muscle
+                .short_fr
+                .clone()
+                .unwrap_or_else(|| muscle.name_fr.clone()),
             region: muscle.region.clone(),
             hevy_group: muscle.hevy_group.clone(),
         })

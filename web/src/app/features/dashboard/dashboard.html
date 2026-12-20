@@ -6,44 +6,52 @@
     <button type="button" (click)="report.reload()">{{ 'error.retry' | t }}</button>
   </div>
 } @else if (shown(); as data) {
-  <app-period-picker>
-    @if (demo()) {
-      <span class="badge">{{ 'nav.demo' | t }}</span>
-    }
-  </app-period-picker>
+  <app-period-picker />
 
   <div class="content" [class.reloading]="report.isLoading()">
-    <section class="hero">
-      <span class="hero-value">{{ i18n.number(setsPerWeek()) }}</span>
-      <span class="hero-label">{{ 'hero.sets' | t }}</span>
-      <span class="hero-detail">{{
-        'hero.workouts' | t: { n: data.workouts, weeks: data.weeks }
-      }}</span>
+    <section class="hero card">
+      <div class="figure">
+        @if (flat()) {
+          <app-body-map [muscles]="data.muscles" (picked)="open($event)" />
+        } @else {
+          <app-body-3d
+            [muscles]="data.muscles"
+            (picked)="open($event)"
+            (unsupported)="flat.set(true)"
+          />
+        }
+      </div>
+      <div class="summary">
+        <p class="kicker">{{ periodKey() | t }}</p>
+        <p class="total">
+          <span class="hero-value">{{ i18n.number(setsPerWeek(), 0) }}</span>
+          <span class="hero-label">{{ 'hero.sets' | t }}</span>
+        </p>
+        <p class="sessions">{{ 'hero.workouts' | t: { n: data.workouts, weeks: data.weeks } }}</p>
+
+        <h2>{{ 'zones.title' | t }}</h2>
+        <ul class="zones">
+          @for (line of zones(); track line.zone) {
+            <li [class.empty]="line.count === 0">
+              <span class="swatch" [style.background]="line.color"></span>
+              <span class="zone">
+                <strong>{{ zoneKey(line.zone) | t }}</strong>
+                <small>{{ zoneRangeKey(line.zone) | t }}</small>
+              </span>
+              <span class="count">{{ 'zones.muscles' | t: { n: line.count } }}</span>
+            </li>
+          }
+        </ul>
+        <p class="source">{{ 'zones.source' | t }}</p>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>{{ 'map.title' | t }}</h2>
-      <p class="note">{{ 'map.open' | t }}</p>
-      <app-body-map [muscles]="data.muscles" (picked)="open($event)" />
-      @if (estimatedPercent() >= 10) {
-        <p class="callout">
-          {{ 'estimated.callout' | t: { pct: estimatedPercent() } }}
-          <a [routerLink]="demo() ? '/demo/exercises' : '/exercises'"
-            >{{ 'estimated.link' | t }} →</a
-          >
-        </p>
-      }
-    </section>
+    <app-insight-cards [report]="data" [demo]="demo()" />
 
     <section class="card">
       <h2>{{ 'muscles.title' | t }}</h2>
       <p class="note">{{ 'muscles.note' | t }}</p>
-      <app-muscle-bars [muscles]="data.muscles" [linkBase]="musclesPath()" />
-    </section>
-
-    <section class="card">
-      <h2>{{ 'compare.title' | t }}</h2>
-      <app-hevy-comparison [muscles]="data.muscles" [hevyGroups]="data.hevy_groups" />
+      <app-muscle-list [muscles]="data.muscles" [linkBase]="musclesPath()" />
     </section>
 
     @if (data.weightlifting.length > 0) {

@@ -42,6 +42,9 @@ struct LibraryExercise {
     #[serde(skip_serializing_if = "Option::is_none")]
     equipment: Option<String>,
     custom: bool,
+    /// A staple most lifters know, preferred when suggesting what to add.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    common: bool,
     /// `curated` (our mapping of a built-in exercise), `correction` (the user's own) or
     /// `estimate` (from Hevy's groups).
     source: &'static str,
@@ -120,6 +123,7 @@ pub fn build(
                     .and_then(|t| t.equipment.clone())
                     .filter(|e| e != "none"),
                 custom: template.is_some_and(|t| t.is_custom),
+                common: engine.catalog.is_common(id),
                 source: source_code(source),
                 weightlifting: engine
                     .catalog

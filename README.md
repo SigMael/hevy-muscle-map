@@ -65,12 +65,39 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 
 ## Web front
 
-`web/` is the Angular app: front and back body map coloured by sets per week, every
-muscle as a bar, Hevy's groups split into the muscles they hide, the weightlifting view.
-Each muscle has its own page: where its sets come from, and every exercise that trains it,
-by level (target, strong, synergist, minor), yours first. Custom exercises are matched to
-built-in ones, or given their muscles by hand in an editor. English and French, light and
-dark. `/demo` runs on a made-up year of training. See `web/README.md`.
+`web/` is the Angular app, in English and French, light and dark, built for the phone first.
+
+- **Overview.** A 3D figure (three.js, drag to turn, tap a muscle) coloured by volume zone,
+  the muscles counted per zone, then a few cards that read the numbers for you: the muscles
+  to work on first, the biggest imbalance (front and rear delts, quads and hamstrings, chest
+  and upper back, biceps and triceps), and what one of Hevy's groups hides. Every muscle
+  follows as a list of bullet bars with the growth zone shaded.
+- **A page per muscle.** Where it stands against the growth zone, what would bring it there
+  (more of an exercise you already do first, then staples, one variant per movement), the
+  exercises that feed it now, and every exercise that trains it, folded away.
+- **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
+  muscles yourself, one to four dots each.
+- `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
+
+The figure has no model file: its surface is a signed distance field (rounded shapes blended
+together) turned into a mesh by marching cubes in a web worker, and each muscle is an
+ellipsoid region coloured per pixel in the shader. Without WebGL the page shows a flat front
+and back map instead.
+
+### Volume zones
+
+Weekly sets per muscle, each set counted for the exercise's weight on it (fractional sets,
+as in Pelland et al. 2024):
+
+| Zone | Sets per week | Why |
+|---|---|---|
+| Light | under 4 | probably not enough to keep the muscle |
+| Maintenance | 4 to 10 | about a third of a building volume keeps most of it (Bickel et al. 2011) |
+| Growth | 10 to 20 | 10 or more grow muscle better than fewer (Schoenfeld, Ogborn & Krieger 2017); 12 to 20 suggested for trained lifters (Baz-Valle et al. 2022) |
+| High | over 20 | still useful for some, with diminishing returns (Baz-Valle et al. 2022, Pelland et al. 2024) |
+
+Small muscles few people train on purpose (neck, hip flexors, forearms, brachioradialis)
+stay on the map but are never pointed out as lacking.
 
 ## Deployment (AWS)
 

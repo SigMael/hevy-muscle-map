@@ -19,7 +19,8 @@ interface Row {
   level: Level;
 }
 
-const FRACTIONS: Record<Level, string> = { target: '1', strong: '¾', synergist: '½', minor: '¼' };
+/** From one dot to four. */
+const ASCENDING: Level[] = [...LEVELS].reverse().map((l) => l.level);
 
 /**
  * Lets the user say which muscles one of their custom exercises trains, and how much:
@@ -33,20 +34,30 @@ const FRACTIONS: Record<Level, string> = { target: '1', strong: '¾', synergist:
     <fieldset>
       <legend>{{ 'editor.title' | t: { title: exerciseTitle() } }}</legend>
       <p class="hint">{{ 'editor.hint' | t }}</p>
+      <p class="hint">{{ 'editor.scale' | t }}</p>
       <ul>
         @for (row of rows(); track row.muscle.id) {
           <li>
             <span class="name">{{ name(row.muscle) }}</span>
-            <select
+            <span
+              class="dots"
+              role="group"
               [attr.aria-label]="'editor.weightOf' | t: { name: name(row.muscle) }"
-              (change)="setLevel(row.muscle.id, $any($event.target).value)"
             >
-              @for (option of levels; track option.level) {
-                <option [value]="option.level" [selected]="option.level === row.level">
-                  {{ levelKey(option.level) | t }} · {{ fraction(option.level) }}
-                </option>
+              @for (level of ascending; track level; let i = $index) {
+                <button
+                  type="button"
+                  [class.on]="i <= rank(row.level)"
+                  [attr.aria-pressed]="level === row.level"
+                  [attr.aria-label]="levelKey(level) | t"
+                  [attr.title]="levelKey(level) | t"
+                  (click)="setLevel(row.muscle.id, level)"
+                >
+                  <span></span>
+                </button>
               }
-            </select>
+              <span class="level">{{ levelKey(row.level) | t }}</span>
+            </span>
             <button
               type="button"
               class="remove"
@@ -114,7 +125,10 @@ const FRACTIONS: Record<Level, string> = { target: '1', strong: '¾', synergist:
       font-size: 13px;
     }
     .hint {
-      margin: 0 0 10px;
+      margin: 0 0 6px;
+    }
+    .hint + ul {
+      margin-top: 10px;
     }
     ul {
       display: grid;
@@ -133,7 +147,42 @@ const FRACTIONS: Record<Level, string> = { target: '1', strong: '¾', synergist:
     .name {
       flex: 1 1 200px;
     }
+    .dots {
+      display: inline-flex;
+      align-items: center;
+    }
+    .dots button {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+    .dots button:hover:not(:disabled) {
+      background: none;
+    }
+    .dots button span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface-1);
+      box-shadow: inset 0 0 0 1.5px var(--text-secondary);
+      transition: background 120ms;
+    }
+    .dots button.on span {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+    .level {
+      width: 6.5em;
+      margin-left: 6px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
     select {
+      min-width: 0;
       max-width: 100%;
       padding: 6px 8px;
       border: 1px solid var(--border);
@@ -192,7 +241,7 @@ export class MuscleEditor {
   private readonly i18n = inject(I18n);
   private readonly api = inject(Api);
 
-  protected readonly levels = LEVELS;
+  protected readonly ascending = ASCENDING;
   protected readonly rows = linkedSignal<Row[]>(() =>
     byWeight(this.initial(), this.muscles()).map((muscle) => ({
       muscle,
@@ -221,8 +270,8 @@ export class MuscleEditor {
     return `region.${region}`;
   }
 
-  protected fraction(level: Level): string {
-    return FRACTIONS[level];
+  protected rank(level: Level): number {
+    return ASCENDING.indexOf(level);
   }
 
   protected setLevel(muscleId: string, level: Level): void {

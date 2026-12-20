@@ -31,6 +31,11 @@ pub struct Muscle {
     pub id: MuscleId,
     pub name: String,
     pub name_fr: String,
+    /// A shorter name for lists, when the full one is long.
+    #[serde(default)]
+    pub short: Option<String>,
+    #[serde(default)]
+    pub short_fr: Option<String>,
     /// Body region used to group muscles on screen (`chest`, `arms`, `legs`...).
     pub region: String,
     /// The Hevy muscle group this muscle is counted under in Hevy.

@@ -14,6 +14,8 @@
   --on-accent: #ffffff;
   --link: #1b64be;
   --focus: #f47230;
+  /* The growth zone on volume bars. */
+  --band: #dcdcdc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +34,7 @@
     --on-accent: #0b0b0b;
     --link: #84b9f3;
     --focus: #e76624;
+    --band: #3d3d3d;
   }
 }
 

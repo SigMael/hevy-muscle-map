@@ -54,6 +54,6 @@ describe('BodyMap', () => {
     await fixture.whenStable();
 
     const neck = fixture.nativeElement.querySelector('polygon[aria-label^="neck"]');
-    expect(neck.getAttribute('fill')).toBe('var(--untrained)');
+    expect(neck.getAttribute('fill')).toBe('#d9d9d9');
   });
 });

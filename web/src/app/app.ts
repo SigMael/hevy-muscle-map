@@ -3,43 +3,88 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-import { I18n, TranslatePipe } from './core/i18n';
+import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 
+interface Tab {
+  path: string;
+  label: TranslationKey;
+  icon: 'figure' | 'list' | 'dumbbell';
+  exact: boolean;
+}
+
+const TABS: Tab[] = [
+  { path: '', label: 'nav.overview', icon: 'figure', exact: true },
+  { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
+  { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
+];
+
+/** The shell: a top bar, and the three sections as tabs (at the bottom on a phone). */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
-      <a class="brand" [routerLink]="demo() ? '/demo' : '/'">{{ 'app.name' | t }}</a>
-      <nav>
-        <a
-          [routerLink]="demo() ? '/demo' : '/'"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >
-          {{ 'nav.overview' | t }}
-        </a>
-        <a [routerLink]="demo() ? '/demo/muscles' : '/muscles'" routerLinkActive="active">
-          {{ 'nav.byMuscle' | t }}
-        </a>
-        <a [routerLink]="demo() ? '/demo/exercises' : '/exercises'" routerLinkActive="active">
-          {{ 'nav.exercises' | t }}
-        </a>
-        <button type="button" class="link-button" (click)="i18n.toggle()">
-          {{ 'nav.language' | t }}
-        </button>
-      </nav>
+      <a class="brand" [routerLink]="link('')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-figure" /></svg>
+        {{ 'app.short' | t }}
+      </a>
+      @if (demo()) {
+        <span class="demo">{{ 'nav.demo' | t }}</span>
+      }
+      <button
+        type="button"
+        class="language"
+        [attr.aria-label]="'nav.languageLabel' | t"
+        (click)="i18n.toggle()"
+      >
+        {{ 'nav.language' | t }}
+      </button>
     </header>
+    <nav [attr.aria-label]="'nav.label' | t">
+      @for (tab of tabs; track tab.path) {
+        <a
+          [routerLink]="link(tab.path)"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: tab.exact }"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <use [attr.href]="'#icon-' + tab.icon" />
+          </svg>
+          <span>{{ tab.label | t }}</span>
+        </a>
+      }
+    </nav>
     <main>
       <router-outlet />
     </main>
     <footer>{{ 'app.independent' | t }}</footer>
+
+    <svg class="sprites" aria-hidden="true">
+      <symbol id="icon-figure" viewBox="0 0 24 24">
+        <circle cx="12" cy="4.5" r="2.5" />
+        <path d="M6 8.5h12l-2.5 1.5-1 5.5 1.5 7h-2.5L12 16l-1.5 6.5H8L9.5 15.5l-1-5.5z" />
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="13" height="3" rx="1.5" />
+        <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
+        <rect x="3" y="16" width="8" height="3" rx="1.5" />
+      </symbol>
+      <symbol id="icon-dumbbell" viewBox="0 0 24 24">
+        <rect x="2" y="9" width="3" height="6" rx="1" />
+        <rect x="5" y="6.5" width="3" height="11" rx="1" />
+        <rect x="8" y="11" width="8" height="2" />
+        <rect x="16" y="6.5" width="3" height="11" rx="1" />
+        <rect x="19" y="9" width="3" height="6" rx="1" />
+      </symbol>
+    </svg>
   `,
   styleUrl: './app.css',
 })
 export class App {
   protected readonly i18n = inject(I18n);
+  protected readonly tabs = TABS;
   private readonly url = toSignal(
     inject(Router).events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -48,4 +93,9 @@ export class App {
     { initialValue: '/' },
   );
   protected readonly demo = computed(() => this.url().startsWith('/demo'));
+
+  protected link(path: string): string {
+    const base = this.demo() ? '/demo' : '';
+    return path ? `${base}/${path}` : base || '/';
+  }
 }

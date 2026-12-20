@@ -28,6 +28,11 @@ export function muscleName(muscle: MuscleInfo, lang: Lang): string {
   return lang === 'fr' ? muscle.name_fr : muscle.name;
 }
 
+/** The name for lists and charts, where space is short. */
+export function shortName(muscle: MuscleInfo, lang: Lang): string {
+  return (lang === 'fr' ? muscle.short_fr : muscle.short) ?? muscleName(muscle, lang);
+}
+
 /** The muscles of a profile, heaviest first, then in the referential's order. */
 export function byWeight(weights: MuscleWeights, muscles: MuscleInfo[]): MuscleInfo[] {
   const order = new Map(muscles.map((m, index) => [m.id, index]));

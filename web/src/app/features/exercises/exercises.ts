@@ -3,55 +3,146 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Correction, CustomExercise, CustomExercises, Suggestion } from '../../core/models';
-import { byWeight, levelOf, muscleName } from '../../core/muscles';
+import {
+  Correction,
+  CustomExercise,
+  CustomExercises,
+  MuscleInfo,
+  Suggestion,
+} from '../../core/models';
+import { byWeight, shortName } from '../../core/muscles';
+import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { ConnectPanel } from '../connect/connect';
 
 /**
- * The user's custom exercises, with the built-in exercises that move the same way, or an
- * editor to choose their muscles by hand.
+ * The user's custom exercises: those still estimated from Hevy's groups first, each with
+ * the closest built-in exercise one tap away, or an editor to choose its muscles; then
+ * those already matched.
  */
 @Component({
   selector: 'app-exercises',
-  imports: [TranslatePipe, ConnectPanel, MuscleEditor],
+  imports: [TranslatePipe, ConnectPanel, MuscleEditor, LevelDots],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (notConnected()) {
       <app-connect />
     } @else {
-      <h1>{{ 'exercises.title' | t }}</h1>
-      <p class="intro">{{ 'exercises.intro' | t }}</p>
-      @if (demo()) {
-        <p class="badge">{{ 'exercises.demoReadOnly' | t }}</p>
-      }
+      <header class="intro">
+        <h1>{{ 'exercises.title' | t }}</h1>
+        <p>{{ 'exercises.intro' | t }}</p>
+      </header>
       @if (exercises.hasValue()) {
         @let referential = exercises.value().muscles;
-        @for (exercise of exercises.value().exercises; track exercise.template_id) {
-          <article class="card">
-            <header>
-              <h2>{{ exercise.title }}</h2>
-              <span class="sets">{{ 'exercises.sets' | t: { n: exercise.working_sets } }}</span>
-            </header>
-            <p class="status" [class.done]="exercise.correction">
-              {{ statusKey(exercise) | t: { title: matchedTitle(exercise) } }}
-            </p>
-            @if (countsFor(exercise, referential); as list) {
-              <p class="counts">{{ 'exercises.countsFor' | t: { list } }}</p>
-            }
-            @if (editing() === exercise.template_id) {
-              <app-muscle-editor
-                [templateId]="exercise.template_id"
-                [exerciseTitle]="exercise.title"
-                [muscles]="referential"
-                [initial]="exercise.muscles"
-                [readOnly]="demo()"
-                (saved)="edited()"
-                (cancelled)="editing.set(null)"
-              />
-            } @else if (exercise.correction) {
-              <div class="actions">
-                @if ('muscles' in exercise.correction) {
+        @if (toMatch().length > 0) {
+          <h2>{{ 'exercises.toMatch' | t: { n: toMatch().length } }}</h2>
+          @for (exercise of toMatch(); track exercise.template_id) {
+            <article class="card">
+              <header>
+                <h3>{{ exercise.title }}</h3>
+                <span class="sets">{{ 'exercises.sets' | t: { n: exercise.working_sets } }}</span>
+              </header>
+              @if (exercise.suggestions[0]; as best) {
+                <div class="best">
+                  <div>
+                    <span class="label">{{ 'exercises.looksLike' | t }}</span>
+                    <strong>{{ best.title }}</strong>
+                    <span class="confidence">{{ confidenceKey(best) | t }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="primary"
+                    [disabled]="demo()"
+                    (click)="use(exercise, best)"
+                  >
+                    {{ 'exercises.useIt' | t }}
+                  </button>
+                </div>
+                @if (exercise.suggestions.length > 1) {
+                  <p class="others">
+                    {{ 'exercises.or' | t }}
+                    @for (
+                      other of exercise.suggestions.slice(1);
+                      track other.template_id;
+                      let last = $last
+                    ) {
+                      <button
+                        type="button"
+                        class="link-button"
+                        [disabled]="demo()"
+                        (click)="use(exercise, other)"
+                      >
+                        {{ other.title }}
+                      </button>
+                      @if (!last) {
+                        <span> · </span>
+                      }
+                    }
+                  </p>
+                }
+              } @else {
+                <p class="none">{{ 'exercises.none' | t }}</p>
+              }
+              <p class="counts">
+                <span class="label">{{ 'exercises.estimatedNow' | t }}</span>
+                @for (muscle of countsFor(exercise, referential); track muscle.id) {
+                  <span class="chip"
+                    >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
+                  /></span>
+                }
+              </p>
+              @if (editing() === exercise.template_id) {
+                <app-muscle-editor
+                  [templateId]="exercise.template_id"
+                  [exerciseTitle]="exercise.title"
+                  [muscles]="referential"
+                  [initial]="exercise.muscles"
+                  [readOnly]="demo()"
+                  (saved)="edited()"
+                  (cancelled)="editing.set(null)"
+                />
+              } @else {
+                <button
+                  type="button"
+                  class="link-button"
+                  (click)="editing.set(exercise.template_id)"
+                >
+                  {{ 'exercises.chooseMuscles' | t }}
+                </button>
+              }
+            </article>
+          }
+        }
+        @if (matched().length > 0) {
+          <h2>{{ 'exercises.matchedTitle' | t: { n: matched().length } }}</h2>
+          @for (exercise of matched(); track exercise.template_id) {
+            <article class="card matched">
+              <header>
+                <h3>{{ exercise.title }}</h3>
+                <span class="sets">{{ 'exercises.sets' | t: { n: exercise.working_sets } }}</span>
+              </header>
+              <p class="status">
+                ✓ {{ statusKey(exercise) | t: { title: matchedTitle(exercise) } }}
+              </p>
+              <p class="counts">
+                @for (muscle of countsFor(exercise, referential); track muscle.id) {
+                  <span class="chip"
+                    >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
+                  /></span>
+                }
+              </p>
+              @if (editing() === exercise.template_id) {
+                <app-muscle-editor
+                  [templateId]="exercise.template_id"
+                  [exerciseTitle]="exercise.title"
+                  [muscles]="referential"
+                  [initial]="exercise.muscles"
+                  [readOnly]="demo()"
+                  (saved)="edited()"
+                  (cancelled)="editing.set(null)"
+                />
+              } @else {
+                <div class="actions">
                   <button
                     type="button"
                     class="link-button"
@@ -59,42 +150,24 @@ import { ConnectPanel } from '../connect/connect';
                   >
                     {{ 'exercises.editMuscles' | t }}
                   </button>
-                }
-                <button
-                  type="button"
-                  class="link-button"
-                  [disabled]="demo()"
-                  (click)="undo(exercise)"
-                >
-                  {{ 'exercises.undo' | t }}
-                </button>
-              </div>
-            } @else if (exercise.suggestions.length === 0) {
-              <p class="none">{{ 'exercises.none' | t }}</p>
-            } @else {
-              <ul class="suggestions">
-                @for (suggestion of exercise.suggestions; track suggestion.template_id) {
-                  <li>
-                    <button type="button" [disabled]="demo()" (click)="use(exercise, suggestion)">
-                      {{ 'exercises.use' | t: { title: suggestion.title } }}
-                    </button>
-                    <span class="confidence">{{ confidenceKey(suggestion) | t }}</span>
-                  </li>
-                }
-              </ul>
-            }
-            @if (!exercise.correction && editing() !== exercise.template_id) {
-              <button
-                type="button"
-                class="link-button choose"
-                (click)="editing.set(exercise.template_id)"
-              >
-                {{ 'exercises.chooseMuscles' | t }}
-              </button>
-            }
-          </article>
-        } @empty {
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="demo()"
+                    (click)="undo(exercise)"
+                  >
+                    {{ 'exercises.undo' | t }}
+                  </button>
+                </div>
+              }
+            </article>
+          }
+        }
+        @if (exercises.value().exercises.length === 0) {
           <p class="none">{{ 'exercises.empty' | t }}</p>
+        }
+        @if (demo()) {
+          <p class="none">{{ 'exercises.demoReadOnly' | t }}</p>
         }
       } @else if (!exercises.error()) {
         <p class="none" role="status">{{ 'loading' | t }}</p>
@@ -107,82 +180,113 @@ import { ConnectPanel } from '../connect/connect';
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       max-width: 760px;
+      margin: 0 auto;
     }
-    h1 {
-      margin: 0;
+    .intro h1 {
+      margin: 0 0 4px;
       font-size: 24px;
     }
-    .intro,
-    .none,
-    .sets,
-    .confidence {
-      color: var(--text-secondary);
-    }
-    .intro {
-      margin: 0 0 8px;
-    }
-    .badge {
-      justify-self: start;
+    .intro p {
       margin: 0;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
       color: var(--text-secondary);
-      font-size: 12px;
+    }
+    h2 {
+      margin: 12px 0 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
       padding: 16px 18px;
-      border-radius: 12px;
-      background: var(--surface-1);
-      box-shadow: 0 0 0 1px var(--border);
     }
-    header {
+    .card > header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
       gap: 4px 12px;
     }
-    h2 {
+    h3 {
       margin: 0;
       font-size: 16px;
     }
     .sets,
-    .confidence {
-      font-size: 13px;
-    }
-    .status {
-      margin: 6px 0;
-      font-size: 14px;
-    }
-    .counts {
-      margin: 0 0 6px;
+    .confidence,
+    .label,
+    .none {
       color: var(--text-secondary);
       font-size: 13px;
+    }
+    .none {
+      margin: 0;
+    }
+    .best {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .best > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+    }
+    .primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .primary:hover:not(:disabled) {
+      background: var(--accent);
+      opacity: 0.85;
+    }
+    .others,
+    .status {
+      margin: 0;
+      font-size: 13px;
+    }
+    .others {
+      color: var(--text-secondary);
+    }
+    .others .link-button {
+      font-size: 13px;
+    }
+    .counts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 1px var(--border);
+      font-size: 13px;
+    }
+    .card > .link-button {
+      justify-self: start;
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
     }
-    .choose {
-      margin-top: 10px;
-    }
-    .status.done::before {
-      content: '✓ ';
-      font-weight: 700;
-    }
-    .suggestions {
-      display: grid;
-      gap: 6px;
-      margin: 8px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-    li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+    .matched {
       gap: 8px;
     }
   `,
@@ -195,16 +299,31 @@ export class ExercisesPage {
   protected readonly exercises = httpResource<CustomExercises>(() =>
     this.api.customExercisesUrl(this.demo()),
   );
-  /** The exercise whose muscles are being chosen. */
-  protected readonly editing = signal<string | null>(null);
   protected readonly notConnected = computed(() => {
     const error = this.exercises.error();
     return error instanceof HttpErrorResponse && error.status === 401;
   });
+  /** The exercise whose muscles are being chosen. */
+  protected readonly editing = signal<string | null>(null);
+
+  private readonly all = computed(() =>
+    this.exercises.hasValue() ? this.exercises.value().exercises : [],
+  );
+  protected readonly toMatch = computed(() => this.all().filter((e) => !e.correction));
+  protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
+
+  protected name(muscle: MuscleInfo): string {
+    return shortName(muscle, this.i18n.lang());
+  }
+
+  protected countsFor(exercise: CustomExercise, referential: MuscleInfo[]): MuscleInfo[] {
+    return byWeight(exercise.muscles, referential);
+  }
 
   protected statusKey(exercise: CustomExercise): TranslationKey {
-    if (!exercise.correction) return 'exercises.estimated';
-    return 'same_as' in exercise.correction ? 'exercises.matched' : 'exercises.ownMuscles';
+    return exercise.correction && 'same_as' in exercise.correction
+      ? 'exercises.matched'
+      : 'exercises.ownMuscles';
   }
 
   protected matchedTitle(exercise: CustomExercise): string {
@@ -232,15 +351,5 @@ export class ExercisesPage {
   protected edited(): void {
     this.editing.set(null);
     this.exercises.reload();
-  }
-
-  /** "Brachialis (target), Biceps brachii (synergist)…", in the current language. */
-  protected countsFor(exercise: CustomExercise, referential: CustomExercises['muscles']): string {
-    return byWeight(exercise.muscles, referential)
-      .map((muscle) => {
-        const level = this.i18n.t(`level.${levelOf(exercise.muscles[muscle.id])}`);
-        return `${muscleName(muscle, this.i18n.lang())} (${level.toLocaleLowerCase(this.i18n.lang())})`;
-      })
-      .join(', ');
   }
 }

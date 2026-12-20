@@ -2,50 +2,145 @@
   display: block;
 }
 
-.title {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-}
-
-.title select {
-  justify-self: start;
+/* Where the muscle stands. */
+.status select {
   max-width: 100%;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-1);
+  margin: 0 0 0 -6px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.status select:hover {
+  border-color: var(--border);
 }
 
 .hevy {
-  margin: 0 0 0 2px;
+  margin: 0 0 14px;
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-.hero-detail a {
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.verdict {
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+.status .note {
+  margin: 8px 0 0;
+}
+
+.status .note a {
   color: var(--link);
 }
 
-/* Where the sets come from: one bar per exercise, a single hue like the map. */
-.sources {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.sources th {
-  width: 45%;
-  padding: 5px 8px 5px 0;
-  font-weight: 400;
-  text-align: left;
-}
-
-.bar-cell {
+/* What to add. */
+.recos,
+.sources,
+.level ul {
+  display: grid;
+  margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.recos {
+  gap: 10px;
+}
+
+.recos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.recos .what {
+  display: grid;
+  gap: 4px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plus {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* Where the sets come from. */
+.sources {
+  gap: 8px;
+}
+
+.sources li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(60px, 1fr) 2.8em;
+  align-items: center;
+  gap: 10px;
+}
+
+.sources .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 14px;
+}
+
+.track {
+  display: block;
+  height: 10px;
 }
 
 .bar {
@@ -57,18 +152,49 @@
 }
 
 .value {
-  width: 3.5em;
-  padding-left: 8px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* Every exercise, folded away. */
+.explore summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.explore summary::-webkit-details-marker {
+  display: none;
+}
+
+.explore summary::before {
+  content: '▸';
+  color: var(--text-secondary);
+  transition: transform 150ms;
+}
+
+.explore[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.explore summary h2 {
+  margin: 0;
+}
+
+.count {
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 input[type='search'] {
   box-sizing: border-box;
   width: 100%;
   max-width: 320px;
-  margin-bottom: 8px;
-  padding: 6px 10px;
+  margin: 14px 0 4px;
+  padding: 7px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-1);
@@ -78,46 +204,20 @@ input[type='search'] {
 }
 
 .level {
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
+  margin-top: 12px;
 }
 
 .level h3 {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 8px 0 4px;
-  font-size: 15px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
 }
 
-.level h3 .hint {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.level .none {
-  margin: 0 0 6px;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.more {
-  margin: 0 0 12px;
-  font-size: 13px;
-}
-
-ul {
-  display: grid;
-  gap: 2px;
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-}
-
-li {
+.level li {
   padding: 6px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .line {
@@ -127,23 +227,19 @@ li {
   gap: 12px;
 }
 
-.what {
+.line .what {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
 }
 
-li.done .exercise {
-  font-weight: 600;
+.exercise {
+  font-size: 14px;
 }
 
-.tag {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-secondary);
-  font-size: 11px;
+li.done .exercise {
+  font-weight: 600;
 }
 
 .others {

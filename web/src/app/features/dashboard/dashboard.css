@@ -2,6 +2,109 @@
   display: block;
 }
 
+/* The figure and what it shows, side by side; stacked on a phone. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.figure {
+  min-width: 0;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 2px 0 0;
+}
+
+.sessions {
+  margin: 4px 0 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.summary h2 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.zones {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zones li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.zones li.empty {
+  opacity: 0.5;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 14px;
+}
+
+.zone strong {
+  font-weight: 600;
+}
+
+.zone small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.count {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
 .forget {
   text-align: center;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 }

@@ -12,8 +12,8 @@ import {
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { BACK, FRONT, FigureGeometry, mirror } from './body-map.geometry';
-import { classColor, sequentialScale } from './color-scale';
-import { prefersDark } from './theme';
+import { zoneColor, zoneOf } from '../../core/zones';
+import { prefersDark } from '../../core/theme';
 
 interface Hover {
   muscle: MuscleLine;
@@ -93,23 +93,6 @@ interface Figure {
         </div>
       }
     </div>
-    <div class="legend" aria-hidden="true">
-      <span class="legend-title">{{ 'map.legend' | t }}</span>
-      <span class="swatch-row">
-        <span class="swatch" [style.background]="'var(--untrained)'"></span>
-        <span>{{ 'map.untrained' | t }}</span>
-      </span>
-      @for (bound of scale().bounds; track $index) {
-        <span class="swatch-row">
-          <span class="swatch" [style.background]="color($index)"></span>
-          <span
-            >{{ i18n.number($index === 0 ? 0 : scale().bounds[$index - 1], 0) }}–{{
-              i18n.number(bound, 0)
-            }}</span
-          >
-        </span>
-      }
-    </div>
   `,
   styleUrl: './body-map.css',
 })
@@ -127,9 +110,6 @@ export class BodyMap {
     { label: 'map.back', geometry: BACK },
   ];
   protected readonly byId = computed(() => new Map(this.muscles().map((m) => [m.id, m])));
-  protected readonly scale = computed(() =>
-    sequentialScale(Math.max(...this.muscles().map((m) => m.sets_per_week))),
-  );
   protected readonly hover = signal<Hover | null>(null);
 
   protected mirrored(points: string): string {
@@ -137,11 +117,7 @@ export class BodyMap {
   }
 
   protected fill(line: MuscleLine): string {
-    return classColor(this.scale().classOf(line.sets_per_week), this.dark());
-  }
-
-  protected color(index: number): string {
-    return classColor(index, this.dark());
+    return zoneColor(zoneOf(line.sets_per_week), this.dark());
   }
 
   protected name(line: MuscleLine): string {

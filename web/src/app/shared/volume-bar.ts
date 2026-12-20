@@ -1,0 +1,95 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+import { prefersDark } from '../core/theme';
+import { GROWTH_FROM, HIGH_ABOVE, MAINTENANCE_FROM, zoneColor, zoneOf } from '../core/zones';
+
+/**
+ * Weekly sets as a bullet bar: the growth zone (10 to 20) shaded on the track, the bar
+ * in its zone's colour. `scale` shows the 0, 4, 10 and 20 marks under it.
+ */
+@Component({
+  selector: 'app-volume-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <span class="track" [class.large]="scale()">
+      <span
+        class="band"
+        [style.left.%]="at(growthFrom)"
+        [style.width.%]="at(highAbove) - at(growthFrom)"
+      ></span>
+      <span class="bar" [style.width.%]="at(value())" [style.background]="color()"></span>
+    </span>
+    @if (scale()) {
+      <span class="ticks" aria-hidden="true">
+        @for (tick of ticks; track tick) {
+          <span [style.left.%]="at(tick)">{{ tick }}</span>
+        }
+      </span>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-width: 60px;
+    }
+    .track {
+      position: relative;
+      display: block;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .track.large {
+      height: 14px;
+      border-radius: 7px;
+    }
+    .band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--band);
+    }
+    .bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      min-width: 2px;
+      border-radius: 0 4px 4px 0;
+    }
+    .ticks {
+      position: relative;
+      display: block;
+      height: 16px;
+      margin-top: 4px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ticks span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    .ticks span:first-child {
+      transform: none;
+    }
+  `,
+})
+export class VolumeBar {
+  /** Sets per week. */
+  readonly value = input.required<number>();
+  readonly scale = input(false);
+
+  protected readonly growthFrom = GROWTH_FROM;
+  protected readonly highAbove = HIGH_ABOVE;
+  protected readonly ticks = [0, MAINTENANCE_FROM, GROWTH_FROM, HIGH_ABOVE];
+  /** The track runs to 25 sets a week; more fills it. */
+  private readonly max = 25;
+  private readonly dark = prefersDark();
+  protected readonly color = computed(() => zoneColor(zoneOf(this.value()), this.dark()));
+
+  protected at(value: number): number {
+    return Math.min(100, (value / this.max) * 100);
+  }
+}

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::Deserialize;
 
@@ -64,6 +64,8 @@ pub enum Attribution {
 pub struct Catalog {
     exercises: HashMap<String, ExerciseMapping>,
     titles: HashMap<String, String>,
+    /// Staples most lifters know, preferred when suggesting an exercise.
+    common: HashSet<String>,
     fallback: HashMap<String, Profile>,
 }
 
@@ -85,6 +87,8 @@ struct RawExercise {
     muscles: Profile,
     #[serde(default)]
     weightlifting: Option<LiftFamily>,
+    #[serde(default)]
+    common: bool,
 }
 
 #[derive(Deserialize)]
@@ -98,14 +102,19 @@ impl Catalog {
         fallback: &str,
         referential: &Referential,
     ) -> Result<Self, DataError> {
-        let (exercises, titles) = parse_exercises(exercises, referential)?.into_iter().fold(
-            (HashMap::new(), HashMap::new()),
-            |(mut exercises, mut titles), (id, title, mapping)| {
-                titles.insert(id.clone(), title);
-                exercises.insert(id, mapping);
-                (exercises, titles)
-            },
-        );
+        let mut catalog = Self {
+            exercises: HashMap::new(),
+            titles: HashMap::new(),
+            common: HashSet::new(),
+            fallback: HashMap::new(),
+        };
+        for entry in parse_exercises(exercises, referential)? {
+            if entry.common {
+                catalog.common.insert(entry.id.clone());
+            }
+            catalog.titles.insert(entry.id.clone(), entry.title);
+            catalog.exercises.insert(entry.id, entry.mapping);
+        }
         let raw: RawFallback = toml::from_str(fallback)?;
         for (group, profile) in &raw.group {
             validate_profile(
@@ -114,11 +123,8 @@ impl Catalog {
                 referential,
             )?;
         }
-        Ok(Self {
-            exercises,
-            titles,
-            fallback: raw.group,
-        })
+        catalog.fallback = raw.group;
+        Ok(catalog)
     }
 
     pub fn len(&self) -> usize {
@@ -132,6 +138,11 @@ impl Catalog {
             .get(template_id)
             .or_else(|| self.exercises.get(template_id))
             .and_then(|mapping| mapping.weightlifting)
+    }
+
+    /// Whether a built-in exercise is a staple most lifters know.
+    pub fn is_common(&self, template_id: &str) -> bool {
+        self.common.contains(template_id)
     }
 
     /// The curated mapping of a built-in exercise.
@@ -198,7 +209,7 @@ impl Overrides {
         Ok(Self(
             entries
                 .into_iter()
-                .map(|(id, _, mapping)| (id, mapping))
+                .map(|entry| (entry.id, entry.mapping))
                 .collect(),
         ))
     }
@@ -271,11 +282,15 @@ fn attribution_of(mapping: &ExerciseMapping, source: Source) -> Attribution {
     }
 }
 
-/// The entries of an exercises TOML file as `(template id, title, mapping)`, checked.
-fn parse_exercises(
-    source: &str,
-    referential: &Referential,
-) -> Result<Vec<(String, String, ExerciseMapping)>, DataError> {
+struct Entry {
+    id: String,
+    title: String,
+    common: bool,
+    mapping: ExerciseMapping,
+}
+
+/// The entries of an exercises TOML file, checked.
+fn parse_exercises(source: &str, referential: &Referential) -> Result<Vec<Entry>, DataError> {
     let raw: RawExercises = toml::from_str(source)?;
     raw.exercise
         .into_iter()
@@ -291,15 +306,16 @@ fn parse_exercises(
                 (_, false) => return Err(DataError::UnexpectedMuscles { context }),
                 (_, true) => {}
             }
-            Ok((
+            Ok(Entry {
                 id,
-                exercise.title,
-                ExerciseMapping {
+                title: exercise.title,
+                common: exercise.common,
+                mapping: ExerciseMapping {
                     kind: exercise.kind,
                     muscles: exercise.muscles,
                     weightlifting: exercise.weightlifting,
                 },
-            ))
+            })
         })
         .collect()
 }
@@ -357,6 +373,7 @@ pub(crate) mod tests {
     pub(crate) const EXERCISES: &str = r#"
         [exercise."HAMMER"]
         title = "Hammer Curl"
+        common = true
         kind = "strength"
         muscles = { brachialis = 1.0, biceps_brachii = 0.5 }
 
@@ -468,6 +485,8 @@ pub(crate) mod tests {
                 ("RUN", "Running", ExerciseKind::Cardio),
             ]
         );
+        assert!(catalog.is_common("HAMMER"));
+        assert!(!catalog.is_common("RUN"));
     }
 
     #[test]

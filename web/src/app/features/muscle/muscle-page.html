@@ -6,15 +6,11 @@
     <button type="button" (click)="library.reload()">{{ 'error.retry' | t }}</button>
   </div>
 } @else if (shown(); as data) {
-  <app-period-picker>
-    @if (demo()) {
-      <span class="badge">{{ 'nav.demo' | t }}</span>
-    }
-  </app-period-picker>
+  <app-period-picker />
 
   @if (selected(); as muscle) {
     <div class="content" [class.reloading]="library.isLoading()">
-      <header class="title">
+      <section class="card status">
         <label class="visually-hidden" for="muscle-picker">{{ 'muscle.label' | t }}</label>
         <select id="muscle-picker" (change)="open($any($event.target).value)">
           @for (group of regions(); track group.region) {
@@ -28,48 +24,80 @@
           }
         </select>
         <p class="hevy">{{ 'map.hevyGroup' | t: { group: i18n.hevyGroup(muscle.hevy_group) } }}</p>
-      </header>
 
-      <section class="hero">
-        <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
-        <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
+        <div class="numbers">
+          <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
+          <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
+          <span class="pill">
+            <span class="swatch" [style.background]="zoneColor()"></span>
+            {{ zoneKey(zone()) | t }}
+          </span>
+        </div>
+        <app-volume-bar [value]="muscle.sets_per_week" [scale]="true" />
+        <p class="verdict">{{ verdictKey(zone()) | t: { n: missing() } }}</p>
         @if (estimatedPercent() >= 5) {
-          <span class="hero-detail">
+          <p class="note">
             {{ 'muscle.estimated' | t: { pct: estimatedPercent() } }}
             <a [routerLink]="demo() ? '/demo/exercises' : '/exercises'">{{
               'muscle.estimatedLink' | t
             }}</a>
-          </span>
+          </p>
         }
       </section>
+
+      @if (recommended().length > 0) {
+        <section class="card">
+          <h2>{{ 'reco.title' | t }}</h2>
+          <p class="note">{{ 'reco.note' | t }}</p>
+          <ul class="recos">
+            @for (reco of recommended(); track reco.exercise.template_id) {
+              <li>
+                <div class="what">
+                  <strong>{{ reco.exercise.title }}</strong>
+                  <span class="meta">
+                    <app-level-dots [weight]="reco.weight" />
+                    @if (reco.known) {
+                      <span class="tag">{{ 'reco.known' | t }}</span>
+                    }
+                  </span>
+                </div>
+                <span class="plus">{{
+                  (reco.known ? 'reco.more' : 'reco.sets') | t: { n: reco.sets }
+                }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       <section class="card">
         <h2>{{ 'muscle.sources' | t }}</h2>
         @if (sources().length > 0) {
           <p class="note">{{ 'muscle.sourcesNote' | t }}</p>
-          <table class="sources">
-            <caption class="visually-hidden">
-              {{
-                'muscle.sources' | t
-              }}
-            </caption>
+          <ul class="sources">
             @for (source of sources(); track source.row.exercise.template_id) {
-              <tr>
-                <th scope="row">{{ source.row.exercise.title }}</th>
-                <td class="bar-cell" aria-hidden="true">
+              <li>
+                <span class="title">
+                  {{ source.row.exercise.title }}
+                  <app-level-dots [weight]="source.row.weight" />
+                </span>
+                <span class="track" aria-hidden="true">
                   <span class="bar" [style.width.%]="source.width"></span>
-                </td>
-                <td class="value">{{ i18n.number(source.row.perWeek) }}</td>
-              </tr>
+                </span>
+                <span class="value">{{ i18n.number(source.row.perWeek) }}</span>
+              </li>
             }
-          </table>
+          </ul>
         } @else {
           <p class="note">{{ 'muscle.noSets' | t }}</p>
         }
       </section>
 
-      <section class="card">
-        <h2>{{ 'muscle.exercises' | t }}</h2>
+      <details class="card explore">
+        <summary>
+          <h2>{{ 'muscle.exercises' | t }}</h2>
+          <span class="count">{{ total() }}</span>
+        </summary>
         <input
           type="search"
           [placeholder]="'muscle.search' | t"
@@ -77,18 +105,14 @@
           [value]="query()"
           (input)="setQuery($event)"
         />
-
         @for (section of sections(); track section.level) {
           <section class="level">
             <h3>
+              <app-level-dots [weight]="section.weight" />
               {{ levelKey(section.level) | t }}
-              <span class="hint">{{ levelHintKey(section.level) | t }}</span>
             </h3>
-            @if (section.shown.length === 0) {
-              <p class="none">{{ 'muscle.noneDone' | t }}</p>
-            }
             <ul>
-              @for (row of section.shown; track row.exercise.template_id) {
+              @for (row of section.rows; track row.exercise.template_id) {
                 <li [class.done]="row.exercise.working_sets > 0">
                   <div class="line">
                     <div class="what">
@@ -98,8 +122,6 @@
                       }
                       @if (row.exercise.source === 'estimate') {
                         <span class="tag">{{ 'badge.estimate' | t }}</span>
-                      } @else if (row.exercise.source === 'correction') {
-                        <span class="tag">{{ 'badge.correction' | t }}</span>
                       }
                       @if (row.exercise.weightlifting && row.perWeek === 0) {
                         <span class="tag">{{ 'badge.lifting' | t }}</span>
@@ -138,25 +160,11 @@
                 </li>
               }
             </ul>
-            @if (query() === '' && section.others.length > 0) {
-              <p class="more">
-                <button
-                  type="button"
-                  class="link-button"
-                  [attr.aria-expanded]="section.open"
-                  (click)="toggle(section.level)"
-                >
-                  {{
-                    (section.open ? 'muscle.less' : 'muscle.more') | t: { n: section.others.length }
-                  }}
-                </button>
-              </p>
-            }
           </section>
         } @empty {
           <p class="note">{{ 'muscle.none' | t }}</p>
         }
-      </section>
+      </details>
     </div>
   }
 } @else {

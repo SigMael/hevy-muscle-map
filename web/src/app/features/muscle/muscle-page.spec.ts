@@ -71,14 +71,32 @@ describe('MusclePage', () => {
     return fixture;
   }
 
-  it('shows where the muscle’s sets come from, competition lifts left out', async () => {
+  it('says where the muscle stands and what would bring it to the growth zone', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.querySelector('.hero-value')!.textContent!.trim()).toBe('3.0');
-    const sources = [...element.querySelectorAll('.sources tr')].map((tr) =>
-      [...tr.querySelectorAll('th, .value')].map((cell) => cell.textContent!.trim()),
-    );
+    expect(element.querySelector('.pill')!.textContent!.trim()).toBe('Light');
+    expect(element.querySelector('.verdict')!.textContent).toContain('About 7 more sets a week');
+    const recos = [...element.querySelectorAll('.recos li')].map((li) => [
+      li.querySelector('strong')!.textContent!.trim(),
+      li.querySelector('.plus')!.textContent!.trim(),
+    ]);
+    // More of what is already done first; the competition lift is never suggested.
+    expect(recos).toEqual([
+      ['Hammer Curl', '+7 sets/week'],
+      ['Preacher Curl', '10 sets/week'],
+    ]);
+  });
+
+  it('shows where the muscle’s sets come from, competition lifts left out', async () => {
+    const fixture = await render('brachialis');
+    const element: HTMLElement = fixture.nativeElement;
+
+    const sources = [...element.querySelectorAll('.sources li')].map((li) => [
+      li.querySelector('.title')!.textContent!.trim(),
+      li.querySelector('.value')!.textContent!.trim(),
+    ]);
     // 8 sets × 1 / 4 weeks, then 8 sets × 0.5 / 4 weeks.
     expect(sources).toEqual([
       ['Hammer Curl', '2.0'],
@@ -86,59 +104,37 @@ describe('MusclePage', () => {
     ]);
   });
 
-  it('lists your exercises by level, the others on demand', async () => {
+  it('keeps every exercise by level in a folded list, with a search', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
     const sections = () =>
       [...element.querySelectorAll('section.level')].map((section) => ({
-        level: section.querySelector('h3')!.firstChild!.textContent!.trim(),
+        level: section.querySelector('h3')!.textContent!.trim(),
         exercises: [...section.querySelectorAll('.exercise')].map((e) => e.textContent!.trim()),
       }));
 
+    expect(element.querySelector('details.explore')!.hasAttribute('open')).toBe(false);
     expect(sections()).toEqual([
-      { level: 'Target', exercises: ['Hammer Curl'] },
-      { level: 'Strong', exercises: [] },
-      { level: 'Synergist', exercises: ['My cable curl'] },
-      { level: 'Minor', exercises: ['Power Clean'] },
+      { level: 'Primary', exercises: ['Hammer Curl'] },
+      { level: 'Strong', exercises: ['Preacher Curl'] },
+      { level: 'Moderate', exercises: ['My cable curl'] },
+      { level: 'Light', exercises: ['Power Clean'] },
     ]);
-    expect(element.textContent).toContain('None done over the period.');
     expect(element.textContent).toContain('Weightlifting, counted apart');
     expect(element.textContent).toContain('Also: brachioradialis, biceps_brachii');
 
-    const more = element.querySelector<HTMLButtonElement>('.more button')!;
-    expect(more.textContent!.trim()).toBe('Show 1 more');
-    more.click();
-    await fixture.whenStable();
-    expect(sections()[1].exercises).toEqual(['Preacher Curl']);
-  });
-
-  it('shows every exercise matching a search, accents aside', async () => {
-    const fixture = await render('brachialis');
-    const element: HTMLElement = fixture.nativeElement;
-
     const search = element.querySelector<HTMLInputElement>('input[type="search"]')!;
-    search.value = 'CURL';
-    search.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-    expect([...element.querySelectorAll('.exercise')].map((e) => e.textContent!.trim())).toEqual([
-      'Hammer Curl',
-      'Preacher Curl',
-      'My cable curl',
-    ]);
-
     search.value = 'CÂBLE';
     search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect([...element.querySelectorAll('.exercise')].map((e) => e.textContent!.trim())).toEqual([
-      'My cable curl',
-    ]);
+    expect(sections()).toEqual([{ level: 'Moderate', exercises: ['My cable curl'] }]);
   });
 
   it('opens the muscle editor on a custom exercise only', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
-    const edit = element.querySelectorAll<HTMLButtonElement>('li .link-button');
+    const edit = element.querySelectorAll<HTMLButtonElement>('.level li .link-button');
     expect(edit.length).toBe(1);
     edit[0].click();
     await fixture.whenStable();

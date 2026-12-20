@@ -74,31 +74,3 @@ figcaption {
 .secondary {
   color: var(--text-secondary);
 }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin-top: 12px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.legend-title {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.swatch-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-}

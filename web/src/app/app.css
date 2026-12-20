@@ -5,39 +5,82 @@
 }
 
 header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding: 14px 24px;
+  gap: 12px;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-1);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text-primary);
   font-weight: 700;
   text-decoration: none;
 }
 
+.brand svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--series-1);
+}
+
+.demo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.language {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+/* The tabs: under the top bar on a large screen, a bar at the bottom on a phone. */
 nav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 18px;
-  font-size: 14px;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 24px 0;
 }
 
 nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
   color: var(--text-secondary);
+  font-size: 14px;
   text-decoration: none;
-  white-space: nowrap;
+}
+
+nav a:hover {
+  background: var(--surface-2);
 }
 
 nav a.active {
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--border);
   color: var(--text-primary);
   font-weight: 600;
+}
+
+nav svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
 }
 
 main {
@@ -45,7 +88,7 @@ main {
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 20px 24px 32px;
   box-sizing: border-box;
 }
 
@@ -54,4 +97,56 @@ footer {
   color: var(--text-secondary);
   font-size: 12px;
   text-align: center;
+}
+
+.sprites {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  header {
+    padding: 10px 16px;
+  }
+
+  nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  nav a {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  nav a.active {
+    background: none;
+    box-shadow: none;
+    color: var(--series-1);
+  }
+
+  nav svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  main {
+    padding: 16px 16px 24px;
+  }
+
+  footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
 }

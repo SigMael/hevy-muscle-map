@@ -46,15 +46,15 @@ describe('MuscleEditor', () => {
   const rows = (element: HTMLElement) =>
     [...element.querySelectorAll('li:not(.empty)')].map((li) => [
       li.querySelector('.name')!.textContent!.trim(),
-      li.querySelector<HTMLSelectElement>('select')!.value,
+      li.querySelectorAll('.dots button.on').length,
     ]);
 
   it('starts from the current muscles, heaviest first, snapped to the nearest level', async () => {
     const fixture = await render({ brachialis: 0.375, biceps_brachii: 1 });
 
     expect(rows(fixture.nativeElement)).toEqual([
-      ['Biceps brachii', 'target'],
-      ['Brachialis', 'synergist'],
+      ['Biceps brachii', 4],
+      ['Brachialis', 2],
     ]);
   });
 
@@ -68,9 +68,11 @@ describe('MuscleEditor', () => {
     picker.value = 'brachialis';
     picker.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    const level = element.querySelectorAll<HTMLSelectElement>('li select')[1];
-    level.value = 'target';
-    level.dispatchEvent(new Event('change'));
+    // Four dots: the added muscle does most of the work.
+    element
+      .querySelectorAll('li')[1]
+      .querySelectorAll<HTMLButtonElement>('.dots button')[3]
+      .click();
     await fixture.whenStable();
     element.querySelector<HTMLButtonElement>('.remove')!.click();
     await fixture.whenStable();

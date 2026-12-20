@@ -16,6 +16,9 @@ export interface MuscleInfo {
   id: string;
   name: string;
   name_fr: string;
+  /** Shorter names for lists; the full name when absent. */
+  short?: string;
+  short_fr?: string;
   region: Region;
   hevy_group: string;
 }
@@ -85,6 +88,8 @@ export interface LibraryExercise {
   title: string;
   equipment?: string;
   custom: boolean;
+  /** A staple most lifters know, preferred when suggesting what to add. */
+  common?: boolean;
   source: 'curated' | 'correction' | 'estimate';
   /** Competition lifts (snatch, clean, jerk, clean and jerk) stay out of the muscle map. */
   weightlifting?: LiftFamily;
