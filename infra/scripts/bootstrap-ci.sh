@@ -50,12 +50,29 @@ step "Identifiants de l'app OAuth Hevy (developers.hevy.com)"
 if exists "$PREFIX/hevy-client-secret" && [ "$replace_credentials" = false ]; then
     echo "Déjà dans SSM, gardés (relance avec --replace-hevy-credentials pour les changer)."
 else
+    # A paste from a phone can bring a stray space or line break, or lose the last character: strip, then show it back.
+    # The client ID is not secret (it travels in every login link), so it is printed in full for checking.
     read -r -p "Client ID : " client_id
+    client_id="${client_id//[[:space:]]/}"
     read -r -s -p "Client secret (rien ne s'affiche) : " client_secret
+    client_secret="${client_secret//[[:space:]]/}"
     echo
+    echo "Client ID lu    : $client_id (${#client_id} caractères)"
+    echo "Client secret lu : ${#client_secret} caractères"
+    read -r -p "C'est bien ce qu'affiche Bitwarden ? [o/N] " answer
+    if [ "$answer" != "o" ] && [ "$answer" != "O" ]; then
+        echo "Rien n'est enregistré : relance avec --replace-hevy-credentials." >&2
+        exit 1
+    fi
     aws ssm put-parameter --name "$PREFIX/hevy-client-id" --type String --value "$client_id" --overwrite > /dev/null
     aws ssm put-parameter --name "$PREFIX/hevy-client-secret" --type SecureString --value "$client_secret" --overwrite > /dev/null
     echo "Enregistrés : $PREFIX/hevy-client-id et $PREFIX/hevy-client-secret (chiffré)."
+    # The API reads SSM when it starts: changing its configuration replaces the running copies.
+    if aws lambda get-function --function-name hevy-muscle-map-api > /dev/null 2>&1; then
+        aws lambda update-function-configuration --function-name hevy-muscle-map-api \
+            --description "Identifiants Hevy rechargés le $(date +%F) à $(date +%T)" > /dev/null
+        echo "API redémarrée : elle lit les nouveaux identifiants."
+    fi
 fi
 
 step "Clés générées une fois (cookies de session, en-tête de CloudFront)"
