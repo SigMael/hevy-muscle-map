@@ -317,43 +317,43 @@ muscles = { adductors = 1.0 }
 [exercise."3BC06AD3"]
 title = "21s Bicep Curl"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."2DBCA395"]
 title = "Behind the Back Curl (Cable)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."A5AC6449"]
 title = "Bicep Curl (Barbell)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."ADA8623C"]
 title = "Bicep Curl (Cable)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."37FCC2BB"]
 title = "Bicep Curl (Dumbbell)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."AF328E3D"]
 title = "Bicep Curl (Machine)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."0B4C1902"]
 title = "Bicep Curl (Suspension)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."724CDE60"]
@@ -371,13 +371,13 @@ muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5 }
 [exercise."D950429E"]
 title = "Drag Curl"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."01A35BF9"]
 title = "EZ Bar Biceps Curl"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | forearms
 [exercise."1D4B3D6B"]
@@ -401,13 +401,13 @@ muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5 }
 [exercise."4E239ED8"]
 title = "Kettlebell Curl"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."582ADA23"]
 title = "Overhead Curl (Cable)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | forearms
 [exercise."942BAD12"]
@@ -443,25 +443,25 @@ muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 [exercise."112FC6B7"]
 title = "Reverse Curl (Barbell)"
 kind = "strength"
-muscles = { brachialis = 1.0, brachioradialis = 1.0, forearm_extensors = 0.5, biceps_brachii = 0.25 }
+muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5, forearm_extensors = 0.5 }
 
 # biceps | forearms
 [exercise."9F48F858"]
 title = "Reverse Curl (Cable)"
 kind = "strength"
-muscles = { brachialis = 1.0, brachioradialis = 1.0, forearm_extensors = 0.5, biceps_brachii = 0.25 }
+muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5, forearm_extensors = 0.5 }
 
 # biceps | forearms
 [exercise."B567DD46"]
 title = "Reverse Curl (Dumbbell)"
 kind = "strength"
-muscles = { brachialis = 1.0, brachioradialis = 1.0, forearm_extensors = 0.5, biceps_brachii = 0.25 }
+muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5, forearm_extensors = 0.5 }
 
 # biceps | forearms
 [exercise."1FF4097B"]
 title = "Reverse Grip Concentration Curl"
 kind = "strength"
-muscles = { brachialis = 1.0, brachioradialis = 1.0, forearm_extensors = 0.5, biceps_brachii = 0.25 }
+muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5, forearm_extensors = 0.5 }
 
 # biceps | forearms
 [exercise."234897AB"]
@@ -473,7 +473,7 @@ muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5 }
 [exercise."8BAB2735"]
 title = "Seated Incline Curl (Dumbbell)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | forearms
 [exercise."C01F58D1"]
@@ -485,7 +485,7 @@ muscles = { brachialis = 1.0, brachioradialis = 1.0, biceps_brachii = 0.5 }
 [exercise."B33B526E"]
 title = "Single Arm Curl (Cable)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | -
 [exercise."2348AB72"]
@@ -503,7 +503,7 @@ muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 [exercise."72297E8C"]
 title = "Waiter Curl (Dumbbell)"
 kind = "strength"
-muscles = { biceps_brachii = 1.0, brachialis = 0.5, brachioradialis = 0.25 }
+muscles = { biceps_brachii = 1.0, brachialis = 0.75, brachioradialis = 0.25 }
 
 # biceps | forearms
 [exercise."123EE239"]
@@ -2104,7 +2104,7 @@ muscles = { delt_rear = 1.0, mid_back = 0.75 }
 [exercise."B582299E"]
 title = "Chest Supported Reverse Fly (Dumbbell)"
 kind = "strength"
-muscles = { delt_rear = 1.0, mid_back = 0.5 }
+muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
 
 # shoulders | upper_back
 [exercise."F21D5693"]
@@ -2152,7 +2152,7 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.25, delt_side = 0.25 }
 [exercise."90B04F96"]
 title = "Handstand Push Up"
 kind = "strength"
-muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, traps_upper = 0.5, chest_clavicular = 0.25, triceps_long = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, traps_upper = 0.5, chest_clavicular = 0.25, triceps_long = 0.25 }
 
 # shoulders | traps, chest, abdominals
 [exercise."55BA475A"]
@@ -2170,31 +2170,31 @@ muscles = { delt_front = 0.5, delt_side = 0.5, delt_rear = 0.5, traps_upper = 0.
 [exercise."6433CD93"]
 title = "Kettlebell Shoulder Press"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | -
 [exercise."DF200976"]
 title = "Lateral Raise (Band)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | -
 [exercise."BE289E45"]
 title = "Lateral Raise (Cable)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | -
 [exercise."422B08F1"]
 title = "Lateral Raise (Dumbbell)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | -
 [exercise."D5D0354D"]
 title = "Lateral Raise (Machine)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | traps
 [exercise."54E60954"]
@@ -2206,19 +2206,19 @@ muscles = { delt_front = 1.0, delt_side = 0.5, traps_upper = 0.5 }
 [exercise."7B8D84E8"]
 title = "Overhead Press (Barbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
 
 # shoulders | triceps
 [exercise."6AC96645"]
 title = "Overhead Press (Dumbbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."B09A1304"]
 title = "Overhead Press (Smith Machine)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps, chest
 [exercise."0EFE8162"]
@@ -2236,67 +2236,67 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.25, delt_side = 0.25 }
 [exercise."542F3CD5"]
 title = "Push Press"
 kind = "strength"
-muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, quads_vasti = 0.5, triceps_long = 0.25, glute_max = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, quads_vasti = 0.5, triceps_long = 0.25, glute_max = 0.25 }
 
 # shoulders | upper_back
 [exercise."C315DC2A"]
 title = "Rear Delt Reverse Fly (Cable)"
 kind = "strength"
-muscles = { delt_rear = 1.0, mid_back = 0.5 }
+muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
 
 # shoulders | upper_back
 [exercise."E5988A0A"]
 title = "Rear Delt Reverse Fly (Dumbbell)"
 kind = "strength"
-muscles = { delt_rear = 1.0, mid_back = 0.5 }
+muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
 
 # shoulders | upper_back
 [exercise."D8281C62"]
 title = "Rear Delt Reverse Fly (Machine)"
 kind = "strength"
-muscles = { delt_rear = 1.0, mid_back = 0.5 }
+muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
 
 # shoulders | upper_back
 [exercise."9264ADA1"]
 title = "Reverse Fly Single Arm (Cable)"
 kind = "strength"
-muscles = { delt_rear = 1.0, mid_back = 0.5 }
+muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
 
 # shoulders | -
 [exercise."9372FFAA"]
 title = "Seated Lateral Raise (Dumbbell)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."91AF29E0"]
 title = "Seated Overhead Press (Barbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."9930DF71"]
 title = "Seated Overhead Press (Dumbbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."9237BAD1"]
 title = "Seated Shoulder Press (Machine)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."878CD1D0"]
 title = "Shoulder Press (Dumbbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."059E835D"]
 title = "Shoulder Press (Machine Plates)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
 
 # shoulders | chest, triceps
 [exercise."502FCE31"]
@@ -2314,13 +2314,13 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.75, triceps_lateral_medial = 
 [exercise."DE68C825"]
 title = "Single Arm Lateral Raise (Cable)"
 kind = "strength"
-muscles = { delt_side = 1.0, delt_front = 0.25, traps_upper = 0.25 }
+muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 0.25 }
 
 # shoulders | triceps
 [exercise."073032BB"]
 title = "Standing Military Press (Barbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.5, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
 
 # shoulders | upper_back
 [exercise."28927A36"]
@@ -2410,13 +2410,13 @@ muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75, chest_sternal = 0
 [exercise."B5EFBF9C"]
 title = "Overhead Triceps Extension (Cable)"
 kind = "strength"
-muscles = { triceps_long = 1.0, triceps_lateral_medial = 0.75 }
+muscles = { triceps_long = 1.0, triceps_lateral_medial = 1.0 }
 
 # triceps | -
 [exercise."8B5BED30"]
 title = "Reverse Grip Triceps Pushdown"
 kind = "strength"
-muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5 }
+muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 
 # triceps | chest, shoulders
 [exercise."5122E7D9"]
@@ -2428,19 +2428,19 @@ muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75, chest_sternal = 0
 [exercise."234BC743"]
 title = "Seated Triceps Press"
 kind = "strength"
-muscles = { triceps_long = 1.0, triceps_lateral_medial = 0.75 }
+muscles = { triceps_long = 1.0, triceps_lateral_medial = 1.0 }
 
 # triceps | -
 [exercise."8347DFD1"]
 title = "Single Arm Tricep Extension (Dumbbell)"
 kind = "strength"
-muscles = { triceps_long = 1.0, triceps_lateral_medial = 0.75 }
+muscles = { triceps_long = 1.0, triceps_lateral_medial = 1.0 }
 
 # triceps | -
 [exercise."552AB030"]
 title = "Single Arm Triceps Pushdown (Cable)"
 kind = "strength"
-muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5 }
+muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 
 # triceps | -
 [exercise."875F585F"]
@@ -2488,7 +2488,7 @@ muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 [exercise."3765684D"]
 title = "Triceps Extension (Dumbbell)"
 kind = "strength"
-muscles = { triceps_long = 1.0, triceps_lateral_medial = 0.75 }
+muscles = { triceps_long = 1.0, triceps_lateral_medial = 1.0 }
 
 # triceps | -
 [exercise."3092FADD"]
@@ -2518,19 +2518,19 @@ muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 [exercise."CDC472B1"]
 title = "Triceps Pressdown"
 kind = "strength"
-muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5 }
+muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 
 # triceps | -
 [exercise."93A552C6"]
 title = "Triceps Pushdown"
 kind = "strength"
-muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5 }
+muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 
 # triceps | -
 [exercise."94B7239B"]
 title = "Triceps Rope Pushdown"
 kind = "strength"
-muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5 }
+muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.75 }
 
 # triceps | chest, shoulders
 [exercise."B31EB524"]

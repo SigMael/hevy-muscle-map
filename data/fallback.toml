@@ -16,7 +16,7 @@ delt_rear = 0.25
 
 [group.biceps]
 biceps_brachii = 1.0
-brachialis = 0.5
+brachialis = 0.75
 brachioradialis = 0.25
 
 [group.triceps]
