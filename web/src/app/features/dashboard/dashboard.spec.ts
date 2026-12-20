@@ -93,4 +93,85 @@ describe('DashboardPage', () => {
       { title: 'What Hevy doesn’t show', muscles: ['delt_front', 'delt_side', 'delt_rear'] },
     ]);
   });
+
+  describe('on the figure', () => {
+    const line = (id: string, sets: number, hevyGroup: string): MuscleLine => ({
+      id,
+      name: id,
+      name_fr: id,
+      region: 'shoulders',
+      hevy_group: hevyGroup,
+      sets_per_week: sets,
+      estimated_share: 0,
+    });
+    const report: Report = {
+      weeks: 4,
+      workouts: 10,
+      working_sets: 120,
+      muscles: [line('delt_front', 12, 'shoulders'), line('delt_rear', 2, 'shoulders')],
+      weightlifting: [],
+      not_attributed: [],
+      estimated_exercises: [],
+      hevy_groups: [{ group: 'shoulders', sets_per_week: 6 }],
+    };
+
+    async function render() {
+      const fixture = TestBed.createComponent(DashboardPage);
+      TestBed.tick();
+      TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
+      await fixture.whenStable();
+      // No WebGL here: the flat map stands in for the 3D figure.
+      await fixture.whenStable();
+      return fixture;
+    }
+
+    const counts = (element: HTMLElement) =>
+      [...element.querySelectorAll('.zones button')].map((b) => [
+        b.querySelector('strong')!.textContent!.trim(),
+        b.querySelector('.count')!.textContent!.trim(),
+      ]);
+
+    it('opens a muscle picked on the map in place of the summary', async () => {
+      const fixture = await render();
+      const element: HTMLElement = fixture.nativeElement;
+
+      element
+        .querySelector('app-body-map polygon[aria-label^="delt_rear"]')!
+        .dispatchEvent(new Event('click'));
+      await fixture.whenStable();
+
+      expect(element.querySelector('.panel .muscle-name')!.textContent!.trim()).toBe('delt_rear');
+      expect(element.querySelector('.panel .verdict')!.textContent).toContain('About 8 more sets');
+      expect(element.querySelector('.panel a.action')!.getAttribute('href')).toBe(
+        '/muscles/delt_rear',
+      );
+      element.querySelector<HTMLButtonElement>('.panel .close')!.click();
+      await fixture.whenStable();
+      expect(element.querySelector('.panel')).toBeNull();
+    });
+
+    it('filters by zone, and colours by Hevy group on demand', async () => {
+      const fixture = await render();
+      const element: HTMLElement = fixture.nativeElement;
+      expect(counts(element)).toEqual([
+        ['High volume', '0'],
+        ['Growth zone', '1'],
+        ['Maintenance', '0'],
+        ['Light', '1'],
+        ['Not trained', '0'],
+      ]);
+
+      const light = [...element.querySelectorAll<HTMLButtonElement>('.zones button')][3];
+      light.click();
+      await fixture.whenStable();
+      expect(light.getAttribute('aria-pressed')).toBe('true');
+
+      const [, hevy] = element.querySelectorAll<HTMLButtonElement>('.views button');
+      hevy.click();
+      await fixture.whenStable();
+      // Hevy's one number for the group colours both delts the same.
+      expect(counts(element)[2]).toEqual(['Maintenance', '2']);
+      expect(light.getAttribute('aria-pressed')).toBe('false');
+    });
+  });
 });

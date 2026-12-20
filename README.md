@@ -79,9 +79,15 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   muscles yourself, one to four dots each.
 - `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
 
-The figure has no model file: its surface is a signed distance field (rounded shapes blended
-together) turned into a mesh by marching cubes in a web worker, and each muscle is an
-ellipsoid region coloured per pixel in the shader. Without WebGL the page shows a flat front
+On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
+and the others fade, with its numbers alongside. Tap a zone to light up only its muscles, or
+switch to "As in Hevy" to see the same body coloured with Hevy's coarse groups.
+
+The figure is [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh,
+released as CC0: the young male targets of its three ethnic sets in equal parts, the muscle
+target, arms lowered with the default rig's weights. `web/scripts/build-body.py` turns it
+into `web/public/models/body.bin` (240 KB). Each muscle is an ellipsoid region coloured per
+pixel in the shader, with a groove where two meet. Without WebGL the page shows a flat front
 and back map instead.
 
 ### Volume zones

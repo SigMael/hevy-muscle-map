@@ -189,6 +189,15 @@ const EN = {
   'exercises.or': 'Or:',
   'exercises.estimatedNow': 'Guessed for now:',
   'editor.scale': 'One dot: the muscle helps a little. Four: it does most of the work.',
+  'panel.close': 'Close',
+  'panel.open': 'Exercises and advice',
+  'view.label': 'Colour by',
+  'view.muscles': 'Muscle Map',
+  'view.hevy': 'As in Hevy',
+  'view.hevyNote':
+    'Hevy gives one number per group: every muscle of a group gets the same colour. Switch back to see what it hides.',
+  'zones.hint': 'Tap a zone to show only its muscles.',
+  'panel.details': 'Details',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -388,6 +397,15 @@ const FR: Record<TranslationKey, string> = {
   'exercises.or': 'Ou :',
   'exercises.estimatedNow': 'Deviné pour l’instant :',
   'editor.scale': 'Un point : le muscle aide un peu. Quatre : il fait l’essentiel du travail.',
+  'panel.close': 'Fermer',
+  'panel.open': 'Exercices et conseils',
+  'view.label': 'Colorer selon',
+  'view.muscles': 'Muscle Map',
+  'view.hevy': 'Comme Hevy',
+  'view.hevyNote':
+    'Hevy donne un seul chiffre par groupe : tous les muscles d’un groupe ont la même couleur. Revenez à Muscle Map pour voir ce que ça cache.',
+  'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
+  'panel.details': 'Détails',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };

@@ -12,38 +12,117 @@
     <section class="hero card">
       <div class="figure">
         @if (flat()) {
-          <app-body-map [muscles]="data.muscles" (picked)="open($event)" />
+          <app-body-map [muscles]="data.muscles" (picked)="selected.set($event)" />
         } @else {
           <app-body-3d
             [muscles]="data.muscles"
-            (picked)="open($event)"
+            [fills]="fills()"
+            [shown]="highlighted()"
+            [(selected)]="selected"
+            [detailsBase]="musclesPath()"
             (unsupported)="flat.set(true)"
           />
         }
-      </div>
-      <div class="summary">
-        <p class="kicker">{{ periodKey() | t }}</p>
-        <p class="total">
-          <span class="hero-value">{{ i18n.number(setsPerWeek(), 0) }}</span>
-          <span class="hero-label">{{ 'hero.sets' | t }}</span>
-        </p>
-        <p class="sessions">{{ 'hero.workouts' | t: { n: data.workouts, weeks: data.weeks } }}</p>
-
-        <h2>{{ 'zones.title' | t }}</h2>
-        <ul class="zones">
+        <div class="zone-strip" role="group" [attr.aria-label]="'zones.title' | t">
           @for (line of zones(); track line.zone) {
-            <li [class.empty]="line.count === 0">
-              <span class="swatch" [style.background]="line.color"></span>
-              <span class="zone">
-                <strong>{{ zoneKey(line.zone) | t }}</strong>
-                <small>{{ zoneRangeKey(line.zone) | t }}</small>
-              </span>
-              <span class="count">{{ 'zones.muscles' | t: { n: line.count } }}</span>
-            </li>
+            @if (line.count > 0) {
+              <button
+                type="button"
+                [class.active]="zoneFilter() === line.zone"
+                [attr.aria-pressed]="zoneFilter() === line.zone"
+                (click)="toggleZone(line.zone)"
+              >
+                <span class="swatch" [style.background]="line.color"></span>
+                {{ zoneKey(line.zone) | t }} · {{ line.count }}
+              </button>
+            }
           }
-        </ul>
-        <p class="source">{{ 'zones.source' | t }}</p>
+        </div>
       </div>
+
+      @if (selectedLine(); as muscle) {
+        <div class="summary panel" aria-live="polite">
+          <div class="panel-head">
+            <p class="kicker">
+              {{ 'map.hevyGroup' | t: { group: i18n.hevyGroup(muscle.hevy_group) } }}
+            </p>
+            <button
+              type="button"
+              class="close"
+              [attr.aria-label]="'panel.close' | t"
+              (click)="selected.set(null)"
+            >
+              ×
+            </button>
+          </div>
+          <h2 class="muscle-name">{{ name(muscle) }}</h2>
+          <p class="total">
+            <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
+            <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
+            <span class="pill">
+              <span class="dot" [style.background]="zoneColorOf(muscle)"></span>
+              {{ zoneKey(zoneOf(muscle)) | t }}
+            </span>
+          </p>
+          <app-volume-bar [value]="muscle.sets_per_week" [scale]="true" />
+          <p class="verdict">{{ verdictKey(zoneOf(muscle)) | t: { n: selectedMissing() } }}</p>
+          <a class="action" [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.open' | t }} →</a>
+        </div>
+      } @else {
+        <div class="summary">
+          <div class="views" role="group" [attr.aria-label]="'view.label' | t">
+            <button
+              type="button"
+              [class.selected]="view() === 'muscles'"
+              [attr.aria-pressed]="view() === 'muscles'"
+              (click)="setView('muscles')"
+            >
+              {{ 'view.muscles' | t }}
+            </button>
+            <button
+              type="button"
+              [class.selected]="view() === 'hevy'"
+              [attr.aria-pressed]="view() === 'hevy'"
+              (click)="setView('hevy')"
+            >
+              {{ 'view.hevy' | t }}
+            </button>
+          </div>
+          @if (view() === 'hevy') {
+            <p class="view-note">{{ 'view.hevyNote' | t }}</p>
+          }
+          <p class="kicker">{{ periodKey() | t }}</p>
+          <p class="total">
+            <span class="hero-value">{{ i18n.number(setsPerWeek(), 0) }}</span>
+            <span class="hero-label">{{ 'hero.sets' | t }}</span>
+          </p>
+          <p class="sessions">{{ 'hero.workouts' | t: { n: data.workouts, weeks: data.weeks } }}</p>
+
+          <h2 class="zones-title">{{ 'zones.title' | t }}</h2>
+          <ul class="zones">
+            @for (line of zones(); track line.zone) {
+              <li>
+                <button
+                  type="button"
+                  [class.active]="zoneFilter() === line.zone"
+                  [class.faded]="zoneFilter() !== null && zoneFilter() !== line.zone"
+                  [attr.aria-pressed]="zoneFilter() === line.zone"
+                  [disabled]="line.count === 0"
+                  (click)="toggleZone(line.zone)"
+                >
+                  <span class="swatch" [style.background]="line.color"></span>
+                  <span class="zone">
+                    <strong>{{ zoneKey(line.zone) | t }}</strong>
+                    <small>{{ zoneRangeKey(line.zone) | t }}</small>
+                  </span>
+                  <span class="count">{{ 'zones.muscles' | t: { n: line.count } }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="source">{{ 'zones.hint' | t }} {{ 'zones.source' | t }}</p>
+        </div>
+      }
     </section>
 
     <app-insight-cards [report]="data" [demo]="demo()" />

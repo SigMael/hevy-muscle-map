@@ -8,15 +8,17 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Report } from '../../core/models';
+import { MuscleLine, Report } from '../../core/models';
+import { muscleName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
-import { ZONES, Zone, zoneColor, zoneOf } from '../../core/zones';
+import { GROWTH_FROM, ZONES, Zone, zoneColor, zoneOf } from '../../core/zones';
 import { PeriodPicker } from '../../shared/period-picker';
+import { VolumeBar } from '../../shared/volume-bar';
 import { ConnectPanel } from '../connect/connect';
 import { Body3d } from './body-3d';
 import { BodyMap } from './body-map';
@@ -39,6 +41,8 @@ import { Weightlifting } from './weightlifting';
     MuscleList,
     Weightlifting,
     PeriodPicker,
+    VolumeBar,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
@@ -50,7 +54,6 @@ export class DashboardPage {
 
   protected readonly i18n = inject(I18n);
   private readonly api = inject(Api);
-  private readonly router = inject(Router);
   protected readonly period = inject(Period);
   private readonly dark = prefersDark();
 
@@ -70,6 +73,40 @@ export class DashboardPage {
   );
   /** WebGL missing: the flat front and back map instead of the 3D figure. */
   protected readonly flat = signal(false);
+  /** The muscle picked on the figure, shown in place of the summary. */
+  protected readonly selected = signal<string | null>(null);
+  /** A zone picked in the legend: only its muscles keep their colour. */
+  protected readonly zoneFilter = signal<Zone | null>(null);
+  /** Colour by muscle, or as Hevy would: one value for each of its groups. */
+  protected readonly view = signal<'muscles' | 'hevy'>('muscles');
+
+  /** Sets per week by muscle in the current view. */
+  private readonly values = computed(() => {
+    const report = this.shown();
+    if (!report) return new Map<string, number>();
+    if (this.view() === 'muscles') {
+      return new Map(report.muscles.map((m) => [m.id, m.sets_per_week]));
+    }
+    const groups = new Map(report.hevy_groups.map((g) => [g.group, g.sets_per_week]));
+    return new Map(report.muscles.map((m) => [m.id, groups.get(m.hevy_group) ?? 0]));
+  });
+  protected readonly fills = computed(
+    () =>
+      new Map([...this.values()].map(([id, sets]) => [id, zoneColor(zoneOf(sets), this.dark())])),
+  );
+  protected readonly highlighted = computed<ReadonlySet<string> | null>(() => {
+    const zone = this.zoneFilter();
+    if (zone === null) return null;
+    return new Set(
+      [...this.values()].filter(([, sets]) => zoneOf(sets) === zone).map(([id]) => id),
+    );
+  });
+  protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
+    this.shown()?.muscles.find((m) => m.id === this.selected()),
+  );
+  protected readonly selectedMissing = computed(() =>
+    Math.max(0, Math.ceil(GROWTH_FROM - (this.selectedLine()?.sets_per_week ?? 0))),
+  );
 
   protected readonly setsPerWeek = computed(() => {
     const report = this.shown();
@@ -77,13 +114,39 @@ export class DashboardPage {
   });
   /** How many muscles fall in each zone, most volume first. */
   protected readonly zones = computed(() => {
-    const muscles = this.shown()?.muscles ?? [];
+    const values = [...this.values().values()];
     return [...ZONES].reverse().map((zone) => ({
       zone,
-      count: muscles.filter((m) => zoneOf(m.sets_per_week) === zone).length,
+      count: values.filter((sets) => zoneOf(sets) === zone).length,
       color: zoneColor(zone, this.dark()),
     }));
   });
+
+  protected toggleZone(zone: Zone): void {
+    this.selected.set(null);
+    this.zoneFilter.update((current) => (current === zone ? null : zone));
+  }
+
+  protected setView(view: 'muscles' | 'hevy'): void {
+    this.view.set(view);
+    this.zoneFilter.set(null);
+  }
+
+  protected name(muscle: MuscleLine): string {
+    return muscleName(muscle, this.i18n.lang());
+  }
+
+  protected zoneOf(muscle: MuscleLine): Zone {
+    return zoneOf(muscle.sets_per_week);
+  }
+
+  protected zoneColorOf(muscle: MuscleLine): string {
+    return zoneColor(zoneOf(muscle.sets_per_week), this.dark());
+  }
+
+  protected verdictKey(zone: Zone): TranslationKey {
+    return `verdict.${zone}`;
+  }
 
   protected zoneKey(zone: Zone): TranslationKey {
     return `zone.${zone}`;
@@ -97,9 +160,6 @@ export class DashboardPage {
     return `period.long.${this.period.weeks()}` as TranslationKey;
   }
 
-  protected open(muscleId: string): void {
-    this.router.navigate([this.musclesPath(), muscleId]);
-  }
 
   protected forget(): void {
     if (confirm(this.i18n.t('settings.forgetConfirm'))) {

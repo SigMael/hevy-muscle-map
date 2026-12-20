@@ -46,21 +46,126 @@
 
 .zones {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.zones li {
+.zones button {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
 }
 
-.zones li.empty {
-  opacity: 0.5;
+.zones button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.zones button.active {
+  border-color: var(--text-primary);
+  background: var(--surface-2);
+}
+
+.zones button.faded {
+  opacity: 0.45;
+}
+
+.zones button:disabled {
+  opacity: 0.4;
+}
+
+/* Which numbers colour the figure. */
+.views {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: 14px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.views button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.views button.selected {
+  background: var(--surface-1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.view-note {
+  margin: -6px 0 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+/* The muscle picked on the figure. */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.muscle-name {
+  margin: 2px 0 6px;
+  font-size: 22px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.panel .total {
+  margin-bottom: 12px;
+}
+
+.verdict {
+  margin: 12px 0 14px;
+  font-size: 15px;
+}
+
+.action {
+  color: var(--link);
+  font-weight: 600;
 }
 
 .swatch {
@@ -102,9 +207,43 @@
   text-align: center;
 }
 
+/* On a phone the zones sit under the figure, as chips, to see what they light up. */
+.zone-strip {
+  display: none;
+  gap: 6px;
+  margin-top: 10px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+}
+
+.zone-strip button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.zone-strip button.active {
+  border-color: var(--text-primary);
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+
+  .zone-strip {
+    display: flex;
+  }
+
+  .zones-title,
+  .zones {
+    display: none;
   }
 }

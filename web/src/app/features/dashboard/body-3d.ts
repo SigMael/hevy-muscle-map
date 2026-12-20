@@ -8,17 +8,20 @@ import {
   effect,
   inject,
   input,
+  model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 
-import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
+import { RouterLink } from '@angular/router';
+
+import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
-import { muscleName } from '../../core/muscles';
-import { zoneColor, zoneOf } from '../../core/zones';
-import type { BodyScene } from './body-3d.scene';
+import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
+import { decodeBody } from './body-3d.mesh';
+import type { BodyScene } from './body-3d.scene';
 
 interface Hover {
   muscle: MuscleLine;
@@ -29,17 +32,20 @@ interface Hover {
 /** Below this many pixels a pointer press is a tap, not a drag. */
 const TAP_SLOP = 6;
 const DRAG_SPEED = 0.012;
+const TURN_MS = 700;
 
 /**
- * The muscle map in 3D: drag to turn the figure, tap a muscle to open it. three.js is
- * loaded on demand; without WebGL the component says so and the page shows the 2D map.
+ * The muscle map in 3D. Drag to turn the figure; tap a muscle to select it: the figure
+ * turns to it and closes in, the muscle glows and the others fade; tap again or beside the
+ * figure to let go. three.js and the body are loaded on demand; without WebGL the
+ * component says so and the page shows the flat map.
  */
 @Component({
   selector: 'app-body-3d',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="stage" #stage>
+    <div class="stage" #stage [class.ready]="ready()">
       <canvas
         #canvas
         role="img"
@@ -50,23 +56,40 @@ const DRAG_SPEED = 0.012;
         (pointercancel)="cancel()"
         (pointerleave)="leave()"
       ></canvas>
+      @if (!ready()) {
+        <span class="loading" role="status">{{ 'loading' | t }}</span>
+      }
       @if (hover(); as h) {
-        <div class="tooltip" role="status" [style.left.px]="h.x" [style.top.px]="h.y">
+        <div class="tooltip" [style.left.px]="h.x" [style.top.px]="h.y">
           <strong>{{ name(h.muscle) }}</strong>
           <span>{{ i18n.number(h.muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</span>
-          <span class="zone">{{ zoneKey(h.muscle) | t }}</span>
         </div>
       }
+      @if (selectedLine(); as muscle) {
+        <div class="chip-bar">
+          <span class="dot" [style.background]="fills().get(muscle.id)"></span>
+          <span class="chip-text">
+            <strong>{{ name(muscle) }}</strong>
+            <span>{{ i18n.number(muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</span>
+          </span>
+          @if (detailsBase(); as base) {
+            <a [routerLink]="[base, muscle.id]">{{ 'panel.details' | t }} →</a>
+          }
+          <button type="button" [attr.aria-label]="'panel.close' | t" (click)="selected.set(null)">
+            ×
+          </button>
+        </div>
+      }
+      <div class="views" role="group" [attr.aria-label]="'map3d.views' | t">
+        <button type="button" [class.selected]="facing() === 'front'" (click)="turnTo(0)">
+          {{ 'map.front' | t }}
+        </button>
+        <button type="button" [class.selected]="facing() === 'back'" (click)="turnTo(Math.PI)">
+          {{ 'map.back' | t }}
+        </button>
+      </div>
     </div>
-    <div class="views" role="group" [attr.aria-label]="'map3d.views' | t">
-      <button type="button" [class.selected]="facing() === 'front'" (click)="turnTo(0)">
-        {{ 'map.front' | t }}
-      </button>
-      <button type="button" [class.selected]="facing() === 'back'" (click)="turnTo(Math.PI)">
-        {{ 'map.back' | t }}
-      </button>
-      <span class="hint">{{ 'map3d.hint' | t }}</span>
-    </div>
+    <p class="hint">{{ 'map3d.hint' | t }}</p>
   `,
   styles: `
     :host {
@@ -75,29 +98,42 @@ const DRAG_SPEED = 0.012;
     .stage {
       position: relative;
       aspect-ratio: 3 / 4;
-      max-height: 68vh;
+      max-height: 70vh;
       margin: 0 auto;
     }
     @media (max-width: 720px) {
       .stage {
-        max-height: 56vh;
+        max-height: 58vh;
       }
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      opacity: 0;
+      transition: opacity 400ms;
       cursor: grab;
       touch-action: pan-y;
     }
+    .ready canvas {
+      opacity: 1;
+    }
     canvas:active {
       cursor: grabbing;
+    }
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      font-size: 13px;
     }
     .tooltip {
       position: absolute;
       display: grid;
       gap: 2px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       background: var(--surface-1);
       box-shadow:
@@ -108,28 +144,84 @@ const DRAG_SPEED = 0.012;
       pointer-events: none;
       transform: translate(-50%, calc(-100% - 12px));
     }
-    .zone {
-      color: var(--text-secondary);
-    }
     .views {
+      position: absolute;
+      top: 4px;
+      right: 4px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px 8px;
-      margin-top: 8px;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
     }
     .views button {
-      padding: 5px 14px;
+      padding: 4px 12px;
+      border: none;
       border-radius: 999px;
-      font-size: 13px;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 12px;
     }
     .views button.selected {
-      border-color: var(--text-primary);
+      background: var(--surface-1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      color: var(--text-primary);
       font-weight: 600;
     }
+    /* On a phone the panel is below the fold: the essentials over the figure. */
+    .chip-bar {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      left: 6px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 8px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+      box-shadow:
+        0 0 0 1px var(--border),
+        0 6px 18px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(8px);
+    }
+    @media (max-width: 720px) {
+      .chip-bar {
+        display: flex;
+      }
+    }
+    .chip-bar .dot {
+      flex: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+    .chip-text {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+    }
+    .chip-text strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip-bar a {
+      color: var(--link);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip-bar button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      line-height: 1;
+    }
     .hint {
-      width: 100%;
+      margin: 6px 0 0;
       color: var(--text-secondary);
       font-size: 12px;
       text-align: center;
@@ -137,9 +229,16 @@ const DRAG_SPEED = 0.012;
   `,
 })
 export class Body3d {
+  /** Names and values, for the tooltip. */
   readonly muscles = input.required<MuscleLine[]>();
-  /** The id of the muscle tapped or clicked. */
-  readonly picked = output<string>();
+  /** The fill of each muscle, by id. */
+  readonly fills = input.required<Map<string, string>>();
+  /** Muscles kept in full colour, the others fade; null for all. */
+  readonly shown = input<ReadonlySet<string> | null>(null);
+  /** The selected muscle, also set from outside (a list, a card). */
+  readonly selected = model<string | null>(null);
+  /** Where a muscle's page is, for the link under a selection; none when null. */
+  readonly detailsBase = input<string | null>(null);
   /** WebGL is not available: show the 2D map instead. */
   readonly unsupported = output<void>();
 
@@ -151,61 +250,73 @@ export class Body3d {
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   private readonly scene = signal<BodyScene | null>(null);
+  protected readonly ready = computed(() => this.scene() !== null);
   protected readonly hover = signal<Hover | null>(null);
   protected readonly facing = signal<'front' | 'back'>('front');
   private readonly byId = computed(() => new Map(this.muscles().map((m) => [m.id, m])));
+  protected readonly selectedLine = computed(() => {
+    const id = this.selected();
+    return id ? this.byId().get(id) : undefined;
+  });
 
   private press: { x: number; y: number; rotation: number; moved: boolean } | null = null;
+  private turn: { from: number; to: number; start: number; duration: number } | null = null;
   private frame = 0;
-  private animation = 0;
   private observer: ResizeObserver | null = null;
+  private painted = false;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.start().catch(() => this.unsupported.emit());
     });
     effect(() => {
       const scene = this.scene();
       if (!scene) return;
-      const dark = this.dark();
-      scene.setColors({
-        body: dark ? '#262626' : '#f3f3f3',
-        muscles: new Map(
-          this.muscles().map((m) => [m.id, zoneColor(zoneOf(m.sets_per_week), dark)]),
-        ),
-      });
-      this.requestRender();
+      scene.setColors(
+        { body: this.dark() ? '#262626' : '#f3f3f3', muscles: this.fills() },
+        !this.painted,
+      );
+      this.painted = true;
+      this.kick();
     });
-    destroyRef.onDestroy(() => {
+    effect(() => {
+      const scene = this.scene();
+      if (!scene) return;
+      const selected = this.selected();
+      scene.setFocus({ selected, hovered: this.hover()?.muscle.id ?? null, shown: this.shown() });
+      this.kick();
+    });
+    effect(() => {
+      // Turn the selected muscle towards the viewer, whoever selected it.
+      const scene = this.scene();
+      const selected = this.selected();
+      if (scene && selected) this.turnTo(scene.angleFacing(selected), true);
+    });
+    inject(DestroyRef).onDestroy(() => {
       this.observer?.disconnect();
       cancelAnimationFrame(this.frame);
-      cancelAnimationFrame(this.animation);
       this.scene()?.dispose();
     });
   }
 
   protected name(muscle: MuscleLine): string {
-    return muscleName(muscle, this.i18n.lang());
+    return shortName(muscle, this.i18n.lang());
   }
 
-  protected zoneKey(muscle: MuscleLine): TranslationKey {
-    return `zone.${zoneOf(muscle.sets_per_week)}`;
-  }
-
-  protected turnTo(target: number): void {
+  protected turnTo(target: number, exact = false): void {
     const scene = this.scene();
     if (!scene) return;
-    // The shortest way round to the target angle.
     const from = scene.rotation;
-    const turns = Math.round((from - target) / (2 * Math.PI));
-    this.animate(from, target + turns * 2 * Math.PI, 600);
+    // The shortest way round, unless the angle was already chosen that way.
+    const to = exact ? target : target + Math.round((from - target) / (2 * Math.PI)) * 2 * Math.PI;
+    this.turn = { from, to, start: performance.now(), duration: this.reducedMotion ? 0 : TURN_MS };
+    this.kick();
   }
 
   protected down(event: PointerEvent): void {
     const scene = this.scene();
     if (!scene) return;
-    cancelAnimationFrame(this.animation);
+    this.turn = null;
     this.press = { x: event.clientX, y: event.clientY, rotation: scene.rotation, moved: false };
     this.canvas().nativeElement.setPointerCapture(event.pointerId);
   }
@@ -222,7 +333,7 @@ export class Body3d {
       if (this.press.moved) {
         scene.rotation = this.press.rotation + dx * DRAG_SPEED;
         this.updateFacing();
-        this.requestRender();
+        this.kick();
       }
       return;
     }
@@ -234,7 +345,8 @@ export class Body3d {
     this.press = null;
     if (!press || press.moved) return;
     const muscle = this.muscleAt(event);
-    if (muscle) this.picked.emit(muscle.id);
+    // A tap on the selected muscle, or beside the figure, lets go.
+    this.selected.set(muscle && muscle.id !== this.selected() ? muscle.id : null);
   }
 
   protected cancel(): void {
@@ -244,8 +356,6 @@ export class Body3d {
   protected leave(): void {
     if (this.press) return;
     this.hover.set(null);
-    this.scene()?.highlight(null);
-    this.requestRender();
   }
 
   private async start(): Promise<void> {
@@ -253,31 +363,37 @@ export class Body3d {
       this.unsupported.emit();
       return;
     }
-    const [{ BodyScene }, surface] = await Promise.all([import('./body-3d.scene'), buildSurface()]);
-    const scene = new BodyScene(this.canvas().nativeElement, surface);
+    const [{ BodyScene }, buffer] = await Promise.all([
+      import('./body-3d.scene'),
+      fetch('models/body.bin').then((response) => {
+        if (!response.ok) throw new Error(`body: ${response.status}`);
+        return response.arrayBuffer();
+      }),
+    ]);
+    const scene = new BodyScene(this.canvas().nativeElement, decodeBody(buffer));
     const stage = this.stage().nativeElement;
     const resize = () => {
       scene.resize(stage.clientWidth, stage.clientHeight);
-      this.requestRender();
+      this.kick();
     };
     this.observer = new ResizeObserver(resize);
     this.observer.observe(stage);
     this.scene.set(scene);
     resize();
-    if (!this.reducedMotion) {
+    if (!this.reducedMotion && this.selected() === null) {
       // One turn on arrival: the figure is 3D and has a back.
-      this.animate(-2 * Math.PI, 0, 2200);
+      scene.rotation = -2 * Math.PI;
+      this.turn = { from: -2 * Math.PI, to: 0, start: performance.now(), duration: 2200 };
+      this.kick();
     }
   }
 
   private hoverAt(event: PointerEvent): void {
     const muscle = this.muscleAt(event);
-    this.scene()?.highlight(muscle?.id ?? null);
     const box = this.stage().nativeElement.getBoundingClientRect();
     this.hover.set(
       muscle ? { muscle, x: event.clientX - box.left, y: event.clientY - box.top } : null,
     );
-    this.requestRender();
   }
 
   private muscleAt(event: PointerEvent): MuscleLine | undefined {
@@ -290,56 +406,34 @@ export class Body3d {
     return id ? this.byId().get(id) : undefined;
   }
 
-  private animate(from: number, to: number, duration: number): void {
-    const scene = this.scene();
-    if (!scene) return;
-    cancelAnimationFrame(this.animation);
-    const start = performance.now();
+  /** Renders frames while anything moves: a turn, a colour change, the selection's glow. */
+  private kick(): void {
+    if (this.frame) return;
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      scene.rotation = from + (to - from) * eased;
-      this.updateFacing();
+      this.frame = 0;
+      const scene = this.scene();
+      if (!scene) return;
+      let turning = false;
+      if (this.turn) {
+        const t =
+          this.turn.duration > 0 ? Math.min(1, (now - this.turn.start) / this.turn.duration) : 1;
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        scene.rotation = this.turn.from + (this.turn.to - this.turn.from) * eased;
+        this.updateFacing();
+        turning = t < 1;
+        if (!turning) this.turn = null;
+      }
+      const moving = scene.update(now);
       scene.render();
-      if (t < 1) this.animation = requestAnimationFrame(step);
+      if (turning || moving) this.frame = requestAnimationFrame(step);
     };
-    this.animation = requestAnimationFrame(step);
+    this.frame = requestAnimationFrame(step);
   }
 
   private updateFacing(): void {
     const angle = ((this.scene()!.rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     this.facing.set(angle > Math.PI / 2 && angle < (3 * Math.PI) / 2 ? 'back' : 'front');
   }
-
-  private requestRender(): void {
-    cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => this.scene()?.render());
-  }
-}
-
-/** The figure's triangles, built in a worker when the browser has them. */
-function buildSurface(): Promise<{ positions: Float32Array; normals: Float32Array }> {
-  if (typeof Worker === 'undefined') {
-    return import('./body-3d.shape').then(({ buildBodyGeometry }) => {
-      const geometry = buildBodyGeometry();
-      return {
-        positions: geometry.getAttribute('position').array as Float32Array,
-        normals: geometry.getAttribute('normal').array as Float32Array,
-      };
-    });
-  }
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./body-3d.worker', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => {
-      resolve(data);
-      worker.terminate();
-    };
-    worker.onerror = (error) => {
-      reject(error);
-      worker.terminate();
-    };
-    worker.postMessage(null);
-  });
 }
 
 function webglAvailable(): boolean {
