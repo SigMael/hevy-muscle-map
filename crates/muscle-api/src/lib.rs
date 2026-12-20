@@ -3,11 +3,14 @@
 //!
 //! - `GET  /auth/login`, `GET /auth/callback`, `POST /auth/logout`: Hevy OAuth and session.
 //! - `GET  /api/report?weeks=12`: the report, as JSON.
-//! - `DELETE /api/me`: forgets the user (tokens and data).
+//! - `GET /api/custom-exercises`, `PUT|DELETE /api/corrections/{id}`: the user's custom
+//!   exercises, suggested matches and the corrections they choose.
+//! - `DELETE /api/me`: forgets the user (tokens, data and corrections).
 //! - `POST /webhooks/hevy`: Hevy's notification of a new workout.
 
 mod auth;
 mod config;
+mod corrections;
 mod error;
 mod hevy;
 mod report;
@@ -20,14 +23,14 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::FromRef;
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum_extra::extract::cookie::Key;
 use muscle_engine::{Catalog, Referential};
 use tokio::sync::Mutex;
 
 pub use config::{Config, ConfigError};
 pub use hevy::HevyClient;
-pub use store::{Account, MemoryStore, StoreError, Tokens, UserStore};
+pub use store::{Account, Correction, MemoryStore, StoreError, Tokens, UserStore};
 
 /// The muscle referential and exercise catalog, shipped with the binary.
 pub struct Engine {
@@ -93,6 +96,11 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/logout", post(auth::logout))
         .route("/api/report", get(report::report))
         .route("/api/me", delete(auth::forget_me))
+        .route("/api/custom-exercises", get(corrections::list))
+        .route(
+            "/api/corrections/{template_id}",
+            put(corrections::put).delete(corrections::delete),
+        )
         .route("/webhooks/hevy", post(webhook::receive))
         .with_state(state)
 }

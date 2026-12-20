@@ -45,7 +45,10 @@ workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the 
 | `GET /auth/login`, `GET /auth/callback` | Hevy OAuth (state checked, client secret kept server side) |
 | `POST /auth/logout` | Ends the session |
 | `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own split for comparison |
-| `DELETE /api/me` | Deletes the user's tokens and data |
+| `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with suggested built-in matches |
+| `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}` for a custom exercise |
+| `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
+| `DELETE /api/me` | Deletes the user's tokens, data and corrections |
 | `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
 
 Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`,

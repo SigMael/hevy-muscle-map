@@ -180,6 +180,26 @@ impl Overrides {
     pub fn from_toml(source: &str, referential: &Referential) -> Result<Self, DataError> {
         parse_exercises(source, referential).map(Self)
     }
+
+    /// Adds or replaces the correction of one exercise, after checking its muscles.
+    pub fn insert(
+        &mut self,
+        template_id: &str,
+        mapping: ExerciseMapping,
+        referential: &Referential,
+    ) -> Result<(), DataError> {
+        let context = format!("correction of `{template_id}`");
+        match (mapping.kind, mapping.muscles.is_empty()) {
+            (ExerciseKind::Strength, true) => return Err(DataError::MissingMuscles { context }),
+            (ExerciseKind::Strength, false) => {
+                validate_profile(&context, &mapping.muscles, referential)?
+            }
+            (_, false) => return Err(DataError::UnexpectedMuscles { context }),
+            (_, true) => {}
+        }
+        self.0.insert(template_id.to_owned(), mapping);
+        Ok(())
+    }
 }
 
 impl ExerciseKind {

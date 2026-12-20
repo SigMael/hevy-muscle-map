@@ -4,11 +4,12 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
 use chrono::{Duration, Utc};
-use muscle_engine::{NotAttributed, Overrides, VolumeCalculator, hevy_primary_groups};
+use muscle_engine::{NotAttributed, VolumeCalculator, hevy_primary_groups};
 use serde::{Deserialize, Serialize};
 
 use crate::AppState;
 use crate::auth::session_user;
+use crate::corrections::overrides_of;
 use crate::error::ApiError;
 use crate::sync::synced_account;
 
@@ -93,7 +94,8 @@ pub async fn report(
         .collect();
 
     let engine = &state.engine;
-    let overrides = Overrides::default();
+    let corrections = state.store.corrections(&user_id).await?;
+    let overrides = overrides_of(engine, &corrections);
     let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, &overrides);
     let volume = calculator.report(period.iter().copied());
     let per_week = |sets: f64| round(sets / f64::from(weeks));

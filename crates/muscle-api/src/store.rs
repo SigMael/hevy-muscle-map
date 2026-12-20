@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::sync::Mutex;
 
@@ -29,6 +30,16 @@ pub struct Account {
     pub stale: bool,
 }
 
+/// How the user said one of their custom exercises should count.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Correction {
+    /// Same muscles as this built-in exercise: follows its mapping if it is improved.
+    SameAs(String),
+    /// Explicit muscles and weights, for exercises no built-in exercise matches.
+    Muscles(BTreeMap<String, f64>),
+}
+
 #[derive(Debug, Error)]
 pub enum StoreError {
     #[error("tokens were changed by another request")]
@@ -50,7 +61,16 @@ pub trait UserStore: Send + Sync {
     async fn account(&self, user_id: &str) -> Result<Option<Account>, StoreError>;
     async fn save_account(&self, user_id: &str, account: Account) -> Result<(), StoreError>;
     async fn mark_stale(&self, user_id: &str) -> Result<(), StoreError>;
-    /// Removes tokens and data.
+    /// The user's corrections, by custom exercise template id.
+    async fn corrections(&self, user_id: &str) -> Result<BTreeMap<String, Correction>, StoreError>;
+    async fn save_correction(
+        &self,
+        user_id: &str,
+        template_id: &str,
+        correction: Correction,
+    ) -> Result<(), StoreError>;
+    async fn delete_correction(&self, user_id: &str, template_id: &str) -> Result<(), StoreError>;
+    /// Removes tokens, data and corrections.
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError>;
 }
 
@@ -59,6 +79,7 @@ pub trait UserStore: Send + Sync {
 pub struct MemoryStore {
     tokens: Mutex<HashMap<String, Tokens>>,
     accounts: Mutex<HashMap<String, Account>>,
+    corrections: Mutex<HashMap<String, BTreeMap<String, Correction>>>,
 }
 
 #[async_trait]
@@ -100,9 +121,40 @@ impl UserStore for MemoryStore {
         Ok(())
     }
 
+    async fn corrections(&self, user_id: &str) -> Result<BTreeMap<String, Correction>, StoreError> {
+        Ok(self
+            .corrections
+            .lock()
+            .await
+            .get(user_id)
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    async fn save_correction(
+        &self,
+        user_id: &str,
+        template_id: &str,
+        correction: Correction,
+    ) -> Result<(), StoreError> {
+        let mut all = self.corrections.lock().await;
+        all.entry(user_id.to_owned())
+            .or_default()
+            .insert(template_id.to_owned(), correction);
+        Ok(())
+    }
+
+    async fn delete_correction(&self, user_id: &str, template_id: &str) -> Result<(), StoreError> {
+        if let Some(user) = self.corrections.lock().await.get_mut(user_id) {
+            user.remove(template_id);
+        }
+        Ok(())
+    }
+
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {
         self.tokens.lock().await.remove(user_id);
         self.accounts.lock().await.remove(user_id);
+        self.corrections.lock().await.remove(user_id);
         Ok(())
     }
 }

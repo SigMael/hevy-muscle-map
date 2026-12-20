@@ -300,3 +300,76 @@ fn sign(body: &[u8]) -> String {
     mac.update(body);
     format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
 }
+
+#[tokio::test]
+async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estimate() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    let start = (Utc::now() - Duration::days(1)).to_rfc3339();
+    let sets: Vec<_> = (0..3)
+        .map(|_| json!({ "type": "normal", "reps": 12, "weight_kg": 20.0 }))
+        .collect();
+    Mock::given(method("GET"))
+        .and(path("/v1/workouts"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "page": 1, "page_count": 1, "workouts": [{
+            "id": "w1", "start_time": start,
+            "exercises": [{ "exercise_template_id": "custom-1", "title": "Curl poulie avec cuff", "sets": sets }]
+        }]})))
+        .expect(1)
+        .mount(&test.hevy)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/v1/exercise_templates"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "page": 1, "page_count": 1, "exercise_templates": [
+            { "id": "ADA8623C", "title": "Bicep Curl (Cable)", "primary_muscle_group": "biceps",
+              "secondary_muscle_groups": [], "equipment": "machine", "is_custom": false },
+            { "id": "custom-1", "title": "Curl poulie avec cuff", "primary_muscle_group": "biceps",
+              "secondary_muscle_groups": [], "equipment": "machine", "is_custom": true }
+        ]})))
+        .expect(1)
+        .mount(&test.hevy)
+        .await;
+    let put = |body: Value, id: &str| {
+        Request::put(format!("/api/corrections/{id}"))
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+
+    let customs = json_body(test.get("/api/custom-exercises").await).await;
+    let estimated = json_body(test.get("/api/report?weeks=4").await).await;
+    let unknown_muscle = test
+        .send(put(json!({ "muscles": { "biceps": 1.0 } }), "custom-1"))
+        .await;
+    let built_in = test
+        .send(put(json!({ "same_as": "ADA8623C" }), "ADA8623C"))
+        .await;
+    let accepted = test
+        .send(put(json!({ "same_as": "ADA8623C" }), "custom-1"))
+        .await;
+    let corrected = json_body(test.get("/api/report?weeks=4").await).await;
+
+    assert_eq!(customs[0]["template_id"], "custom-1");
+    assert_eq!(customs[0]["working_sets"], 3);
+    assert_eq!(customs[0]["suggestions"][0]["template_id"], "ADA8623C");
+    let share = |report: &Value| {
+        report["muscles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == "biceps_brachii")
+            .unwrap()["estimated_share"]
+            .as_f64()
+            .unwrap()
+    };
+    assert_eq!(share(&estimated), 1.0);
+    assert_eq!(unknown_muscle.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(built_in.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(accepted.status(), StatusCode::NO_CONTENT);
+    assert_eq!(share(&corrected), 0.0);
+    assert_eq!(
+        muscle(&corrected, "brachialis"),
+        0.56,
+        "the cable curl's profile now applies"
+    );
+}

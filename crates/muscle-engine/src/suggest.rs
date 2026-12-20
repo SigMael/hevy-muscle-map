@@ -30,6 +30,15 @@ pub enum Confidence {
 }
 
 impl Confidence {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+            Self::Exact => "exact",
+        }
+    }
+
     fn of(score: f64) -> Self {
         match score {
             s if s >= 0.75 => Self::High,
