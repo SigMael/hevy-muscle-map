@@ -40,6 +40,12 @@ else
 fi
 
 step "Synthèse de la stack CI (Gradle)"
+if [ -n "${AWS_CONTAINER_CREDENTIALS_FULL_URI:-}" ]; then
+    # CloudShell has 2 GB of memory: one JVM at a time, with a small heap.
+    export GRADLE_OPTS="-Dorg.gradle.daemon=false"
+    export JAVA_TOOL_OPTIONS="-Xmx384m"
+    echo "CloudShell : mémoire $(free -m | awk '/Mem:/ {print $7}') Mo libre, disque $(df -h "$HOME" | awk 'NR==2 {print $4}') libre."
+fi
 cd "$root/infra"
 CDK_CONTEXT_JSON=$(node -e '
     const context = require("./cdk.json").context ?? {};
