@@ -1,9 +1,9 @@
 //! The subset of Hevy API payloads the engine reads (`/v1/exercise_templates`, `/v1/workouts`).
 
 use chrono::{DateTime, FixedOffset};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ExerciseTemplate {
     pub id: String,
     pub title: String,
@@ -17,7 +17,7 @@ pub struct ExerciseTemplate {
     pub is_custom: bool,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Workout {
     pub id: String,
     pub start_time: DateTime<FixedOffset>,
@@ -25,7 +25,7 @@ pub struct Workout {
     pub exercises: Vec<WorkoutExercise>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkoutExercise {
     pub exercise_template_id: String,
     #[serde(default)]
@@ -34,7 +34,7 @@ pub struct WorkoutExercise {
     pub sets: Vec<WorkoutSet>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkoutSet {
     /// `warmup`, `normal`, `failure` or `dropset`.
     #[serde(rename = "type")]

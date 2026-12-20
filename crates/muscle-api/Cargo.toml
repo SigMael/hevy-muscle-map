@@ -1,0 +1,29 @@
+[package]
+name = "muscle-api"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+chrono = { workspace = true, features = ["clock"] }
+axum = "0.8"
+axum-extra = { version = "0.10", features = ["cookie-signed"] }
+hex = "0.4.3"
+hmac = "0.12"
+lambda_http = "1.3.3"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2 = "0.10"
+thiserror.workspace = true
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt", "json"] }
+muscle-engine = { version = "0.1.0", path = "../muscle-engine" }
+async-trait = "0.1.92"
+time = "0.3"
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = "0.5"
+wiremock = "0.6.5"

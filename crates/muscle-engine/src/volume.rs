@@ -168,6 +168,24 @@ fn add_lift(volume: &mut LiftVolume, exercise: &WorkoutExercise) {
     }
 }
 
+/// Hevy's own view: each working set counted once under the exercise's primary group.
+pub fn hevy_primary_groups<'w>(
+    workouts: impl IntoIterator<Item = &'w Workout>,
+    templates: &[ExerciseTemplate],
+) -> BTreeMap<String, usize> {
+    let groups: HashMap<&str, &str> = templates
+        .iter()
+        .map(|t| (t.id.as_str(), t.primary_muscle_group.as_str()))
+        .collect();
+    let mut sets = BTreeMap::new();
+    for exercise in workouts.into_iter().flat_map(|w| &w.exercises) {
+        let id = exercise.exercise_template_id.as_str();
+        let group = groups.get(id).copied().unwrap_or("unknown");
+        *sets.entry(group.to_owned()).or_default() += exercise.working_sets();
+    }
+    sets
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

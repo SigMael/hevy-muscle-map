@@ -28,5 +28,5 @@ pub use catalog::{
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
 pub use suggest::{Confidence, Suggester, Suggestion};
-pub use volume::{Volume, VolumeCalculator, VolumeReport, Week};
+pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_primary_groups};
 pub use weightlifting::{LiftFamily, LiftVolume};

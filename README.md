@@ -34,9 +34,34 @@ cargo run -p muscle-cli -- report --weeks 12 --overrides local/overrides.toml
 
 The default paths are `data/`, `local/templates.json` and `local/workouts.json`; see `--help`.
 
+## API
+
+`crates/muscle-api` is the web back end (axum), runnable as a plain HTTP server or on AWS
+Lambda. It connects a Hevy account through OAuth, keeps a minimal copy of the user's
+workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the report.
+
+| Route | |
+|---|---|
+| `GET /auth/login`, `GET /auth/callback` | Hevy OAuth (state checked, client secret kept server side) |
+| `POST /auth/logout` | Ends the session |
+| `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own split for comparison |
+| `DELETE /api/me` | Deletes the user's tokens and data |
+| `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
+
+Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`,
+`HEVY_REDIRECT_URI`, `COOKIE_KEY` (64+ bytes, hex), and optionally `HEVY_API_URL`,
+`HEVY_AUTH_URL`, `SECURE_COOKIES=false` for local HTTP, `PORT`.
+
+```sh
+cargo run -p muscle-api
+```
+
+Storage is in memory for now (lost on restart); a DynamoDB store comes next.
+
 ## Status
 
-Draft. The mapping is a first version to review; the web app (Rust API on AWS Lambda,
-Angular front, OAuth with Hevy) is not built yet.
+The mapping is validated against the research listed in `docs/revue-correspondances.md`.
+The API works against Hevy's documented endpoints (tested with a fake Hevy); persistent
+storage, deployment and the Angular front are still to come.
 
 Independent project, not affiliated with or endorsed by Hevy.

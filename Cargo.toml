@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/muscle-engine", "crates/muscle-cli"]
+members = ["crates/muscle-engine", "crates/muscle-cli", "crates/muscle-api"]
 
 [workspace.package]
 edition = "2024"

@@ -1,0 +1,302 @@
+//! End-to-end tests of the API against a fake Hevy (wiremock).
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, Response, StatusCode, header};
+use axum_extra::extract::cookie::Key;
+use chrono::{Duration, Utc};
+use hmac::{Hmac, Mac};
+use http_body_util::BodyExt;
+use muscle_api::{AppState, Config, MemoryStore, UserStore, router};
+use serde_json::{Value, json};
+use sha2::Sha256;
+use tower::ServiceExt;
+use wiremock::matchers::{body_string_contains, header as header_is, method, path, query_param};
+use wiremock::{Mock, MockServer, ResponseTemplate};
+
+const CLIENT_SECRET: &str = "client-secret";
+const DUMBBELL_CURL: &str = "37FCC2BB";
+
+struct TestApp {
+    app: Router,
+    store: Arc<MemoryStore>,
+    hevy: MockServer,
+    cookies: Vec<String>,
+}
+
+impl TestApp {
+    async fn start() -> Self {
+        let hevy = MockServer::start().await;
+        let config = Config {
+            client_id: "client-id".to_owned(),
+            client_secret: CLIENT_SECRET.to_owned(),
+            redirect_uri: "https://app.test/auth/callback".to_owned(),
+            hevy_api_url: hevy.uri(),
+            hevy_auth_url: hevy.uri(),
+            cookie_key: Key::generate(),
+            secure_cookies: false,
+        };
+        let store = Arc::new(MemoryStore::default());
+        let app = router(AppState::new(config, store.clone()));
+        Self {
+            app,
+            store,
+            hevy,
+            cookies: Vec::new(),
+        }
+    }
+
+    /// Sends a request with the cookies received so far, and keeps the ones it sets.
+    async fn send(&mut self, request: Request<Body>) -> Response<Body> {
+        let mut request = request;
+        if !self.cookies.is_empty() {
+            request
+                .headers_mut()
+                .insert(header::COOKIE, self.cookies.join("; ").parse().unwrap());
+        }
+        let response = self.app.clone().oneshot(request).await.unwrap();
+        for set_cookie in response.headers().get_all(header::SET_COOKIE) {
+            let pair = set_cookie
+                .to_str()
+                .unwrap()
+                .split(';')
+                .next()
+                .unwrap()
+                .to_owned();
+            let name = pair.split('=').next().unwrap().to_owned();
+            self.cookies.retain(|c| !c.starts_with(&format!("{name}=")));
+            if !pair.ends_with('=') {
+                self.cookies.push(pair);
+            }
+        }
+        response
+    }
+
+    async fn get(&mut self, uri: &str) -> Response<Body> {
+        self.send(Request::get(uri).body(Body::empty()).unwrap())
+            .await
+    }
+
+    /// Goes through the whole OAuth flow; Hevy grants tokens valid `expires_in` seconds.
+    async fn connect(&mut self, expires_in: i64) {
+        Mock::given(method("POST"))
+            .and(path("/api/token"))
+            .and(body_string_contains("grant_type=authorization_code"))
+            .and(body_string_contains("code=the-code"))
+            .and(body_string_contains(format!("client_secret={CLIENT_SECRET}")))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "access_token": "access-1", "token_type": "Bearer", "expires_in": expires_in,
+                "refresh_token": "refresh-1", "user_id": "user-1", "username": "lifter", "profile_pic": null
+            })))
+            .expect(1)
+            .mount(&self.hevy)
+            .await;
+        let login = self.get("/auth/login").await;
+        let state = state_param(&login);
+        let callback = self
+            .get(&format!("/auth/callback?code=the-code&state={state}"))
+            .await;
+        assert_eq!(callback.status(), StatusCode::SEE_OTHER);
+        assert_eq!(callback.headers()[header::LOCATION], "/");
+    }
+
+    async fn mount_account(&self, access_token: &str, workouts: Value) {
+        Mock::given(method("GET"))
+            .and(path("/v1/workouts"))
+            .and(header_is(
+                "authorization",
+                format!("Bearer {access_token}").as_str(),
+            ))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(json!({ "page": 1, "page_count": 1, "workouts": workouts })),
+            )
+            .expect(1)
+            .mount(&self.hevy)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/v1/exercise_templates"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "page": 1, "page_count": 1, "exercise_templates": [{
+                "id": DUMBBELL_CURL, "title": "Bicep Curl (Dumbbell)", "type": "weight_reps",
+                "primary_muscle_group": "biceps", "secondary_muscle_groups": [], "equipment": "dumbbell", "is_custom": false
+            }]})))
+            .expect(1)
+            .mount(&self.hevy)
+            .await;
+    }
+}
+
+fn state_param(login: &Response<Body>) -> String {
+    let location = login.headers()[header::LOCATION].to_str().unwrap();
+    location.split("state=").nth(1).unwrap().to_owned()
+}
+
+fn curl_workout(id: &str, days_ago: i64, sets: usize) -> Value {
+    let start = (Utc::now() - Duration::days(days_ago)).to_rfc3339();
+    let sets: Vec<_> = (0..sets)
+        .map(|_| json!({ "type": "normal", "reps": 10, "weight_kg": 14.0 }))
+        .collect();
+    json!({ "id": id, "title": "Arms", "start_time": start, "exercises": [{
+        "exercise_template_id": DUMBBELL_CURL, "title": "Bicep Curl (Dumbbell)", "sets": sets
+    }]})
+}
+
+async fn json_body(response: Response<Body>) -> Value {
+    serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap()
+}
+
+fn muscle(report: &Value, id: &str) -> f64 {
+    report["muscles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["id"] == id)
+        .unwrap()["sets_per_week"]
+        .as_f64()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn login_sends_the_user_to_hevy_with_a_state_to_check() {
+    let mut test = TestApp::start().await;
+
+    let login = test.get("/auth/login").await;
+
+    assert_eq!(login.status(), StatusCode::SEE_OTHER);
+    let location = login.headers()[header::LOCATION].to_str().unwrap();
+    assert!(location.starts_with(&format!(
+        "{}/oauth/authorize?client_id=client-id&redirect_uri=",
+        test.hevy.uri()
+    )));
+    assert_eq!(state_param(&login).len(), 64);
+    assert!(test.cookies.iter().any(|c| c.starts_with("oauth_state=")));
+}
+
+#[tokio::test]
+async fn the_callback_refuses_a_state_it_did_not_issue() {
+    let mut test = TestApp::start().await;
+    test.get("/auth/login").await;
+
+    let callback = test.get("/auth/callback?code=the-code&state=forged").await;
+
+    assert_eq!(callback.status(), StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn a_connected_user_gets_their_report_and_a_second_report_reuses_the_sync() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    test.mount_account("access-1", json!([curl_workout("w1", 1, 3)]))
+        .await;
+
+    let first = test.get("/api/report?weeks=4").await;
+    let second = test.get("/api/report?weeks=4").await;
+
+    assert_eq!(first.status(), StatusCode::OK);
+    let report = json_body(first).await;
+    assert_eq!(report["working_sets"], 3);
+    assert_eq!(
+        muscle(&report, "biceps_brachii"),
+        0.75,
+        "3 sets over 4 weeks"
+    );
+    assert_eq!(muscle(&report, "brachialis"), 0.56, "3 × 0.75 over 4 weeks");
+    assert_eq!(
+        second.status(),
+        StatusCode::OK,
+        "served from the stored copy: Hevy's mocks expect one call each"
+    );
+}
+
+#[tokio::test]
+async fn an_expired_token_is_refreshed_and_the_new_refresh_token_kept() {
+    let mut test = TestApp::start().await;
+    test.connect(0).await;
+    Mock::given(method("POST"))
+        .and(path("/api/token"))
+        .and(body_string_contains("grant_type=refresh_token"))
+        .and(body_string_contains("refresh_token=refresh-1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "access-2", "token_type": "Bearer", "expires_in": 3600, "refresh_token": "refresh-2"
+        })))
+        .expect(1)
+        .mount(&test.hevy)
+        .await;
+    test.mount_account("access-2", json!([curl_workout("w1", 1, 3)]))
+        .await;
+
+    let report = test.get("/api/report").await;
+
+    assert_eq!(report.status(), StatusCode::OK);
+    let tokens = test.store.tokens("user-1").await.unwrap().unwrap();
+    assert_eq!(
+        (tokens.refresh_token.as_str(), tokens.version),
+        ("refresh-2", 1)
+    );
+}
+
+#[tokio::test]
+async fn a_signed_webhook_makes_the_next_report_fetch_the_new_workouts() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    test.mount_account("access-1", json!([curl_workout("w1", 1, 3)]))
+        .await;
+    test.get("/api/report").await;
+    Mock::given(method("GET"))
+        .and(path("/v1/workouts/events"))
+        .and(query_param("page", "1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            json!({ "page": 1, "page_count": 1, "events": [
+                { "type": "updated", "workout": curl_workout("w2", 0, 2) },
+                { "type": "deleted", "id": "w1", "deleted_at": Utc::now().to_rfc3339() }
+            ]}),
+        ))
+        .expect(1)
+        .mount(&test.hevy)
+        .await;
+    let body = br#"{"type":"workout.created","workoutId":"w2","userId":"user-1"}"#.to_vec();
+
+    let unsigned = test
+        .send(
+            Request::post("/webhooks/hevy")
+                .body(Body::from(body.clone()))
+                .unwrap(),
+        )
+        .await;
+    let signed = test
+        .send(
+            Request::post("/webhooks/hevy")
+                .header("hevy-signature", sign(&body))
+                .body(Body::from(body))
+                .unwrap(),
+        )
+        .await;
+    let report = json_body(test.get("/api/report").await).await;
+
+    assert_eq!(unsigned.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(signed.status(), StatusCode::OK);
+    assert_eq!(report["working_sets"], 2, "w1 deleted, w2 added");
+}
+
+#[tokio::test]
+async fn forgetting_me_deletes_tokens_and_data_and_ends_the_session() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+
+    let forget = test
+        .send(Request::delete("/api/me").body(Body::empty()).unwrap())
+        .await;
+    let report = test.get("/api/report").await;
+
+    assert_eq!(forget.status(), StatusCode::NO_CONTENT);
+    assert!(test.store.tokens("user-1").await.unwrap().is_none());
+    assert_eq!(report.status(), StatusCode::UNAUTHORIZED);
+}
+
+fn sign(body: &[u8]) -> String {
+    let mut mac = Hmac::<Sha256>::new_from_slice(CLIENT_SECRET.as_bytes()).unwrap();
+    mac.update(body);
+    format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
+}
