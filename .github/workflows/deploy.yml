@@ -25,10 +25,13 @@ jobs:
           ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: |
-          if [ -n "$ROLE_ARN" ] && [ -n "$OWNER_EMAIL" ]; then
+          missing=""
+          [ -n "$ROLE_ARN" ] || missing="$missing AWS_DEPLOY_ROLE_ARN"
+          [ -n "$OWNER_EMAIL" ] || missing="$missing OWNER_EMAIL"
+          if [ -z "$missing" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning title=Déploiement ignoré::Secrets AWS_DEPLOY_ROLE_ARN et OWNER_EMAIL manquants. Lance infra/scripts/bootstrap-ci.sh puis ajoute-les (voir le README)."
+            echo "::warning title=Déploiement ignoré::Secret(s) introuvable(s) :$missing. Ils doivent être dans Settings > Secrets and variables > Actions, onglet Secrets, section Repository secrets (pas Variables, ni un environment, ni Codespaces ou Dependabot)."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
