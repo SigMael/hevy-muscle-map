@@ -77,13 +77,13 @@ svg {
   min-width: 0;
 }
 
-.place-bar {
+.choice-bar {
   position: absolute;
   right: 8px;
   bottom: 44px;
   left: 8px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   padding: 10px 12px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--surface-1) 94%, transparent);
@@ -93,46 +93,24 @@ svg {
   backdrop-filter: blur(8px);
 }
 
-.place-bar p {
+/* Over the head when the muscle is low on the legs, so it stays in view. */
+.choice-bar.top {
+  top: 8px;
+  bottom: auto;
+}
+
+.choice-bar p {
   margin: 0;
-  font-size: 14px;
+}
+
+.choice-name {
+  font-size: 15px;
   font-weight: 600;
 }
 
-.place-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  font-size: 13px;
-}
-
-.size,
-.both {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.size input {
-  width: 120px;
-}
-
-.part-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.part-chips button {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-}
-
-.part-chips button.active {
-  border-color: var(--series-1);
+.choice-parts {
   color: var(--series-1);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -286,45 +264,63 @@ svg {
   align-self: flex-start;
 }
 
-.steps {
-  display: flex;
+.why {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.options {
+  display: grid;
   gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
 }
 
-.steps li {
-  flex: 1;
-  padding: 4px 0 6px;
-  border-top: 3px solid var(--surface-2);
-  color: var(--text-secondary);
-}
-
-.steps li.on {
-  border-color: var(--series-1);
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.presets {
+.options button {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.presets button {
-  display: grid;
-  gap: 2px;
+  gap: 3px;
+  width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
   text-align: left;
 }
 
-.presets small {
+.options button.on {
+  border-color: var(--series-1);
+  background: color-mix(in srgb, var(--series-1) 10%, transparent);
+}
+
+.options button:disabled {
+  opacity: 0.6;
+}
+
+.option-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.option-head small,
+.option-why {
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+.option-why {
+  line-height: 1.4;
+}
+
+.option-parts {
+  color: var(--series-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.in-list {
+  white-space: nowrap;
 }
 
 .field {
@@ -353,30 +349,6 @@ svg {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
-}
-
-.segmented button {
-  padding: 5px 12px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.segmented button.selected {
-  background: var(--surface-1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  color: var(--text-primary);
-  font-weight: 600;
 }
 
 .chips {

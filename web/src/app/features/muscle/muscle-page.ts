@@ -229,53 +229,35 @@ export class MusclePage {
    * added muscle, those they picked; for a part of a split muscle, what it inherits from the
    * original muscle unless they changed it (removing an exercise sets it to 0).
    */
+  /** An added muscle or a part: the user can say which exercises work it, and how much. */
   protected readonly ownMuscle = computed(() => {
     const muscle = this.selected();
-    const setup = this.myMuscles.setup();
-    if (!muscle) return null;
-    const added = setup.added.find((a) => a.id === muscle.id);
-    if (added) return { kind: 'added' as const, weights: added.exercises };
-    const part = setup.splits.flatMap((s) => s.parts).find((p) => p.id === muscle.id);
-    if (!part) return null;
+    if (!muscle || (muscle.origin !== 'added' && muscle.origin !== 'part')) return null;
     const weights: Record<string, number> = {};
     for (const exercise of this.shown()?.exercises ?? []) {
       const weight = exercise.muscles[muscle.id];
       if (weight) weights[exercise.template_id] = weight;
     }
-    return { kind: 'part' as const, weights };
+    return { kind: muscle.origin, weights };
   });
 
+  /** Keeps what the user changed: a new weight, or 0 for an exercise taken off. */
   protected saveOwnWeights(weights: Record<string, number>): void {
     const muscle = this.selected();
     const own = this.ownMuscle();
     if (!muscle || !own) return;
-    const setup = this.myMuscles.setup();
-    if (own.kind === 'added') {
-      this.myMuscles
-        .save({
-          ...setup,
-          added: setup.added.map((a) => (a.id === muscle.id ? { ...a, exercises: weights } : a)),
-        })
-        .subscribe();
-      return;
-    }
-    // A part keeps only what differs from what it inherits; a removed exercise counts 0.
-    const exercises: Record<string, number> = {};
-    for (const [id, weight] of Object.entries(own.weights)) {
-      if (!(id in weights)) exercises[id] = 0;
+    const changes: Record<string, number> = {};
+    for (const id of Object.keys(own.weights)) {
+      if (!(id in weights)) changes[id] = 0;
     }
     for (const [id, weight] of Object.entries(weights)) {
-      if (own.weights[id] !== weight) exercises[id] = weight;
+      if (own.weights[id] !== weight) changes[id] = weight;
     }
+    const setup = this.myMuscles.setup();
     this.myMuscles
       .save({
         ...setup,
-        splits: setup.splits.map((s) => ({
-          ...s,
-          parts: s.parts.map((p) =>
-            p.id === muscle.id ? { ...p, exercises: { ...p.exercises, ...exercises } } : p,
-          ),
-        })),
+        weights: { ...setup.weights, [muscle.id]: { ...setup.weights[muscle.id], ...changes } },
       })
       .subscribe();
   }

@@ -480,33 +480,31 @@ async fn a_user_shapes_their_own_muscle_list_and_every_count_follows_it() {
             .unwrap()
     };
     let setup = json!({
-        "splits": [{ "muscle": "brachialis", "parts": [
-            { "id": "brachialis-top", "name": "Top", "seed": [-0.2, 1.2, 0.03] },
-            { "id": "brachialis-low", "name": "Low", "seed": [-0.22, 1.15, 0.03],
-              "exercises": { "custom-1": 0.0 } }
-        ]}],
-        "added": [{ "id": "grip", "name": "Grip", "region": "arms", "hevy_group": "forearms",
-            "place": { "at": [-0.28, 0.95, 0.1], "radius": 0.04 },
-            "exercises": { "custom-1": 0.5 } }],
+        "added": ["serratus_anterior"],
+        "splits": ["mid_back"],
+        "merges": [],
         "hidden": ["neck"],
-        "names": { "lats": "Wings" }
+        "names": { "lats": "Wings" },
+        "weights": {
+            "serratus_anterior": { "custom-1": 0.5 },
+            "lower_traps": { "custom-1": 1.0 }
+        }
     });
 
     let empty = json_body(test.get("/api/my-muscles").await).await;
-    let lonely = test
-        .send(put_setup(
-            json!({ "splits": [{ "muscle": "brachialis", "parts": [
-                { "id": "alone", "name": "Alone", "seed": [0, 1, 0] }
-            ]}]}),
-        ))
+    let made_up = test
+        .send(put_setup(json!({ "added": ["my-own-muscle"] })))
+        .await;
+    let no_parts = test
+        .send(put_setup(json!({ "splits": ["biceps_brachii"] })))
         .await;
     let saved = test.send(put_setup(setup.clone())).await;
     let mine = json_body(test.get("/api/my-muscles").await).await;
     let report = json_body(test.get("/api/report?weeks=4").await).await;
-    let own_muscle = test
+    let part_correction = test
         .send(put_correction(
             "ADA8623C",
-            json!({ "muscles": { "brachialis-top": 1.0 } }),
+            json!({ "muscles": { "biceps_brachii": 1.0, "lower_traps": 0.25 } }),
         ))
         .await;
     let unknown_muscle = test
@@ -517,54 +515,58 @@ async fn a_user_shapes_their_own_muscle_list_and_every_count_follows_it() {
         .await;
 
     assert_eq!(empty["base"].as_array().unwrap().len(), 28);
+    let catalog = empty["catalog"].as_array().unwrap();
+    assert_eq!(catalog.len(), 13, "3 optional muscles and 10 parts");
+    let lower_traps = catalog.iter().find(|m| m["id"] == "lower_traps").unwrap();
+    assert_eq!(lower_traps["part_of"], "mid_back");
+    assert_eq!(lower_traps["origin"], "part");
+    assert!(
+        lower_traps["why_fr"]
+            .as_str()
+            .unwrap()
+            .contains("omoplates")
+    );
     assert_eq!(empty["setup"]["splits"], json!([]));
-    assert_eq!(lonely.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        made_up.status(),
+        StatusCode::BAD_REQUEST,
+        "only the referential's muscles"
+    );
+    assert_eq!(no_parts.status(), StatusCode::BAD_REQUEST);
     assert_eq!(saved.status(), StatusCode::NO_CONTENT);
-    assert_eq!(mine["setup"], setup_with_defaults(setup));
+    assert_eq!(mine["setup"], setup);
     let ids: Vec<_> = report["muscles"]
         .as_array()
         .unwrap()
         .iter()
         .map(|m| m["id"].as_str().unwrap().to_owned())
         .collect();
-    assert!(!ids.contains(&"neck".to_owned()) && !ids.contains(&"brachialis".to_owned()));
-    // 3 estimated sets of the custom curl over 4 weeks: brachialis 0.75, so 0.56 a week.
-    assert_eq!(muscle(&report, "brachialis-top"), 0.56);
+    assert!(!ids.contains(&"neck".to_owned()) && !ids.contains(&"mid_back".to_owned()));
+    assert!(ids.contains(&"mid_traps_rhomboids".to_owned()));
+    // 3 estimated sets of the custom curl over 4 weeks, weighed by the user.
+    assert_eq!(muscle(&report, "serratus_anterior"), 0.38);
+    assert_eq!(muscle(&report, "lower_traps"), 0.75);
+    assert_eq!(muscle(&report, "mid_traps_rhomboids"), 0.0);
+    let find = |id: &str| {
+        report["muscles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(find("lats")["name"], "Wings");
+    assert_eq!(find("lats")["renamed"], true);
+    assert_eq!(find("serratus_anterior")["origin"], "added");
+    assert_eq!(find("serratus_anterior")["name_fr"], "Dentelé antérieur");
+    assert_eq!(find("lower_traps")["origin"], "part");
     assert_eq!(
-        muscle(&report, "brachialis-low"),
-        0.0,
-        "said not to work this part"
-    );
-    assert_eq!(muscle(&report, "grip"), 0.38);
-    let lats = report["muscles"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|m| m["id"] == "lats")
-        .unwrap();
-    assert_eq!(lats["name"], "Wings");
-    assert_eq!(lats["renamed"], true);
-    let grip = report["muscles"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|m| m["id"] == "grip")
-        .unwrap();
-    assert_eq!(grip["origin"], "added");
-    assert_eq!(
-        own_muscle.status(),
+        part_correction.status(),
         StatusCode::NO_CONTENT,
-        "built-in exercises take muscles"
+        "built-in exercises take muscles, parts included"
     );
     assert_eq!(unknown_muscle.status(), StatusCode::BAD_REQUEST);
-}
-
-/// The setup as the API returns it: every field present.
-fn setup_with_defaults(mut setup: Value) -> Value {
-    setup["merges"] = json!([]);
-    setup["splits"][0]["parts"][0]["exercises"] = json!({});
-    setup["added"][0]["place"]["both_sides"] = json!(true);
-    setup
 }
 
 #[tokio::test]

@@ -13,8 +13,8 @@ use muscle_api::{
     Account, Correction, Engine, build_custom_exercises, build_library, build_my_muscles,
     build_report, overrides_of,
 };
+use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise, WorkoutSet};
-use muscle_engine::{AddedMuscle, MuscleSetup, Part, Placement, Split};
 use serde::Serialize;
 
 const PERIODS: [u32; 4] = [4, 12, 26, 52];
@@ -320,42 +320,12 @@ fn compact(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap() + "\n"
 }
 
-/// The demo user's own muscle list: the vasti split in two, the serratus added (worked, they
-/// say, by their presses), the neck hidden. Points are on the figure's surface.
+/// The demo user's own muscle list: the vasti detailed into the outer quad and the
+/// teardrop, the serratus anterior and the teres major added, the neck hidden.
 fn demo_setup() -> MuscleSetup {
     MuscleSetup {
-        added: vec![AddedMuscle {
-            id: "demo-serratus".to_owned(),
-            name: "Serratus anterior".to_owned(),
-            region: "chest".to_owned(),
-            hevy_group: "chest".to_owned(),
-            place: Placement {
-                at: [-0.125, 1.207, 0.065],
-                radius: 0.045,
-                both_sides: true,
-            },
-            exercises: BTreeMap::from([
-                (id_of("Overhead Press (Barbell)"), 0.5),
-                (id_of("Incline Bench Press (Dumbbell)"), 0.25),
-            ]),
-        }],
-        splits: vec![Split {
-            muscle: "quads_vasti".to_owned(),
-            parts: vec![
-                Part {
-                    id: "demo-vastus-lateralis".to_owned(),
-                    name: "Vastus lateralis".to_owned(),
-                    seed: [-0.17, 0.708, 0.042],
-                    exercises: BTreeMap::new(),
-                },
-                Part {
-                    id: "demo-vastus-medialis".to_owned(),
-                    name: "Vastus medialis".to_owned(),
-                    seed: [-0.07, 0.582, 0.083],
-                    exercises: BTreeMap::new(),
-                },
-            ],
-        }],
+        added: ["serratus_anterior".to_owned(), "teres_major".to_owned()].into(),
+        splits: ["quads_vasti".to_owned()].into(),
         hidden: ["neck".to_owned()].into(),
         ..MuscleSetup::default()
     }

@@ -56,6 +56,14 @@ pub struct MuscleInfo {
     origin: &'static str,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     renamed: bool,
+    /// The muscle of the default list a part belongs to.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    part_of: Option<String>,
+    /// Why a lifter would follow it (optional muscles and parts).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    why: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    why_fr: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -125,8 +133,8 @@ pub fn build(
     now: DateTime<Utc>,
 ) -> Report {
     let period = period::workouts(account, weeks, now);
-    let calculator =
-        VolumeCalculator::new(&engine.catalog, &account.templates, overrides).with_setup(setup);
+    let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, overrides)
+        .with_setup(setup, &engine.referential);
     let volume = calculator.report(period.iter().copied());
     let per_week = |sets: f64| round(sets / f64::from(weeks));
 
@@ -194,6 +202,24 @@ pub fn base_infos(engine: &Engine) -> Vec<MuscleInfo> {
         .collect()
 }
 
+/// The muscles a user can add or detail theirs into, with why they would.
+pub fn catalog_infos(engine: &Engine) -> Vec<MuscleInfo> {
+    engine
+        .referential
+        .all()
+        .iter()
+        .filter(|muscle| !muscle.is_default())
+        .map(|muscle| {
+            let origin = if muscle.optional {
+                Origin::Added
+            } else {
+                Origin::Part
+            };
+            info_of(muscle.clone(), origin, false)
+        })
+        .collect()
+}
+
 /// The user's muscles, in display order.
 pub fn muscle_infos(engine: &Engine, setup: &MuscleSetup) -> Vec<MuscleInfo> {
     setup
@@ -221,6 +247,9 @@ fn info_of(muscle: Muscle, origin: Origin, renamed: bool) -> MuscleInfo {
         name_fr: muscle.name_fr,
         region: muscle.region,
         hevy_group: muscle.hevy_group,
+        part_of: muscle.part_of.map(|id| id.to_string()),
+        why: muscle.why,
+        why_fr: muscle.why_fr,
         origin: match origin {
             Origin::Referential => "referential",
             Origin::Added => "added",

@@ -1,8 +1,9 @@
 //! The user's own muscle list.
 //!
-//! - `GET /api/my-muscles`: the referential's muscles and the user's setup on top of them.
-//! - `PUT /api/my-muscles`: replaces the setup (muscles added, split, merged, hidden,
-//!   renamed), checked first. Every count then follows it.
+//! - `GET /api/my-muscles`: the default list, the muscles a user can add or detail it
+//!   into, and the user's setup on top of them.
+//! - `PUT /api/my-muscles`: replaces the setup (muscles added, detailed, merged, hidden,
+//!   renamed, weighed), checked first. Every count then follows it.
 
 use axum::Json;
 use axum::extract::State;
@@ -14,12 +15,14 @@ use serde::Serialize;
 use crate::AppState;
 use crate::auth::session_user;
 use crate::error::ApiError;
-use crate::report::{MuscleInfo, base_infos};
+use crate::report::{MuscleInfo, base_infos, catalog_infos};
 
 #[derive(Serialize)]
 pub struct MyMuscles {
-    /// The referential's muscles, as they come.
+    /// The default list.
     base: Vec<MuscleInfo>,
+    /// Optional muscles (`origin: added`) and anatomical parts (`origin: part`, `part_of`).
+    catalog: Vec<MuscleInfo>,
     setup: MuscleSetup,
 }
 
@@ -46,6 +49,7 @@ pub async fn put(
 pub fn build(engine: &crate::Engine, setup: MuscleSetup) -> MyMuscles {
     MyMuscles {
         base: base_infos(engine),
+        catalog: catalog_infos(engine),
         setup,
     }
 }

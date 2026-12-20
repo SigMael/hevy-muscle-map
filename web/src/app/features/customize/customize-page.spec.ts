@@ -15,7 +15,18 @@ const BASE: MuscleInfo[] = [
   base('biceps_brachii', 'Biceps', 'arms'),
   base('brachialis', 'Brachialis', 'arms'),
   base('lats', 'Lats', 'back'),
+  base('mid_back', 'Mid back', 'back'),
   base('neck', 'Neck', 'neck'),
+];
+
+const CATALOG: MuscleInfo[] = [
+  {
+    ...base('teres_major', 'Teres major', 'back'),
+    origin: 'added',
+    why: 'Width at the top of the back.',
+  },
+  { ...base('mid_traps_rhomboids', 'Mid traps', 'back'), origin: 'part', part_of: 'mid_back' },
+  { ...base('lower_traps', 'Lower traps', 'back'), origin: 'part', part_of: 'mid_back' },
 ];
 
 describe('CustomizePage', () => {
@@ -31,7 +42,9 @@ describe('CustomizePage', () => {
   async function render(setup: MuscleSetup = EMPTY_SETUP) {
     const fixture = TestBed.createComponent(CustomizePage);
     TestBed.tick();
-    TestBed.inject(HttpTestingController).expectOne('api/my-muscles').flush({ base: BASE, setup });
+    TestBed.inject(HttpTestingController)
+      .expectOne('api/my-muscles')
+      .flush({ base: BASE, catalog: CATALOG, setup });
     await fixture.whenStable();
     return fixture;
   }
@@ -68,7 +81,7 @@ describe('CustomizePage', () => {
       'Back',
       'Hidden',
     ]);
-    expect(rows(element)).toEqual(['Front arm · Merged', 'Wings · Renamed']);
+    expect(rows(element)).toEqual(['Front arm · Merged', 'Wings · Renamed', 'Mid back']);
     expect(element.querySelector('.hidden-row .label')!.textContent).toBe('Neck');
   });
 
@@ -85,7 +98,7 @@ describe('CustomizePage', () => {
     saved.flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(rows(element)).toEqual(['Brachialis', 'Lats', 'Neck']);
+    expect(rows(element)).toEqual(['Brachialis', 'Lats', 'Mid back', 'Neck']);
     expect(element.querySelector('.toast')!.textContent).toContain('Biceps hidden');
 
     button(element, 'Undo').click();
@@ -94,7 +107,7 @@ describe('CustomizePage', () => {
     undone.flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(rows(element)).toEqual(['Biceps', 'Brachialis', 'Lats', 'Neck']);
+    expect(rows(element)).toEqual(['Biceps', 'Brachialis', 'Lats', 'Mid back', 'Neck']);
     expect(element.querySelector('.toast')).toBeNull();
   });
 
@@ -110,7 +123,60 @@ describe('CustomizePage', () => {
       .flush({ error: 'boom' }, { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
 
-    expect(rows(element)).toEqual(['Biceps', 'Brachialis', 'Lats', 'Neck']);
+    expect(rows(element)).toEqual(['Biceps', 'Brachialis', 'Lats', 'Mid back', 'Neck']);
     expect(element.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('adds a muscle chosen from the anatomy, after showing it', async () => {
+    const fixture = await render();
+    const element: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+
+    button(element, 'Add or detail muscles').click();
+    await fixture.whenStable();
+    const options = [...element.querySelectorAll('.options strong')].map((o) => o.textContent);
+    expect(options).toEqual(['Teres major', 'Mid back']);
+    (element.querySelector('.options button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.choice-name')!.textContent).toContain('Teres major');
+    button(element, 'Add to my list').click();
+    const saved = http.expectOne({ method: 'PUT', url: 'api/my-muscles' });
+    expect(saved.request.body.added).toEqual(['teres_major']);
+    saved.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(rows(element)).toContain('Teres major · Added');
+    // The new muscle is shown, with why it is worth following.
+    expect(element.querySelector('.panel h2')!.textContent).toBe('Teres major');
+    expect(element.querySelector('.why')!.textContent).toContain('Width');
+  });
+
+  it('details a muscle into its anatomical parts', async () => {
+    const fixture = await render();
+    const element: HTMLElement = fixture.nativeElement;
+
+    button(element, 'Mid back').click();
+    await fixture.whenStable();
+    button(element, 'Detail').click();
+    await fixture.whenStable();
+    expect(element.querySelector('.choice-parts')!.textContent).toContain('Lower traps');
+    button(element, 'Detail it').click();
+    const saved = TestBed.inject(HttpTestingController).expectOne({
+      method: 'PUT',
+      url: 'api/my-muscles',
+    });
+    expect(saved.request.body.splits).toEqual(['mid_back']);
+    saved.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(rows(element)).toEqual([
+      'Biceps',
+      'Brachialis',
+      'Lats',
+      'Mid traps · Part',
+      'Lower traps · Part',
+      'Neck',
+    ]);
   });
 });

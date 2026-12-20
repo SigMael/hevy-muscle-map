@@ -6,7 +6,7 @@ use chrono::Datelike;
 use crate::hevy::{ExerciseTemplate, Workout, WorkoutExercise};
 use crate::{
     Attribution, Catalog, LiftFamily, LiftVolume, MuscleId, MuscleSetup, NotAttributed, Overrides,
-    Profile, Source,
+    Profile, Referential, Source,
 };
 
 /// Fractional working sets for one muscle.
@@ -60,7 +60,7 @@ pub struct VolumeCalculator<'a> {
     catalog: &'a Catalog,
     templates: HashMap<&'a str, &'a ExerciseTemplate>,
     overrides: &'a Overrides,
-    setup: Option<&'a MuscleSetup>,
+    setup: Option<(&'a MuscleSetup, &'a Referential)>,
     competition_lifts_in_muscles: bool,
 }
 
@@ -84,8 +84,8 @@ impl<'a> VolumeCalculator<'a> {
     }
 
     /// Counts in the user's own muscle list rather than the referential's.
-    pub fn with_setup(mut self, setup: &'a MuscleSetup) -> Self {
-        self.setup = Some(setup);
+    pub fn with_setup(mut self, setup: &'a MuscleSetup, referential: &'a Referential) -> Self {
+        self.setup = Some((setup, referential));
         self
     }
 
@@ -137,7 +137,12 @@ impl<'a> VolumeCalculator<'a> {
             match self.catalog.attribute(id, template, self.overrides) {
                 Attribution::Muscles { profile, source } => {
                     let profile = match self.setup {
-                        Some(setup) => setup.apply(id, &profile),
+                        Some((setup, referential)) => setup.apply(
+                            referential,
+                            id,
+                            &profile,
+                            &self.catalog.details(id, self.overrides),
+                        ),
                         None => profile,
                     };
                     add_muscles(report, id, &profile, source, sets);

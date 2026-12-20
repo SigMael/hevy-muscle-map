@@ -210,5 +210,5 @@ describe('DashboardPage', () => {
 function myMuscles(): void {
   TestBed.inject(HttpTestingController)
     .expectOne('api/my-muscles')
-    .flush({ base: [], setup: EMPTY_SETUP });
+    .flush({ base: [], catalog: [], setup: EMPTY_SETUP });
 }

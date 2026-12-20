@@ -6,7 +6,8 @@ import { layoutOf } from './figure-layout';
 import { EMPTY_SETUP, MuscleInfo, MuscleSetup, MyMuscles } from './models';
 
 /**
- * The user's own muscle list: loaded once, changed by the customise page, saved whole.
+ * The user's own muscle list, chosen from the referential's anatomy: loaded once, changed
+ * by the customise page, saved whole.
  * Every change bumps `version`, which the pages put in their data URLs so they reload in
  * the new list. On demo data the list changes on screen only.
  */
@@ -23,15 +24,19 @@ export class MyMusclesStore {
     if (demo === null) return undefined;
     return demo ? 'demo/my-muscles.json' : 'api/my-muscles';
   });
-  /** The referential's muscles, as they come. */
+  /** The default list. */
   readonly base = computed<MuscleInfo[]>(() =>
     this.resource.hasValue() ? this.resource.value().base : [],
+  );
+  /** Optional muscles and anatomical parts, to choose from. */
+  readonly catalog = computed<MuscleInfo[]>(() =>
+    this.resource.hasValue() ? this.resource.value().catalog : [],
   );
   /** The list as last saved, or as being tried on demo data. */
   readonly setup = linkedSignal<MuscleSetup>(() =>
     this.resource.hasValue() ? this.resource.value().setup : EMPTY_SETUP,
   );
-  readonly layout = computed(() => layoutOf(this.setup()));
+  readonly layout = computed(() => layoutOf(this.setup(), this.catalog()));
   /** Changes made on demo data, which are not saved anywhere. */
   readonly tried = signal(false);
 
@@ -57,62 +62,69 @@ export class MyMusclesStore {
  * too so a change shows at once: parts in place of their muscle, a merge at its first
  * muscle's place, added muscles after the last of their region, hidden ones left out.
  */
-export function listMuscles(base: MuscleInfo[], setup: MuscleSetup): MuscleInfo[] {
-  const splits = new Map(setup.splits.map((s) => [s.muscle, s]));
+export function listMuscles(
+  base: MuscleInfo[],
+  catalog: MuscleInfo[],
+  setup: MuscleSetup,
+): MuscleInfo[] {
+  const splits = new Set(setup.splits);
   const mergeOf = new Map(setup.merges.flatMap((m) => m.muscles.map((id) => [id, m] as const)));
-  const own = (
-    id: string,
-    name: string,
-    like: Pick<MuscleInfo, 'region' | 'hevy_group'>,
-    origin: MuscleInfo['origin'],
-  ): MuscleInfo => ({
-    id,
-    name,
-    name_fr: name,
-    short: name,
-    short_fr: name,
-    region: like.region,
-    hevy_group: like.hevy_group,
-    origin,
-  });
+  const named = (muscle: MuscleInfo, origin: MuscleInfo['origin']): MuscleInfo => {
+    const name = setup.names[muscle.id]?.trim();
+    return name
+      ? {
+          ...muscle,
+          origin,
+          name,
+          name_fr: name,
+          short: undefined,
+          short_fr: undefined,
+          renamed: true,
+        }
+      : { ...muscle, origin };
+  };
   const list: MuscleInfo[] = [];
   const placed = new Set<string>();
   for (const muscle of base) {
-    const split = splits.get(muscle.id);
     const merge = mergeOf.get(muscle.id);
-    if (split) {
-      list.push(...split.parts.map((p) => own(p.id, p.name, muscle, 'part')));
+    if (splits.has(muscle.id)) {
+      list.push(...partsOf(catalog, muscle.id).map((p) => named(p, 'part')));
     } else if (merge) {
       if (!placed.has(merge.id)) {
         placed.add(merge.id);
-        list.push(own(merge.id, merge.name, muscle, 'merged'));
+        list.push({
+          id: merge.id,
+          name: merge.name,
+          name_fr: merge.name,
+          region: muscle.region,
+          hevy_group: muscle.hevy_group,
+          origin: 'merged',
+        });
       }
     } else {
-      const renamed = setup.names[muscle.id];
-      list.push(
-        renamed
-          ? {
-              ...muscle,
-              name: renamed,
-              name_fr: renamed,
-              short: renamed,
-              short_fr: renamed,
-              origin: 'referential',
-              renamed: true,
-            }
-          : { ...muscle, origin: 'referential' },
-      );
+      list.push(named(muscle, 'referential'));
     }
   }
-  for (const added of setup.added) {
-    const after = list.map((m) => m.region).lastIndexOf(added.region);
-    list.splice(after + 1 || list.length, 0, own(added.id, added.name, added, 'added'));
+  const added = new Set(setup.added);
+  for (const muscle of optionalMuscles(catalog).filter((m) => added.has(m.id))) {
+    const after = list.map((m) => m.region).lastIndexOf(muscle.region);
+    list.splice(after + 1 || list.length, 0, named(muscle, 'added'));
   }
   const hidden = new Set(setup.hidden);
   return list.filter((m) => !hidden.has(m.id));
 }
 
-/** An id for a muscle of the user's: readable, unique enough, as the API wants it. */
+/** The muscles a user can add to their list. */
+export function optionalMuscles(catalog: MuscleInfo[]): MuscleInfo[] {
+  return catalog.filter((m) => !m.part_of);
+}
+
+/** The anatomical parts a muscle of the default list can be detailed into. */
+export function partsOf(catalog: MuscleInfo[], muscle: string): MuscleInfo[] {
+  return catalog.filter((m) => m.part_of === muscle);
+}
+
+/** An id for a merge of the user's: readable, unique enough, as the API wants it. */
 export function newMuscleId(name: string): string {
   const slug = name
     .normalize('NFD')

@@ -294,10 +294,15 @@ impl UserStore for DynamoStore {
             .send()
             .await
             .map_err(backend)?;
-        match output.item {
-            Some(item) => from_json(text(&item, "data")?),
-            None => Ok(MuscleSetup::default()),
-        }
+        let Some(item) = output.item else {
+            return Ok(MuscleSetup::default());
+        };
+        // A list saved before muscles came from the referential's anatomy (free muscles
+        // placed by hand) no longer reads: the user starts again from the default list.
+        Ok(from_json(text(&item, "data")?).unwrap_or_else(|error| {
+            tracing::warn!(%error, "muscle list in an old format, ignored");
+            MuscleSetup::default()
+        }))
     }
 
     async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError> {

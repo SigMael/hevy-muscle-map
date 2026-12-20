@@ -37,60 +37,46 @@
   </header>
 
   <section class="card work">
-    <div class="figure">
+    <div class="figure" #figure>
       @if (!flat()) {
         <app-body-3d
           [muscles]="lines()"
           [fills]="fills()"
           [layout]="layout()"
+          [shown]="shown()"
           [selected]="highlighted()"
           (selectedChange)="select($event)"
           [describe]="describe()"
-          [mode]="placing() ? 'place' : 'explore'"
-          (pointed)="pointed($event)"
           [chip]="false"
-          [dimOthers]="flow().kind !== 'split'"
+          [dimOthers]="!choice()"
           (unsupported)="flat.set(true)"
         />
       } @else {
         <p class="note">{{ 'customize.flat' | t }}</p>
       }
 
-      @if (placeDraft(); as draft) {
-        <div class="place-bar" role="status">
-          <p>{{ 'place.tap' | t: { name: draft.name } }}</p>
-          <div class="place-controls">
-            <label class="size">
-              <span>{{ 'place.size' | t }}</span>
-              <input
-                type="range"
-                min="0.02"
-                max="0.09"
-                step="0.005"
-                [value]="draft.place.radius"
-                (input)="setRadius(+$any($event.target).value)"
-              />
-            </label>
-            <label class="both">
-              <input
-                type="checkbox"
-                [checked]="draft.place.both_sides"
-                (change)="setBothSides($any($event.target).checked)"
-              />
-              {{ 'place.both' | t }}
-            </label>
-          </div>
-        </div>
-      }
-      @if (splitPlacing(); as split) {
-        <div class="place-bar" role="status">
-          <p>{{ 'place.part' | t: { name: split.parts[split.active].name } }}</p>
-          <div class="part-chips">
-            @for (part of split.parts; track part.id; let i = $index) {
-              <button type="button" [class.active]="i === split.active" (click)="activatePart(i)">
-                {{ i + 1 }}. {{ part.name }}
-              </button>
-            }
+      @if (choice(); as chosen) {
+        <div class="choice-bar" [class.top]="chosen.muscle.region === 'legs'" role="status">
+          @if (chosen.kind === 'add') {
+            <p class="choice-name">{{ fullName(chosen.muscle) }}</p>
+          } @else {
+            <p class="choice-name">
+              {{ 'catalog.becomes' | t: { name: name(chosen.muscle) } }}
+            </p>
+            <p class="choice-parts">
+              @for (part of chosen.parts; track part.id; let last = $last) {
+                <span>{{ fullName(part) }}</span>
+                @if (!last) {
+                  <span aria-hidden="true"> + </span>
+                }
+              }
+            </p>
+          }
+          <div class="buttons">
+            <button type="button" class="primary" [disabled]="saving()" (click)="confirmChoice()">
+              {{ (chosen.kind === 'add' ? 'catalog.addButton' : 'catalog.splitButton') | t }}
+            </button>
+            <button type="button" (click)="unchoose()">{{ 'catalog.back' | t }}</button>
           </div>
         </div>
       }
@@ -124,37 +110,27 @@
                 ×
               </button>
             </div>
+            @if (why(muscle); as why) {
+              <p class="why">{{ why }}</p>
+            }
             <div class="actions">
               <button type="button" (click)="startRename(muscle)">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-rename" /></svg>
                 {{ 'action.rename' | t }}
               </button>
-              @if ((muscle.origin ?? 'referential') === 'referential') {
+              @if (canSplit(muscle)) {
                 <button type="button" (click)="startSplit(muscle)">
                   <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-split" /></svg>
                   {{ 'action.split' | t }}
                 </button>
-                @if (mergeCandidates(muscle).length > 0) {
-                  <button type="button" (click)="startMerge(muscle)">
-                    <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-merge" /></svg>
-                    {{ 'action.merge' | t }}
-                  </button>
-                }
               }
-              @if (muscle.origin === 'added') {
-                <button type="button" (click)="move(muscle)">
-                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-move" /></svg>
-                  {{ 'action.move' | t }}
-                </button>
-                <button type="button" (click)="editExercises(muscle)">
-                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-exercises" /></svg>
-                  {{ 'action.exercises' | t }}
-                </button>
-              }
-              @if (muscle.origin === 'part') {
-                <button type="button" (click)="editSplit(muscle)">
-                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-move" /></svg>
-                  {{ 'action.placeParts' | t }}
+              @if (
+                (muscle.origin ?? 'referential') === 'referential' &&
+                mergeCandidates(muscle).length > 0
+              ) {
+                <button type="button" (click)="startMerge(muscle)">
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-merge" /></svg>
+                  {{ 'action.merge' | t }}
                 </button>
               }
               <button type="button" (click)="hide(muscle)">
@@ -164,7 +140,7 @@
               @if (muscle.origin === 'added') {
                 <button type="button" class="danger" (click)="remove(muscle)">
                   <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-delete" /></svg>
-                  {{ 'action.delete' | t }}
+                  {{ 'action.remove' | t }}
                 </button>
               }
               @if (muscle.origin === 'part') {
@@ -212,7 +188,7 @@
             } @else {
               <p class="sub">{{ 'customize.untouched' | t }}</p>
             }
-            <button type="button" class="primary big" (click)="startAdd()">
+            <button type="button" class="primary big" (click)="openCatalog()">
               <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#act-add" /></svg>
               {{ 'customize.add' | t }}
             </button>
@@ -225,126 +201,74 @@
           }
         }
 
-        @case ('add') {
-          @let add = $any(flow());
-          <ol class="steps" aria-hidden="true">
-            <li [class.on]="add.step === 'choose'">1. {{ 'step.which' | t }}</li>
-            <li [class.on]="add.step === 'place'">2. {{ 'step.where' | t }}</li>
-            <li [class.on]="add.step === 'exercises'">3. {{ 'step.exercises' | t }}</li>
-          </ol>
-          @switch (add.step) {
-            @case ('choose') {
-              <h2>{{ 'add.which' | t }}</h2>
-              <div class="presets">
-                @for (preset of addPresets; track preset.key) {
-                  <button type="button" (click)="choosePreset(preset)">
-                    <strong>{{ presetName(preset) }}</strong>
-                    <small>{{ regionKey(preset.region) | t }}</small>
-                  </button>
-                }
-              </div>
-              <label class="field">
-                <span>{{ 'add.other' | t }}</span>
-                <input
-                  #own
-                  type="text"
-                  maxlength="40"
-                  [placeholder]="'add.placeholder' | t"
-                  (keydown.enter)="chooseOwn(own.value)"
-                />
-              </label>
-              <div class="buttons">
-                <button type="button" class="primary" (click)="chooseOwn(own.value)">
-                  {{ 'flow.next' | t }}
-                </button>
-                <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-              </div>
-            }
-            @case ('place') {
-              <h2>{{ 'add.where' | t: { name: add.draft.name } }}</h2>
-              <p class="sub">{{ 'add.whereHint' | t }}</p>
-              <p class="sub">
-                {{
-                  'add.attached'
-                    | t
-                      : {
-                          region: (regionKey(add.draft.region) | t),
-                          group: i18n.hevyGroup(add.draft.hevy_group),
-                        }
-                }}
-              </p>
-              <div class="buttons">
-                <button type="button" class="primary" (click)="toExercises()">
-                  {{ 'flow.next' | t }}
-                </button>
-                <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-              </div>
-            }
-            @case ('exercises') {
-              <h2>{{ 'add.exercises' | t: { name: add.draft.name } }}</h2>
-              <p class="sub">{{ 'add.exercisesHint' | t }}</p>
-              @if (add.suggested.size > 0) {
-                <p class="note">{{ 'add.suggestedNote' | t }}</p>
-              }
-              <app-exercise-weights
-                [exercises]="libraryExercises()"
-                [weights]="add.draft.exercises"
-                [suggested]="add.suggested"
-                (weightsChange)="setWeights($event)"
-              />
-              <div class="buttons">
-                <button type="button" class="primary" [disabled]="saving()" (click)="finishAdd()">
-                  {{ 'add.finish' | t }}
-                </button>
-                <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-              </div>
-            }
-          }
-        }
+        @case ('catalog') {
+          <div class="panel-head">
+            <h2>{{ 'catalog.title' | t }}</h2>
+            <button
+              type="button"
+              class="close"
+              [attr.aria-label]="'panel.close' | t"
+              (click)="cancel()"
+            >
+              ×
+            </button>
+          </div>
+          <p class="sub">{{ 'catalog.hint' | t }}</p>
 
-        @case ('split') {
-          @let split = $any(flow());
-          @if (split.step === 'parts') {
-            <h2>{{ 'split.title' | t: { name: name(split.muscle) } }}</h2>
-            <div class="segmented" role="group" [attr.aria-label]="'split.count' | t">
-              @for (count of [2, 3, 4]; track count) {
+          <h3>{{ 'catalog.add' | t }}</h3>
+          <ul class="options">
+            @for (option of addOptions(); track option.muscle.id) {
+              <li>
                 <button
                   type="button"
-                  [class.selected]="split.parts.length === count"
-                  (click)="setPartCount(count)"
+                  [class.on]="choice()?.muscle?.id === option.muscle.id"
+                  [disabled]="option.inList"
+                  (click)="chooseAdd(option.muscle)"
                 >
-                  {{ 'split.parts' | t: { n: count } }}
+                  <span class="option-head">
+                    <strong>{{ fullName(option.muscle) }}</strong>
+                    @if (option.inList) {
+                      <small class="in-list">✓ {{ 'catalog.inList' | t }}</small>
+                    } @else {
+                      <small>{{ regionKey(option.muscle.region) | t }}</small>
+                    }
+                  </span>
+                  <span class="option-why">{{ why(option.muscle) }}</span>
                 </button>
-              }
-            </div>
-            @for (part of split.parts; track part.id; let i = $index) {
-              <label class="field">
-                <span>{{ 'split.partName' | t: { n: i + 1 } }}</span>
-                <input
-                  type="text"
-                  maxlength="40"
-                  [value]="part.name"
-                  (input)="renamePart(i, $any($event.target).value)"
-                />
-              </label>
+              </li>
             }
-            <p class="note">{{ 'split.inherit' | t: { name: name(split.muscle) } }}</p>
-            <div class="buttons">
-              <button type="button" class="primary" (click)="toPlaceParts()">
-                {{ 'split.place' | t }}
-              </button>
-              <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-            </div>
-          } @else {
-            <h2>{{ 'split.placeTitle' | t: { name: name(split.muscle) } }}</h2>
-            <p class="sub">{{ 'split.placeHint' | t }}</p>
-            <div class="buttons">
-              <button type="button" class="primary" [disabled]="saving()" (click)="finishSplit()">
-                {{ 'split.finish' | t }}
-              </button>
-              <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-            </div>
-          }
+          </ul>
+
+          <h3>{{ 'catalog.split' | t }}</h3>
+          <ul class="options">
+            @for (option of splitOptions(); track option.muscle.id) {
+              <li>
+                <button
+                  type="button"
+                  [class.on]="choice()?.muscle?.id === option.muscle.id"
+                  [disabled]="option.inList || option.merged"
+                  (click)="chooseSplit(option.muscle)"
+                >
+                  <span class="option-head">
+                    <strong>{{ name(option.muscle) }}</strong>
+                    @if (option.inList) {
+                      <small class="in-list">✓ {{ 'catalog.detailed' | t }}</small>
+                    } @else if (option.merged) {
+                      <small>{{ 'catalog.merged' | t }}</small>
+                    } @else {
+                      <small>{{ regionKey(option.muscle.region) | t }}</small>
+                    }
+                  </span>
+                  <span class="option-parts">
+                    @for (part of option.parts; track part.id; let last = $last) {
+                      {{ name(part) }}{{ last ? '' : ' · ' }}
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="note">{{ 'catalog.counts' | t }}</p>
         }
 
         @case ('merge') {
@@ -402,33 +326,6 @@
           <div class="buttons">
             <button type="button" class="primary" [disabled]="saving()" (click)="finishRename()">
               {{ 'rename.finish' | t }}
-            </button>
-            <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-          </div>
-        }
-
-        @case ('move') {
-          <h2>{{ 'move.title' | t: { name: $any(flow()).draft.name } }}</h2>
-          <p class="sub">{{ 'add.whereHint' | t }}</p>
-          <div class="buttons">
-            <button type="button" class="primary" [disabled]="saving()" (click)="finishAdded()">
-              {{ 'flow.save' | t }}
-            </button>
-            <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
-          </div>
-        }
-
-        @case ('exercises') {
-          @let edit = $any(flow());
-          <h2>{{ 'add.exercises' | t: { name: edit.draft.name } }}</h2>
-          <app-exercise-weights
-            [exercises]="libraryExercises()"
-            [weights]="edit.draft.exercises"
-            (weightsChange)="setWeights($event)"
-          />
-          <div class="buttons">
-            <button type="button" class="primary" [disabled]="saving()" (click)="finishAdded()">
-              {{ 'flow.save' | t }}
             </button>
             <button type="button" (click)="cancel()">{{ 'editor.cancel' | t }}</button>
           </div>
@@ -533,22 +430,6 @@
         stroke-width="2.5"
         stroke-linejoin="round"
       />
-    </symbol>
-    <symbol id="act-move" viewBox="0 0 40 40">
-      <path
-        d="M20 5v30M5 20h30M20 5l-4 4M20 5l4 4M20 35l-4-4M20 35l4-4M5 20l4-4M5 20l4 4M35 20l-4-4M35 20l-4 4"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        fill="none"
-      />
-    </symbol>
-    <symbol id="act-exercises" viewBox="0 0 40 40">
-      <rect x="4" y="15" width="5" height="10" rx="1.5" fill="currentColor" />
-      <rect x="9" y="11" width="5" height="18" rx="1.5" fill="currentColor" />
-      <rect x="14" y="18.5" width="12" height="3" fill="currentColor" />
-      <rect x="26" y="11" width="5" height="18" rx="1.5" fill="currentColor" />
-      <rect x="31" y="15" width="5" height="10" rx="1.5" fill="currentColor" />
     </symbol>
     <symbol id="act-delete" viewBox="0 0 40 40">
       <path

@@ -4,8 +4,9 @@
  *
  * - A muscle of the referential is a region, an ellipsoid (see body-3d.regions.ts): each
  *   point of the skin takes the region it lies deepest in, with a thin groove where two meet.
- * - A split muscle's region goes, point by point, to the nearest of its parts' seeds.
- * - An added muscle is a round patch laid over the skin.
+ * - A split muscle's region goes, point by point, to the part with the nearest seed (see
+ *   PART_SEEDS).
+ * - An optional muscle is a region too, left out of the figure until the user adds it.
  * - Merged muscles (and Hevy's groups, in its view) share one patch of colour, no groove.
  *
  * All of it is read from float textures in the fragment shader, which keeps clear of the
@@ -41,9 +42,9 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import type { FigureLayout, Point } from '../../core/figure-layout';
+import type { FigureLayout } from '../../core/figure-layout';
 import { BodySurface } from './body-3d.mesh';
-import { DEPTH_OFFSET, REGIONS, basis } from './body-3d.regions';
+import { DEPTH_OFFSET, PART_SEEDS, REGIONS, V, basis } from './body-3d.regions';
 
 /** Both sides of every region, as matrices taking figure space into the unit sphere. */
 const INSTANCES = REGIONS.flatMap((region) =>
@@ -57,12 +58,17 @@ const INSTANCES = REGIONS.flatMap((region) =>
     );
     const centre = new Vector3(region.at[0] * side, region.at[1], region.at[2]);
     toWorld.setPosition(centre);
-    return { muscle: region.muscle, centre, toUnit: toWorld.invert() };
+    return {
+      muscle: region.muscle,
+      optional: region.optional ?? false,
+      view: region.view === undefined ? null : region.view * side,
+      centre,
+      toUnit: toWorld.invert(),
+    };
   }),
 );
 const COUNT = INSTANCES.length;
 const MAX_SEEDS = 128;
-const MAX_PATCHES = 64;
 
 const VERTEX_HEAD = /* glsl */ `
 varying vec3 vFigure;
@@ -71,18 +77,18 @@ const FRAGMENT_HEAD = /* glsl */ `
 varying vec3 vFigure;
 uniform highp sampler2D uRegions;
 uniform highp sampler2D uSeeds;
-uniform highp sampler2D uPatches;
 uniform int uSeedCount;
-uniform int uPatchCount;
 uniform vec3 uBody;
 `;
 /**
- * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group and split), then the split
- * parts, then the added patches on top. A groove where two areas meet, unless they share a
- * group.
+ * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group, split, absent, optional),
+ * then the split parts. Absent regions (optional muscles not in the list) are skipped;
+ * optional ones present are drawn over the others. A groove where two areas meet, unless
+ * they share a group.
  */
 const FRAGMENT_COLOR = /* glsl */ `
 float best = 1.0;
+float bestRaw = 1.0;
 float second = 1.0;
 float bestGroup = -1.0;
 float secondGroup = -2.0;
@@ -90,6 +96,8 @@ float split = -1.0;
 vec3 fill = uBody;
 float regionGlow = 0.0;
 for (int i = 0; i < ${COUNT}; i++) {
+  vec4 meta = texelFetch(uRegions, ivec2(5, i), 0);
+  if (meta.z > 0.5) continue;
   mat4 toUnit = mat4(
     texelFetch(uRegions, ivec2(0, i), 0),
     texelFetch(uRegions, ivec2(1, i), 0),
@@ -97,23 +105,24 @@ for (int i = 0; i < ${COUNT}; i++) {
     texelFetch(uRegions, ivec2(3, i), 0));
   vec3 local = (toUnit * vec4(vFigure, 1.0)).xyz;
   float depth = dot(local, local);
-  if (depth < best) {
+  float rank = meta.w > 0.5 && depth < 1.0 ? depth - 1.0 : depth;
+  if (rank < best) {
     vec4 look = texelFetch(uRegions, ivec2(4, i), 0);
-    vec4 meta = texelFetch(uRegions, ivec2(5, i), 0);
     second = best;
     secondGroup = bestGroup;
-    best = depth;
+    best = rank;
+    bestRaw = depth;
     bestGroup = meta.x;
     split = meta.y;
     fill = look.rgb;
     regionGlow = look.a;
-  } else if (depth < second) {
-    second = depth;
-    secondGroup = texelFetch(uRegions, ivec2(5, i), 0).x;
+  } else if (rank < second) {
+    second = rank;
+    secondGroup = meta.x;
   }
 }
 float seam = secondGroup == bestGroup ? 1.0 : second - best;
-float edge = min(seam, 1.0 - best);
+float edge = min(seam, 1.0 - bestRaw);
 if (best < 1.0 && split >= 0.0) {
   float near1 = 1e9;
   float near2 = 1e9;
@@ -133,19 +142,7 @@ if (best < 1.0 && split >= 0.0) {
   }
   edge = min(edge, (near2 - near1) * 15.0);
 }
-float patchDepth = 1.0;
-for (int p = 0; p < uPatchCount; p++) {
-  vec4 spot = texelFetch(uPatches, ivec2(0, p), 0);
-  float d = distance(vFigure, spot.xyz) / spot.w;
-  if (d * d < patchDepth) {
-    patchDepth = d * d;
-    vec4 look = texelFetch(uPatches, ivec2(1, p), 0);
-    fill = look.rgb;
-    regionGlow = look.a;
-  }
-}
-if (patchDepth < 1.0) edge = 1.0 - patchDepth;
-bool painted = best < 1.0 || patchDepth < 1.0;
+bool painted = best < 1.0;
 float groove = painted ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.06, edge)) : 1.0;
 diffuseColor.rgb = fill * groove;
 `;
@@ -173,7 +170,7 @@ export interface Focus {
   dim?: boolean;
 }
 
-/** Something painted: a region's side, a part's seed or a patch. Null id: hidden. */
+/** Something painted: a region's side or a part's seed. Null id: hidden. */
 interface Spot {
   id: string | null;
   at: Vector3;
@@ -185,10 +182,6 @@ interface Spot {
 
 interface Seed extends Spot {
   split: number;
-}
-
-interface Patch extends Spot {
-  radius: number;
 }
 
 const COLOR_MS = 450;
@@ -209,20 +202,19 @@ export class BodyScene {
   private readonly material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   private readonly regionData = new Float32Array(6 * 4 * COUNT);
   private readonly seedData = new Float32Array(2 * 4 * MAX_SEEDS);
-  private readonly patchData = new Float32Array(2 * 4 * MAX_PATCHES);
   private readonly regionTexture = floatTexture(this.regionData, 6, COUNT);
   private readonly seedTexture = floatTexture(this.seedData, 2, MAX_SEEDS);
-  private readonly patchTexture = floatTexture(this.patchData, 2, MAX_PATCHES);
-  private readonly counts = { seeds: { value: 0 }, patches: { value: 0 } };
+  private readonly counts = { seeds: { value: 0 } };
   private readonly body = new Color();
   private readonly raycaster = new Raycaster();
 
-  private layout: FigureLayout = { areas: {}, splits: [], patches: [] };
+  private layout: FigureLayout = { areas: {}, added: [], splits: [] };
   private areas: Spot[] = INSTANCES.map((i) => spot(i.muscle, i.centre));
   /** For each region: the index of the split it belongs to, or -1. */
   private splitOf = new Array<number>(COUNT).fill(-1);
+  /** For each region: whether it is left out (an optional muscle not in the list). */
+  private absent = INSTANCES.map((i) => i.optional);
   private seeds: Seed[] = [];
-  private patches: Patch[] = [];
   private groupOf = new Map<string, string>();
   private colors: BodyColors = { body: '#f3f3f3', muscles: new Map() };
   private focus: Focus = { selected: null, hovered: null, shown: null };
@@ -253,9 +245,7 @@ export class BodyScene {
     this.material.onBeforeCompile = (shader) => {
       shader.uniforms['uRegions'] = { value: this.regionTexture };
       shader.uniforms['uSeeds'] = { value: this.seedTexture };
-      shader.uniforms['uPatches'] = { value: this.patchTexture };
       shader.uniforms['uSeedCount'] = this.counts.seeds;
-      shader.uniforms['uPatchCount'] = this.counts.patches;
       shader.uniforms['uBody'] = { value: this.body };
       shader.vertexShader =
         VERTEX_HEAD +
@@ -294,32 +284,25 @@ export class BodyScene {
   /** The user's muscle list on the figure: merges, hidden muscles, parts, added muscles. */
   setLayout(layout: FigureLayout): void {
     this.layout = layout;
+    const added = new Set(layout.added);
     const splitIndex = new Map(layout.splits.map((split, k) => [split.muscle, k]));
-    this.areas = INSTANCES.map((instance) => {
+    this.absent = INSTANCES.map((instance) => instance.optional && !added.has(instance.muscle));
+    this.areas = INSTANCES.map((instance, i) => {
       const id = instance.muscle in layout.areas ? layout.areas[instance.muscle] : instance.muscle;
-      return spot(splitIndex.has(instance.muscle) ? null : id, instance.centre);
+      const drawn = !this.absent[i] && !splitIndex.has(instance.muscle);
+      return spot(drawn ? id : null, instance.centre);
     });
     this.splitOf = INSTANCES.map((instance) => splitIndex.get(instance.muscle) ?? -1);
     this.seeds = layout.splits
       .flatMap((split, k) =>
         split.parts.flatMap((part) =>
-          sides(part.seed, true).map((at) => ({
-            ...spot(part.hidden ? null : part.id, at),
-            split: k,
-          })),
+          (PART_SEEDS[part.id] ?? []).flatMap((seed) =>
+            sides(seed).map((at) => ({ ...spot(part.hidden ? null : part.id, at), split: k })),
+          ),
         ),
       )
       .slice(0, MAX_SEEDS);
-    this.patches = layout.patches
-      .flatMap((patch) =>
-        sides(patch.at, patch.bothSides).map((at) => ({
-          ...spot(patch.id, at),
-          radius: patch.radius,
-        })),
-      )
-      .slice(0, MAX_PATCHES);
     this.counts.seeds.value = this.seeds.length;
-    this.counts.patches.value = this.patches.length;
     this.retarget(true);
   }
 
@@ -355,8 +338,15 @@ export class BodyScene {
     const current = this.rotation;
     let best = current;
     let bestTurn = Infinity;
-    for (const { at } of this.spotsOf(muscle)) {
-      const facing = -Math.atan2(at.x, at.z + DEPTH_OFFSET);
+    const facings = [
+      ...this.areas.flatMap((s, i) =>
+        s.id === muscle ? [INSTANCES[i].view ?? -Math.atan2(s.at.x, s.at.z + DEPTH_OFFSET)] : [],
+      ),
+      ...this.seeds
+        .filter((s) => s.id === muscle)
+        .map((s) => -Math.atan2(s.at.x, s.at.z + DEPTH_OFFSET)),
+    ];
+    for (const facing of facings) {
       const turns = Math.round((current - facing) / (2 * Math.PI));
       const target = facing + turns * 2 * Math.PI;
       if (Math.abs(target - current) < bestTurn) {
@@ -400,51 +390,30 @@ export class BodyScene {
 
   /** The muscle under a point given in normalised device coordinates (-1 to 1). */
   pick(x: number, y: number): string | null {
-    return this.pickPoint(x, y)?.muscle ?? null;
-  }
-
-  /** The point of the skin under the pointer (figure coordinates) and its muscle. */
-  pickPoint(x: number, y: number): { at: Point; muscle: string | null; region: string } | null {
     this.raycaster.setFromCamera(new Vector2(x, y), this.camera);
     const hit = this.raycaster.intersectObject(this.mesh, false)[0];
     if (!hit) return null;
     const point = this.mesh.worldToLocal(hit.point.clone());
     let best = 1;
     let index = -1;
-    let nearest = Infinity;
-    let closest = 0;
     const local = new Vector3();
     INSTANCES.forEach((instance, i) => {
+      if (this.absent[i]) return;
       const depth = local.copy(point).applyMatrix4(instance.toUnit).lengthSq();
-      if (depth < best) {
-        best = depth;
+      // Optional muscles are drawn over the others, as in the shader.
+      const rank = instance.optional && depth < 1 ? depth - 1 : depth;
+      if (rank < best) {
+        best = rank;
         index = i;
       }
-      // The closest region, painted or not, tells which part of the body this is.
-      const distance = point.distanceTo(instance.centre);
-      if (distance < nearest) {
-        nearest = distance;
-        closest = i;
-      }
     });
-    const region = INSTANCES[index >= 0 ? index : closest].muscle;
-    let muscle: string | null = index >= 0 ? this.areas[index].id : null;
-    if (index >= 0 && this.splitOf[index] >= 0) {
-      const split = this.splitOf[index];
-      const seeds = this.seeds.filter((s) => s.split === split);
-      muscle = seeds.length
-        ? seeds.reduce((a, b) => (point.distanceTo(a.at) <= point.distanceTo(b.at) ? a : b)).id
-        : null;
-    }
-    let patchDepth = 1;
-    for (const patch of this.patches) {
-      const depth = (point.distanceTo(patch.at) / patch.radius) ** 2;
-      if (depth < patchDepth) {
-        patchDepth = depth;
-        muscle = patch.id;
-      }
-    }
-    return { at: [point.x, point.y, point.z], muscle, region };
+    if (index < 0) return null;
+    const split = this.splitOf[index];
+    if (split < 0) return this.areas[index].id;
+    const seeds = this.seeds.filter((s) => s.split === split);
+    return seeds.length
+      ? seeds.reduce((a, b) => (point.distanceTo(a.at) <= point.distanceTo(b.at) ? a : b)).id
+      : null;
   }
 
   render(): void {
@@ -458,12 +427,12 @@ export class BodyScene {
         (object.material as MeshBasicMaterial).dispose();
       }
     });
-    [this.regionTexture, this.seedTexture, this.patchTexture].forEach((t) => t.dispose());
+    [this.regionTexture, this.seedTexture].forEach((t) => t.dispose());
     this.renderer.dispose();
   }
 
   private allSpots(): Spot[] {
-    return [...this.areas, ...this.seeds, ...this.patches];
+    return [...this.areas, ...this.seeds];
   }
 
   private spotsOf(muscle: string): Spot[] {
@@ -525,7 +494,16 @@ export class BodyScene {
     this.areas.forEach((s, i) => {
       const at = i * 24 + 16;
       this.regionData.set(
-        [s.fill.r, s.fill.g, s.fill.b, s.glow, group(s.id), this.splitOf[i], 0, 0],
+        [
+          s.fill.r,
+          s.fill.g,
+          s.fill.b,
+          s.glow,
+          group(s.id),
+          this.splitOf[i],
+          this.absent[i] ? 1 : 0,
+          INSTANCES[i].optional ? 1 : 0,
+        ],
         at,
       );
     });
@@ -535,15 +513,8 @@ export class BodyScene {
         i * 8,
       );
     });
-    this.patches.forEach((s, i) => {
-      this.patchData.set(
-        [s.at.x, s.at.y, s.at.z, s.radius, s.fill.r, s.fill.g, s.fill.b, s.glow],
-        i * 8,
-      );
-    });
     this.regionTexture.needsUpdate = true;
     this.seedTexture.needsUpdate = true;
-    this.patchTexture.needsUpdate = true;
   }
 
   private placeCamera(): void {
@@ -559,10 +530,9 @@ export class BodyScene {
   }
 }
 
-/** A point and, for a muscle on both sides, its mirror. */
-function sides(at: Point, both: boolean): Vector3[] {
-  const point = new Vector3(...at);
-  return both ? [point, new Vector3(-at[0], at[1], at[2])] : [point];
+/** A point of the right side and its mirror on the left. */
+function sides(at: V): Vector3[] {
+  return [new Vector3(...at), new Vector3(-at[0], at[1], at[2])];
 }
 
 function floatTexture(data: Float32Array, width: number, height: number): DataTexture {

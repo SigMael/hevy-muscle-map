@@ -1,4 +1,4 @@
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,60 +14,43 @@ import { RouterLink } from '@angular/router';
 
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { layoutOf } from '../../core/figure-layout';
-import {
-  AddedMuscle,
-  Library,
-  MuscleInfo,
-  MuscleLine,
-  MuscleSetup,
-  MuscleWeights,
-  Part,
-  Point,
-  Region,
-} from '../../core/models';
+import { MuscleInfo, MuscleLine, MuscleSetup, Region } from '../../core/models';
 import { REGIONS, shortName } from '../../core/muscles';
-import { MyMusclesStore, listMuscles, newMuscleId } from '../../core/my-muscles';
+import {
+  MyMusclesStore,
+  listMuscles,
+  newMuscleId,
+  optionalMuscles,
+  partsOf,
+} from '../../core/my-muscles';
 import { prefersDark } from '../../core/theme';
-import { ExerciseWeights } from '../../shared/exercise-weights';
 import { ConnectPanel } from '../connect/connect';
 import { Body3d } from '../dashboard/body-3d';
-import { defaultSeeds } from '../dashboard/body-3d.regions';
-import { ADD_PRESETS, AddPreset, MERGE_PRESETS, SPLIT_PRESETS } from './presets';
+import { MERGE_PRESETS } from './presets';
+
+/** A muscle to add, or one to detail into its parts, picked from the anatomy. */
+type Choice =
+  { kind: 'add'; muscle: MuscleInfo } | { kind: 'split'; muscle: MuscleInfo; parts: MuscleInfo[] };
 
 /** What the page is in the middle of. */
 type Flow =
   | { kind: 'idle' }
-  | {
-      kind: 'add';
-      step: 'choose' | 'place' | 'exercises';
-      draft: AddedMuscle;
-      suggested: Set<string>;
-      preset: AddPreset | null;
-    }
-  | {
-      kind: 'split';
-      muscle: MuscleInfo;
-      step: 'parts' | 'place';
-      parts: Part[];
-      active: number;
-      editing: boolean;
-    }
+  | { kind: 'catalog'; choice: Choice | null }
   | { kind: 'merge'; muscle: MuscleInfo; others: string[]; name: string }
-  | { kind: 'rename'; muscle: MuscleInfo; name: string }
-  | { kind: 'move'; draft: AddedMuscle }
-  | { kind: 'exercises'; draft: AddedMuscle };
+  | { kind: 'rename'; muscle: MuscleInfo; name: string };
 
 const OWN = { light: '#257de0', lightAlt: '#0f4a96', dark: '#338ced', darkAlt: '#84b9f3' };
 const BASE = { light: '#b9cfeb', dark: '#38506e' };
 
 /**
- * Where the user shapes their own muscle list, on the figure: add a muscle by tapping where it
- * is, split one by tapping where each part is, merge, rename or hide. Every change is saved
- * at once, can be undone, and every page then counts in the new list.
+ * Where the user shapes their own muscle list from the body's anatomy: add a muscle the
+ * standard list leaves out, detail one into its anatomical parts, merge, rename or hide.
+ * Every choice shows on the figure before it is made; every change is saved at once, can be
+ * undone, and every page then counts in the new list.
  */
 @Component({
   selector: 'app-customize-page',
-  imports: [TranslatePipe, RouterLink, ConnectPanel, Body3d, ExerciseWeights],
+  imports: [TranslatePipe, RouterLink, ConnectPanel, Body3d],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customize-page.html',
   styleUrl: './customize-page.css',
@@ -80,6 +63,7 @@ export class CustomizePage {
   protected readonly store = inject(MyMusclesStore);
   private readonly dark = prefersDark();
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly figure = viewChild<ElementRef<HTMLElement>>('figure');
 
   protected readonly flow = signal<Flow>({ kind: 'idle' });
   protected readonly selected = signal<string | null>(null);
@@ -99,46 +83,40 @@ export class CustomizePage {
     return error instanceof HttpErrorResponse && error.status === 401;
   });
 
-  /** The setup with the change being made, to preview it on the figure. */
+  /** The choice being looked at in the catalog. */
+  protected readonly choice = computed(() => {
+    const flow = this.flow();
+    return flow.kind === 'catalog' ? flow.choice : null;
+  });
+
+  /** The setup with the change being looked at, to preview it on the figure. */
   protected readonly preview = computed<MuscleSetup>(() => {
     const setup = this.store.setup();
     const flow = this.flow();
-    switch (flow.kind) {
-      case 'add':
-        return flow.step === 'choose' ? setup : { ...setup, added: [...setup.added, flow.draft] };
-      case 'move':
-      case 'exercises':
-        return {
-          ...setup,
-          added: setup.added.map((a) => (a.id === flow.draft.id ? flow.draft : a)),
-        };
-      case 'split': {
-        const others = setup.splits.filter((s) => s.muscle !== flow.muscle.id);
-        return { ...setup, splits: [...others, { muscle: flow.muscle.id, parts: flow.parts }] };
-      }
-      case 'merge':
-        return flow.others.length === 0
-          ? setup
-          : {
-              ...setup,
-              merges: [
-                ...setup.merges,
-                { id: 'preview-merge', name: flow.name, muscles: [flow.muscle.id, ...flow.others] },
-              ],
-            };
-      default:
-        return setup;
+    const choice = this.choice();
+    if (choice?.kind === 'add') return withAdded(setup, choice.muscle.id);
+    if (choice?.kind === 'split') return { ...setup, splits: [...setup.splits, choice.muscle.id] };
+    if (flow.kind === 'merge' && flow.others.length > 0) {
+      const merge = {
+        id: 'preview-merge',
+        name: flow.name,
+        muscles: [flow.muscle.id, ...flow.others],
+      };
+      return { ...setup, merges: [...setup.merges, merge] };
     }
+    return setup;
   });
-  protected readonly layout = computed(() => layoutOf(this.preview()));
+  protected readonly layout = computed(() => layoutOf(this.preview(), this.store.catalog()));
   /** The list as it will be: the user's muscles in the order pages show them. */
-  protected readonly muscles = computed(() => listMuscles(this.store.base(), this.preview()));
+  protected readonly muscles = computed(() =>
+    listMuscles(this.store.base(), this.store.catalog(), this.preview()),
+  );
   protected readonly lines = computed<MuscleLine[]>(() =>
     this.muscles().map((m) => ({ ...m, sets_per_week: 0, estimated_share: 0 })),
   );
   /**
    * The user's own muscles in the accent colour, two shades in turn so neighbouring parts
-   * stand apart; the referential's in a quiet one.
+   * stand apart; the standard ones in a quiet one.
    */
   protected readonly fills = computed(() => {
     const own = this.dark() ? OWN.dark : OWN.light;
@@ -156,34 +134,44 @@ export class CustomizePage {
     name: shortName(muscle, this.i18n.lang()),
     value: 0,
   }));
-  /** What glows on the figure: the muscle being placed, or the one picked. */
+  /** The muscles a catalog choice brings, kept in colour on the figure while others fade. */
+  protected readonly shown = computed<ReadonlySet<string> | null>(() => {
+    const choice = this.choice();
+    if (!choice) return null;
+    return new Set(choice.kind === 'add' ? [choice.muscle.id] : choice.parts.map((p) => p.id));
+  });
+  /** What glows on the figure, the camera turning to it. */
   protected readonly highlighted = computed(() => {
     const flow = this.flow();
-    if (flow.kind === 'add' || flow.kind === 'move' || flow.kind === 'exercises')
-      return flow.draft.id;
-    if (flow.kind === 'split') return flow.parts[flow.active]?.id ?? null;
+    const choice = this.choice();
+    if (choice) return choice.kind === 'add' ? choice.muscle.id : (choice.parts[0]?.id ?? null);
     if (flow.kind === 'merge') return flow.others.length ? 'preview-merge' : flow.muscle.id;
-    return this.selected();
+    return flow.kind === 'idle' ? this.selected() : null;
   });
-  protected readonly placing = computed(() => {
-    const flow = this.flow();
-    return (
-      (flow.kind === 'add' && flow.step === 'place') ||
-      (flow.kind === 'split' && flow.step === 'place') ||
-      flow.kind === 'move'
-    );
+
+  /** Muscles to add, from the referential's anatomy. */
+  protected readonly addOptions = computed(() => {
+    const added = new Set(this.store.setup().added);
+    return optionalMuscles(this.store.catalog()).map((muscle) => ({
+      muscle,
+      inList: added.has(muscle.id),
+    }));
   });
-  /** The added muscle being placed, for the bar over the figure. */
-  protected readonly placeDraft = computed(() => {
-    const flow = this.flow();
-    return (flow.kind === 'add' && flow.step === 'place') || flow.kind === 'move'
-      ? flow.draft
-      : null;
+  /** Muscles of the standard list that can be detailed into their anatomical parts. */
+  protected readonly splitOptions = computed(() => {
+    const setup = this.store.setup();
+    const merged = new Set(setup.merges.flatMap((m) => m.muscles));
+    return this.store
+      .base()
+      .map((muscle) => ({
+        muscle,
+        parts: partsOf(this.store.catalog(), muscle.id),
+        inList: setup.splits.includes(muscle.id),
+        merged: merged.has(muscle.id),
+      }))
+      .filter((option) => option.parts.length > 0);
   });
-  protected readonly splitPlacing = computed(() => {
-    const flow = this.flow();
-    return flow.kind === 'split' && flow.step === 'place' ? flow : null;
-  });
+
   protected readonly regions = computed(() =>
     REGIONS.map((region) => ({
       region,
@@ -192,8 +180,9 @@ export class CustomizePage {
   );
   protected readonly hiddenMuscles = computed(() => {
     const setup = this.store.setup();
-    const all = listMuscles(this.store.base(), { ...setup, hidden: [] });
-    return all.filter((m) => setup.hidden.includes(m.id));
+    return listMuscles(this.store.base(), this.store.catalog(), { ...setup, hidden: [] }).filter(
+      (m) => setup.hidden.includes(m.id),
+    );
   });
   protected readonly selectedMuscle = computed(() =>
     this.muscles().find((m) => m.id === this.selected()),
@@ -210,45 +199,8 @@ export class CustomizePage {
   });
   protected readonly hasChanges = computed(() => Object.values(this.changes()).some((n) => n > 0));
 
-  /** The exercise library, fetched when the user picks exercises for a muscle. */
-  private readonly wantsLibrary = computed(() => {
-    const flow = this.flow();
-    return (flow.kind === 'add' && flow.step === 'exercises') || flow.kind === 'exercises';
-  });
-  protected readonly library = httpResource<Library>(() =>
-    this.wantsLibrary()
-      ? this.demo()
-        ? 'demo/exercises-52.json'
-        : 'api/exercises?weeks=52'
-      : undefined,
-  );
-  protected readonly libraryExercises = computed(() =>
-    this.library.hasValue() ? this.library.value().exercises : [],
-  );
-
-  protected readonly addPresets = ADD_PRESETS;
-
   constructor() {
     effect(() => this.store.use(this.demo()));
-    effect(() => {
-      // Suggested exercises of a preset, once the library is there to find them by title.
-      const flow = this.flow();
-      const exercises = this.libraryExercises();
-      if (flow.kind !== 'add' || !flow.preset || exercises.length === 0 || flow.suggested.size > 0)
-        return;
-      const byTitle = new Map(exercises.map((e) => [e.title, e.template_id]));
-      const weights: MuscleWeights = {};
-      for (const [title, weight] of flow.preset.exercises) {
-        const id = byTitle.get(title);
-        if (id) weights[id] = weight;
-      }
-      if (Object.keys(weights).length === 0) return;
-      this.flow.set({
-        ...flow,
-        draft: { ...flow.draft, exercises: { ...weights, ...flow.draft.exercises } },
-        suggested: new Set(Object.keys(weights)),
-      });
-    });
   }
 
   // Names
@@ -257,15 +209,20 @@ export class CustomizePage {
     return shortName(muscle, this.i18n.lang());
   }
 
-  protected nameOf(id: string): string {
-    const muscle = listMuscles(this.store.base(), { ...this.preview(), hidden: [] }).find(
-      (m) => m.id === id,
-    );
-    return muscle ? this.name(muscle) : id;
+  protected fullName(muscle: MuscleInfo): string {
+    return this.i18n.lang() === 'fr' ? muscle.name_fr : muscle.name;
   }
 
-  protected presetName(preset: AddPreset): string {
-    return preset.name[this.i18n.lang()];
+  protected why(muscle: MuscleInfo): string | undefined {
+    return this.i18n.lang() === 'fr' ? muscle.why_fr : muscle.why;
+  }
+
+  protected nameOf(id: string): string {
+    const muscle = listMuscles(this.store.base(), this.store.catalog(), {
+      ...this.preview(),
+      hidden: [],
+    }).find((m) => m.id === id);
+    return muscle ? this.name(muscle) : id;
   }
 
   protected regionKey(region: Region): TranslationKey {
@@ -286,200 +243,74 @@ export class CustomizePage {
     }
   }
 
+  protected canSplit(muscle: MuscleInfo): boolean {
+    return (
+      (muscle.origin ?? 'referential') === 'referential' &&
+      partsOf(this.store.catalog(), muscle.id).length > 0
+    );
+  }
+
   // Selecting
 
   protected select(id: string | null): void {
     if (this.flow().kind !== 'idle') return;
     this.selected.set(id);
-    if (id)
-      queueMicrotask(() =>
-        this.panel()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
-      );
+    if (id) this.scrollTo(this.panel(), 'nearest');
   }
 
   protected cancel(): void {
     this.flow.set({ kind: 'idle' });
   }
 
-  // Adding
+  // The catalog
 
-  protected startAdd(): void {
+  protected openCatalog(): void {
     this.selected.set(null);
-    this.flow.set({
-      kind: 'add',
-      step: 'choose',
-      preset: null,
-      suggested: new Set(),
-      draft: {
-        id: newMuscleId('muscle'),
-        name: '',
-        region: 'chest',
-        hevy_group: 'chest',
-        place: { at: [-0.12, 1.2, 0.07], radius: 0.04, both_sides: true },
-        exercises: {},
-      },
-    });
+    this.flow.set({ kind: 'catalog', choice: null });
   }
 
-  protected choosePreset(preset: AddPreset): void {
-    const name = this.presetName(preset);
-    this.flow.set({
-      kind: 'add',
-      step: 'place',
-      preset,
-      suggested: new Set(),
-      draft: {
-        id: newMuscleId(preset.name.en),
-        name,
-        region: preset.region,
-        hevy_group: preset.hevyGroup,
-        place: { at: preset.at, radius: preset.radius, both_sides: true },
-        exercises: {},
-      },
-    });
+  protected chooseAdd(muscle: MuscleInfo): void {
+    this.flow.set({ kind: 'catalog', choice: { kind: 'add', muscle } });
+    this.scrollTo(this.figure(), 'start');
   }
 
-  protected chooseOwn(name: string): void {
-    const flow = this.flow();
-    if (flow.kind !== 'add' || !name.trim()) return;
-    this.flow.set({
-      ...flow,
-      step: 'place',
-      draft: { ...flow.draft, id: newMuscleId(name), name: name.trim() },
-    });
+  protected chooseSplit(muscle: MuscleInfo): void {
+    const parts = partsOf(this.store.catalog(), muscle.id);
+    this.flow.set({ kind: 'catalog', choice: { kind: 'split', muscle, parts } });
+    this.scrollTo(this.figure(), 'start');
   }
 
-  protected pointed(event: { at: Point; region: string }): void {
-    const flow = this.flow();
-    const base = this.store.base().find((m) => m.id === event.region);
-    if ((flow.kind === 'add' && flow.step === 'place') || flow.kind === 'move') {
-      const draft = { ...flow.draft, place: { ...flow.draft.place, at: event.at } };
-      // A muscle of one's own takes the body region and Hevy group of where it was put.
-      if (flow.kind === 'add' && !flow.preset && base) {
-        draft.region = base.region;
-        draft.hevy_group = base.hevy_group;
-      }
-      this.flow.set({ ...flow, draft });
-    } else if (flow.kind === 'split' && flow.step === 'place') {
-      const parts = flow.parts.map((p, i) => (i === flow.active ? { ...p, seed: event.at } : p));
-      this.flow.set({ ...flow, parts, active: (flow.active + 1) % parts.length });
-    }
+  /** Back to the catalog's list, nothing chosen. */
+  protected unchoose(): void {
+    this.flow.set({ kind: 'catalog', choice: null });
   }
 
-  protected setRadius(radius: number): void {
-    const flow = this.flow();
-    if (flow.kind === 'add' || flow.kind === 'move') {
-      this.flow.set({ ...flow, draft: { ...flow.draft, place: { ...flow.draft.place, radius } } });
-    }
-  }
-
-  protected setBothSides(both: boolean): void {
-    const flow = this.flow();
-    if (flow.kind === 'add' || flow.kind === 'move') {
-      this.flow.set({
-        ...flow,
-        draft: { ...flow.draft, place: { ...flow.draft.place, both_sides: both } },
-      });
-    }
-  }
-
-  protected toExercises(): void {
-    const flow = this.flow();
-    if (flow.kind === 'add') this.flow.set({ ...flow, step: 'exercises' });
-  }
-
-  protected setWeights(weights: MuscleWeights): void {
-    const flow = this.flow();
-    if (flow.kind === 'add' || flow.kind === 'exercises') {
-      this.flow.set({ ...flow, draft: { ...flow.draft, exercises: weights } });
-    }
-  }
-
-  protected finishAdd(): void {
-    const flow = this.flow();
-    if (flow.kind !== 'add') return;
+  protected confirmChoice(): void {
+    const choice = this.choice();
+    if (!choice) return;
     const setup = this.store.setup();
-    this.commit({ ...setup, added: [...setup.added, flow.draft] }, 'done.added', flow.draft.name);
-  }
-
-  protected finishAdded(): void {
-    const flow = this.flow();
-    if (flow.kind !== 'move' && flow.kind !== 'exercises') return;
-    const setup = this.store.setup();
-    this.commit(
-      { ...setup, added: setup.added.map((a) => (a.id === flow.draft.id ? flow.draft : a)) },
-      'done.updated',
-      flow.draft.name,
-    );
+    if (choice.kind === 'add') {
+      this.commit(
+        withAdded(setup, choice.muscle.id),
+        'done.added',
+        this.name(choice.muscle),
+        choice.muscle.id,
+      );
+    } else {
+      this.commit(
+        { ...setup, splits: [...setup.splits, choice.muscle.id] },
+        'done.split',
+        this.name(choice.muscle),
+        choice.parts[0]?.id,
+      );
+    }
   }
 
   // Changing a muscle of the list
 
   protected startSplit(muscle: MuscleInfo): void {
-    const preset = SPLIT_PRESETS[muscle.id];
-    const count = preset?.parts.length ?? 2;
-    const seeds = preset?.parts.map((p) => p.seed) ?? defaultSeeds(muscle.id, count);
-    const parts: Part[] = Array.from({ length: count }, (_, i) => {
-      const name = preset?.parts[i].name[this.i18n.lang()] ?? `${this.name(muscle)} ${i + 1}`;
-      return { id: newMuscleId(name), name, seed: seeds[i], exercises: {} };
-    });
-    this.flow.set({ kind: 'split', muscle, step: 'parts', parts, active: 0, editing: false });
-  }
-
-  /** Places the parts of a muscle already split again. */
-  protected editSplit(part: MuscleInfo): void {
-    const split = this.store.setup().splits.find((s) => s.parts.some((p) => p.id === part.id));
-    const muscle = this.store.base().find((m) => m.id === split?.muscle);
-    if (!split || !muscle) return;
-    this.flow.set({
-      kind: 'split',
-      muscle,
-      step: 'place',
-      parts: split.parts,
-      active: 0,
-      editing: true,
-    });
-  }
-
-  protected setPartCount(count: number): void {
-    const flow = this.flow();
-    if (flow.kind !== 'split') return;
-    const seeds = defaultSeeds(flow.muscle.id, count);
-    const parts = Array.from({ length: count }, (_, i) => {
-      const existing = flow.parts[i];
-      if (existing && flow.parts.length === count) return existing;
-      const name = existing?.name ?? `${this.name(flow.muscle)} ${i + 1}`;
-      return { id: existing?.id ?? newMuscleId(name), name, seed: seeds[i], exercises: {} };
-    });
-    this.flow.set({ ...flow, parts, active: 0 });
-  }
-
-  protected renamePart(index: number, name: string): void {
-    const flow = this.flow();
-    if (flow.kind !== 'split') return;
-    this.flow.set({ ...flow, parts: flow.parts.map((p, i) => (i === index ? { ...p, name } : p)) });
-  }
-
-  protected toPlaceParts(): void {
-    const flow = this.flow();
-    if (flow.kind === 'split') this.flow.set({ ...flow, step: 'place', active: 0 });
-  }
-
-  protected activatePart(index: number): void {
-    const flow = this.flow();
-    if (flow.kind === 'split') this.flow.set({ ...flow, active: index });
-  }
-
-  protected finishSplit(): void {
-    const flow = this.flow();
-    if (flow.kind !== 'split' || flow.parts.some((p) => !p.name.trim())) return;
-    const setup = this.store.setup();
-    const splits = setup.splits.filter((s) => s.muscle !== flow.muscle.id);
-    this.commit(
-      { ...setup, splits: [...splits, { muscle: flow.muscle.id, parts: flow.parts }] },
-      flow.editing ? 'done.updated' : 'done.split',
-      this.name(flow.muscle),
-    );
+    this.selected.set(null);
+    this.chooseSplit(muscle);
   }
 
   protected startMerge(muscle: MuscleInfo): void {
@@ -494,9 +325,9 @@ export class CustomizePage {
     });
   }
 
-  /** The referential's muscles of the same region that are still whole and unmerged. */
+  /** The standard muscles of the same region that are still whole and unmerged. */
   protected mergeCandidates(muscle: MuscleInfo): MuscleInfo[] {
-    return listMuscles(this.store.base(), this.store.setup()).filter(
+    return listMuscles(this.store.base(), this.store.catalog(), this.store.setup()).filter(
       (m) =>
         m.id !== muscle.id &&
         m.region === muscle.region &&
@@ -516,7 +347,6 @@ export class CustomizePage {
   protected setFlowName(name: string): void {
     const flow = this.flow();
     if (flow.kind === 'merge' || flow.kind === 'rename') this.flow.set({ ...flow, name });
-    if (flow.kind === 'add') this.flow.set({ ...flow, draft: { ...flow.draft, name } });
   }
 
   protected finishMerge(): void {
@@ -528,7 +358,12 @@ export class CustomizePage {
       name: flow.name.trim(),
       muscles: [flow.muscle.id, ...flow.others],
     };
-    this.commit({ ...setup, merges: [...setup.merges, merge] }, 'done.merged', merge.name);
+    this.commit(
+      { ...setup, merges: [...setup.merges, merge] },
+      'done.merged',
+      merge.name,
+      merge.id,
+    );
   }
 
   protected startRename(muscle: MuscleInfo): void {
@@ -541,26 +376,17 @@ export class CustomizePage {
     const name = flow.name.trim();
     const id = flow.muscle.id;
     const setup = this.store.setup();
-    const next: MuscleSetup = {
-      ...setup,
-      added: setup.added.map((a) => (a.id === id ? { ...a, name } : a)),
-      splits: setup.splits.map((s) => ({
-        ...s,
-        parts: s.parts.map((p) => (p.id === id ? { ...p, name } : p)),
-      })),
-      merges: setup.merges.map((m) => (m.id === id ? { ...m, name } : m)),
-      names:
-        flow.muscle.origin === 'referential' || flow.muscle.renamed
-          ? { ...setup.names, [id]: name }
-          : setup.names,
-    };
-    this.commit(next, 'done.renamed', name);
+    const next: MuscleSetup =
+      flow.muscle.origin === 'merged'
+        ? { ...setup, merges: setup.merges.map((m) => (m.id === id ? { ...m, name } : m)) }
+        : { ...setup, names: { ...setup.names, [id]: name } };
+    this.commit(next, 'done.renamed', name, id);
   }
 
   protected originalName(muscle: MuscleInfo): void {
     const setup = this.store.setup();
     const { [muscle.id]: _, ...names } = setup.names;
-    this.commit({ ...setup, names }, 'done.renamed', this.nameOf(muscle.id));
+    this.commit({ ...setup, names }, 'done.renamed', this.nameOf(muscle.id), muscle.id);
   }
 
   protected hide(muscle: MuscleInfo): void {
@@ -586,24 +412,22 @@ export class CustomizePage {
     const setup = this.store.setup();
     this.selected.set(null);
     this.commit(
-      withoutIds({ ...setup, added: setup.added.filter((a) => a.id !== muscle.id) }, [muscle.id]),
+      withoutIds({ ...setup, added: setup.added.filter((id) => id !== muscle.id) }, [muscle.id]),
       'done.removed',
       this.name(muscle),
     );
   }
 
   protected unsplit(part: MuscleInfo): void {
+    const whole = part.part_of;
+    if (!whole) return;
     const setup = this.store.setup();
-    const split = setup.splits.find((s) => s.parts.some((p) => p.id === part.id));
-    if (!split) return;
+    const parts = partsOf(this.store.catalog(), whole).map((p) => p.id);
     this.selected.set(null);
     this.commit(
-      withoutIds(
-        { ...setup, splits: setup.splits.filter((s) => s !== split) },
-        split.parts.map((p) => p.id),
-      ),
+      withoutIds({ ...setup, splits: setup.splits.filter((id) => id !== whole) }, parts),
       'done.unsplit',
-      this.nameOf(split.muscle),
+      this.nameOf(whole),
     );
   }
 
@@ -617,19 +441,13 @@ export class CustomizePage {
     );
   }
 
-  protected move(muscle: MuscleInfo): void {
-    const added = this.store.setup().added.find((a) => a.id === muscle.id);
-    if (added) this.flow.set({ kind: 'move', draft: added });
-  }
-
-  protected editExercises(muscle: MuscleInfo): void {
-    const added = this.store.setup().added.find((a) => a.id === muscle.id);
-    if (added) this.flow.set({ kind: 'exercises', draft: added });
-  }
-
   protected reset(): void {
     if (confirm(this.i18n.t('customize.resetConfirm'))) {
-      this.commit({ added: [], splits: [], merges: [], hidden: [], names: {} }, 'done.reset', '');
+      this.commit(
+        { added: [], splits: [], merges: [], hidden: [], names: {}, weights: {} },
+        'done.reset',
+        '',
+      );
     }
   }
 
@@ -640,8 +458,8 @@ export class CustomizePage {
     this.store.save(toast.before).subscribe();
   }
 
-  /** Saves a new setup, says what changed and offers to undo it. */
-  private commit(next: MuscleSetup, key: TranslationKey, name: string): void {
+  /** Saves a new setup, says what changed, offers to undo it, and shows the muscle. */
+  private commit(next: MuscleSetup, key: TranslationKey, name: string, show?: string): void {
     const before = this.store.setup();
     this.saving.set(true);
     this.failed.set(false);
@@ -649,6 +467,7 @@ export class CustomizePage {
       next: () => {
         this.saving.set(false);
         this.flow.set({ kind: 'idle' });
+        if (show) this.selected.set(show);
         this.toast.set({ key, name, before });
         clearTimeout(this.toastTimer);
         this.toastTimer = setTimeout(() => this.toast.set(null), 7000);
@@ -660,14 +479,30 @@ export class CustomizePage {
       },
     });
   }
+
+  private scrollTo(target: ElementRef<HTMLElement> | undefined, block: ScrollLogicalPosition) {
+    queueMicrotask(() => target?.nativeElement.scrollIntoView({ behavior: 'smooth', block }));
+  }
 }
 
-/** A setup without any mention of these muscles: they are gone. */
+/** A setup with an optional muscle added, and shown if it had been hidden. */
+function withAdded(setup: MuscleSetup, id: string): MuscleSetup {
+  return {
+    ...setup,
+    added: setup.added.includes(id) ? setup.added : [...setup.added, id],
+    hidden: setup.hidden.filter((h) => h !== id),
+  };
+}
+
+/** A setup without any mention of these muscles: they are gone from the list. */
 function withoutIds(setup: MuscleSetup, ids: string[]): MuscleSetup {
   const gone = new Set(ids);
+  const keep = <T>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).filter(([id]) => !gone.has(id)));
   return {
     ...setup,
     hidden: setup.hidden.filter((id) => !gone.has(id)),
-    names: Object.fromEntries(Object.entries(setup.names).filter(([id]) => !gone.has(id))),
+    names: keep(setup.names),
+    weights: keep(setup.weights),
   };
 }

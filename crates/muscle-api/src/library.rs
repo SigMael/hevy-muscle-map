@@ -89,7 +89,7 @@ pub fn build(
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
     let volume = VolumeCalculator::new(&engine.catalog, &account.templates, overrides)
-        .with_setup(setup)
+        .with_setup(setup, &engine.referential)
         .report(workouts.iter().copied());
     let templates: HashMap<&str, _> = account
         .templates
@@ -116,7 +116,12 @@ pub fn build(
             else {
                 return None;
             };
-            let profile = setup.apply(id, &profile);
+            let profile = setup.apply(
+                &engine.referential,
+                id,
+                &profile,
+                &engine.catalog.details(id, overrides),
+            );
             if profile.is_empty() {
                 return None;
             }

@@ -6,23 +6,28 @@ delts. This project keeps Hevy as the place where workouts are logged, and recom
 the work went with a finer muscle referential and weighted contributions per exercise.
 
 That referential is a starting point, not a rule: each user shapes their own muscle list,
-the way Hevy lets them make their own exercises. Add a muscle the referential lacks, split
-one into parts, merge several into one, hide or rename any of them, and change what any
+the way Hevy lets them make their own exercises, but from the body's anatomy rather than
+from scratch. Add a muscle the standard list leaves out (serratus anterior, teres major,
+infraspinatus), detail one into its anatomical parts (outer quad and teardrop, mid and
+lower traps...), merge several into one, hide or rename any of them, and change what any
 exercise counts for, built-in ones included. Every count, the figure included, follows.
 
 ## Layout
 
-- `data/muscles.toml`: the 28 muscles tracked, each tied to the Hevy group it is counted under.
+- `data/muscles.toml`: the 28 muscles of the standard list, each tied to the Hevy group it is
+  counted under, plus the optional muscles a user can add and the anatomical parts a muscle
+  can be detailed into, with why a lifter would want them.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
-  (fractional sets: 1 = target muscle, 0.5 = significant synergist...).
+  (fractional sets: 1 = target muscle, 0.5 = significant synergist...), and under `details`
+  what they give optional muscles and parts, where it differs from the whole muscle.
   Olympic weightlifting movements also carry a family (snatch, clean, jerk, pull...):
   they get their own view, and the competition lifts stay out of the muscle map by default.
 - `data/fallback.toml`: profile used for exercises with no mapping (custom exercises),
   derived from Hevy's primary and secondary groups and flagged as estimated.
 - `crates/muscle-engine`: the computation, as a library, and the suggestions that match
   a custom exercise to the built-in exercise whose mapping fits best. `setup.rs` holds the
-  user's own muscle list (`MuscleSetup`): it is checked against the referential, then
-  applied to every exercise's profile before anything is counted.
+  user's own muscle list (`MuscleSetup`): only the referential's muscles can be used; it is
+  checked, then applied to every exercise's profile before anything is counted.
 - `crates/muscle-cli`: runs the engine on a local export of a Hevy account.
 
 ## Run it on your own data
@@ -56,7 +61,7 @@ workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the 
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` (custom exercises) or `{"muscles": {...}}` (any exercise, built-in ones too) |
 | `DELETE /api/corrections/{id}` | Back to the referential's profile, or the estimate from Hevy's groups |
-| `GET /api/my-muscles` | The referential's muscles and the user's own list built on them |
+| `GET /api/my-muscles` | The standard list, the muscles a user can add or detail it into (with why), and the user's own list |
 | `PUT /api/my-muscles` | Saves the user's list whole (checked first: 400 with the reason otherwise) |
 | `DELETE /api/me` | Deletes the user's tokens, data, corrections and muscle list |
 | `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
@@ -102,21 +107,24 @@ and back map instead.
 
 ### My muscles
 
-The "My muscles" tab shows the figure with the user's list on it and a list by region.
-Tap a muscle to act on it; every change is saved at once and can be undone for a few seconds.
+The "My muscles" tab shows the figure with the user's list on it and a list by region. The
+body does not change, so nothing is invented or placed by hand: every muscle comes from the
+referential, with its place on the figure and its exercises already set from the research
+(see `docs/revue-correspondances.md`). Pick one in the list and it lights up on the figure,
+which turns towards it, before you confirm. Every change is saved at once and can be undone
+for a few seconds.
 
-| Change | How | What it counts |
+| Change | Choices | What it counts |
 |---|---|---|
-| Add | Pick a suggestion (serratus anterior, teres major, infraspinatus, tibialis anterior) or name your own, tap where it sits on the figure, size it, then choose its exercises | Only the exercises chosen, at the weight chosen |
-| Split | Choose two to four parts (with names suggested for the common cases: vastus lateralis and medialis, upper and lower lats...), then tap each part's centre on the figure | Every part keeps the muscle's weight; set a part to "not worked" or another weight per exercise from its page |
-| Merge | Pick the muscles that make one for you (for instance biceps and brachialis) | The highest of their weights, so a set is never counted twice |
-| Hide | One tap; hidden muscles are listed apart and can be shown again | Left out everywhere |
-| Rename | Your own name, or back to the original | Unchanged |
+| Add | Serratus anterior, teres major, infraspinatus and teres minor: muscles a bodybuilder may follow that the figure can show | The built-in exercises that work them, as set from the research; adjustable from the muscle's page |
+| Detail | Mid and lower chest, mid back (mid traps and rhomboids, lower traps), vasti (outer quad, teardrop), adductors (magnus, longus and brevis), gastrocnemius (inner and outer heads) | Each part like the whole muscle, unless the research says otherwise (lower traps in rows, lower chest on an incline...) |
+| Merge | Muscles of the standard list counted as one (for instance biceps and brachialis) | The highest of their weights, so a set is never counted twice |
+| Hide | Any muscle; hidden ones are listed apart and can be shown again | Left out everywhere |
+| Rename | Any muscle, or back to its name | Unchanged |
 
-On the figure, a split muscle's area is shared out between its parts (each point goes to
-the nearest part's centre), merged muscles are coloured as one, hidden ones are left grey,
-and an added muscle is a soft patch, on both sides unless told otherwise. While a change is
-being made, the muscles it touches stand out in blue.
+On the figure, a detailed muscle's area is shared out between its parts, an added muscle is
+drawn over the muscles around it, merged muscles are coloured as one and hidden ones are
+left grey.
 
 ### Volume zones
 
@@ -178,6 +186,6 @@ the infrastructure on every pull request and push.
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
 Ready to deploy: the API works against Hevy's documented endpoints (tested with a fake Hevy),
 the front runs on demo data, and the AWS infrastructure is deployed. The demo's own list
-splits the quads' vasti in two, adds the serratus anterior and hides the neck.
+details the vasti, adds the serratus anterior and the teres major, and hides the neck.
 
 Independent project, not affiliated with or endorsed by Hevy.

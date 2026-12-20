@@ -19,12 +19,7 @@ const QUICK_SHOWN = 6;
     <ul class="chosen">
       @for (item of chosen(); track item.exercise.template_id) {
         <li>
-          <span class="title">
-            {{ item.exercise.title }}
-            @if (suggested().has(item.exercise.template_id)) {
-              <span class="tag">{{ 'weights.suggested' | t }}</span>
-            }
-          </span>
+          <span class="title">{{ item.exercise.title }}</span>
           <app-level-picker
             [weight]="item.weight"
             [label]="item.exercise.title"
@@ -99,14 +94,6 @@ const QUICK_SHOWN = 6;
       flex: 1 1 180px;
       font-size: 14px;
     }
-    .tag {
-      margin-left: 6px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      font-size: 11px;
-    }
     .remove {
       width: 32px;
       height: 32px;
@@ -157,8 +144,6 @@ export class ExerciseWeights {
   /** Every exercise the user could pick, with their sets. */
   readonly exercises = input.required<LibraryExercise[]>();
   readonly weights = input.required<MuscleWeights>();
-  /** Template ids put there by a suggestion, to review. */
-  readonly suggested = input<ReadonlySet<string>>(new Set());
   readonly weightsChange = output<MuscleWeights>();
 
   protected readonly query = signal('');

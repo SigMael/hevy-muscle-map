@@ -24,6 +24,11 @@ export interface MuscleInfo {
   renamed?: boolean;
   region: Region;
   hevy_group: string;
+  /** A part's muscle of the default list. */
+  part_of?: string;
+  /** Why a lifter would follow it (optional muscles and parts). */
+  why?: string;
+  why_fr?: string;
 }
 
 export type MuscleOrigin = 'referential' | 'added' | 'part' | 'merged';
@@ -108,39 +113,22 @@ export interface Suggestion {
   confidence: 'exact' | 'high' | 'medium' | 'low';
 }
 
-/** The user's own muscle list, on top of the referential (see the engine's setup). */
+/**
+ * The user's own muscle list, built from the referential's anatomy (see the engine's
+ * setup): optional muscles added, muscles detailed into their anatomical parts, merges,
+ * hidden muscles, names, and the user's weights for added muscles and parts.
+ */
 export interface MuscleSetup {
-  added: AddedMuscle[];
-  splits: Split[];
+  added: string[];
+  splits: string[];
   merges: Merge[];
   hidden: string[];
   names: Record<string, string>;
+  /** By muscle, then exercise template id; 0: not worked. */
+  weights: Record<string, MuscleWeights>;
 }
 
 export type Point = [number, number, number];
-
-export interface AddedMuscle {
-  id: string;
-  name: string;
-  region: Region;
-  hevy_group: string;
-  place: { at: Point; radius: number; both_sides: boolean };
-  /** Weight in one set, by exercise template id. */
-  exercises: MuscleWeights;
-}
-
-export interface Split {
-  muscle: string;
-  parts: Part[];
-}
-
-export interface Part {
-  id: string;
-  name: string;
-  seed: Point;
-  /** Weights that differ from the original muscle's; 0: not worked. */
-  exercises: MuscleWeights;
-}
 
 export interface Merge {
   id: string;
@@ -149,7 +137,10 @@ export interface Merge {
 }
 
 export interface MyMuscles {
+  /** The default list. */
   base: MuscleInfo[];
+  /** Optional muscles (origin `added`) and anatomical parts (origin `part`, `part_of`). */
+  catalog: MuscleInfo[];
   setup: MuscleSetup;
 }
 
@@ -159,4 +150,5 @@ export const EMPTY_SETUP: MuscleSetup = {
   merges: [],
   hidden: [],
   names: {},
+  weights: {},
 };

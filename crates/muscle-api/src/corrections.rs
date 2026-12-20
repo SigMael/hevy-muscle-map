@@ -108,7 +108,12 @@ pub fn build(
                 .attribute(&template.id, Some(template), &overrides)
             {
                 Attribution::Muscles { profile, .. } => setup
-                    .apply(&template.id, &profile)
+                    .apply(
+                        &engine.referential,
+                        &template.id,
+                        &profile,
+                        &engine.catalog.details(&template.id, &overrides),
+                    )
                     .into_iter()
                     .map(|(muscle, weight)| (muscle.to_string(), weight))
                     .collect(),
@@ -217,6 +222,7 @@ fn mapping_of(engine: &Engine, correction: &Correction) -> Result<ExerciseMappin
                 .iter()
                 .map(|(id, weight)| (MuscleId::new(id.as_str()), *weight))
                 .collect(),
+            details: Default::default(),
             weightlifting: None,
         }),
     }

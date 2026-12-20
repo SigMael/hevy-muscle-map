@@ -1,23 +1,24 @@
 /**
  * How the user's muscle list is drawn on the 3D figure: which muscle each area of the
- * referential shows, the parts a split muscle is divided into, and the muscles they added.
+ * referential shows, the optional muscles they added, and the muscles shown as their parts.
+ * Where each one lies is the figure's business (see body-3d.regions).
  */
-import { MuscleSetup, Point } from './models';
+import { MuscleInfo, MuscleSetup, Point } from './models';
 
 export type { Point };
 
 export interface FigureLayout {
-  /** A referential muscle's area shows another muscle (its merge), or nothing when hidden. */
+  /** A muscle's area shows another muscle (its merge), or nothing when hidden. */
   areas: Record<string, string | null>;
-  /** Split muscles: their area goes to the nearest part's seed. */
-  splits: { muscle: string; parts: { id: string; seed: Point; hidden: boolean }[] }[];
-  /** Added muscles, drawn as round patches over the figure. */
-  patches: { id: string; at: Point; radius: number; bothSides: boolean }[];
+  /** Optional muscles in the list: their areas are drawn, the others are not. */
+  added: string[];
+  /** Muscles shown as their parts: their area is shared between the parts. */
+  splits: { muscle: string; parts: { id: string; hidden: boolean }[] }[];
 }
 
-export const PLAIN_LAYOUT: FigureLayout = { areas: {}, splits: [], patches: [] };
+export const PLAIN_LAYOUT: FigureLayout = { areas: {}, added: [], splits: [] };
 
-export function layoutOf(setup: MuscleSetup): FigureLayout {
+export function layoutOf(setup: MuscleSetup, catalog: MuscleInfo[]): FigureLayout {
   const hidden = new Set(setup.hidden);
   const areas: Record<string, string | null> = {};
   for (const id of setup.hidden) areas[id] = null;
@@ -26,21 +27,12 @@ export function layoutOf(setup: MuscleSetup): FigureLayout {
   }
   return {
     areas,
-    splits: setup.splits.map((split) => ({
-      muscle: split.muscle,
-      parts: split.parts.map((part) => ({
-        id: part.id,
-        seed: part.seed,
-        hidden: hidden.has(part.id),
-      })),
+    added: [...setup.added],
+    splits: setup.splits.map((muscle) => ({
+      muscle,
+      parts: catalog
+        .filter((m) => m.part_of === muscle)
+        .map((part) => ({ id: part.id, hidden: hidden.has(part.id) })),
     })),
-    patches: setup.added
-      .filter((added) => !hidden.has(added.id))
-      .map((added) => ({
-        id: added.id,
-        at: added.place.at,
-        radius: added.place.radius,
-        bothSides: added.place.both_sides,
-      })),
   };
 }

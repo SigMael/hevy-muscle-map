@@ -1,10 +1,12 @@
-//! The user's own muscle list, on top of the referential: muscles they add, split, merge,
-//! hide or rename. The setup turns any exercise profile written with the referential's
-//! muscles into one written with the user's, so every count follows their list.
+//! The user's own muscle list, built from the referential's anatomy: the default list, plus
+//! optional muscles they add, minus muscles they hide, with some muscles detailed into their
+//! anatomical parts and others merged. The setup turns any exercise profile into one written
+//! with the user's muscles, so every count follows their list.
 //!
-//! - **Added** muscles get sets only from the exercises the user says work them.
-//! - A **split** muscle gives way to its parts; each part is worked like the original by
-//!   every exercise, unless the user set a weight for that exercise.
+//! - **Added** muscles are optional muscles of the referential: they get sets from the
+//!   catalog's details, or from weights the user set.
+//! - A **split** muscle gives way to its parts; each part is worked like the whole muscle
+//!   by every exercise, unless the catalog or the user says otherwise for that exercise.
 //! - **Merged** muscles become one, worked as much as the busiest of them.
 //! - **Hidden** muscles are left out; **renamed** ones keep their counts.
 
@@ -15,79 +17,36 @@ use thiserror::Error;
 
 use crate::{Muscle, MuscleId, Profile, Referential};
 
-pub const MAX_ADDED: usize = 24;
-pub const MAX_PARTS: usize = 4;
 const MAX_NAME: usize = 40;
-const REGIONS: [&str; 7] = ["chest", "shoulders", "arms", "back", "core", "legs", "neck"];
+const MAX_WEIGHTED_EXERCISES: usize = 500;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MuscleSetup {
+    /// Optional muscles of the referential the user follows.
     #[serde(default)]
-    pub added: Vec<AddedMuscle>,
+    pub added: BTreeSet<String>,
+    /// Muscles of the default list shown as their anatomical parts.
     #[serde(default)]
-    pub splits: Vec<Split>,
+    pub splits: BTreeSet<String>,
     #[serde(default)]
     pub merges: Vec<Merge>,
-    /// Ids of muscles left out: from the referential or the user's own.
+    /// Muscles left out of the list.
     #[serde(default)]
     pub hidden: BTreeSet<String>,
-    /// New names for muscles of the referential.
+    /// The user's names for muscles of their list (merges carry their own).
     #[serde(default)]
     pub names: BTreeMap<String, String>,
-}
-
-/// Where a muscle is drawn on the 3D figure, in its coordinates (metres, right side).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Placement {
-    pub at: [f64; 3],
-    pub radius: f64,
-    /// Drawn on both sides of the body, mirrored.
-    #[serde(default = "yes")]
-    pub both_sides: bool,
-}
-
-fn yes() -> bool {
-    true
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AddedMuscle {
-    pub id: String,
-    pub name: String,
-    pub region: String,
-    /// The Hevy group it would be counted under, for the comparison with Hevy.
-    pub hevy_group: String,
-    pub place: Placement,
-    /// Its weight in one set of each exercise that works it, by template id.
+    /// The user's weights for an added muscle or a part, by template id: 0 for an exercise
+    /// that does not work it. They win over the catalog's.
     #[serde(default)]
-    pub exercises: BTreeMap<String, f64>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Split {
-    /// The referential's muscle being split.
-    pub muscle: String,
-    pub parts: Vec<Part>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Part {
-    pub id: String,
-    pub name: String,
-    /// The point of the figure the part grows from: the original muscle's area goes to the
-    /// nearest part.
-    pub seed: [f64; 3],
-    /// Weights that differ from the original muscle's, by template id; 0 for an exercise
-    /// that does not work this part.
-    #[serde(default)]
-    pub exercises: BTreeMap<String, f64>,
+    pub weights: BTreeMap<String, BTreeMap<String, f64>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Merge {
     pub id: String,
     pub name: String,
-    /// Muscles of the referential, at least two.
+    /// Muscles of the default list, at least two.
     pub muscles: Vec<String>,
 }
 
@@ -105,7 +64,7 @@ pub enum Origin {
 pub struct ListedMuscle {
     pub muscle: Muscle,
     pub origin: Origin,
-    /// Renamed by the user (referential muscles only).
+    /// Renamed by the user.
     pub renamed: bool,
 }
 
@@ -117,22 +76,18 @@ pub enum SetupError {
     DuplicateId(String),
     #[error("a name must have 1 to 40 characters")]
     BadName,
-    #[error("`{0}` is not a muscle")]
+    #[error("`{0}` is not a muscle of the list")]
     UnknownMuscle(String),
+    #[error("`{0}` is not a muscle that can be added")]
+    NotOptional(String),
+    #[error("`{0}` has no anatomical parts to show")]
+    NoParts(String),
     #[error("`{0}` is already split or merged")]
     Taken(String),
-    #[error("a split needs 2 to 4 parts")]
-    PartCount,
     #[error("a merge needs at least 2 muscles")]
     MergeCount,
-    #[error("too many added muscles (at most 24)")]
-    TooMany,
-    #[error("`{0}` is not a body region")]
-    BadRegion(String),
     #[error("weights go from 0 to 1")]
     BadWeight,
-    #[error("a placement is off the figure")]
-    BadPlacement,
 }
 
 impl MuscleSetup {
@@ -141,22 +96,7 @@ impl MuscleSetup {
     }
 
     /// Checks the setup against the referential it builds on.
-    pub fn validate(&self, base: &Referential) -> Result<(), SetupError> {
-        let mut ids = HashSet::new();
-        let mut new_id = |id: &str| -> Result<(), SetupError> {
-            let valid = !id.is_empty()
-                && id.len() <= 48
-                && id
-                    .chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_');
-            if !valid {
-                return Err(SetupError::BadId(id.to_owned()));
-            }
-            if base.contains(&MuscleId::new(id)) || !ids.insert(id.to_owned()) {
-                return Err(SetupError::DuplicateId(id.to_owned()));
-            }
-            Ok(())
-        };
+    pub fn validate(&self, referential: &Referential) -> Result<(), SetupError> {
         let name = |name: &str| {
             let length = name.trim().chars().count();
             if (1..=MAX_NAME).contains(&length) {
@@ -165,156 +105,171 @@ impl MuscleSetup {
                 Err(SetupError::BadName)
             }
         };
-        let weights = |exercises: &BTreeMap<String, f64>, zero_allowed: bool| {
-            let fine = exercises
-                .values()
-                .all(|&w| (zero_allowed && w == 0.0) || (w > 0.0 && w <= 1.0));
-            if fine {
-                Ok(())
-            } else {
-                Err(SetupError::BadWeight)
-            }
-        };
-        let base_muscle = |id: &str| {
-            if base.contains(&MuscleId::new(id)) {
-                Ok(())
-            } else {
-                Err(SetupError::UnknownMuscle(id.to_owned()))
-            }
+        let default_muscle = |id: &str| match referential.get(&MuscleId::new(id)) {
+            Some(muscle) if muscle.is_default() => Ok(()),
+            _ => Err(SetupError::UnknownMuscle(id.to_owned())),
         };
 
-        if self.added.len() > MAX_ADDED {
-            return Err(SetupError::TooMany);
-        }
-        for added in &self.added {
-            new_id(&added.id)?;
-            name(&added.name)?;
-            if !REGIONS.contains(&added.region.as_str()) {
-                return Err(SetupError::BadRegion(added.region.clone()));
+        for id in &self.added {
+            if !referential
+                .get(&MuscleId::new(id.as_str()))
+                .is_some_and(|m| m.optional)
+            {
+                return Err(SetupError::NotOptional(id.clone()));
             }
-            if added.hevy_group.is_empty() || added.hevy_group.len() > 30 {
-                return Err(SetupError::BadName);
-            }
-            placement(&added.place)?;
-            weights(&added.exercises, false)?;
         }
         let mut taken = HashSet::new();
-        for split in &self.splits {
-            base_muscle(&split.muscle)?;
-            if !taken.insert(split.muscle.as_str()) {
-                return Err(SetupError::Taken(split.muscle.clone()));
+        for id in &self.splits {
+            default_muscle(id)?;
+            if referential.parts_of(id).next().is_none() {
+                return Err(SetupError::NoParts(id.clone()));
             }
-            if !(2..=MAX_PARTS).contains(&split.parts.len()) {
-                return Err(SetupError::PartCount);
-            }
-            for part in &split.parts {
-                new_id(&part.id)?;
-                name(&part.name)?;
-                point(&part.seed)?;
-                weights(&part.exercises, true)?;
-            }
+            taken.insert(id.as_str());
         }
+        let mut merge_ids = HashSet::new();
         for merge in &self.merges {
-            new_id(&merge.id)?;
+            let valid = !merge.id.is_empty()
+                && merge.id.len() <= 48
+                && merge
+                    .id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_');
+            if !valid {
+                return Err(SetupError::BadId(merge.id.clone()));
+            }
+            if referential.contains(&MuscleId::new(merge.id.as_str()))
+                || !merge_ids.insert(merge.id.as_str())
+            {
+                return Err(SetupError::DuplicateId(merge.id.clone()));
+            }
             name(&merge.name)?;
             if merge.muscles.len() < 2 {
                 return Err(SetupError::MergeCount);
             }
             for muscle in &merge.muscles {
-                base_muscle(muscle)?;
+                default_muscle(muscle)?;
                 if !taken.insert(muscle.as_str()) {
                     return Err(SetupError::Taken(muscle.clone()));
                 }
             }
         }
-        for id in self.hidden.iter().chain(self.names.keys()) {
-            if !ids.contains(id) && !base.contains(&MuscleId::new(id.as_str())) {
+
+        let own = self.own_ids(referential);
+        for id in &self.hidden {
+            if !own.contains(id.as_str())
+                && !merge_ids.contains(id.as_str())
+                && default_muscle(id).is_err()
+            {
                 return Err(SetupError::UnknownMuscle(id.clone()));
             }
         }
-        for renamed in self.names.values() {
+        for (id, renamed) in &self.names {
+            if !own.contains(id.as_str()) && default_muscle(id).is_err() {
+                return Err(SetupError::UnknownMuscle(id.clone()));
+            }
             name(renamed)?;
+        }
+        for (id, exercises) in &self.weights {
+            if !own.contains(id.as_str()) {
+                return Err(SetupError::UnknownMuscle(id.clone()));
+            }
+            let fine = exercises.len() <= MAX_WEIGHTED_EXERCISES
+                && exercises
+                    .iter()
+                    .all(|(template, &w)| template.len() <= 64 && (0.0..=1.0).contains(&w));
+            if !fine {
+                return Err(SetupError::BadWeight);
+            }
         }
         Ok(())
     }
 
-    /// Every muscle a profile may name under this setup: the referential's and the user's,
-    /// hidden or not. Corrections are checked against it.
-    pub fn known(&self, base: &Referential) -> Referential {
-        let mut muscles: Vec<Muscle> = base.muscles().to_vec();
-        muscles.extend(
-            self.own_muscles(base)
-                .into_iter()
-                .map(|listed| listed.muscle),
-        );
+    /// Every muscle a profile may name under this setup: the referential's, optional ones
+    /// and parts included, and the user's merges. Corrections are checked against it.
+    pub fn known(&self, referential: &Referential) -> Referential {
+        let mut muscles: Vec<Muscle> = referential.all().to_vec();
+        muscles.extend(self.merged(referential).into_iter().map(|l| l.muscle));
         Referential::from_muscles(muscles).expect("ids checked by validate")
     }
 
     /// The user's list, in display order: split muscles give way to their parts, merged ones
     /// to their merge, added ones follow the last muscle of their region; hidden ones are
     /// left out.
-    pub fn listed(&self, base: &Referential) -> Vec<ListedMuscle> {
-        let split_parts: BTreeMap<&str, &Split> =
-            self.splits.iter().map(|s| (s.muscle.as_str(), s)).collect();
-        let merged_into: BTreeMap<&str, &Merge> = self
+    pub fn listed(&self, referential: &Referential) -> Vec<ListedMuscle> {
+        let merges = self.merged(referential);
+        let merged_into: BTreeMap<&str, usize> = self
             .merges
             .iter()
-            .flat_map(|m| m.muscles.iter().map(move |id| (id.as_str(), m)))
+            .enumerate()
+            .flat_map(|(i, m)| m.muscles.iter().map(move |id| (id.as_str(), i)))
             .collect();
-        let own: BTreeMap<String, ListedMuscle> = self
-            .own_muscles(base)
-            .into_iter()
-            .map(|listed| (listed.muscle.id.to_string(), listed))
-            .collect();
+        let named = |muscle: &Muscle, origin| {
+            let mut muscle = muscle.clone();
+            let renamed = self.names.get(muscle.id.as_str()).cloned();
+            if let Some(name) = &renamed {
+                muscle.name = name.trim().to_owned();
+                muscle.name_fr = name.trim().to_owned();
+                muscle.short = None;
+                muscle.short_fr = None;
+            }
+            ListedMuscle {
+                muscle,
+                origin,
+                renamed: renamed.is_some(),
+            }
+        };
 
         let mut list = Vec::new();
         let mut placed_merges = HashSet::new();
-        for muscle in base.muscles() {
+        for muscle in referential.muscles() {
             let id = muscle.id.as_str();
-            if let Some(split) = split_parts.get(id) {
-                list.extend(split.parts.iter().map(|p| own[&p.id].clone()));
-            } else if let Some(merge) = merged_into.get(id) {
-                if placed_merges.insert(merge.id.as_str()) {
-                    list.push(own[&merge.id].clone());
+            if self.splits.contains(id) {
+                list.extend(referential.parts_of(id).map(|p| named(p, Origin::Part)));
+            } else if let Some(&merge) = merged_into.get(id) {
+                if placed_merges.insert(merge) {
+                    list.push(merges[merge].clone());
                 }
             } else {
-                let mut muscle = muscle.clone();
-                let renamed = self.names.get(id).cloned();
-                if let Some(name) = &renamed {
-                    muscle.name = name.clone();
-                    muscle.name_fr = name.clone();
-                    muscle.short = Some(name.clone());
-                    muscle.short_fr = Some(name.clone());
-                }
-                list.push(ListedMuscle {
-                    muscle,
-                    origin: Origin::Referential,
-                    renamed: renamed.is_some(),
-                });
+                list.push(named(muscle, Origin::Referential));
             }
         }
-        for added in &self.added {
-            let entry = own[&added.id].clone();
+        for added in referential
+            .optional()
+            .filter(|m| self.added.contains(m.id.as_str()))
+        {
             let after = list
                 .iter()
                 .rposition(|l| l.muscle.region == added.region)
                 .map_or(list.len(), |i| i + 1);
-            list.insert(after, entry);
+            list.insert(after, named(added, Origin::Added));
         }
         list.retain(|l| !self.hidden.contains(l.muscle.id.as_str()));
         list
     }
 
-    /// An exercise profile in the user's muscles: `profile` names the referential's muscles
-    /// (and possibly the user's own, from a correction).
-    pub fn apply(&self, template_id: &str, profile: &Profile) -> Profile {
+    /// An exercise profile in the user's muscles. `profile` names muscles of the default list
+    /// (and possibly the user's merges, from a correction); `details` gives optional muscles
+    /// and parts, as the catalog or a correction has them.
+    pub fn apply(
+        &self,
+        referential: &Referential,
+        template_id: &str,
+        profile: &Profile,
+        details: &Profile,
+    ) -> Profile {
+        let own = |id: &MuscleId| {
+            self.weights
+                .get(id.as_str())
+                .and_then(|w| w.get(template_id))
+                .or_else(|| details.get(id))
+                .copied()
+        };
         let mut result = profile.clone();
-        for split in &self.splits {
-            let original = result.remove(&MuscleId::new(split.muscle.as_str()));
-            for part in &split.parts {
-                let weight = part.exercises.get(template_id).copied().or(original);
-                if let Some(weight) = weight.filter(|&w| w > 0.0) {
-                    raise(&mut result, &part.id, weight);
+        for whole in &self.splits {
+            let weight = result.remove(&MuscleId::new(whole.as_str()));
+            for part in referential.parts_of(whole) {
+                if let Some(w) = own(&part.id).or(weight).filter(|&w| w > 0.0) {
+                    raise(&mut result, part.id.as_str(), w);
                 }
             }
         }
@@ -323,76 +278,57 @@ impl MuscleSetup {
                 .muscles
                 .iter()
                 .filter_map(|id| result.remove(&MuscleId::new(id.as_str())))
-                .fold(None, |max: Option<f64>, w| {
-                    Some(max.map_or(w, |m| m.max(w)))
-                });
+                .reduce(f64::max);
             if let Some(weight) = busiest {
                 raise(&mut result, &merge.id, weight);
             }
         }
-        for added in &self.added {
-            if let Some(&weight) = added.exercises.get(template_id) {
-                raise(&mut result, &added.id, weight);
+        for added in referential
+            .optional()
+            .filter(|m| self.added.contains(m.id.as_str()))
+        {
+            if let Some(w) = own(&added.id).filter(|&w| w > 0.0) {
+                raise(&mut result, added.id.as_str(), w);
             }
         }
         result.retain(|id, _| !self.hidden.contains(id.as_str()));
         result
     }
 
-    /// The user's own muscles (added, parts, merges) with what they inherit.
-    fn own_muscles(&self, base: &Referential) -> Vec<ListedMuscle> {
-        let named = |id: &str, name: &str, region: &str, hevy_group: &str, origin| ListedMuscle {
-            muscle: Muscle {
-                id: MuscleId::new(id),
-                name: name.trim().to_owned(),
-                name_fr: name.trim().to_owned(),
-                short: None,
-                short_fr: None,
-                region: region.to_owned(),
-                hevy_group: hevy_group.to_owned(),
-            },
-            origin,
-            renamed: false,
-        };
-        let mut own = Vec::new();
-        for added in &self.added {
-            own.push(named(
-                &added.id,
-                &added.name,
-                &added.region,
-                &added.hevy_group,
-                Origin::Added,
-            ));
+    /// Added muscles and parts of split muscles: those the user can weigh.
+    fn own_ids<'a>(&'a self, referential: &'a Referential) -> HashSet<&'a str> {
+        let mut ids: HashSet<&str> = self.added.iter().map(String::as_str).collect();
+        for whole in &self.splits {
+            ids.extend(referential.parts_of(whole).map(|p| p.id.as_str()));
         }
-        for split in &self.splits {
-            if let Some(original) = base.get(&MuscleId::new(split.muscle.as_str())) {
-                for part in &split.parts {
-                    own.push(named(
-                        &part.id,
-                        &part.name,
-                        &original.region,
-                        &original.hevy_group,
-                        Origin::Part,
-                    ));
-                }
-            }
-        }
-        for merge in &self.merges {
-            if let Some(first) = merge
-                .muscles
-                .first()
-                .and_then(|id| base.get(&MuscleId::new(id.as_str())))
-            {
-                own.push(named(
-                    &merge.id,
-                    &merge.name,
-                    &first.region,
-                    &first.hevy_group,
-                    Origin::Merged,
-                ));
-            }
-        }
-        own
+        ids
+    }
+
+    /// The user's merges as muscles, with the region and Hevy group of their first muscle.
+    fn merged(&self, referential: &Referential) -> Vec<ListedMuscle> {
+        self.merges
+            .iter()
+            .filter_map(|merge| {
+                let first = referential.get(&MuscleId::new(merge.muscles.first()?.as_str()))?;
+                Some(ListedMuscle {
+                    muscle: Muscle {
+                        id: MuscleId::new(merge.id.as_str()),
+                        name: merge.name.trim().to_owned(),
+                        name_fr: merge.name.trim().to_owned(),
+                        short: None,
+                        short_fr: None,
+                        region: first.region.clone(),
+                        hevy_group: first.hevy_group.clone(),
+                        optional: false,
+                        part_of: None,
+                        why: None,
+                        why_fr: None,
+                    },
+                    origin: Origin::Merged,
+                    renamed: false,
+                })
+            })
+            .collect()
     }
 }
 
@@ -401,32 +337,40 @@ fn raise(profile: &mut Profile, id: &str, weight: f64) {
     *entry = entry.max(weight);
 }
 
-/// Points on the figure: within its bounding box, with some room.
-fn point(at: &[f64; 3]) -> Result<(), SetupError> {
-    let inside = at.iter().all(|c| c.is_finite())
-        && (-0.5..=0.5).contains(&at[0])
-        && (-0.1..=2.0).contains(&at[1])
-        && (-0.4..=0.5).contains(&at[2]);
-    if inside {
-        Ok(())
-    } else {
-        Err(SetupError::BadPlacement)
-    }
-}
-
-fn placement(place: &Placement) -> Result<(), SetupError> {
-    point(&place.at)?;
-    if (0.015..=0.25).contains(&place.radius) {
-        Ok(())
-    } else {
-        Err(SetupError::BadPlacement)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::tests::referential;
+    use crate::catalog::tests::MUSCLES;
+
+    /// The catalog's test muscles, an optional muscle and the brachialis' two parts.
+    fn referential() -> Referential {
+        let more = r#"
+            [[muscle]]
+            id = "coracobrachialis"
+            name = "Coracobrachialis"
+            name_fr = "Coraco-brachial"
+            region = "arms"
+            hevy_group = "biceps"
+            optional = true
+
+            [[muscle]]
+            id = "brachialis_upper"
+            name = "Upper brachialis"
+            name_fr = "Haut du brachial"
+            region = "arms"
+            hevy_group = "biceps"
+            part_of = "brachialis"
+
+            [[muscle]]
+            id = "brachialis_lower"
+            name = "Lower brachialis"
+            name_fr = "Bas du brachial"
+            region = "arms"
+            hevy_group = "biceps"
+            part_of = "brachialis"
+        "#;
+        Referential::from_toml(&format!("{MUSCLES}\n{more}")).unwrap()
+    }
 
     fn profile(entries: &[(&str, f64)]) -> Profile {
         entries
@@ -437,165 +381,160 @@ mod tests {
 
     fn setup() -> MuscleSetup {
         MuscleSetup {
-            added: vec![AddedMuscle {
-                id: "serratus".to_owned(),
-                name: "Serratus anterior".to_owned(),
-                region: "chest".to_owned(),
-                hevy_group: "chest".to_owned(),
-                place: Placement {
-                    at: [-0.14, 1.2, 0.08],
-                    radius: 0.05,
-                    both_sides: true,
-                },
-                exercises: BTreeMap::from([("PUSH".to_owned(), 0.5)]),
-            }],
-            splits: vec![Split {
-                muscle: "brachialis".to_owned(),
-                parts: vec![
-                    Part {
-                        id: "brachialis-upper".to_owned(),
-                        name: "Upper brachialis".to_owned(),
-                        seed: [-0.2, 1.2, 0.03],
-                        exercises: BTreeMap::new(),
-                    },
-                    Part {
-                        id: "brachialis-lower".to_owned(),
-                        name: "Lower brachialis".to_owned(),
-                        seed: [-0.22, 1.15, 0.03],
-                        exercises: BTreeMap::from([("HAMMER".to_owned(), 0.0)]),
-                    },
-                ],
-            }],
+            added: BTreeSet::from(["coracobrachialis".to_owned()]),
+            splits: BTreeSet::from(["brachialis".to_owned()]),
             merges: vec![],
             hidden: BTreeSet::from(["forearm_flexors".to_owned()]),
             names: BTreeMap::from([("biceps_brachii".to_owned(), "Biceps".to_owned())]),
+            weights: BTreeMap::from([(
+                "brachialis_lower".to_owned(),
+                BTreeMap::from([("HAMMER".to_owned(), 0.0)]),
+            )]),
         }
     }
 
     #[test]
-    fn a_split_muscle_passes_its_weight_to_its_parts_unless_told_otherwise() {
-        let applied = setup().apply(
-            "HAMMER",
-            &profile(&[
-                ("brachialis", 1.0),
-                ("biceps_brachii", 0.5),
-                ("forearm_flexors", 0.25),
-            ]),
-        );
+    fn lists_parts_in_place_added_muscles_by_region_and_leaves_hidden_ones_out() {
+        let referential = referential();
+        setup().validate(&referential).unwrap();
 
-        assert_eq!(
-            applied,
-            profile(&[("biceps_brachii", 0.5), ("brachialis-upper", 1.0)])
-        );
-    }
-
-    #[test]
-    fn an_added_muscle_counts_only_for_the_exercises_said_to_work_it() {
-        let setup = setup();
-
-        assert_eq!(
-            setup.apply("PUSH", &profile(&[("biceps_brachii", 0.25)])),
-            profile(&[("biceps_brachii", 0.25), ("serratus", 0.5)])
-        );
-        assert_eq!(setup.apply("OTHER", &profile(&[])), profile(&[]));
-    }
-
-    #[test]
-    fn merged_muscles_count_as_the_busiest_of_them() {
-        let setup = MuscleSetup {
-            merges: vec![Merge {
-                id: "arm-flexors".to_owned(),
-                name: "Elbow flexors".to_owned(),
-                muscles: vec!["biceps_brachii".to_owned(), "brachialis".to_owned()],
-            }],
-            ..Default::default()
-        };
-
-        assert_eq!(
-            setup.apply(
-                "X",
-                &profile(&[("biceps_brachii", 0.5), ("brachialis", 1.0)])
-            ),
-            profile(&[("arm-flexors", 1.0)])
-        );
-        assert!(setup.validate(&referential()).is_ok());
-    }
-
-    #[test]
-    fn the_list_follows_the_setup_in_the_referentials_order() {
         let listed: Vec<_> = setup()
-            .listed(&referential())
+            .listed(&referential)
             .into_iter()
-            .map(|l| (l.muscle.id.to_string(), l.muscle.name, l.origin))
+            .map(|l| (l.muscle.id.to_string(), l.origin, l.renamed))
             .collect();
 
         assert_eq!(
             listed,
             [
-                (
-                    "biceps_brachii".to_owned(),
-                    "Biceps".to_owned(),
-                    Origin::Referential
-                ),
-                (
-                    "brachialis-upper".to_owned(),
-                    "Upper brachialis".to_owned(),
-                    Origin::Part
-                ),
-                (
-                    "brachialis-lower".to_owned(),
-                    "Lower brachialis".to_owned(),
-                    Origin::Part
-                ),
-                (
-                    "serratus".to_owned(),
-                    "Serratus anterior".to_owned(),
-                    Origin::Added
-                ),
+                ("biceps_brachii".to_owned(), Origin::Referential, true),
+                ("brachialis_upper".to_owned(), Origin::Part, false),
+                ("brachialis_lower".to_owned(), Origin::Part, false),
+                ("coracobrachialis".to_owned(), Origin::Added, false),
             ]
         );
     }
 
     #[test]
-    fn rejects_what_would_not_add_up() {
-        let base = referential();
-        assert_eq!(setup().validate(&base), Ok(()));
+    fn parts_follow_their_muscle_unless_the_catalog_or_the_user_says_otherwise() {
+        let referential = referential();
+        let hammer = profile(&[("brachialis", 1.0), ("forearm_flexors", 0.5)]);
+        let curl = profile(&[("biceps_brachii", 1.0), ("brachialis", 0.5)]);
+        let curl_details = profile(&[("brachialis_upper", 0.25), ("coracobrachialis", 0.25)]);
 
-        let mut twice = setup();
-        twice.added[0].id = "brachialis-upper".to_owned();
         assert_eq!(
-            twice.validate(&base),
-            Err(SetupError::DuplicateId("brachialis-upper".to_owned()))
+            setup().apply(&referential, "HAMMER", &hammer, &Profile::new()),
+            profile(&[("brachialis_upper", 1.0)]),
         );
-
-        let mut clash = setup();
-        clash.added[0].id = "brachialis".to_owned();
         assert_eq!(
-            clash.validate(&base),
-            Err(SetupError::DuplicateId("brachialis".to_owned()))
+            setup().apply(&referential, "CURL", &curl, &curl_details),
+            profile(&[
+                ("biceps_brachii", 1.0),
+                ("brachialis_upper", 0.25),
+                ("brachialis_lower", 0.5),
+                ("coracobrachialis", 0.25),
+            ]),
         );
+    }
 
-        let mut lonely = setup();
-        lonely.splits[0].parts.truncate(1);
-        assert_eq!(lonely.validate(&base), Err(SetupError::PartCount));
+    #[test]
+    fn details_count_only_for_muscles_in_the_list() {
+        let referential = referential();
+        let curl = profile(&[("biceps_brachii", 1.0), ("brachialis", 0.5)]);
+        let details = profile(&[("brachialis_upper", 0.25), ("coracobrachialis", 0.25)]);
 
-        let mut unknown = setup();
-        unknown.splits[0].muscle = "calves".to_owned();
         assert_eq!(
-            unknown.validate(&base),
-            Err(SetupError::UnknownMuscle("calves".to_owned()))
+            MuscleSetup::default().apply(&referential, "CURL", &curl, &details),
+            curl
         );
+    }
 
-        let mut heavy = setup();
-        heavy.added[0].exercises.insert("X".to_owned(), 1.5);
-        assert_eq!(heavy.validate(&base), Err(SetupError::BadWeight));
+    #[test]
+    fn merges_take_the_busiest_muscle_and_can_be_hidden() {
+        let referential = referential();
+        let setup = MuscleSetup {
+            merges: vec![Merge {
+                id: "elbow-flexors".to_owned(),
+                name: "Elbow flexors".to_owned(),
+                muscles: vec!["biceps_brachii".to_owned(), "brachialis".to_owned()],
+            }],
+            ..MuscleSetup::default()
+        };
+        setup.validate(&referential).unwrap();
+        let curl = profile(&[("biceps_brachii", 1.0), ("brachialis", 0.5)]);
 
-        let mut nameless = setup();
-        nameless.added[0].name = "  ".to_owned();
-        assert_eq!(nameless.validate(&base), Err(SetupError::BadName));
+        assert_eq!(
+            setup.apply(&referential, "CURL", &curl, &Profile::new()),
+            profile(&[("elbow-flexors", 1.0)])
+        );
+        let hidden = MuscleSetup {
+            hidden: BTreeSet::from(["elbow-flexors".to_owned()]),
+            ..setup
+        };
+        hidden.validate(&referential).unwrap();
+        assert!(
+            hidden
+                .apply(&referential, "CURL", &curl, &Profile::new())
+                .is_empty()
+        );
+    }
 
-        let mut away = setup();
-        away.added[0].place.at = [3.0, 1.0, 0.0];
-        assert_eq!(away.validate(&base), Err(SetupError::BadPlacement));
+    #[test]
+    fn only_the_referential_anatomy_can_be_used() {
+        let referential = referential();
+        let with = |change: fn(&mut MuscleSetup)| {
+            let mut setup = setup();
+            change(&mut setup);
+            setup.validate(&referential)
+        };
+
+        assert_eq!(
+            with(|s| {
+                s.added.insert("my-own-muscle".to_owned());
+            }),
+            Err(SetupError::NotOptional("my-own-muscle".to_owned()))
+        );
+        assert_eq!(
+            with(|s| {
+                s.added.insert("brachialis".to_owned());
+            }),
+            Err(SetupError::NotOptional("brachialis".to_owned()))
+        );
+        assert_eq!(
+            with(|s| {
+                s.splits.insert("biceps_brachii".to_owned());
+            }),
+            Err(SetupError::NoParts("biceps_brachii".to_owned()))
+        );
+        assert_eq!(
+            with(|s| s.merges.push(Merge {
+                id: "arms".to_owned(),
+                name: "Arms".to_owned(),
+                muscles: vec!["brachialis".to_owned(), "biceps_brachii".to_owned()],
+            })),
+            Err(SetupError::Taken("brachialis".to_owned()))
+        );
+        assert_eq!(
+            with(|s| {
+                s.weights
+                    .insert("biceps_brachii".to_owned(), BTreeMap::new());
+            }),
+            Err(SetupError::UnknownMuscle("biceps_brachii".to_owned()))
+        );
+        assert_eq!(
+            with(|s| {
+                s.names
+                    .insert("brachialis_upper".to_owned(), " ".to_owned());
+            }),
+            Err(SetupError::BadName)
+        );
+        assert_eq!(
+            with(|s| {
+                s.hidden.insert("coracobrachialis_typo".to_owned());
+            }),
+            Err(SetupError::UnknownMuscle(
+                "coracobrachialis_typo".to_owned()
+            ))
+        );
     }
 }

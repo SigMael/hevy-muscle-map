@@ -28,9 +28,7 @@ pub use catalog::{
 };
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
-pub use setup::{
-    AddedMuscle, ListedMuscle, Merge, MuscleSetup, Origin, Part, Placement, SetupError, Split,
-};
+pub use setup::{ListedMuscle, Merge, MuscleSetup, Origin, SetupError};
 pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_primary_groups};
 pub use weightlifting::{LiftFamily, LiftVolume};

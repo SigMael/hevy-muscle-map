@@ -24,7 +24,11 @@ pub enum ExerciseKind {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExerciseMapping {
     pub kind: ExerciseKind,
+    /// Weights on the muscles of the default list.
     pub muscles: Profile,
+    /// Weights on optional muscles, and on parts where they differ from their whole muscle
+    /// (0 for a part the exercise does not work). Used only for users who have them.
+    pub details: Profile,
     /// Set when the exercise belongs to olympic weightlifting.
     pub weightlifting: Option<LiftFamily>,
 }
@@ -86,6 +90,8 @@ struct RawExercise {
     #[serde(default)]
     muscles: Profile,
     #[serde(default)]
+    details: Profile,
+    #[serde(default)]
     weightlifting: Option<LiftFamily>,
     #[serde(default)]
     common: bool,
@@ -146,6 +152,16 @@ impl Catalog {
     }
 
     /// The curated mapping of a built-in exercise.
+    /// What one set of `template_id` gives optional muscles and parts, beyond its profile.
+    pub fn details(&self, template_id: &str, overrides: &Overrides) -> Profile {
+        overrides
+            .0
+            .get(template_id)
+            .or_else(|| self.exercises.get(template_id))
+            .map(|mapping| mapping.details.clone())
+            .unwrap_or_default()
+    }
+
     pub fn mapping(&self, template_id: &str) -> Option<&ExerciseMapping> {
         self.exercises.get(template_id)
     }
@@ -215,10 +231,11 @@ impl Overrides {
     }
 
     /// Adds or replaces the correction of one exercise, after checking its muscles.
+    /// The muscles may be any of the user's: optional ones and parts go to the details.
     pub fn insert(
         &mut self,
         template_id: &str,
-        mapping: ExerciseMapping,
+        mut mapping: ExerciseMapping,
         referential: &Referential,
     ) -> Result<(), DataError> {
         let context = format!("correction of `{template_id}`");
@@ -230,6 +247,12 @@ impl Overrides {
             (_, false) => return Err(DataError::UnexpectedMuscles { context }),
             (_, true) => {}
         }
+        let (details, muscles) = mapping
+            .muscles
+            .into_iter()
+            .partition(|(id, _)| referential.is_detail(id));
+        mapping.muscles = muscles;
+        mapping.details.extend::<Profile>(details);
         self.0.insert(template_id.to_owned(), mapping);
         Ok(())
     }
@@ -259,13 +282,14 @@ pub fn exercises_to_toml<'m>(
         if let Some(family) = mapping.weightlifting {
             out.push_str(&format!("weightlifting = \"{}\"\n", family.as_str()));
         }
-        if !mapping.muscles.is_empty() {
-            let muscles: Vec<String> = mapping
-                .muscles
-                .iter()
-                .map(|(muscle, weight)| format!("{muscle} = {weight:?}"))
-                .collect();
-            out.push_str(&format!("muscles = {{ {} }}\n", muscles.join(", ")));
+        for (key, profile) in [("muscles", &mapping.muscles), ("details", &mapping.details)] {
+            if !profile.is_empty() {
+                let weights: Vec<String> = profile
+                    .iter()
+                    .map(|(muscle, weight)| format!("{muscle} = {weight:?}"))
+                    .collect();
+                out.push_str(&format!("{key} = {{ {} }}\n", weights.join(", ")));
+            }
         }
         out.push('\n');
     }
@@ -301,7 +325,17 @@ fn parse_exercises(source: &str, referential: &Referential) -> Result<Vec<Entry>
                     return Err(DataError::MissingMuscles { context });
                 }
                 (ExerciseKind::Strength, false) => {
-                    validate_profile(&context, &exercise.muscles, referential)?
+                    validate_profile(&context, &exercise.muscles, referential)?;
+                    validate_details(&context, &exercise.details, referential)?;
+                    if let Some(detail) = exercise.muscles.keys().find(|m| referential.is_detail(m))
+                    {
+                        return Err(DataError::UnknownMuscle {
+                            context: format!(
+                                "{context}, muscles (optional muscles and parts go under details)"
+                            ),
+                            muscle: detail.to_string(),
+                        });
+                    }
                 }
                 (_, false) => return Err(DataError::UnexpectedMuscles { context }),
                 (_, true) => {}
@@ -313,6 +347,7 @@ fn parse_exercises(source: &str, referential: &Referential) -> Result<Vec<Entry>
                 mapping: ExerciseMapping {
                     kind: exercise.kind,
                     muscles: exercise.muscles,
+                    details: exercise.details,
                     weightlifting: exercise.weightlifting,
                 },
             })
@@ -333,6 +368,31 @@ fn validate_profile(
             });
         }
         if !(value > 0.0 && value <= 1.0) {
+            return Err(DataError::InvalidCoefficient {
+                context: context.to_owned(),
+                muscle: muscle.to_string(),
+                value,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Details name optional muscles and parts only; a part may be 0: not worked.
+fn validate_details(
+    context: &str,
+    details: &Profile,
+    referential: &Referential,
+) -> Result<(), DataError> {
+    for (muscle, &value) in details {
+        let Some(found) = referential.get(muscle).filter(|m| !m.is_default()) else {
+            return Err(DataError::UnknownMuscle {
+                context: format!("{context}, details"),
+                muscle: muscle.to_string(),
+            });
+        };
+        let zero_allowed = found.part_of.is_some() && value == 0.0;
+        if !(zero_allowed || (value > 0.0 && value <= 1.0)) {
             return Err(DataError::InvalidCoefficient {
                 context: context.to_owned(),
                 muscle: muscle.to_string(),

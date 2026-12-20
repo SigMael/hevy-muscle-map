@@ -12,6 +12,10 @@
 # weightlifting: family of an olympic weightlifting movement. The competition lifts
 # (snatch, clean, jerk, clean_and_jerk) get their own view and stay out of the muscle map
 # by default; pull and squat count in both.
+# details: weights on optional muscles (serratus anterior, teres major, infraspinatus) and
+# on anatomical parts where they differ from their whole muscle (0 = not worked). They
+# count only for users who have those muscles in their list; see muscles.toml and
+# docs/revue-correspondances.md for the sources.
 # The comment above each entry is Hevy's own classification: primary | secondary.
 
 # abdominals | -
@@ -839,6 +843,7 @@ muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, trice
 title = "Clap Push Ups"
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | shoulders, triceps
 [exercise."DA0F0470"]
@@ -876,6 +881,7 @@ muscles = { chest_sternal = 1.0, chest_clavicular = 0.25 }
 title = "Decline Push Up"
 kind = "strength"
 muscles = { chest_clavicular = 1.0, delt_front = 0.75, chest_sternal = 0.5, triceps_lateral_medial = 0.5, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5, chest_abdominal = 0.25 }
 
 # chest | shoulders, triceps
 [exercise."F72FA239"]
@@ -913,6 +919,7 @@ title = "Incline Bench Press (Barbell)"
 common = true
 kind = "strength"
 muscles = { chest_clavicular = 1.0, delt_front = 0.75, chest_sternal = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25 }
+details = { chest_abdominal = 0.25 }
 
 # chest | triceps, shoulders
 [exercise."07B38369"]
@@ -920,30 +927,35 @@ title = "Incline Bench Press (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { chest_clavicular = 1.0, delt_front = 0.75, chest_sternal = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25 }
+details = { chest_abdominal = 0.25 }
 
 # chest | shoulders, triceps
 [exercise."3A6FA3D1"]
 title = "Incline Bench Press (Smith Machine)"
 kind = "strength"
 muscles = { chest_clavicular = 1.0, delt_front = 0.75, chest_sternal = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25 }
+details = { chest_abdominal = 0.25 }
 
 # chest | -
 [exercise."D3E2AB55"]
 title = "Incline Chest Fly (Dumbbell)"
 kind = "strength"
 muscles = { chest_clavicular = 1.0, chest_sternal = 0.5, delt_front = 0.5 }
+details = { chest_abdominal = 0.25 }
 
 # chest | shoulders, triceps
 [exercise."FBF92739"]
 title = "Incline Chest Press (Machine)"
 kind = "strength"
 muscles = { chest_clavicular = 1.0, delt_front = 0.75, chest_sternal = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25 }
+details = { chest_abdominal = 0.25 }
 
 # chest | shoulders, triceps
 [exercise."39C99849"]
 title = "Incline Push Ups"
 kind = "strength"
 muscles = { chest_sternal = 1.0, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, delt_front = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | shoulders, triceps
 [exercise."24706DCD"]
@@ -956,24 +968,28 @@ muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, trice
 title = "Kneeling Push Up"
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | -
 [exercise."293483AD"]
 title = "Low Cable Fly Crossovers"
 kind = "strength"
 muscles = { chest_clavicular = 1.0, chest_sternal = 0.5, delt_front = 0.5 }
+details = { chest_abdominal = 0.25 }
 
 # chest | shoulders, triceps
 [exercise."B140095E"]
 title = "One Arm Push Up"
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | shoulders, triceps, abdominals
 [exercise."31436F5D"]
 title = "Plank Pushup"
 kind = "strength"
 muscles = { triceps_lateral_medial = 1.0, chest_sternal = 0.5, delt_front = 0.5, triceps_long = 0.5, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | shoulders, triceps
 [exercise."982734D4"]
@@ -993,18 +1009,21 @@ title = "Push Up"
 common = true
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | triceps, shoulders
 [exercise."19372ABC"]
 title = "Push Up (Weighted)"
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | triceps, shoulders
 [exercise."947DAC23"]
 title = "Push Up - Close Grip"
 kind = "strength"
 muscles = { triceps_lateral_medial = 1.0, chest_sternal = 0.5, delt_front = 0.5, triceps_long = 0.5, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | shoulders, triceps
 [exercise."51A0EDAA"]
@@ -1017,6 +1036,7 @@ muscles = { chest_sternal = 1.0, triceps_lateral_medial = 0.75, delt_front = 0.5
 title = "Ring Push Up"
 kind = "strength"
 muscles = { chest_sternal = 1.0, chest_clavicular = 0.5, delt_front = 0.5, triceps_lateral_medial = 0.5, triceps_long = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # chest | -
 [exercise."6B4C797E"]
@@ -1193,6 +1213,7 @@ title = "Jump Shrug"
 kind = "strength"
 weightlifting = "pull"
 muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5, forearm_flexors = 0.25 }
+details = { lower_traps = 0.0 }
 
 # full_body | -
 [exercise."991833C2"]
@@ -1245,6 +1266,7 @@ kind = "conditioning"
 title = "Muscle Up"
 kind = "strength"
 muscles = { lats = 1.0, triceps_lateral_medial = 0.75, chest_sternal = 0.5, biceps_brachii = 0.5, mid_back = 0.5, delt_front = 0.25, brachialis = 0.25 }
+details = { teres_major = 0.5 }
 
 # full_body | -
 [exercise."2CFED196"]
@@ -1252,6 +1274,7 @@ title = "Overhead Squat"
 kind = "strength"
 weightlifting = "squat"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, traps_upper = 0.5, mid_back = 0.5, rectus_abdominis = 0.5, delt_front = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # full_body | -
 [exercise."EC2510CD"]
@@ -1310,6 +1333,7 @@ muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, qu
 title = "Squat Row"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, quads_vasti = 0.75, biceps_brachii = 0.5, glute_max = 0.5, brachialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # full_body | -
 [exercise."7593855D"]
@@ -1368,6 +1392,7 @@ muscles = { glute_med = 1.0, glute_max = 0.25 }
 title = "Deadlift (Band)"
 kind = "strength"
 muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."C6272009"]
@@ -1375,24 +1400,28 @@ title = "Deadlift (Barbell)"
 common = true
 kind = "strength"
 muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."5F4E6DD3"]
 title = "Deadlift (Dumbbell)"
 kind = "strength"
 muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."20870ED5"]
 title = "Deadlift (Smith Machine)"
 kind = "strength"
 muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."B923B230"]
 title = "Deadlift (Trap bar)"
 kind = "strength"
 muscles = { glute_max = 1.0, lower_back = 0.75, quads_vasti = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, hamstrings = 0.5, adductors = 0.5, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # glutes | -
 [exercise."2AF8B552"]
@@ -1405,6 +1434,7 @@ muscles = { glute_med = 1.0, glute_max = 0.5 }
 title = "Frog Pumps (Dumbbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, glute_med = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps
 [exercise."CDA23948"]
@@ -1412,12 +1442,14 @@ title = "Glute Bridge"
 common = true
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, adductors, quadriceps
 [exercise."49C922A1"]
 title = "Glute Bridge (Barbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings
 [exercise."CBA02382"]
@@ -1436,6 +1468,7 @@ muscles = { glute_max = 1.0, hamstrings = 0.5, glute_med = 0.25 }
 title = "Hip Thrust"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."D57C2EC7"]
@@ -1443,24 +1476,28 @@ title = "Hip Thrust (Barbell)"
 common = true
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."DA5430FC"]
 title = "Hip Thrust (Dumbbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."68CE0B9B"]
 title = "Hip Thrust (Machine)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."291ABA92"]
 title = "Hip Thrust (Smith Machine)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | abductors
 [exercise."EC02979E"]
@@ -1479,6 +1516,7 @@ muscles = { glute_med = 1.0, glute_max = 0.25 }
 title = "Partial Glute Bridge (Barbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings
 [exercise."1ADF8723"]
@@ -1497,18 +1535,21 @@ muscles = { glute_max = 1.0, lower_back = 0.75, hamstrings = 0.75 }
 title = "Single Leg Glute Bridge"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps
 [exercise."487B3755"]
 title = "Single Leg Hip Thrust"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings, quadriceps
 [exercise."D1CD146F"]
 title = "Single Leg Hip Thrust (Dumbbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # glutes | hamstrings
 [exercise."ACB2751D"]
@@ -1534,6 +1575,7 @@ title = "Good Morning (Barbell)"
 common = true
 kind = "strength"
 muscles = { lower_back = 1.0, hamstrings = 1.0, glute_max = 0.75, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25 }
 
 # hamstrings | calves
 [exercise."B8127AD1"]
@@ -1555,6 +1597,7 @@ title = "Romanian Deadlift (Barbell)"
 common = true
 kind = "strength"
 muscles = { hamstrings = 1.0, lower_back = 0.75, glute_max = 0.75, adductors = 0.5, forearm_flexors = 0.25, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # hamstrings | glutes, lower_back, upper_back, lats
 [exercise."72CFFAD5"]
@@ -1562,12 +1605,14 @@ title = "Romanian Deadlift (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { hamstrings = 1.0, lower_back = 0.75, glute_max = 0.75, adductors = 0.5, forearm_flexors = 0.25, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # hamstrings | glutes, lower_back, upper_back, lats
 [exercise."0B9B92BA"]
 title = "Romanian Deadlift (Smith Machine)"
 kind = "strength"
 muscles = { hamstrings = 1.0, lower_back = 0.75, glute_max = 0.75, adductors = 0.5, forearm_flexors = 0.25, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # hamstrings | calves
 [exercise."11A123F3"]
@@ -1581,12 +1626,14 @@ muscles = { hamstrings = 1.0, gastrocnemius = 0.25 }
 title = "Single Leg Romanian Deadlift (Barbell)"
 kind = "strength"
 muscles = { hamstrings = 1.0, glute_max = 1.0, lower_back = 0.5, glute_med = 0.5, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # hamstrings | glutes, lower_back
 [exercise."937292AB"]
 title = "Single Leg Romanian Deadlift (Dumbbell)"
 kind = "strength"
 muscles = { hamstrings = 1.0, glute_max = 1.0, lower_back = 0.5, glute_med = 0.5, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # hamstrings | calves
 [exercise."6120CAAB"]
@@ -1599,6 +1646,7 @@ muscles = { hamstrings = 1.0, gastrocnemius = 0.25 }
 title = "Straight Leg Deadlift"
 kind = "strength"
 muscles = { hamstrings = 1.0, lower_back = 0.75, glute_max = 0.75, adductors = 0.5, forearm_flexors = 0.25, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."29083183"]
@@ -1606,18 +1654,21 @@ title = "Chin Up"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.75, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."D23C609B"]
 title = "Chin Up (Assisted)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.75, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."023943F1"]
 title = "Chin Up (Weighted)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.75, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."F1E57334"]
@@ -1625,30 +1676,35 @@ title = "Dumbbell Row"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."BC3492DA"]
 title = "Iso-Lateral High Row (Machine)"
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."A91838C0"]
 title = "Kipping Pull Up"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, mid_back = 0.5, brachialis = 0.25, rectus_abdominis = 0.25, hip_flexors = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."D82EA543"]
 title = "Kneeling Pulldown (band)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."D2FE7B2E"]
 title = "Lat Pulldown (Band)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."6A6C31A5"]
@@ -1656,12 +1712,14 @@ title = "Lat Pulldown (Cable)"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."473CF5B8"]
 title = "Lat Pulldown (Machine)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."4E5257DE"]
@@ -1669,12 +1727,14 @@ title = "Lat Pulldown - Close Grip (Cable)"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.75, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."F60BDDF8"]
 title = "Negative Pull Up"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."1B2B1E7C"]
@@ -1682,66 +1742,77 @@ title = "Pull Up"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."2C37EC5E"]
 title = "Pull Up (Assisted)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."56808FD2"]
 title = "Pull Up (Band)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."729237D1"]
 title = "Pull Up (Weighted)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | chest, upper_back, triceps
 [exercise."67280085"]
 title = "Pullover (Dumbbell)"
 kind = "strength"
 muscles = { chest_sternal = 1.0, lats = 0.75, triceps_long = 0.5 }
+details = { teres_major = 0.5, serratus_anterior = 0.25 }
 
 # lats | upper_back, chest, triceps
 [exercise."B123DD01"]
 title = "Pullover (Machine)"
 kind = "strength"
 muscles = { lats = 1.0, chest_sternal = 0.5, triceps_long = 0.5 }
+details = { teres_major = 0.5, serratus_anterior = 0.25 }
 
 # lats | upper_back, biceps
 [exercise."046E25A2"]
 title = "Reverse Grip Lat Pulldown (Cable)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.75, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."5F09F0FC"]
 title = "Ring Pull Up"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | triceps
 [exercise."9273BA17"]
 title = "Rope Straight Arm Pulldown"
 kind = "strength"
 muscles = { lats = 1.0, delt_rear = 0.25, triceps_long = 0.25 }
+details = { teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."2EE45F81"]
 title = "Single Arm Lat Pulldown"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."EE2938D1"]
 title = "Sternum Pull up (Gironda)"
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 1.0, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lats | triceps
 [exercise."D2387AB1"]
@@ -1749,18 +1820,21 @@ title = "Straight Arm Lat Pulldown (Cable)"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, delt_rear = 0.25, triceps_long = 0.25 }
+details = { teres_major = 0.5 }
 
 # lats | upper_back, biceps, forearms
 [exercise."72880C57"]
 title = "Vertical Traction (Machine)"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { teres_major = 0.5, infraspinatus = 0.25 }
 
 # lats | upper_back, biceps, forearms
 [exercise."7C50F118"]
 title = "Wide Pull Up"
 kind = "strength"
 muscles = { lats = 1.0, biceps_brachii = 0.5, brachialis = 0.5, mid_back = 0.5, chest_sternal = 0.25, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { infraspinatus = 0.5, teres_major = 0.5 }
 
 # lower_back | hamstrings, glutes
 [exercise."4F5866F8"]
@@ -1827,6 +1901,7 @@ muscles = { quads_vasti = 1.0, glute_max = 0.75, quads_rectus_femoris = 0.25, gl
 title = "Belt Squat (Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."56092DD1"]
@@ -1839,12 +1914,14 @@ muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings
 title = "Box Squat (Barbell)"
 kind = "strength"
 muscles = { glute_max = 1.0, quads_vasti = 0.75, lower_back = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."0F24286A"]
 title = "Bulgarian Split Squat (Barbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."B5D3A742"]
@@ -1852,6 +1929,7 @@ title = "Bulgarian Split Squat (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings, adductors
 [exercise."D39EC9EB"]
@@ -1864,6 +1942,7 @@ muscles = { glute_max = 1.0, quads_vasti = 0.75, glute_med = 0.75, adductors = 0
 title = "Dumbbell Step Up"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, quads_rectus_femoris = 0.25, glute_med = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # quadriceps | glutes, hamstrings, calves
 [exercise."207DC636"]
@@ -1877,12 +1956,14 @@ title = "Front Squat"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, adductors = 0.75, mid_back = 0.5, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."1283BBA6"]
 title = "Full Squat"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."3D0C7C75"]
@@ -1890,12 +1971,14 @@ title = "Goblet Squat"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."AC5A4C58"]
 title = "Hack Squat"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, forearm_flexors = 0.25, traps_upper = 0.25, quads_rectus_femoris = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # quadriceps | glutes, hamstrings
 [exercise."1E42FD5F"]
@@ -1903,6 +1986,7 @@ title = "Hack Squat (Machine)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."70D4EBBF"]
@@ -1921,6 +2005,7 @@ muscles = { quads_vasti = 1.0, glute_max = 1.0, gastrocnemius = 0.5, quads_rectu
 title = "Kettlebell Goblet Squat"
 kind = "strength"
 muscles = { quads_vasti = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."07EBC4DC"]
@@ -1953,24 +2038,28 @@ title = "Leg Press (Machine)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."0EB695C9"]
 title = "Leg Press Horizontal (Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."5E1A7777"]
 title = "Lunge"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."6E6EE645"]
 title = "Lunge (Barbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."B537D09F"]
@@ -1978,24 +2067,28 @@ title = "Lunge (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes, shoulders, triceps, upper_back
 [exercise."4C6721B9"]
 title = "Overhead Dumbbell Lunge"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, delt_front = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."CE1054CE"]
 title = "Pause Squat (Barbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."30E293E3"]
 title = "Pendulum Squat (Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."3FF6A22E"]
@@ -2008,18 +2101,21 @@ muscles = { quads_vasti = 1.0, glute_max = 0.75, glute_med = 0.5, hip_flexors = 
 title = "Reverse Lunge"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."818BA121"]
 title = "Reverse Lunge (Barbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."FFDA283B"]
 title = "Reverse Lunge (Dumbbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | -
 [exercise."629AE73D"]
@@ -2032,6 +2128,7 @@ muscles = { quads_rectus_femoris = 1.0, quads_vasti = 1.0 }
 title = "Single Leg Press (Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | -
 [exercise."F5DEF1EB"]
@@ -2044,12 +2141,14 @@ muscles = { quads_rectus_femoris = 1.0, quads_vasti = 1.0 }
 title = "Split Squat (Dumbbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."F1258206"]
 title = "Squat (Band)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."D04AC939"]
@@ -2057,42 +2156,49 @@ title = "Squat (Barbell)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."9694DA61"]
 title = "Squat (Bodyweight)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."DCFF3E9F"]
 title = "Squat (Dumbbell)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."CC35A01F"]
 title = "Squat (Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."DDCC3821"]
 title = "Squat (Smith Machine)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."B82D6418"]
 title = "Squat (Suspension)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."128A2381"]
 title = "Step Up"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, quads_rectus_femoris = 0.25, glute_med = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0 }
 
 # quadriceps | glutes, adductors, hamstrings
 [exercise."3F5F8D40"]
@@ -2123,6 +2229,7 @@ muscles = { glute_max = 1.0, adductors = 1.0, quads_vasti = 0.75, quads_rectus_f
 title = "Walking Lunge"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."A733CC5B"]
@@ -2130,12 +2237,14 @@ title = "Walking Lunge (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."F30A4F01"]
 title = "Walking Lunge (Sandbag)"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # quadriceps | abdominals
 [exercise."C8706C80"]
@@ -2148,6 +2257,7 @@ muscles = { quads_vasti = 1.0, quads_rectus_femoris = 0.25 }
 title = "Zercher Squat"
 kind = "strength"
 muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, mid_back = 0.5, rectus_abdominis = 0.5, biceps_brachii = 0.25, quads_rectus_femoris = 0.25 }
+details = { adductors_longus_brevis = 0.25 }
 
 # shoulders | triceps
 [exercise."A69FF221"]
@@ -2155,24 +2265,28 @@ title = "Arnold Press (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, triceps_long = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | upper_back
 [exercise."E8D86EE8"]
 title = "Band Pullaparts"
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.75 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | upper_back
 [exercise."B582299E"]
 title = "Chest Supported Reverse Fly (Dumbbell)"
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | upper_back
 [exercise."F21D5693"]
 title = "Chest Supported Y Raise (Dumbbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, delt_side = 0.5, delt_rear = 0.5 }
+details = { serratus_anterior = 0.25 }
 
 # shoulders | biceps
 [exercise."BE640BA0"]
@@ -2180,6 +2294,7 @@ title = "Face Pull"
 common = true
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.75, traps_upper = 0.25 }
+details = { infraspinatus = 0.75 }
 
 # shoulders | -
 [exercise."47B036EF"]
@@ -2217,6 +2332,7 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.25, delt_side = 0.25 }
 title = "Handstand Push Up"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, traps_upper = 0.5, chest_clavicular = 0.25, triceps_long = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | traps, chest, abdominals
 [exercise."55BA475A"]
@@ -2235,6 +2351,7 @@ muscles = { delt_front = 0.5, delt_side = 0.5, delt_rear = 0.5, traps_upper = 0.
 title = "Kettlebell Shoulder Press"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | -
 [exercise."DF200976"]
@@ -2275,6 +2392,7 @@ title = "Overhead Press (Barbell)"
 common = true
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."6AC96645"]
@@ -2282,18 +2400,21 @@ title = "Overhead Press (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."B09A1304"]
 title = "Overhead Press (Smith Machine)"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps, chest
 [exercise."0EFE8162"]
 title = "Pike Pushup"
 kind = "strength"
 muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, chest_clavicular = 0.5, triceps_long = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | -
 [exercise."DBF9273A"]
@@ -2306,6 +2427,7 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.25, delt_side = 0.25 }
 title = "Push Press"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, quads_vasti = 0.5, triceps_long = 0.25, glute_max = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | upper_back
 [exercise."C315DC2A"]
@@ -2313,6 +2435,7 @@ title = "Rear Delt Reverse Fly (Cable)"
 common = true
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | upper_back
 [exercise."E5988A0A"]
@@ -2320,6 +2443,7 @@ title = "Rear Delt Reverse Fly (Dumbbell)"
 common = true
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | upper_back
 [exercise."D8281C62"]
@@ -2327,12 +2451,14 @@ title = "Rear Delt Reverse Fly (Machine)"
 common = true
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | upper_back
 [exercise."9264ADA1"]
 title = "Reverse Fly Single Arm (Cable)"
 kind = "strength"
 muscles = { delt_rear = 1.0, mid_back = 0.5, delt_side = 0.25 }
+details = { infraspinatus = 0.5 }
 
 # shoulders | -
 [exercise."9372FFAA"]
@@ -2345,12 +2471,14 @@ muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 
 title = "Seated Overhead Press (Barbell)"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."9930DF71"]
 title = "Seated Overhead Press (Dumbbell)"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."9237BAD1"]
@@ -2358,12 +2486,14 @@ title = "Seated Shoulder Press (Machine)"
 common = true
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."878CD1D0"]
 title = "Shoulder Press (Dumbbell)"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | triceps
 [exercise."059E835D"]
@@ -2382,6 +2512,7 @@ muscles = { rectus_abdominis = 1.0, obliques = 0.75, delt_front = 0.5 }
 title = "Single Arm Landmine Press (Barbell)"
 kind = "strength"
 muscles = { delt_front = 1.0, chest_clavicular = 0.75, triceps_lateral_medial = 0.5, obliques = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | -
 [exercise."DE68C825"]
@@ -2394,12 +2525,14 @@ muscles = { delt_side = 1.0, delt_front = 0.25, delt_rear = 0.25, traps_upper = 
 title = "Standing Military Press (Barbell)"
 kind = "strength"
 muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.5, chest_clavicular = 0.25, triceps_long = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | upper_back
 [exercise."28927A36"]
 title = "Standing Y Raise (Cable)"
 kind = "strength"
 muscles = { mid_back = 1.0, delt_side = 0.5, delt_rear = 0.5 }
+details = { serratus_anterior = 0.5 }
 
 # shoulders | traps, upper_back, biceps, forearms
 [exercise."7AB9A362"]
@@ -2470,6 +2603,7 @@ muscles = { triceps_lateral_medial = 1.0, chest_sternal = 0.5, delt_front = 0.5,
 title = "Diamond Push Up"
 kind = "strength"
 muscles = { triceps_lateral_medial = 1.0, chest_sternal = 0.5, delt_front = 0.5, triceps_long = 0.5, rectus_abdominis = 0.25 }
+details = { serratus_anterior = 0.5 }
 
 # triceps | shoulders
 [exercise."A57D38D5"]
@@ -2626,6 +2760,7 @@ muscles = { triceps_lateral_medial = 1.0, triceps_long = 0.5, chest_sternal = 0.
 title = "Bent Over Row (Band)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."55E6546F"]
@@ -2633,30 +2768,35 @@ title = "Bent Over Row (Barbell)"
 common = true
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."23E92538"]
 title = "Bent Over Row (Dumbbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."EB813C91"]
 title = "Bent Over Row (Smith Machine)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."914F3A96"]
 title = "Chest Supported Incline Row (Dumbbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."6A8D3193"]
 title = "Chest Supported T Bar Row"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, forearms
 [exercise."B9380898"]
@@ -2669,42 +2809,49 @@ muscles = { forearm_flexors = 1.0, lats = 0.25 }
 title = "Gorilla Row (Kettlebell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."425805F4"]
 title = "Inverted Row"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, rectus_abdominis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."91FAFBA3"]
 title = "Iso-Lateral Low Row"
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, biceps_brachii = 0.5, brachialis = 0.5, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."AA1EB7D8"]
 title = "Iso-Lateral Row (Machine)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."D7D7FCCE"]
 title = "Landmine Row"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."8A2E6481"]
 title = "Low Row (Suspension)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, rectus_abdominis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."C732C341"]
 title = "Meadows Rows (Barbell)"
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."018ADC12"]
@@ -2712,6 +2859,7 @@ title = "Pendlay Row (Barbell)"
 common = true
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | glutes, hamstrings, lower_back, lats, traps
 [exercise."FE389074"]
@@ -2724,6 +2872,7 @@ muscles = { lower_back = 1.0, glute_max = 1.0, traps_upper = 0.75, forearm_flexo
 title = "Renegade Row (Dumbbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, rectus_abdominis = 0.5, obliques = 0.5, chest_sternal = 0.25, delt_front = 0.25, biceps_brachii = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, forearms
 [exercise."C7AE420A"]
@@ -2736,24 +2885,28 @@ muscles = { mid_back = 1.0, lats = 0.5, forearm_flexors = 0.25 }
 title = "Seal Row (Barbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."7E93E23F"]
 title = "Seal Row (Dumbbell)"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."F1D60854"]
 title = "Seated Cable Row - Bar Grip"
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, traps, biceps, forearms
 [exercise."C3BCABB3"]
 title = "Seated Cable Row - Bar Wide Grip"
 kind = "strength"
 muscles = { mid_back = 1.0, delt_rear = 0.75, brachialis = 0.5, lats = 0.5, biceps_brachii = 0.25, traps_upper = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."0393F233"]
@@ -2761,6 +2914,7 @@ title = "Seated Cable Row - V Grip (Cable)"
 common = true
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, biceps_brachii = 0.5, brachialis = 0.5, delt_rear = 0.25, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."1DF4A847"]
@@ -2768,12 +2922,14 @@ title = "Seated Row (Machine)"
 common = true
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."D0C4A899"]
 title = "Single Arm Cable Row"
 kind = "strength"
 muscles = { lats = 1.0, mid_back = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
 
 # upper_back | lats, biceps, forearms
 [exercise."08A2974E"]
@@ -2781,3 +2937,4 @@ title = "T Bar Row"
 common = true
 kind = "strength"
 muscles = { mid_back = 1.0, lats = 0.75, delt_rear = 0.5, biceps_brachii = 0.5, brachialis = 0.5, lower_back = 0.5, brachioradialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25 }
