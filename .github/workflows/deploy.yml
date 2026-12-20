@@ -1,0 +1,85 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          if [ -n "$ROLE_ARN" ] && [ -n "$OWNER_EMAIL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Déploiement ignoré::Secrets AWS_DEPLOY_ROLE_ARN et OWNER_EMAIL manquants. Lance infra/scripts/bootstrap-ci.sh puis ajoute-les (voir le README)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Deploy Muscle Map
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: eu-west-3
+      OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the API for Lambda (arm64)
+        run: |
+          pip install cargo-lambda
+          cargo lambda build --release --arm64 -p muscle-api --bin muscle-api
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the front
+        working-directory: web
+        run: npm ci && npm run build
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-3
+
+      - name: Deploy
+        working-directory: infra
+        run: npx --yes aws-cdk@2.1149.0 deploy HevyMuscleMap --require-approval never --outputs-file outputs.json
+
+      - name: Addresses
+        working-directory: infra
+        run: |
+          node -e '
+            const outputs = require("./outputs.json").HevyMuscleMap;
+            console.log(`| | |\n|---|---|\n| App | ${outputs.PublicUrl} |\n| OAuth redirect URI | ${outputs.RedirectUri} |\n| Webhook URL | ${outputs.WebhookUrl} |`);
+          ' >> "$GITHUB_STEP_SUMMARY"

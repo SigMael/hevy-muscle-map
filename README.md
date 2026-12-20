@@ -59,7 +59,8 @@ Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`
 cargo run -p muscle-api
 ```
 
-Storage is in memory for now (lost on restart); a DynamoDB store comes next.
+Locally the data is kept in memory; on AWS (`PARAMETERS_PREFIX` set) settings come from SSM and
+data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOINT` is set.
 
 ## Web front
 
@@ -68,10 +69,49 @@ muscle as a bar, Hevy's groups split into the muscles they hide, the weightlifti
 and the page that matches custom exercises to built-in ones. English and French, light and
 dark. `/demo` runs on synthetic data. See `web/README.md`.
 
+## Deployment (AWS)
+
+Serverless from end to end, so it costs nothing while nobody uses it, and nothing has to be
+woken up: the API is a Rust Lambda that starts on each request in a fraction of a second.
+
+```
+browser ─▶ CloudFront ─┬─▶ S3 (private): the Angular front
+                       └─▶ /api/*, /auth/*, /webhooks/* ─▶ Lambda function URL (Rust, arm64)
+                                                            ├─▶ DynamoDB (one table, paid per request)
+                                                            └─▶ SSM Parameter Store (settings, secrets)
+```
+
+- **Costs:** Lambda, CloudFront and DynamoDB stay within their free tiers for personal use;
+  settings live in SSM Parameter Store (free) rather than Secrets Manager; logs are kept one
+  week. A budget alert (5 USD a month, tag `app=hevy-muscle-map`) mails the owner.
+- **Security:** the bucket is private (CloudFront origin access control); the API refuses
+  requests without the secret header CloudFront adds; the OAuth client secret and the
+  cookie key are SecureString parameters, never in the repository or in CloudFormation.
+- **Infrastructure as code:** `infra/` (CDK Java, same layout as MyGarden and MyDog): stacks
+  `HevyMuscleMap` (the app) and `HevyMuscleMapCi` (the role GitHub Actions deploys with,
+  through OpenID Connect, for the `main` branch only). `cd infra && ./gradlew build` runs
+  the template tests without AWS.
+
+First deployment, once:
+
+1. On developers.hevy.com, the OAuth app needs the scopes `read-workout` and `read-exercise`.
+2. `aws sso login --profile jardin`, then `infra/scripts/bootstrap-ci.sh` from the repository
+   root: it deploys `HevyMuscleMapCi`, asks for the OAuth client id and secret (stored in SSM),
+   and generates the cookie key and CloudFront's secret header.
+3. In GitHub, Settings › Secrets and variables › Actions: `AWS_DEPLOY_ROLE_ARN` (printed by the
+   script) and `OWNER_EMAIL`.
+4. Run the **Deploy** workflow (or push to `main`). Its summary gives the app's address, the
+   OAuth redirect URI to add to the Hevy app, and the webhook URL.
+5. In AWS Billing, activate `app` as a cost allocation tag, so the budget sees the app.
+
+Every push to `main` then deploys; `ci.yml` checks Rust (with DynamoDB Local), the front and
+the infrastructure on every pull request and push.
+
 ## Status
 
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
-The API works against Hevy's documented endpoints (tested with a fake Hevy) and the front
-runs on demo data; persistent storage and deployment are still to come.
+Ready to deploy: the API works against Hevy's documented endpoints (tested with a fake Hevy),
+the front runs on demo data, and the AWS infrastructure is written and tested; the first
+deployment needs the owner's AWS account (see above).
 
 Independent project, not affiliated with or endorsed by Hevy.
