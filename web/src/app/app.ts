@@ -8,7 +8,7 @@ import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'list' | 'dumbbell';
+  icon: 'figure' | 'list' | 'dumbbell' | 'sliders';
   exact: boolean;
 }
 
@@ -16,6 +16,7 @@ const TABS: Tab[] = [
   { path: '', label: 'nav.overview', icon: 'figure', exact: true },
   { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
+  { path: 'customize', label: 'nav.customize', icon: 'sliders', exact: false },
 ];
 
 /** The shell: a top bar, and the three sections as tabs (at the bottom on a phone). */
@@ -70,6 +71,14 @@ const TABS: Tab[] = [
         <rect x="3" y="5" width="13" height="3" rx="1.5" />
         <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
         <rect x="3" y="16" width="8" height="3" rx="1.5" />
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="2" rx="1" />
+        <rect x="3" y="11" width="18" height="2" rx="1" />
+        <rect x="3" y="17" width="18" height="2" rx="1" />
+        <circle cx="8" cy="6" r="2.6" />
+        <circle cx="15" cy="12" r="2.6" />
+        <circle cx="10" cy="18" r="2.6" />
       </symbol>
       <symbol id="icon-dumbbell" viewBox="0 0 24 24">
         <rect x="2" y="9" width="3" height="6" rx="1" />

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -24,9 +25,11 @@ import {
   muscleName,
   shortName,
 } from '../../core/muscles';
+import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
 import { GROWTH_FROM, Zone, muscleColor, zoneOf } from '../../core/zones';
+import { ExerciseWeights } from '../../shared/exercise-weights';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -60,6 +63,7 @@ const OTHERS_SHOWN = 3;
     MuscleEditor,
     VolumeBar,
     LevelDots,
+    ExerciseWeights,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './muscle-page.html',
@@ -77,8 +81,10 @@ export class MusclePage {
   private readonly period = inject(Period);
   private readonly dark = prefersDark();
 
+  protected readonly myMuscles = inject(MyMusclesStore);
+  private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly library = httpResource<Library>(() =>
-    this.api.libraryUrl(this.period.weeks(), this.demo()),
+    this.api.libraryUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
   );
   /** The last library received, kept on screen while the next one loads. */
   protected readonly shown = linkedSignal<Library | undefined, Library | undefined>({
@@ -216,6 +222,62 @@ export class MusclePage {
 
   protected verdictKey(zone: Zone): TranslationKey {
     return `verdict.${zone}`;
+  }
+
+  /**
+   * A muscle of the user's: which exercises work it and how much, as they set it. For an
+   * added muscle, those they picked; for a part of a split muscle, what it inherits from the
+   * original muscle unless they changed it (removing an exercise sets it to 0).
+   */
+  protected readonly ownMuscle = computed(() => {
+    const muscle = this.selected();
+    const setup = this.myMuscles.setup();
+    if (!muscle) return null;
+    const added = setup.added.find((a) => a.id === muscle.id);
+    if (added) return { kind: 'added' as const, weights: added.exercises };
+    const part = setup.splits.flatMap((s) => s.parts).find((p) => p.id === muscle.id);
+    if (!part) return null;
+    const weights: Record<string, number> = {};
+    for (const exercise of this.shown()?.exercises ?? []) {
+      const weight = exercise.muscles[muscle.id];
+      if (weight) weights[exercise.template_id] = weight;
+    }
+    return { kind: 'part' as const, weights };
+  });
+
+  protected saveOwnWeights(weights: Record<string, number>): void {
+    const muscle = this.selected();
+    const own = this.ownMuscle();
+    if (!muscle || !own) return;
+    const setup = this.myMuscles.setup();
+    if (own.kind === 'added') {
+      this.myMuscles
+        .save({
+          ...setup,
+          added: setup.added.map((a) => (a.id === muscle.id ? { ...a, exercises: weights } : a)),
+        })
+        .subscribe();
+      return;
+    }
+    // A part keeps only what differs from what it inherits; a removed exercise counts 0.
+    const exercises: Record<string, number> = {};
+    for (const [id, weight] of Object.entries(own.weights)) {
+      if (!(id in weights)) exercises[id] = 0;
+    }
+    for (const [id, weight] of Object.entries(weights)) {
+      if (own.weights[id] !== weight) exercises[id] = weight;
+    }
+    this.myMuscles
+      .save({
+        ...setup,
+        splits: setup.splits.map((s) => ({
+          ...s,
+          parts: s.parts.map((p) =>
+            p.id === muscle.id ? { ...p, exercises: { ...p.exercises, ...exercises } } : p,
+          ),
+        })),
+      })
+      .subscribe();
   }
 
   protected edited(): void {

@@ -57,16 +57,17 @@ struct RawReferential {
 impl Referential {
     pub fn from_toml(source: &str) -> Result<Self, DataError> {
         let raw: RawReferential = toml::from_str(source)?;
-        let mut positions = HashMap::with_capacity(raw.muscle.len());
-        for (position, muscle) in raw.muscle.iter().enumerate() {
+        Self::from_muscles(raw.muscle)
+    }
+
+    pub fn from_muscles(muscles: Vec<Muscle>) -> Result<Self, DataError> {
+        let mut positions = HashMap::with_capacity(muscles.len());
+        for (position, muscle) in muscles.iter().enumerate() {
             if positions.insert(muscle.id.clone(), position).is_some() {
                 return Err(DataError::DuplicateMuscle(muscle.id.to_string()));
             }
         }
-        Ok(Self {
-            muscles: raw.muscle,
-            positions,
-        })
+        Ok(Self { muscles, positions })
     }
 
     pub fn muscles(&self) -> &[Muscle] {

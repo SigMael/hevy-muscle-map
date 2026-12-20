@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -14,6 +15,7 @@ import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
+import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { prefersDark } from '../../core/theme';
 import {
@@ -65,8 +67,9 @@ export class DashboardPage {
   protected readonly period = inject(Period);
   private readonly dark = prefersDark();
 
+  protected readonly myMuscles = inject(MyMusclesStore);
   protected readonly report = httpResource<Report>(() =>
-    this.api.reportUrl(this.period.weeks(), this.demo()),
+    this.api.reportUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
   );
   /** Where a muscle's own page is. */
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
@@ -196,6 +199,10 @@ export class DashboardPage {
 
   protected verdictKey(zone: Zone): TranslationKey {
     return `verdict.${zone}`;
+  }
+
+  constructor() {
+    effect(() => this.myMuscles.use(this.demo()));
   }
 
   protected zoneKey(zone: Zone): TranslationKey {

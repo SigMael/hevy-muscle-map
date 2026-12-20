@@ -21,6 +21,7 @@ import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
 import { decodeBody } from './body-3d.mesh';
+import { FigureLayout, PLAIN_LAYOUT, Point } from '../../core/figure-layout';
 import type { BodyScene } from './body-3d.scene';
 
 interface Hover {
@@ -66,7 +67,7 @@ const TURN_MS = 700;
           <span>{{ i18n.number(hovered.value) }} {{ 'unit.setsPerWeek' | t }}</span>
         </div>
       }
-      @if (selectedLine(); as muscle) {
+      @if (chip() && selectedLine(); as muscle) {
         <div class="chip-bar">
           <span class="dot" [style.background]="fills().get(muscle.id)"></span>
           <span class="chip-text">
@@ -239,6 +240,15 @@ export class Body3d {
   readonly shown = input<ReadonlySet<string> | null>(null);
   /** Muscles merged into groups (muscle id to group key), seams and selection included. */
   readonly groups = input<ReadonlyMap<string, string> | null>(null);
+  /** The user's muscle list on the figure: parts, added muscles, merges, hidden muscles. */
+  readonly layout = input<FigureLayout>(PLAIN_LAYOUT);
+  /**
+   * `place`: a tap gives the point of the skin touched (to put a muscle there) instead of
+   * selecting a muscle.
+   */
+  readonly mode = input<'explore' | 'place'>('explore');
+  /** In `place` mode: the point touched, and the referential muscle's area it is in. */
+  readonly pointed = output<{ at: Point; region: string }>();
   /** What the tooltip and the selection strip say about a muscle (or its group). */
   readonly describe = input<(muscle: MuscleLine) => { name: string; value: number }>((muscle) => ({
     name: shortName(muscle, this.i18n.lang()),
@@ -246,6 +256,10 @@ export class Body3d {
   }));
   /** The selected muscle, also set from outside (a list, a card). */
   readonly selected = model<string | null>(null);
+  /** Whether the other muscles fade while one is selected. */
+  readonly dimOthers = input(true);
+  /** Whether a phone shows the selected muscle in a strip over the figure. */
+  readonly chip = input(true);
   /** Where a muscle's page is, for the link under a selection; none when null. */
   readonly detailsBase = input<string | null>(null);
   /** WebGL is not available: show the 2D map instead. */
@@ -292,13 +306,24 @@ export class Body3d {
       const scene = this.scene();
       if (!scene) return;
       const selected = this.selected();
-      scene.setFocus({ selected, hovered: this.hover()?.muscle.id ?? null, shown: this.shown() });
+      scene.setFocus({
+        selected,
+        hovered: this.hover()?.muscle.id ?? null,
+        shown: this.shown(),
+        dim: this.dimOthers(),
+      });
       this.kick();
     });
     effect(() => {
       const scene = this.scene();
       if (!scene) return;
       scene.setGroups(this.groups());
+      this.kick();
+    });
+    effect(() => {
+      const scene = this.scene();
+      if (!scene) return;
+      scene.setLayout(this.layout());
       this.kick();
     });
     effect(() => {
@@ -348,13 +373,18 @@ export class Body3d {
       }
       return;
     }
-    if (event.pointerType === 'mouse') this.hoverAt(event);
+    if (event.pointerType === 'mouse' && this.mode() === 'explore') this.hoverAt(event);
   }
 
   protected up(event: PointerEvent): void {
     const press = this.press;
     this.press = null;
     if (!press || press.moved) return;
+    if (this.mode() === 'place') {
+      const hit = this.pointAt(event);
+      if (hit) this.pointed.emit({ at: hit.at, region: hit.region });
+      return;
+    }
     const muscle = this.muscleAt(event);
     // A tap on the selected muscle, or beside the figure, lets go.
     this.selected.set(muscle && muscle.id !== this.selected() ? muscle.id : null);
@@ -405,6 +435,15 @@ export class Body3d {
     this.hover.set(
       muscle ? { muscle, x: event.clientX - box.left, y: event.clientY - box.top } : null,
     );
+  }
+
+  private pointAt(event: PointerEvent) {
+    const scene = this.scene();
+    if (!scene) return null;
+    const box = this.canvas().nativeElement.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+    const y = -((event.clientY - box.top) / box.height) * 2 + 1;
+    return scene.pickPoint(x, y);
   }
 
   private muscleAt(event: PointerEvent): MuscleLine | undefined {

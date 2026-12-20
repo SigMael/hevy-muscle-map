@@ -1,5 +1,13 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
@@ -11,6 +19,7 @@ import {
   Suggestion,
 } from '../../core/models';
 import { byWeight, shortName } from '../../core/muscles';
+import { MyMusclesStore } from '../../core/my-muscles';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { ConnectPanel } from '../connect/connect';
@@ -296,8 +305,10 @@ export class ExercisesPage {
 
   private readonly api = inject(Api);
   private readonly i18n = inject(I18n);
+  private readonly myMuscles = inject(MyMusclesStore);
+  private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly exercises = httpResource<CustomExercises>(() =>
-    this.api.customExercisesUrl(this.demo()),
+    this.api.customExercisesUrl(this.demo(), this.myMuscles.version()),
   );
   protected readonly notConnected = computed(() => {
     const error = this.exercises.error();

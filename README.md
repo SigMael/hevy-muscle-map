@@ -5,6 +5,11 @@ brachii, the brachialis and the brachioradialis, and "shoulders" mixes front, si
 delts. This project keeps Hevy as the place where workouts are logged, and recomputes where
 the work went with a finer muscle referential and weighted contributions per exercise.
 
+That referential is a starting point, not a rule: each user shapes their own muscle list,
+the way Hevy lets them make their own exercises. Add a muscle the referential lacks, split
+one into parts, merge several into one, hide or rename any of them, and change what any
+exercise counts for, built-in ones included. Every count, the figure included, follows.
+
 ## Layout
 
 - `data/muscles.toml`: the 28 muscles tracked, each tied to the Hevy group it is counted under.
@@ -15,7 +20,9 @@ the work went with a finer muscle referential and weighted contributions per exe
 - `data/fallback.toml`: profile used for exercises with no mapping (custom exercises),
   derived from Hevy's primary and secondary groups and flagged as estimated.
 - `crates/muscle-engine`: the computation, as a library, and the suggestions that match
-  a custom exercise to the built-in exercise whose mapping fits best.
+  a custom exercise to the built-in exercise whose mapping fits best. `setup.rs` holds the
+  user's own muscle list (`MuscleSetup`): it is checked against the referential, then
+  applied to every exercise's profile before anything is counted.
 - `crates/muscle-cli`: runs the engine on a local export of a Hevy account.
 
 ## Run it on your own data
@@ -47,9 +54,11 @@ workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the 
 | `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own split for comparison |
 | `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
-| `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}` for a custom exercise |
-| `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
-| `DELETE /api/me` | Deletes the user's tokens, data and corrections |
+| `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` (custom exercises) or `{"muscles": {...}}` (any exercise, built-in ones too) |
+| `DELETE /api/corrections/{id}` | Back to the referential's profile, or the estimate from Hevy's groups |
+| `GET /api/my-muscles` | The referential's muscles and the user's own list built on them |
+| `PUT /api/my-muscles` | Saves the user's list whole (checked first: 400 with the reason otherwise) |
+| `DELETE /api/me` | Deletes the user's tokens, data, corrections and muscle list |
 | `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
 
 Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`,
@@ -76,7 +85,8 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
 - **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
-  muscles yourself, one to four dots each.
+  muscles yourself, one to four dots each. Built-in exercises can be changed the same way.
+- **My muscles.** The user's own muscle list, shaped on the figure (see below).
 - `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
@@ -89,6 +99,24 @@ target, arms lowered with the default rig's weights. `web/scripts/build-body.py`
 into `web/public/models/body.bin` (240 KB). Each muscle is an ellipsoid region coloured per
 pixel in the shader, with a groove where two meet. Without WebGL the page shows a flat front
 and back map instead.
+
+### My muscles
+
+The "My muscles" tab shows the figure with the user's list on it and a list by region.
+Tap a muscle to act on it; every change is saved at once and can be undone for a few seconds.
+
+| Change | How | What it counts |
+|---|---|---|
+| Add | Pick a suggestion (serratus anterior, teres major, infraspinatus, tibialis anterior) or name your own, tap where it sits on the figure, size it, then choose its exercises | Only the exercises chosen, at the weight chosen |
+| Split | Choose two to four parts (with names suggested for the common cases: vastus lateralis and medialis, upper and lower lats...), then tap each part's centre on the figure | Every part keeps the muscle's weight; set a part to "not worked" or another weight per exercise from its page |
+| Merge | Pick the muscles that make one for you (for instance biceps and brachialis) | The highest of their weights, so a set is never counted twice |
+| Hide | One tap; hidden muscles are listed apart and can be shown again | Left out everywhere |
+| Rename | Your own name, or back to the original | Unchanged |
+
+On the figure, a split muscle's area is shared out between its parts (each point goes to
+the nearest part's centre), merged muscles are coloured as one, hidden ones are left grey,
+and an added muscle is a soft patch, on both sides unless told otherwise. While a change is
+being made, the muscles it touches stand out in blue.
 
 ### Volume zones
 
@@ -149,7 +177,7 @@ the infrastructure on every pull request and push.
 
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
 Ready to deploy: the API works against Hevy's documented endpoints (tested with a fake Hevy),
-the front runs on demo data, and the AWS infrastructure is written and tested; the first
-deployment needs the owner's AWS account (see above).
+the front runs on demo data, and the AWS infrastructure is deployed. The demo's own list
+splits the quads' vasti in two, adds the serratus anterior and hides the neck.
 
 Independent project, not affiliated with or endorsed by Hevy.

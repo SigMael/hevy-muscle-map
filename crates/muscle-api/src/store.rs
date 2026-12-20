@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -102,7 +103,10 @@ pub trait UserStore: Send + Sync {
         correction: Correction,
     ) -> Result<(), StoreError>;
     async fn delete_correction(&self, user_id: &str, template_id: &str) -> Result<(), StoreError>;
-    /// Removes tokens, data and corrections.
+    /// The user's own muscle list; the default (the referential as is) when never set.
+    async fn setup(&self, user_id: &str) -> Result<MuscleSetup, StoreError>;
+    async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError>;
+    /// Removes tokens, data, corrections and muscle list.
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError>;
 }
 
@@ -112,6 +116,7 @@ pub struct MemoryStore {
     tokens: Mutex<HashMap<String, Tokens>>,
     accounts: Mutex<HashMap<String, Account>>,
     corrections: Mutex<HashMap<String, BTreeMap<String, Correction>>>,
+    setups: Mutex<HashMap<String, MuscleSetup>>,
 }
 
 #[async_trait]
@@ -184,10 +189,29 @@ impl UserStore for MemoryStore {
         Ok(())
     }
 
+    async fn setup(&self, user_id: &str) -> Result<MuscleSetup, StoreError> {
+        Ok(self
+            .setups
+            .lock()
+            .await
+            .get(user_id)
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError> {
+        self.setups
+            .lock()
+            .await
+            .insert(user_id.to_owned(), setup.clone());
+        Ok(())
+    }
+
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {
         self.tokens.lock().await.remove(user_id);
         self.accounts.lock().await.remove(user_id);
         self.corrections.lock().await.remove(user_id);
+        self.setups.lock().await.remove(user_id);
         Ok(())
     }
 }

@@ -7,7 +7,8 @@ use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
 use muscle_engine::{
-    NotAttributed, Overrides, VolumeCalculator, VolumeReport, hevy_primary_groups,
+    ListedMuscle, Muscle, MuscleId, MuscleSetup, NotAttributed, Origin, Overrides,
+    VolumeCalculator, VolumeReport, hevy_primary_groups,
 };
 use serde::{Deserialize, Serialize};
 
@@ -40,7 +41,7 @@ pub struct Report {
     hevy_groups: Vec<GroupLine>,
 }
 
-/// A muscle of the referential, as the front names and groups it.
+/// A muscle of the user's list, as the front names and groups it.
 #[derive(Serialize)]
 pub struct MuscleInfo {
     id: String,
@@ -51,6 +52,10 @@ pub struct MuscleInfo {
     short_fr: String,
     region: String,
     hevy_group: String,
+    /// `referential`, or the user's own: `added`, `part` (of a split muscle) or `merged`.
+    origin: &'static str,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    renamed: bool,
 }
 
 #[derive(Serialize)]
@@ -98,26 +103,30 @@ pub async fn report(
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
-    let overrides = overrides_of(&state.engine, &corrections);
+    let setup = state.store.setup(&user_id).await?;
+    let overrides = overrides_of(&state.engine, &corrections, &setup);
     Ok(Json(build(
         &state.engine,
         &account,
         &overrides,
+        &setup,
         weeks,
         Utc::now(),
     )))
 }
 
-/// The report of the `weeks` weeks before `now`.
+/// The report of the `weeks` weeks before `now`, in the user's muscles.
 pub fn build(
     engine: &Engine,
     account: &Account,
     overrides: &Overrides,
+    setup: &MuscleSetup,
     weeks: u32,
     now: DateTime<Utc>,
 ) -> Report {
     let period = period::workouts(account, weeks, now);
-    let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, overrides);
+    let calculator =
+        VolumeCalculator::new(&engine.catalog, &account.templates, overrides).with_setup(setup);
     let volume = calculator.report(period.iter().copied());
     let per_week = |sets: f64| round(sets / f64::from(weeks));
 
@@ -167,7 +176,7 @@ pub fn build(
         weeks,
         workouts: volume.workouts,
         working_sets: volume.working_sets,
-        muscles: muscle_lines(engine, &volume, weeks),
+        muscles: muscle_lines(engine, setup, &volume, weeks),
         weightlifting,
         not_attributed,
         estimated_exercises,
@@ -175,36 +184,66 @@ pub fn build(
     }
 }
 
-/// Every muscle of the referential, in its order.
-pub fn muscle_infos(engine: &Engine) -> Vec<MuscleInfo> {
+/// The referential's muscles as they come, for the page where the user builds their list.
+pub fn base_infos(engine: &Engine) -> Vec<MuscleInfo> {
     engine
         .referential
         .muscles()
         .iter()
-        .map(|muscle| MuscleInfo {
-            id: muscle.id.to_string(),
-            name: muscle.name.clone(),
-            name_fr: muscle.name_fr.clone(),
-            short: muscle.short.clone().unwrap_or_else(|| muscle.name.clone()),
-            short_fr: muscle
-                .short_fr
-                .clone()
-                .unwrap_or_else(|| muscle.name_fr.clone()),
-            region: muscle.region.clone(),
-            hevy_group: muscle.hevy_group.clone(),
-        })
+        .map(|muscle| info_of(muscle.clone(), Origin::Referential, false))
         .collect()
 }
 
-/// Every muscle with its sets per week over the period.
-pub fn muscle_lines(engine: &Engine, volume: &VolumeReport, weeks: u32) -> Vec<MuscleLine> {
-    muscle_infos(engine)
+/// The user's muscles, in display order.
+pub fn muscle_infos(engine: &Engine, setup: &MuscleSetup) -> Vec<MuscleInfo> {
+    setup
+        .listed(&engine.referential)
         .into_iter()
-        .zip(engine.referential.muscles())
-        .map(|(info, muscle)| {
+        .map(
+            |ListedMuscle {
+                 muscle,
+                 origin,
+                 renamed,
+             }| info_of(muscle, origin, renamed),
+        )
+        .collect()
+}
+
+fn info_of(muscle: Muscle, origin: Origin, renamed: bool) -> MuscleInfo {
+    MuscleInfo {
+        id: muscle.id.to_string(),
+        short: muscle.short.clone().unwrap_or_else(|| muscle.name.clone()),
+        short_fr: muscle
+            .short_fr
+            .clone()
+            .unwrap_or_else(|| muscle.name_fr.clone()),
+        name: muscle.name,
+        name_fr: muscle.name_fr,
+        region: muscle.region,
+        hevy_group: muscle.hevy_group,
+        origin: match origin {
+            Origin::Referential => "referential",
+            Origin::Added => "added",
+            Origin::Part => "part",
+            Origin::Merged => "merged",
+        },
+        renamed,
+    }
+}
+
+/// Every muscle of the user's list with its sets per week over the period.
+pub fn muscle_lines(
+    engine: &Engine,
+    setup: &MuscleSetup,
+    volume: &VolumeReport,
+    weeks: u32,
+) -> Vec<MuscleLine> {
+    muscle_infos(engine, setup)
+        .into_iter()
+        .map(|info| {
             let v = volume
                 .by_muscle
-                .get(&muscle.id)
+                .get(&MuscleId::new(info.id.as_str()))
                 .copied()
                 .unwrap_or_default();
             MuscleLine {

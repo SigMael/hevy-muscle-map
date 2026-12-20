@@ -19,9 +19,14 @@ export interface MuscleInfo {
   /** Shorter names for lists; the full name when absent. */
   short?: string;
   short_fr?: string;
+  /** Where it comes from: the referential, or the user's own list. */
+  origin?: MuscleOrigin;
+  renamed?: boolean;
   region: Region;
   hevy_group: string;
 }
+
+export type MuscleOrigin = 'referential' | 'added' | 'part' | 'merged';
 
 export interface MuscleLine extends MuscleInfo {
   sets_per_week: number;
@@ -102,3 +107,56 @@ export interface Suggestion {
   title: string;
   confidence: 'exact' | 'high' | 'medium' | 'low';
 }
+
+/** The user's own muscle list, on top of the referential (see the engine's setup). */
+export interface MuscleSetup {
+  added: AddedMuscle[];
+  splits: Split[];
+  merges: Merge[];
+  hidden: string[];
+  names: Record<string, string>;
+}
+
+export type Point = [number, number, number];
+
+export interface AddedMuscle {
+  id: string;
+  name: string;
+  region: Region;
+  hevy_group: string;
+  place: { at: Point; radius: number; both_sides: boolean };
+  /** Weight in one set, by exercise template id. */
+  exercises: MuscleWeights;
+}
+
+export interface Split {
+  muscle: string;
+  parts: Part[];
+}
+
+export interface Part {
+  id: string;
+  name: string;
+  seed: Point;
+  /** Weights that differ from the original muscle's; 0: not worked. */
+  exercises: MuscleWeights;
+}
+
+export interface Merge {
+  id: string;
+  name: string;
+  muscles: string[];
+}
+
+export interface MyMuscles {
+  base: MuscleInfo[];
+  setup: MuscleSetup;
+}
+
+export const EMPTY_SETUP: MuscleSetup = {
+  added: [],
+  splits: [],
+  merges: [],
+  hidden: [],
+  names: {},
+};

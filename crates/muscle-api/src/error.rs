@@ -13,6 +13,8 @@ pub enum ApiError {
     NotConnected,
     #[error("{0}")]
     BadRequest(&'static str),
+    #[error("{0}")]
+    BadSetup(#[from] muscle_engine::SetupError),
     #[error(transparent)]
     Hevy(#[from] HevyError),
     #[error(transparent)]
@@ -25,7 +27,7 @@ impl IntoResponse for ApiError {
             Self::NotConnected | Self::Hevy(HevyError::Unauthorized) => {
                 (StatusCode::UNAUTHORIZED, "not_connected")
             }
-            Self::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
+            Self::BadRequest(_) | Self::BadSetup(_) => (StatusCode::BAD_REQUEST, "bad_request"),
             Self::Hevy(HevyError::RateLimited) => {
                 (StatusCode::SERVICE_UNAVAILABLE, "hevy_rate_limited")
             }

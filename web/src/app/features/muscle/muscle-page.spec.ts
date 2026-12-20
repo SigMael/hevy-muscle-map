@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { I18n } from '../../core/i18n';
+import { EMPTY_SETUP } from '../../core/models';
 import { Library, LibraryExercise, MuscleLine } from '../../core/models';
 import { Period } from '../../core/period';
 import { MusclePage } from './muscle-page';
@@ -67,6 +68,7 @@ describe('MusclePage', () => {
     // Starts the request; waiting for stability would wait for its response.
     TestBed.tick();
     TestBed.inject(HttpTestingController).expectOne('api/exercises?weeks=4').flush(LIBRARY);
+    myMuscles();
     await fixture.whenStable();
     return fixture;
   }
@@ -130,17 +132,22 @@ describe('MusclePage', () => {
     expect(sections()).toEqual([{ level: 'Moderate', exercises: ['My cable curl'] }]);
   });
 
-  it('opens the muscle editor on a custom exercise only', async () => {
+  it('opens the muscle editor on any exercise, built-in ones too', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
     const edit = element.querySelectorAll<HTMLButtonElement>('.level li .link-button');
-    expect(edit.length).toBe(1);
+    expect(edit.length).toBe(4);
     edit[0].click();
     await fixture.whenStable();
 
-    expect(element.querySelector('app-muscle-editor legend')!.textContent).toContain(
-      'My cable curl',
-    );
+    expect(element.querySelector('app-muscle-editor legend')!.textContent).toContain('Hammer Curl');
   });
 });
+
+/** Answers the user's muscle list: the standard one. */
+function myMuscles(): void {
+  TestBed.inject(HttpTestingController)
+    .expectOne('api/my-muscles')
+    .flush({ base: [], setup: EMPTY_SETUP });
+}

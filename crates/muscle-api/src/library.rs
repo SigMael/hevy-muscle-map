@@ -8,7 +8,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
-use muscle_engine::{Attribution, Overrides, Source, VolumeCalculator};
+use muscle_engine::{Attribution, MuscleSetup, Overrides, Source, VolumeCalculator};
 use serde::{Deserialize, Serialize};
 
 use crate::auth::session_user;
@@ -64,11 +64,13 @@ pub async fn library(
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
-    let overrides = overrides_of(&state.engine, &corrections);
+    let setup = state.store.setup(&user_id).await?;
+    let overrides = overrides_of(&state.engine, &corrections, &setup);
     Ok(Json(build(
         &state.engine,
         &account,
         &overrides,
+        &setup,
         weeks,
         Utc::now(),
     )))
@@ -80,12 +82,14 @@ pub fn build(
     engine: &Engine,
     account: &Account,
     overrides: &Overrides,
+    setup: &MuscleSetup,
     weeks: u32,
     now: DateTime<Utc>,
 ) -> Library {
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
     let volume = VolumeCalculator::new(&engine.catalog, &account.templates, overrides)
+        .with_setup(setup)
         .report(workouts.iter().copied());
     let templates: HashMap<&str, _> = account
         .templates
@@ -112,6 +116,10 @@ pub fn build(
             else {
                 return None;
             };
+            let profile = setup.apply(id, &profile);
+            if profile.is_empty() {
+                return None;
+            }
             Some(LibraryExercise {
                 template_id: id.to_owned(),
                 title: template
@@ -145,7 +153,7 @@ pub fn build(
 
     Library {
         weeks,
-        muscles: muscle_lines(engine, &volume, weeks),
+        muscles: muscle_lines(engine, setup, &volume, weeks),
         exercises,
     }
 }

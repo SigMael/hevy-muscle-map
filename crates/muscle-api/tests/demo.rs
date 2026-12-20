@@ -10,9 +10,11 @@ use std::{env, fs};
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use muscle_api::{
-    Account, Correction, Engine, build_custom_exercises, build_library, build_report, overrides_of,
+    Account, Correction, Engine, build_custom_exercises, build_library, build_my_muscles,
+    build_report, overrides_of,
 };
 use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise, WorkoutSet};
+use muscle_engine::{AddedMuscle, MuscleSetup, Part, Placement, Split};
 use serde::Serialize;
 
 const PERIODS: [u32; 4] = [4, 12, 26, 52];
@@ -131,26 +133,39 @@ fn the_demo_data_is_up_to_date() {
             ])),
         ),
     ]);
-    let overrides = overrides_of(&engine, &corrections);
+    let setup = demo_setup();
+    setup.validate(&engine.referential).unwrap();
+    let overrides = overrides_of(&engine, &corrections, &setup);
 
-    let mut files = vec![(
-        "custom-exercises.json".to_owned(),
-        pretty(&build_custom_exercises(
-            &engine,
-            &account,
-            &corrections,
-            52,
-            now,
-        )),
-    )];
+    let mut files = vec![
+        (
+            "custom-exercises.json".to_owned(),
+            pretty(&build_custom_exercises(
+                &engine,
+                &account,
+                &corrections,
+                &setup,
+                52,
+                now,
+            )),
+        ),
+        (
+            "my-muscles.json".to_owned(),
+            pretty(&build_my_muscles(&engine, setup.clone())),
+        ),
+    ];
     for weeks in PERIODS {
         files.push((
             format!("report-{weeks}.json"),
-            pretty(&build_report(&engine, &account, &overrides, weeks, now)),
+            pretty(&build_report(
+                &engine, &account, &overrides, &setup, weeks, now,
+            )),
         ));
         files.push((
             format!("exercises-{weeks}.json"),
-            compact(&build_library(&engine, &account, &overrides, weeks, now)),
+            compact(&build_library(
+                &engine, &account, &overrides, &setup, weeks, now,
+            )),
         ));
     }
 
@@ -303,4 +318,45 @@ fn pretty(value: &impl Serialize) -> String {
 
 fn compact(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap() + "\n"
+}
+
+/// The demo user's own muscle list: the vasti split in two, the serratus added (worked, they
+/// say, by their presses), the neck hidden. Points are on the figure's surface.
+fn demo_setup() -> MuscleSetup {
+    MuscleSetup {
+        added: vec![AddedMuscle {
+            id: "demo-serratus".to_owned(),
+            name: "Serratus anterior".to_owned(),
+            region: "chest".to_owned(),
+            hevy_group: "chest".to_owned(),
+            place: Placement {
+                at: [-0.125, 1.207, 0.065],
+                radius: 0.045,
+                both_sides: true,
+            },
+            exercises: BTreeMap::from([
+                (id_of("Overhead Press (Barbell)"), 0.5),
+                (id_of("Incline Bench Press (Dumbbell)"), 0.25),
+            ]),
+        }],
+        splits: vec![Split {
+            muscle: "quads_vasti".to_owned(),
+            parts: vec![
+                Part {
+                    id: "demo-vastus-lateralis".to_owned(),
+                    name: "Vastus lateralis".to_owned(),
+                    seed: [-0.17, 0.708, 0.042],
+                    exercises: BTreeMap::new(),
+                },
+                Part {
+                    id: "demo-vastus-medialis".to_owned(),
+                    name: "Vastus medialis".to_owned(),
+                    seed: [-0.07, 0.582, 0.083],
+                    exercises: BTreeMap::new(),
+                },
+            ],
+        }],
+        hidden: ["neck".to_owned()].into(),
+        ..MuscleSetup::default()
+    }
 }

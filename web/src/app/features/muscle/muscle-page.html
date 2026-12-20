@@ -70,6 +70,24 @@
         </section>
       }
 
+      @if (ownMuscle(); as own) {
+        <section class="card">
+          <h2>{{ 'own.title' | t }}</h2>
+          <p class="note">{{ (own.kind === 'added' ? 'own.addedNote' : 'own.partNote') | t }}</p>
+          <app-exercise-weights
+            [exercises]="data.exercises"
+            [weights]="own.weights"
+            (weightsChange)="saveOwnWeights($event)"
+          />
+          @if (demo()) {
+            <p class="note">{{ 'editor.demo' | t }}</p>
+          }
+          <a class="more" [routerLink]="demo() ? '/demo/customize' : '/customize'"
+            >{{ 'own.manage' | t }} →</a
+          >
+        </section>
+      }
+
       <section class="card">
         <h2>{{ 'muscle.sources' | t }}</h2>
         @if (sources().length > 0) {
@@ -136,26 +154,24 @@
                       }}</span>
                     }
                   </div>
-                  @if (row.exercise.custom) {
-                    @if (editing() === row.exercise.template_id) {
-                      <app-muscle-editor
-                        [templateId]="row.exercise.template_id"
-                        [exerciseTitle]="row.exercise.title"
-                        [muscles]="data.muscles"
-                        [initial]="row.exercise.muscles"
-                        [readOnly]="demo()"
-                        (saved)="edited()"
-                        (cancelled)="editing.set(null)"
-                      />
-                    } @else {
-                      <button
-                        type="button"
-                        class="link-button"
-                        (click)="editing.set(row.exercise.template_id)"
-                      >
-                        {{ 'muscle.edit' | t }}
-                      </button>
-                    }
+                  @if (editing() === row.exercise.template_id) {
+                    <app-muscle-editor
+                      [templateId]="row.exercise.template_id"
+                      [exerciseTitle]="row.exercise.title"
+                      [muscles]="data.muscles"
+                      [initial]="row.exercise.muscles"
+                      [readOnly]="demo()"
+                      (saved)="edited()"
+                      (cancelled)="editing.set(null)"
+                    />
+                  } @else {
+                    <button
+                      type="button"
+                      class="link-button"
+                      (click)="editing.set(row.exercise.template_id)"
+                    >
+                      {{ 'muscle.edit' | t }}
+                    </button>
                   }
                 </li>
               }

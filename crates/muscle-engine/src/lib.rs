@@ -16,6 +16,7 @@ mod catalog;
 mod error;
 pub mod hevy;
 mod referential;
+mod setup;
 mod suggest;
 mod text;
 mod volume;
@@ -27,6 +28,9 @@ pub use catalog::{
 };
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
+pub use setup::{
+    AddedMuscle, ListedMuscle, Merge, MuscleSetup, Origin, Part, Placement, SetupError, Split,
+};
 pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_primary_groups};
 pub use weightlifting::{LiftFamily, LiftVolume};

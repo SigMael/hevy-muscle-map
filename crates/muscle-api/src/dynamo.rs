@@ -6,6 +6,7 @@
 //! - `TEMPLATES`: the exercise templates, gzipped JSON (hundreds of them, one item);
 //! - `WORKOUT#<id>`: one workout, JSON;
 //! - `CORRECTION#<template id>`: one correction, JSON.
+//! - `SETUP`: the user's own muscle list, JSON.
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
@@ -20,6 +21,7 @@ use chrono::{DateTime, Utc};
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
+use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 
 use crate::store::{Account, Correction, StoreError, SyncChanges, Tokens, UserStore};
@@ -29,6 +31,7 @@ const SYNC: &str = "SYNC";
 const TEMPLATES: &str = "TEMPLATES";
 const WORKOUT: &str = "WORKOUT#";
 const CORRECTION: &str = "CORRECTION#";
+const SETUP: &str = "SETUP";
 /// BatchWriteItem takes at most 25 requests.
 const BATCH_SIZE: usize = 25;
 const BATCH_ATTEMPTS: u32 = 6;
@@ -279,6 +282,28 @@ impl UserStore for DynamoStore {
             .await
             .map_err(backend)?;
         Ok(())
+    }
+
+    async fn setup(&self, user_id: &str) -> Result<MuscleSetup, StoreError> {
+        let output = self
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .consistent_read(true)
+            .set_key(Some(key(user_id, SETUP)))
+            .send()
+            .await
+            .map_err(backend)?;
+        match output.item {
+            Some(item) => from_json(text(&item, "data")?),
+            None => Ok(MuscleSetup::default()),
+        }
+    }
+
+    async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError> {
+        let mut item = key(user_id, SETUP);
+        item.insert("data".into(), s(&to_json(setup)?));
+        self.put(item).await
     }
 
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {

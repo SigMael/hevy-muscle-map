@@ -11,6 +11,7 @@
       "short_fr": "Haut des pectoraux",
       "region": "chest",
       "hevy_group": "chest",
+      "origin": "referential",
       "sets_per_week": 5.75,
       "estimated_share": 0.0
     },
@@ -22,7 +23,20 @@
       "short_fr": "Bas des pectoraux",
       "region": "chest",
       "hevy_group": "chest",
+      "origin": "referential",
       "sets_per_week": 7.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "demo-serratus",
+      "name": "Serratus anterior",
+      "name_fr": "Serratus anterior",
+      "short": "Serratus anterior",
+      "short_fr": "Serratus anterior",
+      "region": "chest",
+      "hevy_group": "chest",
+      "origin": "added",
+      "sets_per_week": 2.25,
       "estimated_share": 0.0
     },
     {
@@ -33,6 +47,7 @@
       "short_fr": "Deltoïde antérieur",
       "region": "shoulders",
       "hevy_group": "shoulders",
+      "origin": "referential",
       "sets_per_week": 8.25,
       "estimated_share": 0.0
     },
@@ -44,6 +59,7 @@
       "short_fr": "Deltoïde latéral",
       "region": "shoulders",
       "hevy_group": "shoulders",
+      "origin": "referential",
       "sets_per_week": 6.25,
       "estimated_share": 0.0
     },
@@ -55,6 +71,7 @@
       "short_fr": "Deltoïde postérieur",
       "region": "shoulders",
       "hevy_group": "shoulders",
+      "origin": "referential",
       "sets_per_week": 6.75,
       "estimated_share": 0.0
     },
@@ -66,6 +83,7 @@
       "short_fr": "Biceps brachial",
       "region": "arms",
       "hevy_group": "biceps",
+      "origin": "referential",
       "sets_per_week": 8.75,
       "estimated_share": 0.0
     },
@@ -77,6 +95,7 @@
       "short_fr": "Brachial",
       "region": "arms",
       "hevy_group": "biceps",
+      "origin": "referential",
       "sets_per_week": 11.0,
       "estimated_share": 0.0
     },
@@ -88,6 +107,7 @@
       "short_fr": "Brachio-radial",
       "region": "arms",
       "hevy_group": "forearms",
+      "origin": "referential",
       "sets_per_week": 7.0,
       "estimated_share": 0.0
     },
@@ -99,6 +119,7 @@
       "short_fr": "Triceps, chef long",
       "region": "arms",
       "hevy_group": "triceps",
+      "origin": "referential",
       "sets_per_week": 8.5,
       "estimated_share": 0.0
     },
@@ -110,6 +131,7 @@
       "short_fr": "Triceps, autres chefs",
       "region": "arms",
       "hevy_group": "triceps",
+      "origin": "referential",
       "sets_per_week": 11.0,
       "estimated_share": 0.0
     },
@@ -121,6 +143,7 @@
       "short_fr": "Fléchisseurs avant-bras",
       "region": "arms",
       "hevy_group": "forearms",
+      "origin": "referential",
       "sets_per_week": 2.44,
       "estimated_share": 0.0
     },
@@ -132,6 +155,7 @@
       "short_fr": "Extenseurs avant-bras",
       "region": "arms",
       "hevy_group": "forearms",
+      "origin": "referential",
       "sets_per_week": 0.0,
       "estimated_share": 0.0
     },
@@ -143,6 +167,7 @@
       "short_fr": "Grand dorsal",
       "region": "back",
       "hevy_group": "lats",
+      "origin": "referential",
       "sets_per_week": 10.13,
       "estimated_share": 0.0
     },
@@ -154,6 +179,7 @@
       "short_fr": "Trapèze supérieur",
       "region": "back",
       "hevy_group": "traps",
+      "origin": "referential",
       "sets_per_week": 3.63,
       "estimated_share": 0.0
     },
@@ -165,6 +191,7 @@
       "short_fr": "Milieu du dos",
       "region": "back",
       "hevy_group": "upper_back",
+      "origin": "referential",
       "sets_per_week": 11.13,
       "estimated_share": 0.0
     },
@@ -176,6 +203,7 @@
       "short_fr": "Lombaires",
       "region": "back",
       "hevy_group": "lower_back",
+      "origin": "referential",
       "sets_per_week": 8.5,
       "estimated_share": 0.0
     },
@@ -187,6 +215,7 @@
       "short_fr": "Abdominaux",
       "region": "core",
       "hevy_group": "abdominals",
+      "origin": "referential",
       "sets_per_week": 3.0,
       "estimated_share": 0.0
     },
@@ -198,6 +227,7 @@
       "short_fr": "Obliques",
       "region": "core",
       "hevy_group": "abdominals",
+      "origin": "referential",
       "sets_per_week": 1.13,
       "estimated_share": 0.0
     },
@@ -209,6 +239,7 @@
       "short_fr": "Fléchisseurs hanche",
       "region": "core",
       "hevy_group": "abdominals",
+      "origin": "referential",
       "sets_per_week": 2.25,
       "estimated_share": 0.0
     },
@@ -220,17 +251,31 @@
       "short_fr": "Droit fémoral",
       "region": "legs",
       "hevy_group": "quadriceps",
+      "origin": "referential",
       "sets_per_week": 1.0,
       "estimated_share": 0.0
     },
     {
-      "id": "quads_vasti",
-      "name": "Vasti (outer, inner, mid quads)",
-      "name_fr": "Vastes (vaste latéral, médial, intermédiaire)",
-      "short": "Vasti",
-      "short_fr": "Vastes",
+      "id": "demo-vastus-lateralis",
+      "name": "Vastus lateralis",
+      "name_fr": "Vastus lateralis",
+      "short": "Vastus lateralis",
+      "short_fr": "Vastus lateralis",
       "region": "legs",
       "hevy_group": "quadriceps",
+      "origin": "part",
+      "sets_per_week": 5.69,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "demo-vastus-medialis",
+      "name": "Vastus medialis",
+      "name_fr": "Vastus medialis",
+      "short": "Vastus medialis",
+      "short_fr": "Vastus medialis",
+      "region": "legs",
+      "hevy_group": "quadriceps",
+      "origin": "part",
       "sets_per_week": 5.69,
       "estimated_share": 0.0
     },
@@ -242,6 +287,7 @@
       "short_fr": "Ischio-jambiers",
       "region": "legs",
       "hevy_group": "hamstrings",
+      "origin": "referential",
       "sets_per_week": 10.5,
       "estimated_share": 0.0
     },
@@ -253,6 +299,7 @@
       "short_fr": "Grand fessier",
       "region": "legs",
       "hevy_group": "glutes",
+      "origin": "referential",
       "sets_per_week": 9.75,
       "estimated_share": 0.0
     },
@@ -264,6 +311,7 @@
       "short_fr": "Moyen fessier",
       "region": "legs",
       "hevy_group": "abductors",
+      "origin": "referential",
       "sets_per_week": 0.0,
       "estimated_share": 0.0
     },
@@ -275,6 +323,7 @@
       "short_fr": "Adducteurs",
       "region": "legs",
       "hevy_group": "adductors",
+      "origin": "referential",
       "sets_per_week": 6.19,
       "estimated_share": 0.0
     },
@@ -286,6 +335,7 @@
       "short_fr": "Jumeaux",
       "region": "legs",
       "hevy_group": "calves",
+      "origin": "referential",
       "sets_per_week": 4.31,
       "estimated_share": 0.0
     },
@@ -297,18 +347,8 @@
       "short_fr": "Soléaire",
       "region": "legs",
       "hevy_group": "calves",
+      "origin": "referential",
       "sets_per_week": 2.25,
-      "estimated_share": 0.0
-    },
-    {
-      "id": "neck",
-      "name": "Neck",
-      "name_fr": "Cou",
-      "short": "Neck",
-      "short_fr": "Cou",
-      "region": "neck",
-      "hevy_group": "neck",
-      "sets_per_week": 0.0,
       "estimated_share": 0.0
     }
   ],
