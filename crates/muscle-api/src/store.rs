@@ -40,6 +40,37 @@ pub enum Correction {
     Muscles(BTreeMap<String, f64>),
 }
 
+/// What one sync changed, written in one go.
+#[derive(Debug, Clone, Default)]
+pub struct SyncChanges {
+    pub synced_at: DateTime<Utc>,
+    /// `Some` when the template list was fetched again.
+    pub templates: Option<Vec<ExerciseTemplate>>,
+    pub templates_synced_at: Option<DateTime<Utc>>,
+    /// New or updated workouts.
+    pub upserted: Vec<Workout>,
+    /// Ids of deleted workouts.
+    pub deleted: Vec<String>,
+}
+
+impl Account {
+    /// Applies a sync to this copy; the account is no longer stale.
+    pub fn apply(&mut self, changes: &SyncChanges) {
+        if let Some(templates) = &changes.templates {
+            self.templates = templates.clone();
+        }
+        for workout in &changes.upserted {
+            self.workouts.insert(workout.id.clone(), workout.clone());
+        }
+        for id in &changes.deleted {
+            self.workouts.remove(id);
+        }
+        self.synced_at = Some(changes.synced_at);
+        self.templates_synced_at = changes.templates_synced_at.or(self.templates_synced_at);
+        self.stale = false;
+    }
+}
+
 #[derive(Debug, Error)]
 pub enum StoreError {
     #[error("tokens were changed by another request")]
@@ -59,7 +90,8 @@ pub trait UserStore: Send + Sync {
         expected_version: Option<u64>,
     ) -> Result<(), StoreError>;
     async fn account(&self, user_id: &str) -> Result<Option<Account>, StoreError>;
-    async fn save_account(&self, user_id: &str, account: Account) -> Result<(), StoreError>;
+    /// Records a sync: workouts written or deleted, templates replaced, stale flag cleared.
+    async fn save_sync(&self, user_id: &str, changes: SyncChanges) -> Result<(), StoreError>;
     async fn mark_stale(&self, user_id: &str) -> Result<(), StoreError>;
     /// The user's corrections, by custom exercise template id.
     async fn corrections(&self, user_id: &str) -> Result<BTreeMap<String, Correction>, StoreError>;
@@ -106,11 +138,12 @@ impl UserStore for MemoryStore {
         Ok(self.accounts.lock().await.get(user_id).cloned())
     }
 
-    async fn save_account(&self, user_id: &str, account: Account) -> Result<(), StoreError> {
-        self.accounts
-            .lock()
-            .await
-            .insert(user_id.to_owned(), account);
+    async fn save_sync(&self, user_id: &str, changes: SyncChanges) -> Result<(), StoreError> {
+        let mut accounts = self.accounts.lock().await;
+        accounts
+            .entry(user_id.to_owned())
+            .or_default()
+            .apply(&changes);
         Ok(())
     }
 

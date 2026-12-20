@@ -11,6 +11,7 @@
 mod auth;
 mod config;
 mod corrections;
+mod dynamo;
 mod error;
 mod hevy;
 mod report;
@@ -22,15 +23,19 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::FromRef;
+use axum::extract::{FromRef, Request, State};
+use axum::http::StatusCode;
+use axum::middleware::{self, Next};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum_extra::extract::cookie::Key;
 use muscle_engine::{Catalog, Referential};
 use tokio::sync::Mutex;
 
-pub use config::{Config, ConfigError};
+pub use config::{Config, ConfigError, PARAMETER_NAMES, from_ssm};
+pub use dynamo::DynamoStore;
 pub use hevy::HevyClient;
-pub use store::{Account, Correction, MemoryStore, StoreError, Tokens, UserStore};
+pub use store::{Account, Correction, MemoryStore, StoreError, SyncChanges, Tokens, UserStore};
 
 /// The muscle referential and exercise catalog, shipped with the binary.
 pub struct Engine {
@@ -102,5 +107,33 @@ pub fn router(state: AppState) -> Router {
             put(corrections::put).delete(corrections::delete),
         )
         .route("/webhooks/hevy", post(webhook::receive))
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            only_through_cloudfront,
+        ))
         .with_state(state)
+}
+
+/// On AWS, refuses requests that did not come through CloudFront, which adds a secret header.
+async fn only_through_cloudfront(
+    State(state): State<AppState>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if let Some(expected) = &state.config.origin_secret {
+        let received = request
+            .headers()
+            .get("x-origin-verify")
+            .map(|value| value.as_bytes())
+            .unwrap_or_default();
+        if !same_bytes(received, expected.as_bytes()) {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+    }
+    next.run(request).await
+}
+
+/// Comparison whose duration does not depend on where the inputs differ.
+fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
 }

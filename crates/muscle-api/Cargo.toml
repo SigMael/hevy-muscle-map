@@ -22,6 +22,10 @@ tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt", "jso
 muscle-engine = { version = "0.1.0", path = "../muscle-engine" }
 async-trait = "0.1.92"
 time = "0.3"
+aws-config = { version = "1.15.0", features = ["behavior-version-latest"] }
+aws-sdk-dynamodb = "1.144.0"
+aws-sdk-ssm = "1.143.0"
+flate2 = "1.1.11"
 
 [dev-dependencies]
 http-body-util = "0.1.5"

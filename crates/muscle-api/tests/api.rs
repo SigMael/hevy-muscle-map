@@ -37,6 +37,7 @@ impl TestApp {
             hevy_auth_url: hevy.uri(),
             cookie_key: Key::generate(),
             secure_cookies: false,
+            origin_secret: None,
         };
         let store = Arc::new(MemoryStore::default());
         let app = router(AppState::new(config, store.clone()));
@@ -372,4 +373,35 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         0.56,
         "the cable curl's profile now applies"
     );
+}
+
+#[tokio::test]
+async fn on_aws_only_requests_through_cloudfront_are_served() {
+    let config = Config {
+        client_id: "client-id".to_owned(),
+        client_secret: CLIENT_SECRET.to_owned(),
+        redirect_uri: "https://app.test/auth/callback".to_owned(),
+        hevy_api_url: "http://unused".to_owned(),
+        hevy_auth_url: "http://unused".to_owned(),
+        cookie_key: Key::generate(),
+        secure_cookies: true,
+        origin_secret: Some("from-cloudfront".to_owned()),
+    };
+    let app = router(AppState::new(config, Arc::new(MemoryStore::default())));
+    let login = |secret: Option<&str>| {
+        let request = Request::get("/auth/login");
+        let request = match secret {
+            Some(value) => request.header("x-origin-verify", value),
+            None => request,
+        };
+        request.body(Body::empty()).unwrap()
+    };
+
+    let direct = app.clone().oneshot(login(None)).await.unwrap();
+    let forged = app.clone().oneshot(login(Some("guess"))).await.unwrap();
+    let through_cloudfront = app.oneshot(login(Some("from-cloudfront"))).await.unwrap();
+
+    assert_eq!(direct.status(), StatusCode::FORBIDDEN);
+    assert_eq!(forged.status(), StatusCode::FORBIDDEN);
+    assert_eq!(through_cloudfront.status(), StatusCode::SEE_OTHER);
 }

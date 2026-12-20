@@ -8,7 +8,7 @@ use tokio::sync::Mutex;
 use crate::AppState;
 use crate::error::ApiError;
 use crate::hevy::{HevyError, WorkoutEvent};
-use crate::store::{Account, StoreError, Tokens};
+use crate::store::{Account, StoreError, SyncChanges, Tokens};
 
 /// Tokens are refreshed this long before they expire.
 const REFRESH_MARGIN: Duration = Duration::minutes(2);
@@ -79,16 +79,12 @@ pub async fn synced_account(state: &AppState, user_id: &str) -> Result<Account, 
         return Ok(account);
     }
     let token = access_token(state, user_id).await?;
+    let mut changes = SyncChanges {
+        synced_at: now,
+        ..SyncChanges::default()
+    };
     match account.synced_at {
-        None => {
-            account.workouts = state
-                .hevy
-                .workouts(&token)
-                .await?
-                .into_iter()
-                .map(|w| (w.id.clone(), w))
-                .collect();
-        }
+        None => changes.upserted = state.hevy.workouts(&token).await?,
         Some(synced_at) => {
             for event in state
                 .hevy
@@ -96,24 +92,22 @@ pub async fn synced_account(state: &AppState, user_id: &str) -> Result<Account, 
                 .await?
             {
                 match event {
-                    WorkoutEvent::Updated { workout } => {
-                        account.workouts.insert(workout.id.clone(), workout);
-                    }
-                    WorkoutEvent::Deleted { id } => {
-                        account.workouts.remove(&id);
-                    }
+                    WorkoutEvent::Updated { workout } => changes.upserted.push(workout),
+                    WorkoutEvent::Deleted { id } => changes.deleted.push(id),
                     WorkoutEvent::Unknown => {}
                 }
             }
         }
     }
+    account.apply(&changes);
     if templates_outdated(&account, now) {
-        account.templates = state.hevy.templates(&token).await?;
+        let templates = state.hevy.templates(&token).await?;
+        account.templates = templates.clone();
         account.templates_synced_at = Some(now);
+        changes.templates = Some(templates);
+        changes.templates_synced_at = Some(now);
     }
-    account.synced_at = Some(now);
-    account.stale = false;
-    state.store.save_account(user_id, account.clone()).await?;
+    state.store.save_sync(user_id, changes).await?;
     Ok(account)
 }
 
