@@ -8,3 +8,4 @@ description = "Runs the muscle engine on a local export of Hevy data"
 chrono = { workspace = true, features = ["clock"] }
 muscle-engine = { path = "../muscle-engine" }
 serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }

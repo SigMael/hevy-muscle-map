@@ -9,16 +9,21 @@
 //! - [`Catalog`]: how each exercise contributes to those muscles, with a fallback built
 //!   from Hevy's own classification for exercises nobody has mapped yet.
 //! - [`VolumeCalculator`]: fractional working sets per muscle, overall or per ISO week.
+//! - [`Suggester`]: for a custom exercise, the built-in exercise whose mapping fits best.
 
 mod catalog;
 mod error;
 pub mod hevy;
 mod referential;
+mod suggest;
+mod text;
 mod volume;
 
 pub use catalog::{
     Attribution, Catalog, ExerciseKind, ExerciseMapping, NotAttributed, Overrides, Profile, Source,
+    exercises_to_toml,
 };
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
+pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week};

@@ -10,6 +10,9 @@ pub struct ExerciseTemplate {
     pub primary_muscle_group: String,
     #[serde(default)]
     pub secondary_muscle_groups: Vec<String>,
+    /// `barbell`, `dumbbell`, `machine`, `resistance_band`... or `none`.
+    #[serde(default)]
+    pub equipment: Option<String>,
     #[serde(default)]
     pub is_custom: bool,
 }

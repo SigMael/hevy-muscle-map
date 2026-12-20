@@ -12,7 +12,8 @@ the work went with a finer muscle referential and weighted contributions per exe
   (fractional sets: 1 = target muscle, 0.5 = significant synergist...).
 - `data/fallback.toml`: profile used for exercises with no mapping (custom exercises),
   derived from Hevy's primary and secondary groups and flagged as estimated.
-- `crates/muscle-engine`: the computation, as a library.
+- `crates/muscle-engine`: the computation, as a library, and the suggestions that match
+  a custom exercise to the built-in exercise whose mapping fits best.
 - `crates/muscle-cli`: runs the engine on a local export of a Hevy account.
 
 ## Run it on your own data
@@ -21,8 +22,15 @@ Export your exercise templates and workouts from the Hevy API as JSON arrays int
 (ignored by git: it is personal data), then:
 
 ```sh
-cargo run -p muscle-cli -- data local/templates.json local/workouts.json --weeks 12
+# Sets per muscle over the last 12 weeks
+cargo run -p muscle-cli -- report --weeks 12
+
+# Suggestions for your custom exercises; keep the confident ones as your own corrections
+cargo run -p muscle-cli -- suggest --weeks 52 --accept high --write local/overrides.toml
+cargo run -p muscle-cli -- report --weeks 12 --overrides local/overrides.toml
 ```
+
+The default paths are `data/`, `local/templates.json` and `local/workouts.json`; see `--help`.
 
 ## Status
 

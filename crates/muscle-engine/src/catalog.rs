@@ -110,6 +110,11 @@ impl Catalog {
         self.exercises.len()
     }
 
+    /// The curated mapping of a built-in exercise.
+    pub fn mapping(&self, template_id: &str) -> Option<&ExerciseMapping> {
+        self.exercises.get(template_id)
+    }
+
     pub fn is_empty(&self) -> bool {
         self.exercises.is_empty()
     }
@@ -160,6 +165,40 @@ impl Overrides {
     pub fn from_toml(source: &str, referential: &Referential) -> Result<Self, DataError> {
         parse_exercises(source, referential).map(Self)
     }
+}
+
+impl ExerciseKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Strength => "strength",
+            Self::Cardio => "cardio",
+            Self::Conditioning => "conditioning",
+            Self::Mobility => "mobility",
+        }
+    }
+}
+
+/// Writes `(template id, title, mapping)` entries in the catalog's TOML format, which
+/// [`Overrides::from_toml`] reads back.
+pub fn exercises_to_toml<'m>(
+    exercises: impl IntoIterator<Item = (&'m str, &'m str, &'m ExerciseMapping)>,
+) -> String {
+    let mut out = String::new();
+    for (id, title, mapping) in exercises {
+        out.push_str(&format!("[exercise.{}]\n", toml::Value::from(id)));
+        out.push_str(&format!("title = {}\n", toml::Value::from(title)));
+        out.push_str(&format!("kind = \"{}\"\n", mapping.kind.as_str()));
+        if !mapping.muscles.is_empty() {
+            let muscles: Vec<String> = mapping
+                .muscles
+                .iter()
+                .map(|(muscle, weight)| format!("{muscle} = {weight:?}"))
+                .collect();
+            out.push_str(&format!("muscles = {{ {} }}\n", muscles.join(", ")));
+        }
+        out.push('\n');
+    }
+    out
 }
 
 fn attribution_of(mapping: &ExerciseMapping, source: Source) -> Attribution {
@@ -287,6 +326,7 @@ pub(crate) mod tests {
             title: id.to_owned(),
             primary_muscle_group: primary.to_owned(),
             secondary_muscle_groups: secondary.iter().map(|s| (*s).to_owned()).collect(),
+            equipment: None,
             is_custom: true,
         }
     }
@@ -376,6 +416,23 @@ pub(crate) mod tests {
         assert_eq!(
             catalog.attribute("GONE", None, &Overrides::default()),
             Attribution::NotAttributed(NotAttributed::UnknownTemplate)
+        );
+    }
+
+    #[test]
+    fn written_exercises_read_back_as_overrides() {
+        let catalog = catalog();
+        let hammer = catalog.mapping("HAMMER").unwrap();
+
+        let written = exercises_to_toml([("my-custom-id", "Curl \"marteau\" poulie", hammer)]);
+        let overrides = Overrides::from_toml(&written, &referential()).unwrap();
+
+        assert_eq!(
+            catalog.attribute("my-custom-id", None, &overrides),
+            Attribution::Muscles {
+                profile: hammer.muscles.clone(),
+                source: Source::Override
+            }
         );
     }
 
