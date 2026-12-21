@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { AdvancedMode } from '../../core/advanced';
 import { I18n } from '../../core/i18n';
 import { EMPTY_SETUP, MuscleInfo, MuscleSetup } from '../../core/models';
 import { CustomizePage } from './customize-page';
@@ -32,12 +33,19 @@ const CATALOG: MuscleInfo[] = [
 describe('CustomizePage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+      ],
     });
     TestBed.inject(I18n).lang.set('en');
     // The test DOM does not scroll; the panel scrolls into view on a phone.
     Element.prototype.scrollIntoView ??= () => undefined;
+    TestBed.inject(AdvancedMode).set(true);
   });
+
+  afterEach(() => localStorage.clear());
 
   async function render(setup: MuscleSetup = EMPTY_SETUP) {
     const fixture = TestBed.createComponent(CustomizePage);
@@ -178,5 +186,20 @@ describe('CustomizePage', () => {
       'Lower traps · Part',
       'Neck',
     ]);
+  });
+
+  it('offers the advanced mode when it is off, and leaves it', async () => {
+    TestBed.inject(AdvancedMode).set(false);
+    const fixture = await render();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('app-advanced-invite')).not.toBeNull();
+    expect(element.querySelector('.work')).toBeNull();
+    button(element, 'Turn on advanced mode').click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(AdvancedMode).on(false)).toBe(true);
+    expect(element.querySelector('.work')).not.toBeNull();
+    expect(element.querySelector('.mode')!.textContent).toContain('Advanced mode on');
   });
 });

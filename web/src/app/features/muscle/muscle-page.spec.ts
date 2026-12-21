@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { AdvancedMode } from '../../core/advanced';
 import { I18n } from '../../core/i18n';
 import { EMPTY_SETUP } from '../../core/models';
 import { Library, LibraryExercise, MuscleLine } from '../../core/models';
@@ -132,16 +133,23 @@ describe('MusclePage', () => {
     expect(sections()).toEqual([{ level: 'Moderate', exercises: ['My cable curl'] }]);
   });
 
-  it('opens the muscle editor on any exercise, built-in ones too', async () => {
-    const fixture = await render('brachialis');
-    const element: HTMLElement = fixture.nativeElement;
+  it('opens the muscle editor on custom exercises; on built-in ones in advanced mode', async () => {
+    const simple = await render('brachialis');
+    const edits = (fixture: typeof simple) =>
+      fixture.nativeElement.querySelectorAll(
+        '.level li .link-button',
+      ) as NodeListOf<HTMLButtonElement>;
+    expect(edits(simple).length).toBe(1);
 
-    const edit = element.querySelectorAll<HTMLButtonElement>('.level li .link-button');
-    expect(edit.length).toBe(4);
-    edit[0].click();
-    await fixture.whenStable();
-
-    expect(element.querySelector('app-muscle-editor legend')!.textContent).toContain('Hammer Curl');
+    TestBed.inject(AdvancedMode).set(true);
+    simple.detectChanges();
+    expect(edits(simple).length).toBe(4);
+    edits(simple)[0].click();
+    await simple.whenStable();
+    expect(simple.nativeElement.querySelector('app-muscle-editor legend')!.textContent).toContain(
+      'Hammer Curl',
+    );
+    localStorage.clear();
   });
 });
 

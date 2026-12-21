@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { AdvancedMode } from './core/advanced';
 import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 
 interface Tab {
@@ -10,16 +11,21 @@ interface Tab {
   label: TranslationKey;
   icon: 'figure' | 'list' | 'dumbbell' | 'sliders';
   exact: boolean;
+  /** Shown only in advanced mode. */
+  advanced?: boolean;
 }
 
 const TABS: Tab[] = [
   { path: '', label: 'nav.overview', icon: 'figure', exact: true },
   { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
-  { path: 'customize', label: 'nav.customize', icon: 'sliders', exact: false },
+  { path: 'customize', label: 'nav.customize', icon: 'sliders', exact: false, advanced: true },
 ];
 
-/** The shell: a top bar, and the three sections as tabs (at the bottom on a phone). */
+/**
+ * The shell: a top bar, and the sections as tabs (at the bottom on a phone); "My muscles"
+ * only in advanced mode.
+ */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
@@ -43,7 +49,7 @@ const TABS: Tab[] = [
       </button>
     </header>
     <nav [attr.aria-label]="'nav.label' | t">
-      @for (tab of tabs; track tab.path) {
+      @for (tab of tabs(); track tab.path) {
         <a
           [routerLink]="link(tab.path)"
           routerLinkActive="active"
@@ -93,7 +99,7 @@ const TABS: Tab[] = [
 })
 export class App {
   protected readonly i18n = inject(I18n);
-  protected readonly tabs = TABS;
+  private readonly advanced = inject(AdvancedMode);
   private readonly url = toSignal(
     inject(Router).events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -102,6 +108,9 @@ export class App {
     { initialValue: '/' },
   );
   protected readonly demo = computed(() => this.url().startsWith('/demo'));
+  protected readonly tabs = computed(() =>
+    TABS.filter((tab) => !tab.advanced || this.advanced.on(this.demo())),
+  );
 
   protected link(path: string): string {
     const base = this.demo() ? '/demo' : '';

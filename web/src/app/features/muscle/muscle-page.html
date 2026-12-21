@@ -164,7 +164,7 @@
                       (saved)="edited()"
                       (cancelled)="editing.set(null)"
                     />
-                  } @else {
+                  } @else if (row.exercise.custom || advanced.on(demo())) {
                     <button
                       type="button"
                       class="link-button"

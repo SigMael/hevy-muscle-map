@@ -1,5 +1,7 @@
 @if (notConnected()) {
   <app-connect />
+} @else if (!advanced.on(demo())) {
+  <app-advanced-invite />
 } @else {
   <header class="intro">
     <h1>{{ 'customize.title' | t }}</h1>
@@ -34,6 +36,14 @@
         >
       </li>
     </ul>
+    @if (!demo()) {
+      <p class="mode">
+        {{ 'advanced.on' | t }} ·
+        <button type="button" class="link-button" (click)="turnOffAdvanced()">
+          {{ 'advanced.turnOff' | t }}
+        </button>
+      </p>
+    }
   </header>
 
   <section class="card work">

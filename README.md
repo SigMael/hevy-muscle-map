@@ -12,6 +12,31 @@ infraspinatus), detail one into its anatomical parts (outer quad and teardrop, m
 lower traps...), merge several into one, hide or rename any of them, and change what any
 exercise counts for, built-in ones included. Every count, the figure included, follows.
 
+## How it would fit in Hevy
+
+Hevy's 17 muscle groups serve most lifters well, and this would not replace them. The
+proposal comes in three levels, each one opt-in, so nobody gets more than they asked for:
+
+1. **Default: Hevy as it is.** Same groups, same charts, same exercise pages. Nothing new
+   to learn, nothing in the way of logging a workout.
+2. **Detailed muscle map, a setting.** 28 muscles instead of 17 groups (the three delts,
+   biceps and brachialis, upper and lower chest...), counted in fractional sets from
+   research-based profiles of every built-in exercise; the 3D heatmap by volume zone;
+   what to train next and why. Hevy's own view stays one tap away ("As in Hevy").
+3. **Advanced mode: your own muscle list.** For bodybuilders and coaches: add muscles from
+   the anatomy, detail others into their anatomical parts, merge, hide, rename, and change
+   what any exercise counts for, the way custom exercises work today.
+
+It asks nothing of the logging flow. The mapping is a table keyed by exercise template
+(`data/exercises.toml`); a custom exercise counts from its primary and secondary groups
+until its owner maps it, with the closest built-in exercise one tap away.
+
+This app shows the proposal, so the detailed map (level 2) is what it opens on. The
+advanced mode (level 3) is off for a new account: the "My muscles" tab and changes to
+Hevy's built-in exercises stay hidden until it is turned on from the overview, and it can
+be turned off from that tab. Turning it off hides the tools, not the list: counts stay the
+same. The demo has it on.
+
 ## Layout
 
 - `data/muscles.toml`: the 28 muscles of the standard list, each tied to the Hevy group it is
@@ -90,8 +115,10 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
 - **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
-  muscles yourself, one to four dots each. Built-in exercises can be changed the same way.
-- **My muscles.** The user's own muscle list, shaped on the figure (see below).
+  muscles yourself, one to four dots each. In advanced mode, built-in exercises can be
+  changed the same way.
+- **My muscles**, in advanced mode. The user's own muscle list, shaped on the figure (see
+  below).
 - `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
@@ -107,7 +134,8 @@ and back map instead.
 
 ### My muscles
 
-The "My muscles" tab shows the figure with the user's list on it and a list by region. The
+In advanced mode, the "My muscles" tab shows the figure with the user's list on it and a
+list by region. The
 body does not change, so nothing is invented or placed by hand: every muscle comes from the
 referential, with its place on the figure and its exercises already set from the research
 (see `docs/revue-correspondances.md`). Pick one in the list and it lights up on the figure,

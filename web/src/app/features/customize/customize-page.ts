@@ -10,8 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { AdvancedMode } from '../../core/advanced';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { layoutOf } from '../../core/figure-layout';
 import { MuscleInfo, MuscleLine, MuscleSetup, Region } from '../../core/models';
@@ -24,6 +25,7 @@ import {
   partsOf,
 } from '../../core/my-muscles';
 import { prefersDark } from '../../core/theme';
+import { AdvancedInvite } from '../../shared/advanced-invite';
 import { ConnectPanel } from '../connect/connect';
 import { Body3d } from '../dashboard/body-3d';
 import { MERGE_PRESETS } from './presets';
@@ -50,7 +52,7 @@ const BASE = { light: '#b9cfeb', dark: '#38506e' };
  */
 @Component({
   selector: 'app-customize-page',
-  imports: [TranslatePipe, RouterLink, ConnectPanel, Body3d],
+  imports: [TranslatePipe, RouterLink, ConnectPanel, Body3d, AdvancedInvite],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customize-page.html',
   styleUrl: './customize-page.css',
@@ -61,6 +63,8 @@ export class CustomizePage {
 
   protected readonly i18n = inject(I18n);
   protected readonly store = inject(MyMusclesStore);
+  protected readonly advanced = inject(AdvancedMode);
+  private readonly router = inject(Router);
   private readonly dark = prefersDark();
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly figure = viewChild<ElementRef<HTMLElement>>('figure');
@@ -201,6 +205,12 @@ export class CustomizePage {
 
   constructor() {
     effect(() => this.store.use(this.demo()));
+  }
+
+  /** Hides the advanced tools again; the list keeps counting as it is. */
+  protected turnOffAdvanced(): void {
+    this.advanced.set(false);
+    this.router.navigate(['/']);
   }
 
   // Names

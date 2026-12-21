@@ -289,6 +289,12 @@ const EN = {
   'catalog.back': 'Back to the list',
   'catalog.counts':
     "Hevy's exercises that work them are already set, from the research. You can adjust them from the muscle's page.",
+  'advanced.inviteTitle': 'Go further: your own muscle list',
+  'advanced.inviteText':
+    "Add muscles the standard list leaves out, detail others into their anatomical parts, merge or hide the ones you don't follow, and change what Hevy's exercises count for. Most lifters don't need it, so it stays out of the way until you turn it on.",
+  'advanced.turnOn': 'Turn on advanced mode',
+  'advanced.on': 'Advanced mode on',
+  'advanced.turnOff': 'Turn it off',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -590,6 +596,12 @@ const FR: Record<TranslationKey, string> = {
   'catalog.back': 'Retour à la liste',
   'catalog.counts':
     "Les exercices de Hevy qui les travaillent sont déjà renseignés, d'après la recherche. Vous pouvez les ajuster depuis la page du muscle.",
+  'advanced.inviteTitle': 'Aller plus loin : votre propre liste de muscles',
+  'advanced.inviteText':
+    "Ajoutez des muscles que la liste standard laisse de côté, détaillez-en d'autres en leurs parties anatomiques, regroupez ou masquez ceux que vous ne suivez pas, et changez ce que comptent les exercices de Hevy. La plupart des pratiquants n'en ont pas besoin : ce mode reste caché tant que vous ne l'activez pas.",
+  'advanced.turnOn': 'Activer le mode avancé',
+  'advanced.on': 'Mode avancé activé',
+  'advanced.turnOff': 'Le désactiver',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };

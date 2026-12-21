@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine, Report } from '../../core/models';
@@ -27,6 +28,7 @@ import {
   zoneColor,
   zoneOf,
 } from '../../core/zones';
+import { AdvancedInvite } from '../../shared/advanced-invite';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
 import { ConnectPanel } from '../connect/connect';
@@ -53,6 +55,7 @@ import { Weightlifting } from './weightlifting';
     PeriodPicker,
     VolumeBar,
     RouterLink,
+    AdvancedInvite,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
@@ -68,6 +71,7 @@ export class DashboardPage {
   private readonly dark = prefersDark();
 
   protected readonly myMuscles = inject(MyMusclesStore);
+  protected readonly advanced = inject(AdvancedMode);
   protected readonly report = httpResource<Report>(() =>
     this.api.reportUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
   );

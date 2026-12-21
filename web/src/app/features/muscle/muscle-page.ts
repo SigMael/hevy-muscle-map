@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { recommendations } from '../../core/insights';
@@ -82,6 +83,7 @@ export class MusclePage {
   private readonly dark = prefersDark();
 
   protected readonly myMuscles = inject(MyMusclesStore);
+  protected readonly advanced = inject(AdvancedMode);
   private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly library = httpResource<Library>(() =>
     this.api.libraryUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
