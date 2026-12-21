@@ -22,10 +22,18 @@ import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
 import { decodeBody } from './body-3d.mesh';
 import { FigureLayout, PLAIN_LAYOUT } from '../../core/figure-layout';
-import type { BodyScene } from './body-3d.scene';
+import type { BodyScene, Paint } from './body-3d.scene';
+
+/** What the figure says about a muscle under the pointer or selected. */
+export interface Description {
+  name: string;
+  value: number;
+}
 
 interface Hover {
   muscle: MuscleLine;
+  /** Whether the pointer is on the second paint's side of the curtain. */
+  second: boolean;
   x: number;
   y: number;
 }
@@ -34,11 +42,14 @@ interface Hover {
 const TAP_SLOP = 6;
 const DRAG_SPEED = 0.012;
 const TURN_MS = 700;
+/** How close to the curtain's edge, in pixels, a press takes hold of it. */
+const CURTAIN_GRIP = 20;
 
 /**
  * The muscle map in 3D. Drag to turn the figure; tap a muscle to select it: the figure
  * turns to it and closes in, the muscle glows and the others fade; tap again or beside the
- * figure to let go. three.js and the body are loaded on demand; without WebGL the
+ * figure to let go. Given a second paint, `curtain` says how much of the width it covers,
+ * from the left; `comparing` puts a handle on its edge. three.js and the body are loaded on demand; without WebGL the
  * component says so and the page shows the flat map.
  */
 @Component({
@@ -62,16 +73,16 @@ const TURN_MS = 700;
       }
       @if (hover(); as h) {
         <div class="tooltip" [style.left.px]="h.x" [style.top.px]="h.y">
-          @let hovered = describe()(h.muscle);
+          @let hovered = describe()(h.muscle, h.second);
           <strong>{{ hovered.name }}</strong>
           <span>{{ i18n.number(hovered.value) }} {{ 'unit.setsPerWeek' | t }}</span>
         </div>
       }
       @if (chip() && selectedLine(); as muscle) {
-        <div class="chip-bar">
+        <div class="chip-bar" [class.raised]="comparing()">
           <span class="dot" [style.background]="fills().get(muscle.id)"></span>
           <span class="chip-text">
-            @let picked = describe()(muscle);
+            @let picked = describe()(muscle, curtain() === 100);
             <strong>{{ picked.name }}</strong>
             <span>{{ i18n.number(picked.value) }} {{ 'unit.setsPerWeek' | t }}</span>
           </span>
@@ -83,6 +94,20 @@ const TURN_MS = 700;
           </button>
         </div>
       }
+      @if (comparing() && ready()) {
+        <span class="side left">{{ sides()[0] }}</span>
+        <span class="side right">{{ sides()[1] }}</span>
+        <span class="edge" [style.left.%]="curtain()"></span>
+        <input
+          type="range"
+          class="curtain"
+          min="0"
+          max="100"
+          [attr.aria-label]="'map3d.curtain' | t"
+          [value]="curtain()"
+          (input)="slide($any($event.target).valueAsNumber)"
+        />
+      }
       <div class="views" role="group" [attr.aria-label]="'map3d.views' | t">
         <button type="button" [class.selected]="facing() === 'front'" (click)="turnTo(0)">
           {{ 'map.front' | t }}
@@ -92,11 +117,17 @@ const TURN_MS = 700;
         </button>
       </div>
     </div>
-    <p class="hint">{{ 'map3d.hint' | t }}</p>
+    <p class="hint">{{ (comparing() ? 'map3d.compareHint' : 'map3d.hint') | t }}</p>
   `,
   styles: `
     :host {
       display: block;
+      --grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5 2 9l4 4M12 5l4 4-4 4'/%3E%3C/svg%3E");
+    }
+    @media (prefers-color-scheme: dark) {
+      :host {
+        --grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5 2 9l4 4M12 5l4 4-4 4'/%3E%3C/svg%3E");
+      }
     }
     .stage {
       position: relative;
@@ -174,6 +205,7 @@ const TURN_MS = 700;
     /* On a phone the panel is below the fold: the essentials over the figure. */
     .chip-bar {
       position: absolute;
+      z-index: 1;
       right: 6px;
       bottom: 6px;
       left: 6px;
@@ -192,6 +224,79 @@ const TURN_MS = 700;
       .chip-bar {
         display: flex;
       }
+    }
+    .chip-bar.raised {
+      bottom: 42px;
+    }
+    /* The edge between the two paints, and the handle that moves it. */
+    .edge {
+      position: absolute;
+      top: 40px;
+      bottom: 18px;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: var(--text-primary);
+      pointer-events: none;
+    }
+    .side {
+      position: absolute;
+      top: 44px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .side.left {
+      left: 4px;
+    }
+    .side.right {
+      right: 4px;
+    }
+    /* Half a thumb wider on each side, so the thumb sits right on the edge. */
+    .curtain {
+      position: absolute;
+      bottom: 2px;
+      left: -16px;
+      width: calc(100% + 32px);
+      height: 32px;
+      margin: 0;
+      background: none;
+      appearance: none;
+      pointer-events: none;
+    }
+    .curtain::-webkit-slider-runnable-track {
+      height: 32px;
+      background: none;
+    }
+    .curtain::-moz-range-track {
+      background: none;
+    }
+    .curtain::-webkit-slider-thumb {
+      box-sizing: border-box;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--surface-1);
+      border-radius: 50%;
+      background: var(--accent) var(--grip) center / 18px no-repeat;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      appearance: none;
+      cursor: ew-resize;
+      pointer-events: auto;
+    }
+    .curtain::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--surface-1);
+      border-radius: 50%;
+      background: var(--accent) var(--grip) center / 18px no-repeat;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      cursor: ew-resize;
+      pointer-events: auto;
     }
     .chip-bar .dot {
       flex: none;
@@ -238,12 +343,18 @@ export class Body3d {
   readonly fills = input.required<Map<string, string>>();
   /** Muscles kept in full colour, the others fade; null for all. */
   readonly shown = input<ReadonlySet<string> | null>(null);
-  /** Muscles merged into groups (muscle id to group key), seams and selection included. */
-  readonly groups = input<ReadonlyMap<string, string> | null>(null);
+  /** Another way to paint the body, such as Hevy's groups; seen left of the curtain. */
+  readonly second = input<Paint | null>(null);
+  /** Percent of the width the second paint covers. */
+  readonly curtain = model(0);
+  /** Shows the two paints side by side, with a handle to move the curtain. */
+  readonly comparing = input(false);
+  /** What to call each side while comparing. */
+  readonly sides = input<[string, string]>(['', '']);
   /** The user's muscle list on the figure: parts, added muscles, merges, hidden muscles. */
   readonly layout = input<FigureLayout>(PLAIN_LAYOUT);
-  /** What the tooltip and the selection strip say about a muscle (or its group). */
-  readonly describe = input<(muscle: MuscleLine) => { name: string; value: number }>((muscle) => ({
+  /** What the tooltip and the selection strip say about a muscle, in either paint. */
+  readonly describe = input<(muscle: MuscleLine, second: boolean) => Description>((muscle) => ({
     name: shortName(muscle, this.i18n.lang()),
     value: muscle.sets_per_week,
   }));
@@ -276,6 +387,9 @@ export class Body3d {
   });
 
   private press: { x: number; y: number; rotation: number; moved: boolean } | null = null;
+  private sliding = false;
+  /** Whether the curtain is being moved by hand: it follows at once. */
+  private held = false;
   private turn: { from: number; to: number; start: number; duration: number } | null = null;
   private frame = 0;
   private observer: ResizeObserver | null = null;
@@ -288,8 +402,10 @@ export class Body3d {
     effect(() => {
       const scene = this.scene();
       if (!scene) return;
-      scene.setColors(
-        { body: this.dark() ? '#262626' : '#f3f3f3', muscles: this.fills() },
+      scene.setPaints(
+        this.dark() ? '#262626' : '#f3f3f3',
+        { fills: this.fills(), shown: this.shown() },
+        this.second(),
         !this.painted,
       );
       this.painted = true;
@@ -302,7 +418,6 @@ export class Body3d {
       scene.setFocus({
         selected,
         hovered: this.hover()?.muscle.id ?? null,
-        shown: this.shown(),
         dim: this.dimOthers(),
       });
       this.kick();
@@ -310,7 +425,9 @@ export class Body3d {
     effect(() => {
       const scene = this.scene();
       if (!scene) return;
-      scene.setGroups(this.groups());
+      const share = this.curtain() / 100;
+      scene.slideCurtain(share, this.reducedMotion || this.held);
+      this.held = false;
       this.kick();
     });
     effect(() => {
@@ -323,7 +440,11 @@ export class Body3d {
       // Turn the selected muscle towards the viewer, whoever selected it.
       const scene = this.scene();
       const selected = this.selected();
-      if (scene && selected) this.turnTo(scene.angleFacing(selected), true);
+      const comparing = this.comparing();
+      if (!scene || (!selected && !comparing)) return;
+      const angle = selected ? scene.angleFacing(selected) : scene.rotation;
+      // Comparing works on a figure seen straight on: each half mirrors the other.
+      this.turnTo(comparing ? Math.round(angle / Math.PI) * Math.PI : angle, true);
     });
     inject(DestroyRef).onDestroy(() => {
       this.observer?.disconnect();
@@ -345,6 +466,11 @@ export class Body3d {
   protected down(event: PointerEvent): void {
     const scene = this.scene();
     if (!scene) return;
+    if (this.onCurtain(event)) {
+      this.sliding = true;
+      this.canvas().nativeElement.setPointerCapture(event.pointerId);
+      return;
+    }
     this.turn = null;
     this.press = { x: event.clientX, y: event.clientY, rotation: scene.rotation, moved: false };
     this.canvas().nativeElement.setPointerCapture(event.pointerId);
@@ -353,6 +479,10 @@ export class Body3d {
   protected move(event: PointerEvent): void {
     const scene = this.scene();
     if (!scene) return;
+    if (this.sliding) {
+      this.slide(this.percentAt(event));
+      return;
+    }
     if (this.press) {
       const dx = event.clientX - this.press.x;
       if (Math.abs(dx) > TAP_SLOP || Math.abs(event.clientY - this.press.y) > TAP_SLOP) {
@@ -370,6 +500,7 @@ export class Body3d {
   }
 
   protected up(event: PointerEvent): void {
+    this.sliding = false;
     const press = this.press;
     this.press = null;
     if (!press || press.moved) return;
@@ -379,12 +510,30 @@ export class Body3d {
   }
 
   protected cancel(): void {
+    this.sliding = false;
     this.press = null;
   }
 
   protected leave(): void {
     if (this.press) return;
     this.hover.set(null);
+  }
+
+  /** Moves the curtain with the hand: at once, where a change of view slides it. */
+  protected slide(percent: number): void {
+    this.held = true;
+    this.curtain.set(Math.min(100, Math.max(0, percent)));
+  }
+
+  private percentAt(event: PointerEvent): number {
+    const box = this.stage().nativeElement.getBoundingClientRect();
+    return ((event.clientX - box.left) / box.width) * 100;
+  }
+
+  private onCurtain(event: PointerEvent): boolean {
+    if (!this.comparing()) return false;
+    const width = this.stage().nativeElement.clientWidth;
+    return Math.abs(this.percentAt(event) - this.curtain()) * width < CURTAIN_GRIP * 100;
   }
 
   private async start(): Promise<void> {
@@ -421,7 +570,14 @@ export class Body3d {
     const muscle = this.muscleAt(event);
     const box = this.stage().nativeElement.getBoundingClientRect();
     this.hover.set(
-      muscle ? { muscle, x: event.clientX - box.left, y: event.clientY - box.top } : null,
+      muscle
+        ? {
+            muscle,
+            second: this.percentAt(event) < this.curtain(),
+            x: event.clientX - box.left,
+            y: event.clientY - box.top,
+          }
+        : null,
     );
   }
 

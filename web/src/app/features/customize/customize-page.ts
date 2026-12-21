@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,7 +25,7 @@ import {
 } from '../../core/my-muscles';
 import { prefersDark } from '../../core/theme';
 import { AdvancedInvite } from '../../shared/advanced-invite';
-import { ConnectPanel } from '../connect/connect';
+import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from '../dashboard/body-3d';
 import { MERGE_PRESETS } from './presets';
 
@@ -52,7 +51,7 @@ const BASE = { light: '#b9cfeb', dark: '#38506e' };
  */
 @Component({
   selector: 'app-customize-page',
-  imports: [TranslatePipe, RouterLink, ConnectPanel, Body3d, AdvancedInvite],
+  imports: [TranslatePipe, RouterLink, LoadProblem, Body3d, AdvancedInvite],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customize-page.html',
   styleUrl: './customize-page.css',
@@ -81,11 +80,6 @@ export class CustomizePage {
   protected readonly failed = signal(false);
   protected readonly flat = signal(false);
   private toastTimer?: ReturnType<typeof setTimeout>;
-
-  protected readonly notConnected = computed(() => {
-    const error = this.store.resource.error();
-    return error instanceof HttpErrorResponse && error.status === 401;
-  });
 
   /** The choice being looked at in the catalog. */
   protected readonly choice = computed(() => {
@@ -465,7 +459,8 @@ export class CustomizePage {
     const toast = this.toast();
     if (!toast) return;
     this.toast.set(null);
-    this.store.save(toast.before).subscribe();
+    this.failed.set(false);
+    this.store.save(toast.before).subscribe({ error: () => this.failed.set(true) });
   }
 
   /** Saves a new setup, says what changed, offers to undo it, and shows the muscle. */
@@ -485,7 +480,6 @@ export class CustomizePage {
       error: () => {
         this.saving.set(false);
         this.failed.set(true);
-        this.store.setup.set(before);
       },
     });
   }

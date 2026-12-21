@@ -7,7 +7,9 @@
  * - A split muscle's region goes, point by point, to the part with the nearest seed (see
  *   PART_SEEDS).
  * - An optional muscle is a region too, left out of the figure until the user adds it.
- * - Merged muscles (and Hevy's groups, in its view) share one patch of colour, no groove.
+ * - Merged muscles share one patch of colour, no groove.
+ * - The body can wear a second paint, such as Hevy's groups, left of a curtain that slides
+ *   across the view: both paints show at once, one half each.
  *
  * All of it is read from float textures in the fragment shader, which keeps clear of the
  * uniform limits of phone GPUs. Picking runs the same tests on the CPU.
@@ -79,19 +81,24 @@ uniform highp sampler2D uRegions;
 uniform highp sampler2D uSeeds;
 uniform int uSeedCount;
 uniform vec3 uBody;
+uniform float uCurtain;
 `;
+const REGION_TEXELS = 8;
+const SEED_TEXELS = 4;
 /**
- * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group, split, absent, optional),
- * then the split parts. Absent regions (optional muscles not in the list) are skipped;
- * optional ones present are drawn over the others. A groove where two areas meet, unless
- * they share a group.
+ * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group, split, absent, optional, 6:
+ * fill and glow of the second paint, 7: its group), then the split parts (texels 0: place
+ * and split, 1 and 2: the two paints, 3: their groups). Absent regions (optional muscles
+ * not in the list) are skipped; optional ones present are drawn over the others. A groove
+ * where two areas meet, unless they share a group.
  */
 const FRAGMENT_COLOR = /* glsl */ `
+bool second = gl_FragCoord.x < uCurtain;
 float best = 1.0;
 float bestRaw = 1.0;
-float second = 1.0;
+float next = 1.0;
 float bestGroup = -1.0;
-float secondGroup = -2.0;
+float nextGroup = -2.0;
 float split = -1.0;
 vec3 fill = uBody;
 float regionGlow = 0.0;
@@ -106,66 +113,75 @@ for (int i = 0; i < ${COUNT}; i++) {
   vec3 local = (toUnit * vec4(vFigure, 1.0)).xyz;
   float depth = dot(local, local);
   float rank = meta.w > 0.5 && depth < 1.0 ? depth - 1.0 : depth;
+  float group = second ? texelFetch(uRegions, ivec2(7, i), 0).x : meta.x;
   if (rank < best) {
-    vec4 look = texelFetch(uRegions, ivec2(4, i), 0);
-    second = best;
-    secondGroup = bestGroup;
+    vec4 look = texelFetch(uRegions, ivec2(second ? 6 : 4, i), 0);
+    next = best;
+    nextGroup = bestGroup;
     best = rank;
     bestRaw = depth;
-    bestGroup = meta.x;
+    bestGroup = group;
     split = meta.y;
     fill = look.rgb;
     regionGlow = look.a;
-  } else if (rank < second) {
-    second = rank;
-    secondGroup = meta.x;
+  } else if (rank < next) {
+    next = rank;
+    nextGroup = group;
   }
 }
-float seam = secondGroup == bestGroup ? 1.0 : second - best;
-float edge = min(seam, 1.0 - bestRaw);
+float seam = nextGroup == bestGroup ? 1.0 : next - best;
+float edge = seam;
 if (best < 1.0 && split >= 0.0) {
-  float near1 = 1e9;
-  float near2 = 1e9;
+  // The nearest seed, and the nearest one of another part: no groove within a part.
+  float near = 1e9;
+  float nearOther = 1e9;
+  float part = -1.0;
   for (int s = 0; s < uSeedCount; s++) {
     vec4 seed = texelFetch(uSeeds, ivec2(0, s), 0);
     if (seed.w != split) continue;
     float d = distance(vFigure, seed.xyz);
-    if (d < near1) {
-      near2 = near1;
-      near1 = d;
-      vec4 look = texelFetch(uSeeds, ivec2(1, s), 0);
+    vec4 groups = texelFetch(uSeeds, ivec2(3, s), 0);
+    float group = second ? groups.y : groups.x;
+    if (d < near) {
+      if (group != part) nearOther = near;
+      near = d;
+      part = group;
+      vec4 look = texelFetch(uSeeds, ivec2(second ? 2 : 1, s), 0);
       fill = look.rgb;
       regionGlow = look.a;
-    } else if (d < near2) {
-      near2 = d;
+    } else if (group != part && d < nearOther) {
+      nearOther = d;
     }
   }
-  edge = min(edge, (near2 - near1) * 15.0);
+  edge = min(edge, (nearOther - near) * 15.0);
 }
-bool painted = best < 1.0;
-float groove = painted ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.06, edge)) : 1.0;
-diffuseColor.rgb = fill * groove;
+// Towards the bare skin the paint fades out, which hides the facets of the mesh; the groove
+// only marks where two areas meet.
+float cover = best < 1.0 ? smoothstep(0.0, 0.09, 1.0 - bestRaw) : 0.0;
+float groove = 1.0 - 0.3 * cover * (1.0 - smoothstep(0.0, 0.06, edge));
+diffuseColor.rgb = mix(uBody, fill, cover) * groove;
 `;
 /** The selected muscle lights up in its own colour, more towards its silhouette. */
 const FRAGMENT_GLOW = /* glsl */ `
 #include <emissivemap_fragment>
 float rim = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-totalEmissiveRadiance += fill * regionGlow * (0.5 + 0.5 * rim);
+totalEmissiveRadiance += fill * cover * regionGlow * (0.5 + 0.5 * rim);
 `;
 
-export interface BodyColors {
-  /** The figure where no muscle is painted. */
-  body: string;
+/** One way to colour the body. */
+export interface Paint {
   /** Muscle id (in the user's list) to fill. */
-  muscles: Map<string, string>;
+  fills: ReadonlyMap<string, string>;
+  /** Muscles merged into one patch (muscle id to group key), seams and selection included. */
+  groups?: ReadonlyMap<string, string>;
+  /** Muscles kept in full colour, the others fade; null for all. */
+  shown: ReadonlySet<string> | null;
 }
 
-/** What stands out: the selected muscle glows, muscles outside `shown` fade. */
+/** What stands out: the selected muscle glows, or the group it is painted with. */
 export interface Focus {
   selected: string | null;
   hovered: string | null;
-  /** Muscles kept in full colour; null for all. */
-  shown: ReadonlySet<string> | null;
   /** Whether the others fade while one is selected. */
   dim?: boolean;
 }
@@ -174,6 +190,11 @@ export interface Focus {
 interface Spot {
   id: string | null;
   at: Vector3;
+  /** Its look in the first paint, then in the second. */
+  looks: [Look, Look];
+}
+
+interface Look {
   from: Color;
   to: Color;
   fill: Color;
@@ -189,7 +210,11 @@ const CAMERA_MS = 700;
 const FAR = { distance: 4.4, height: 0.88 };
 
 function spot(id: string | null, at: Vector3): Spot {
-  return { id, at, from: new Color(), to: new Color(), fill: new Color(), glow: 0 };
+  return { id, at, looks: [look(), look()] };
+}
+
+function look(): Look {
+  return { from: new Color(), to: new Color(), fill: new Color(), glow: 0 };
 }
 
 /** Owns the WebGL scene: build once, lay out, recolour, focus, turn, pick. */
@@ -200,11 +225,13 @@ export class BodyScene {
   private readonly figure = new Group();
   private readonly mesh: Mesh;
   private readonly material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
-  private readonly regionData = new Float32Array(6 * 4 * COUNT);
-  private readonly seedData = new Float32Array(2 * 4 * MAX_SEEDS);
-  private readonly regionTexture = floatTexture(this.regionData, 6, COUNT);
-  private readonly seedTexture = floatTexture(this.seedData, 2, MAX_SEEDS);
+  private readonly regionData = new Float32Array(REGION_TEXELS * 4 * COUNT);
+  private readonly seedData = new Float32Array(SEED_TEXELS * 4 * MAX_SEEDS);
+  private readonly regionTexture = floatTexture(this.regionData, REGION_TEXELS, COUNT);
+  private readonly seedTexture = floatTexture(this.seedData, SEED_TEXELS, MAX_SEEDS);
   private readonly counts = { seeds: { value: 0 } };
+  /** Pixels from the left the second paint covers. */
+  private readonly curtainAt = { value: 0 };
   private readonly body = new Color();
   private readonly raycaster = new Raycaster();
 
@@ -215,9 +242,17 @@ export class BodyScene {
   /** For each region: whether it is left out (an optional muscle not in the list). */
   private absent = INSTANCES.map((i) => i.optional);
   private seeds: Seed[] = [];
-  private groupOf = new Map<string, string>();
-  private colors: BodyColors = { body: '#f3f3f3', muscles: new Map() };
-  private focus: Focus = { selected: null, hovered: null, shown: null };
+  private bodyColor = '#f3f3f3';
+  private paints: [Paint, Paint] = [
+    { fills: new Map(), shown: null },
+    { fills: new Map(), shown: null },
+  ];
+  private focus: Focus = { selected: null, hovered: null };
+  /** Share of the width the second paint covers, as it moves to where it was sent. */
+  private curtain = 0;
+  private curtainFrom = 0;
+  private curtainTo = 0;
+  private curtainStart = -Infinity;
   private colorStart = -Infinity;
   private view = { ...FAR };
   private viewFrom = { ...FAR };
@@ -240,13 +275,14 @@ export class BodyScene {
     this.scene.add(rim);
 
     INSTANCES.forEach((instance, i) => {
-      this.regionData.set(instance.toUnit.elements, i * 24);
+      this.regionData.set(instance.toUnit.elements, i * REGION_TEXELS * 4);
     });
     this.material.onBeforeCompile = (shader) => {
       shader.uniforms['uRegions'] = { value: this.regionTexture };
       shader.uniforms['uSeeds'] = { value: this.seedTexture };
       shader.uniforms['uSeedCount'] = this.counts.seeds;
       shader.uniforms['uBody'] = { value: this.body };
+      shader.uniforms['uCurtain'] = this.curtainAt;
       shader.vertexShader =
         VERTEX_HEAD +
         shader.vertexShader.replace(
@@ -306,19 +342,22 @@ export class BodyScene {
     this.retarget(true);
   }
 
-  /** New colours, blended in over a moment unless `instant`. */
-  setColors(colors: BodyColors, instant = false): void {
-    this.colors = colors;
+  /**
+   * New colours, blended in over a moment unless `instant`: the body itself, the muscles,
+   * and the second paint (the first again when there is none).
+   */
+  setPaints(body: string, paint: Paint, second: Paint | null, instant = false): void {
+    this.bodyColor = body;
+    this.paints = [paint, second ?? paint];
     this.retarget(instant);
   }
 
-  /**
-   * Merges muscles into groups (muscle id to group key), seams and selection included;
-   * null keeps every muscle on its own.
-   */
-  setGroups(groups: ReadonlyMap<string, string> | null): void {
-    this.groupOf = new Map(groups ?? []);
-    this.retarget(false);
+  /** Covers this share of the width, from the left, with the second paint. */
+  slideCurtain(share: number, instant = false): void {
+    if (share === this.curtainTo && !instant) return;
+    this.curtainFrom = this.curtain;
+    this.curtainTo = share;
+    this.curtainStart = instant ? -Infinity : performance.now();
   }
 
   setFocus(focus: Focus): void {
@@ -369,12 +408,14 @@ export class BodyScene {
     const eased = ease(t);
     const pulse = 0.75 + 0.25 * Math.sin(now / 260);
     for (const s of this.allSpots()) {
-      s.fill.copy(s.from).lerp(s.to, eased);
-      s.glow = this.together(s.id, this.focus.selected)
-        ? 0.6 * pulse
-        : this.together(s.id, this.focus.hovered)
-          ? 0.3
-          : 0;
+      s.looks.forEach((l, i) => {
+        l.fill.copy(l.from).lerp(l.to, eased);
+        l.glow = this.together(i, s.id, this.focus.selected)
+          ? 0.6 * pulse
+          : this.together(i, s.id, this.focus.hovered)
+            ? 0.3
+            : 0;
+      });
     }
     this.writeTextures();
     const v = Math.min(1, (now - this.viewStart) / CAMERA_MS);
@@ -384,8 +425,11 @@ export class BodyScene {
       height: this.viewFrom.height + (this.viewTo.height - this.viewFrom.height) * e,
     };
     this.placeCamera();
+    const c = Math.min(1, (now - this.curtainStart) / CAMERA_MS);
+    this.curtain = this.curtainFrom + (this.curtainTo - this.curtainFrom) * ease(c);
+    this.curtainAt.value = this.curtain * this.renderer.domElement.width;
     // The selected muscle keeps pulsing.
-    return t < 1 || v < 1 || this.focus.selected !== null;
+    return t < 1 || v < 1 || c < 1 || this.focus.selected !== null;
   }
 
   /** The muscle under a point given in normalised device coordinates (-1 to 1). */
@@ -445,72 +489,82 @@ export class BodyScene {
     return spots.reduce((sum, s) => sum.add(s.at), new Vector3()).divideScalar(spots.length);
   }
 
-  private groupKey(muscle: string): string {
-    return this.groupOf.get(muscle) ?? muscle;
+  private groupKey(paint: number, muscle: string): string {
+    return this.paints[paint].groups?.get(muscle) ?? muscle;
   }
 
-  /** Whether a muscle belongs with another, alone or in its group. */
-  private together(muscle: string | null, other: string | null): boolean {
-    return muscle !== null && other !== null && this.groupKey(muscle) === this.groupKey(other);
+  /** Whether a paint shows a muscle with another: the same one, or in the same group. */
+  private together(paint: number, muscle: string | null, other: string | null): boolean {
+    return (
+      muscle !== null &&
+      other !== null &&
+      this.groupKey(paint, muscle) === this.groupKey(paint, other)
+    );
   }
 
-  /** Works out every spot's colour from the palette and the focus, then blends to it. */
+  /** Works out every spot's colours from the paints and the focus, then blends to them. */
   private retarget(instant: boolean): void {
-    const body = new Color(this.colors.body);
-    this.body.copy(body);
-    const now = performance.now();
+    this.body.set(this.bodyColor);
     for (const s of this.allSpots()) {
-      // Start from wherever the blend has got to.
-      s.from.copy(s.fill);
-      const fill = new Color(
-        s.id ? (this.colors.muscles.get(s.id) ?? this.colors.body) : this.colors.body,
-      );
-      if (s.id !== null) {
-        const faded = this.focus.shown !== null && !this.focus.shown.has(s.id);
-        const dimmed =
-          this.focus.dim !== false &&
-          this.focus.selected !== null &&
-          !this.together(s.id, this.focus.selected);
-        if (faded) fill.lerp(body, 0.82);
-        else if (dimmed) fill.lerp(body, 0.62);
-      }
-      s.to.copy(fill);
-      if (instant) {
-        s.from.copy(fill);
-        s.fill.copy(fill);
-      }
+      s.looks.forEach((l, i) => {
+        // Start from wherever the blend has got to.
+        l.from.copy(l.fill);
+        l.to.copy(this.colorOf(i, s.id));
+        if (instant) {
+          l.from.copy(l.to);
+          l.fill.copy(l.to);
+        }
+      });
     }
-    this.colorStart = instant ? -Infinity : now;
+    this.colorStart = instant ? -Infinity : performance.now();
     this.writeTextures();
+  }
+
+  /** A muscle's colour in a paint, faded towards the body when something else stands out. */
+  private colorOf(paint: number, id: string | null): Color {
+    const { fills, shown } = this.paints[paint];
+    const fill = new Color((id && fills.get(id)) || this.bodyColor);
+    if (id === null) return fill;
+    const { selected, dim } = this.focus;
+    if (shown && !shown.has(id)) return fill.lerp(this.body, 0.82);
+    if (dim !== false && selected !== null && !this.together(paint, id, selected)) {
+      return fill.lerp(this.body, 0.62);
+    }
+    return fill;
   }
 
   private writeTextures(): void {
     const keys = new Map<string, number>();
-    const group = (id: string | null) => {
-      const key = id === null ? '' : this.groupKey(id);
+    /** A number for the patch a muscle belongs to in a paint. */
+    const group = (paint: number, id: string | null) => {
+      const key = id === null ? '' : `${paint}:${this.groupKey(paint, id)}`;
       if (!keys.has(key)) keys.set(key, keys.size);
       return keys.get(key)!;
     };
+    const texel = ({ fill, glow }: Look) => [fill.r, fill.g, fill.b, glow];
     this.areas.forEach((s, i) => {
-      const at = i * 24 + 16;
+      const [first, second] = s.looks;
+      const optional = INSTANCES[i].optional ? 1 : 0;
       this.regionData.set(
         [
-          s.fill.r,
-          s.fill.g,
-          s.fill.b,
-          s.glow,
-          group(s.id),
-          this.splitOf[i],
-          this.absent[i] ? 1 : 0,
-          INSTANCES[i].optional ? 1 : 0,
+          ...texel(first),
+          ...[group(0, s.id), this.splitOf[i], this.absent[i] ? 1 : 0, optional],
+          ...texel(second),
+          group(1, s.id),
         ],
-        at,
+        (i * REGION_TEXELS + 4) * 4,
       );
     });
     this.seeds.forEach((s, i) => {
+      const [first, second] = s.looks;
       this.seedData.set(
-        [s.at.x, s.at.y, s.at.z, s.split, s.fill.r, s.fill.g, s.fill.b, s.glow],
-        i * 8,
+        [
+          ...[s.at.x, s.at.y, s.at.z, s.split],
+          ...texel(first),
+          ...texel(second),
+          ...[group(0, s.id), group(1, s.id)],
+        ],
+        i * SEED_TEXELS * 4,
       );
     });
     this.regionTexture.needsUpdate = true;

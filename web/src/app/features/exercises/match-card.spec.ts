@@ -94,4 +94,19 @@ describe('MatchCard', () => {
     expect(request.request.body).toEqual({ same_as: 'REVERSE' });
     expect(chips(element, '.preview')).toEqual(['brachialis']);
   });
+
+  it('says when the match could not be saved, and lets the user try again', () => {
+    const fixture = render({});
+    const element: HTMLElement = fixture.nativeElement;
+    const confirm = element.querySelector<HTMLButtonElement>('.primary')!;
+
+    confirm.click();
+    TestBed.inject(HttpTestingController)
+      .expectOne('api/corrections/custom-1')
+      .flush(null, { status: 500, statusText: 'Internal Server Error' });
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role=alert]')!.textContent).toBe('Could not save. Try again.');
+    expect(confirm.disabled).toBe(false);
+  });
 });

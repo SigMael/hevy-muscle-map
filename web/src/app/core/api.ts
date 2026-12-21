@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Correction } from './models';
+import { Correction, ImportProgress } from './models';
 
 /** Writes to the muscle-api. Reads go through `httpResource` in the pages. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +21,11 @@ export class Api {
 
   customExercisesUrl(demo: boolean, version = 0): string {
     return demo ? 'demo/custom-exercises.json' : `api/custom-exercises?weeks=52${v(version)}`;
+  }
+
+  /** Reads some more of the user's workouts from Hevy, during the first import. */
+  carryOnImport(): Observable<ImportProgress> {
+    return this.http.post<ImportProgress>('api/sync', null);
   }
 
   saveCorrection(templateId: string, correction: Correction): Observable<void> {

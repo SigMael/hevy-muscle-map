@@ -1,5 +1,5 @@
-@if (notConnected()) {
-  <app-connect />
+@if (store.resource.error(); as error) {
+  <app-load-problem [error]="error" (retry)="store.resource.reload()" />
 } @else if (!advanced.on(demo())) {
   <app-advanced-invite />
 } @else {

@@ -80,54 +80,51 @@ export function imbalances(muscles: MuscleLine[]): Imbalance[] {
   }).sort((x, y) => y.ratio - x.ratio);
 }
 
-/** One Hevy group and the muscles it lumps together. */
-export interface HiddenSplit {
+/** One Hevy group, with its one number, and the muscles it lumps together. */
+export interface GroupComparison {
   group: string;
-  /** Hevy's own count: whole sets of exercises whose primary group it is. */
+  /** Hevy's own count: 1 for an exercise's primary group, 0.5 for each secondary one. */
   hevySetsPerWeek: number;
+  /** Busiest first; small accessory muscles aside. */
   muscles: MuscleLine[];
 }
 
 /**
- * The Hevy group whose muscles differ the most: the clearest example of what a single
- * number hides. Undefined when no group shows a real difference.
+ * Every Hevy group next to its muscles: first those whose muscles differ by at least twice,
+ * the biggest difference first, as they show best what a single number hides; then the
+ * others, by Hevy's count.
  */
-export function mostHiddenSplit(
-  muscles: MuscleLine[],
-  hevyGroups: GroupLine[],
-): HiddenSplit | undefined {
-  return hiddenSplits(muscles, hevyGroups)[0];
+export function comparisons(muscles: MuscleLine[], hevyGroups: GroupLine[]): GroupComparison[] {
+  const telling = (c: GroupComparison) => (hidesADifference(c) ? spreadOf(c) : 0);
+  return hevyGroups
+    .map((group) => ({
+      group: group.group,
+      hevySetsPerWeek: group.sets_per_week,
+      muscles: muscles
+        .filter((m) => m.hevy_group === group.group && !ACCESSORY_MUSCLES.has(m.id))
+        .sort((a, b) => b.sets_per_week - a.sets_per_week),
+    }))
+    .filter((c) => c.muscles.length > 0)
+    .sort((a, b) => {
+      const [x, y] = [telling(a), telling(b)];
+      // Two infinite spreads subtract to NaN: Hevy's count decides then too.
+      return (x === y ? 0 : y - x) || b.hevySetsPerWeek - a.hevySetsPerWeek;
+    });
 }
 
-/** The Hevy groups whose muscles differ by at least twice, the biggest difference first. */
-export function hiddenSplits(muscles: MuscleLine[], hevyGroups: GroupLine[]): HiddenSplit[] {
-  const candidates = hevyGroups.flatMap((group) => {
-    const parts = muscles
-      .filter((m) => m.hevy_group === group.group && !ACCESSORY_MUSCLES.has(m.id))
-      .sort((a, b) => b.sets_per_week - a.sets_per_week);
-    if (parts.length < 2) return [];
-    const top = parts[0].sets_per_week;
-    const bottom = parts[parts.length - 1].sets_per_week;
-    if (top < IMBALANCE_MIN_SETS) return [];
-    const spread = bottom > 0 ? top / bottom : Infinity;
-    return spread >= IMBALANCE_RATIO
-      ? [
-          {
-            split: { group: group.group, hevySetsPerWeek: group.sets_per_week, muscles: parts },
-            spread,
-          },
-        ]
-      : [];
-  });
-  candidates.sort(
-    (a, b) => b.spread - a.spread || b.split.hevySetsPerWeek - a.split.hevySetsPerWeek,
+/** Whether a group's one number hides muscles trained very differently. */
+export function hidesADifference(comparison: GroupComparison): boolean {
+  const [busiest] = comparison.muscles;
+  return (
+    comparison.muscles.length > 1 &&
+    busiest.sets_per_week >= IMBALANCE_MIN_SETS &&
+    spreadOf(comparison) >= IMBALANCE_RATIO
   );
-  return candidates.map((candidate) => candidate.split);
 }
 
-/** How many times more sets the busiest muscle of a split gets than the least busy one. */
-export function spreadOf(split: HiddenSplit): number {
-  const values = split.muscles.map((m) => m.sets_per_week);
+/** How many times more sets a group's busiest muscle gets than its least busy one. */
+export function spreadOf(comparison: GroupComparison): number {
+  const values = comparison.muscles.map((m) => m.sets_per_week);
   const bottom = Math.min(...values);
   return bottom > 0 ? Math.max(...values) / bottom : Infinity;
 }

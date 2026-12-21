@@ -42,6 +42,7 @@ function exercise(
 /** Four weeks: 8 hammer curls and 8 cable curls, plus an untouched preacher curl. */
 const LIBRARY: Library = {
   weeks: 4,
+  averaged_weeks: 4,
   muscles: [muscle('biceps_brachii', 5), muscle('brachialis', 3), muscle('brachioradialis', 2)],
   exercises: [
     exercise('Hammer Curl', { brachialis: 1, brachioradialis: 0.75, biceps_brachii: 0.5 }, 8),

@@ -1,28 +1,42 @@
-@if (notConnected()) {
-  <app-connect />
-} @else if (failed() && !shown()) {
-  <div class="card state">
-    <p>{{ 'error.hevy' | t }}</p>
-    <button type="button" (click)="report.reload()">{{ 'error.retry' | t }}</button>
-  </div>
+@if (blocked()) {
+  <app-load-problem [error]="report.error()" (retry)="report.reload()" />
 } @else if (shown(); as data) {
   <app-period-picker />
+  @if (report.error(); as error) {
+    <app-load-problem [error]="error" (retry)="report.reload()" />
+  }
 
-  <div class="content" [class.reloading]="report.isLoading()">
-    @if (versus(); as split) {
-      <app-hevy-vs-you class="card versus" [split]="split" (explore)="showInHevyView($event)" />
-    }
+  <div class="content" [class.reloading]="report.isLoading() || report.error()">
     <section #hero class="hero card">
       <div class="figure">
+        <div class="views" role="group" [attr.aria-label]="'view.label' | t">
+          @for (option of views(); track option) {
+            <button
+              type="button"
+              [class.selected]="view() === option"
+              [attr.aria-pressed]="view() === option"
+              (click)="setView(option)"
+            >
+              {{ viewKey(option) | t }}
+            </button>
+          }
+        </div>
         @if (flat()) {
-          <app-body-map [muscles]="data.muscles" (picked)="selected.set($event)" />
+          <app-body-map
+            [muscles]="data.muscles"
+            [fills]="view() === 'hevy' ? hevyPaint().fills : fills()"
+            (picked)="selected.set($event)"
+          />
         } @else {
           <app-body-3d
             [muscles]="data.muscles"
             [fills]="fills()"
             [shown]="highlighted()"
             [(selected)]="selected"
-            [groups]="groups()"
+            [second]="hevyPaint()"
+            [(curtain)]="curtain"
+            [comparing]="view() === 'compare'"
+            [sides]="['Hevy', i18n.t('app.short')]"
             [layout]="myMuscles.layout()"
             [describe]="describe()"
             [detailsBase]="musclesPath()"
@@ -70,7 +84,11 @@
               <li>
                 <a [routerLink]="[musclesPath(), part.id]">
                   <span class="part">{{ short(part) }}</span>
-                  <app-volume-bar [value]="part.sets_per_week" />
+                  <app-volume-bar
+                    [value]="part.sets_per_week"
+                    [mark]="group.hevy"
+                    [max]="group.hevy > 24 ? group.hevy + 1 : 25"
+                  />
                   <span class="value">{{ i18n.number(part.sets_per_week) }}</span>
                 </a>
               </li>
@@ -111,33 +129,20 @@
         </div>
       } @else {
         <div class="summary">
-          <div class="views" role="group" [attr.aria-label]="'view.label' | t">
-            <button
-              type="button"
-              [class.selected]="view() === 'muscles'"
-              [attr.aria-pressed]="view() === 'muscles'"
-              (click)="setView('muscles')"
-            >
-              {{ 'view.muscles' | t }}
-            </button>
-            <button
-              type="button"
-              [class.selected]="view() === 'hevy'"
-              [attr.aria-pressed]="view() === 'hevy'"
-              (click)="setView('hevy')"
-            >
-              {{ 'view.hevy' | t }}
-            </button>
-          </div>
-          @if (view() === 'hevy') {
-            <p class="view-note">{{ 'view.hevyNote' | t }}</p>
-          }
           <p class="kicker">{{ periodKey() | t }}</p>
           <p class="total">
             <span class="hero-value">{{ i18n.number(setsPerWeek(), 0) }}</span>
             <span class="hero-label">{{ 'hero.sets' | t }}</span>
           </p>
-          <p class="sessions">{{ 'hero.workouts' | t: { n: data.workouts, weeks: data.weeks } }}</p>
+          <p class="sessions">
+            {{ 'hero.workouts' | t: { n: data.workouts, weeks: data.averaged_weeks } }}
+          </p>
+          @if (data.averaged_weeks < data.weeks) {
+            <p class="average">{{ 'hero.recent' | t: { n: data.averaged_weeks } }}</p>
+          }
+          @if (data.empty_weeks > 0 && data.workouts > 0) {
+            <p class="average">{{ 'hero.emptyWeeks' | t: { n: data.empty_weeks } }}</p>
+          }
 
           <h2 class="zones-title">{{ 'zones.title' | t }}</h2>
           <ul class="zones">
@@ -169,6 +174,15 @@
       }
     </section>
 
+    @if (comparisons().length > 0) {
+      <app-hevy-comparison
+        class="card"
+        [groups]="comparisons()"
+        [musclesPath]="musclesPath()"
+        (explore)="showOnFigure($event)"
+      />
+    }
+
     <app-insight-cards [report]="data" [demo]="demo()" />
 
     <section class="card">
@@ -194,6 +208,9 @@
           {{ 'settings.forget' | t }}
         </button>
       </p>
+      @if (forgetFailed()) {
+        <p class="failure" role="alert">{{ 'settings.forgetFailed' | t }}</p>
+      }
     }
   </div>
 } @else {

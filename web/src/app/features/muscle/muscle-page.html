@@ -1,15 +1,13 @@
-@if (notConnected()) {
-  <app-connect />
-} @else if (failed() && !shown()) {
-  <div class="card state">
-    <p>{{ 'error.hevy' | t }}</p>
-    <button type="button" (click)="library.reload()">{{ 'error.retry' | t }}</button>
-  </div>
+@if (blocked()) {
+  <app-load-problem [error]="library.error()" (retry)="library.reload()" />
 } @else if (shown(); as data) {
   <app-period-picker />
+  @if (library.error(); as error) {
+    <app-load-problem [error]="error" (retry)="library.reload()" />
+  }
 
   @if (selected(); as muscle) {
-    <div class="content" [class.reloading]="library.isLoading()">
+    <div class="content" [class.reloading]="library.isLoading() || library.error()">
       <section class="card status">
         <label class="visually-hidden" for="muscle-picker">{{ 'muscle.label' | t }}</label>
         <select id="muscle-picker" (change)="open($any($event.target).value)">
@@ -79,6 +77,9 @@
             [weights]="own.weights"
             (weightsChange)="saveOwnWeights($event)"
           />
+          @if (weightsFailed()) {
+            <p class="failure" role="alert">{{ 'editor.failed' | t }}</p>
+          }
           @if (demo()) {
             <p class="note">{{ 'editor.demo' | t }}</p>
           }

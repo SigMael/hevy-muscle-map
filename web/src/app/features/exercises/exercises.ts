@@ -1,4 +1,4 @@
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,7 +20,7 @@ import {
 } from '../../core/models';
 import { MyMusclesStore } from '../../core/my-muscles';
 import { MuscleEditor } from '../../shared/muscle-editor';
-import { ConnectPanel } from '../connect/connect';
+import { LoadProblem } from '../connect/load-problem';
 import { MatchCard } from './match-card';
 import { MuscleChips } from './muscle-chips';
 
@@ -38,11 +38,11 @@ type Tab = 'toMatch' | 'matched';
  */
 @Component({
   selector: 'app-exercises',
-  imports: [TranslatePipe, ConnectPanel, MatchCard, MuscleChips, MuscleEditor],
+  imports: [TranslatePipe, LoadProblem, MatchCard, MuscleChips, MuscleEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (notConnected()) {
-      <app-connect />
+    @if (exercises.error(); as error) {
+      <app-load-problem [error]="error" (retry)="exercises.reload()" />
     } @else {
       <header class="intro">
         <h1>{{ 'exercises.title' | t }}</h1>
@@ -93,6 +93,9 @@ type Tab = 'toMatch' | 'matched';
                   </li>
                 }
               </ul>
+              @if (failed() === 'bulk') {
+                <p class="failure" role="alert">{{ 'editor.failed' | t }}</p>
+              }
               <div class="actions">
                 <button
                   type="button"
@@ -131,6 +134,10 @@ type Tab = 'toMatch' | 'matched';
               </button>
             }
           </div>
+        }
+
+        @if (library.error()) {
+          <app-load-problem [error]="library.error()" (retry)="library.reload()" />
         }
 
         @if (tab() === 'toMatch') {
@@ -186,6 +193,9 @@ type Tab = 'toMatch' | 'matched';
                       {{ 'exercises.undo' | t }}
                     </button>
                   </div>
+                  @if (failed() === exercise.template_id) {
+                    <p class="failure" role="alert">{{ 'exercises.undoFailed' | t }}</p>
+                  }
                 }
               </li>
             } @empty {
@@ -200,7 +210,7 @@ type Tab = 'toMatch' | 'matched';
         @if (demo()) {
           <p class="none">{{ 'exercises.demoReadOnly' | t }}</p>
         }
-      } @else if (!exercises.error()) {
+      } @else {
         <p class="none" role="status">{{ 'loading' | t }}</p>
       }
     }
@@ -353,16 +363,12 @@ export class ExercisesPage {
     this.api.customExercisesUrl(this.demo(), this.myMuscles.version()),
   );
   /** Every exercise with what one set counts for: previews and search of built-in ones. */
-  private readonly library = httpResource<Library>(() =>
+  protected readonly library = httpResource<Library>(() =>
     this.api.libraryUrl(LIBRARY_WEEKS, this.demo(), this.myMuscles.version()),
   );
   protected readonly builtIns = computed(() =>
     this.library.hasValue() ? this.library.value().exercises.filter((e) => !e.custom) : [],
   );
-  protected readonly notConnected = computed(() => {
-    const error = this.exercises.error();
-    return error instanceof HttpErrorResponse && error.status === 401;
-  });
   protected readonly tabs: Tab[] = ['toMatch', 'matched'];
   protected readonly tab = signal<Tab>('toMatch');
   /** The matched exercise whose muscles are being changed. */
@@ -395,6 +401,8 @@ export class ExercisesPage {
     this.safe().filter((e) => !this.unticked().has(e.template_id)),
   );
   protected readonly saving = signal(false);
+  /** What could not be saved last: the reviewed matches, or an exercise's undo (its id). */
+  protected readonly failed = signal<string | null>(null);
 
   protected tabKey(tab: Tab): TranslationKey {
     return `match.tab.${tab}`;
@@ -413,6 +421,7 @@ export class ExercisesPage {
       this.ticked().map((e) => [e.template_id, { same_as: e.suggestions[0].template_id }]),
     );
     this.saving.set(true);
+    this.failed.set(null);
     this.api.saveCorrections(corrections).subscribe({
       next: () => {
         this.reviewing.set(false);
@@ -420,7 +429,10 @@ export class ExercisesPage {
         this.exercises.reload();
       },
       complete: () => this.saving.set(false),
-      error: () => this.saving.set(false),
+      error: () => {
+        this.saving.set(false);
+        this.failed.set('bulk');
+      },
     });
   }
 
@@ -434,7 +446,11 @@ export class ExercisesPage {
   }
 
   protected undo(exercise: CustomExercise): void {
-    this.api.deleteCorrection(exercise.template_id).subscribe(() => this.exercises.reload());
+    this.failed.set(null);
+    this.api.deleteCorrection(exercise.template_id).subscribe({
+      next: () => this.exercises.reload(),
+      error: () => this.failed.set(exercise.template_id),
+    });
   }
 
   protected edited(): void {

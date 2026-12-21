@@ -45,15 +45,20 @@ export class MyMusclesStore {
     this.source.set(demo);
   }
 
+  /** Shows the new list at once, and the former one again if it cannot be saved. */
   save(setup: MuscleSetup): Observable<void> {
+    const before = this.setup();
     this.setup.set(setup);
     if (this.demo()) {
       this.tried.set(true);
       return of(undefined);
     }
-    return this.http
-      .put<void>('api/my-muscles', setup)
-      .pipe(tap(() => this.version.update((v) => v + 1)));
+    return this.http.put<void>('api/my-muscles', setup).pipe(
+      tap({
+        next: () => this.version.update((v) => v + 1),
+        error: () => this.setup.set(before),
+      }),
+    );
   }
 }
 

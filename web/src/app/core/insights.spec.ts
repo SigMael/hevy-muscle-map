@@ -1,4 +1,4 @@
-import { imbalances, mostHiddenSplit, priorities, recommendations } from './insights';
+import { comparisons, hidesADifference, imbalances, priorities, recommendations } from './insights';
 import { Library, LibraryExercise, MuscleLine } from './models';
 import { muscleColor, zoneOf } from './zones';
 
@@ -100,31 +100,57 @@ describe('imbalances', () => {
   });
 });
 
-describe('mostHiddenSplit', () => {
-  it('picks the Hevy group whose muscles differ the most', () => {
-    const split = mostHiddenSplit(
+describe('comparisons', () => {
+  it('sets each Hevy number against its muscles, the biggest hidden difference first', () => {
+    const result = comparisons(
       [
-        muscle('delt_front', 8),
         muscle('delt_side', 5),
+        muscle('delt_front', 8),
         muscle('delt_rear', 2),
         muscle('biceps_brachii', 6, 'biceps'),
         muscle('brachialis', 5, 'biceps'),
+        muscle('hamstrings', 9, 'hamstrings'),
+        muscle('neck', 1, 'neck'),
       ],
       [
+        { group: 'biceps', sets_per_week: 11 },
+        { group: 'cardio', sets_per_week: 3 },
+        { group: 'hamstrings', sets_per_week: 14 },
+        { group: 'neck', sets_per_week: 2 },
         { group: 'shoulders', sets_per_week: 10 },
-        { group: 'biceps', sets_per_week: 6 },
       ],
     );
 
-    expect(split?.group).toBe('shoulders');
-    expect(split?.hevySetsPerWeek).toBe(10);
-    expect(split?.muscles.map((m) => m.id)).toEqual(['delt_front', 'delt_side', 'delt_rear']);
+    expect(result.map((c) => [c.group, c.hevySetsPerWeek, hidesADifference(c)])).toEqual([
+      ['shoulders', 10, true],
+      ['hamstrings', 14, false],
+      ['biceps', 11, false],
+    ]);
+    expect(result[0].muscles.map((m) => m.id)).toEqual(['delt_front', 'delt_side', 'delt_rear']);
+  });
+
+  it('orders groups that both leave a muscle at zero by Hevy’s count', () => {
+    const result = comparisons(
+      [
+        muscle('delt_front', 8),
+        muscle('delt_rear', 0),
+        muscle('mid_back', 6, 'back'),
+        muscle('lats', 0, 'back'),
+      ],
+      [
+        { group: 'back', sets_per_week: 7 },
+        { group: 'shoulders', sets_per_week: 12 },
+      ],
+    );
+
+    expect(result.map((c) => c.group)).toEqual(['shoulders', 'back']);
   });
 });
 
 describe('recommendations', () => {
   const library: Library = {
     weeks: 4,
+    averaged_weeks: 4,
     muscles: [muscle('delt_rear', 4)],
     exercises: [
       exercise('Gorilla Row', { delt_rear: 0.75, lats: 1 }),
@@ -149,6 +175,7 @@ describe('recommendations', () => {
   it('among exercises you already do, puts the most targeted first', () => {
     const arms: Library = {
       weeks: 4,
+      averaged_weeks: 4,
       muscles: [muscle('brachialis', 6)],
       exercises: [
         exercise('Bicep Curl (Dumbbell)', { brachialis: 0.75 }, { common: true, working_sets: 20 }),

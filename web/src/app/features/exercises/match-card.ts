@@ -105,6 +105,9 @@ interface Option {
         </p>
       }
 
+      @if (failed()) {
+        <p class="failure" role="alert">{{ 'editor.failed' | t }}</p>
+      }
       <div class="actions">
         <button
           type="button"
@@ -267,6 +270,7 @@ export class MatchCard {
   private readonly i18n = inject(I18n);
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
+  protected readonly failed = signal(false);
   protected readonly query = signal('');
   /** An exercise found by search, offered next to the suggestions once picked. */
   private readonly found = signal<Option | null>(null);
@@ -332,9 +336,13 @@ export class MatchCard {
     const choice = this.choice();
     if (!choice) return;
     this.saving.set(true);
+    this.failed.set(false);
     this.api.saveCorrection(this.exercise().template_id, { same_as: choice }).subscribe({
       next: () => this.changed.emit(),
-      error: () => this.saving.set(false),
+      error: () => {
+        this.saving.set(false);
+        this.failed.set(true);
+      },
     });
   }
 }

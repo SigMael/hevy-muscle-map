@@ -2,6 +2,10 @@
 
 export interface Report {
   weeks: number;
+  /** The weeks the averages are taken over: fewer than `weeks` for a recent account. */
+  averaged_weeks: number;
+  /** Those without any workout. */
+  empty_weeks: number;
   workouts: number;
   working_sets: number;
   muscles: MuscleLine[];
@@ -66,6 +70,15 @@ export interface GroupLine {
   sets_per_week: number;
 }
 
+/** How far the first import of a user's workouts is. */
+export interface ImportProgress {
+  done: boolean;
+  /** Pages of ten workouts. */
+  pages_read: number;
+  /** 0 until known. */
+  page_count: number;
+}
+
 /** Weight of each muscle in one working set, by muscle id: 1, 0.75, 0.5 or 0.25. */
 export type MuscleWeights = Record<string, number>;
 
@@ -94,6 +107,8 @@ export interface CustomExercise {
 /** Every exercise that trains a muscle, with the user's sets over the period. */
 export interface Library {
   weeks: number;
+  /** The weeks the averages are taken over, as in the report. */
+  averaged_weeks: number;
   muscles: MuscleLine[];
   exercises: LibraryExercise[];
 }

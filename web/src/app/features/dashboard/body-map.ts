@@ -98,6 +98,8 @@ interface Figure {
 })
 export class BodyMap {
   readonly muscles = input.required<MuscleLine[]>();
+  /** The fill of each muscle, by id; by its own volume when absent. */
+  readonly fills = input<ReadonlyMap<string, string>>();
   /** The id of the muscle clicked, or chosen with Enter. */
   readonly picked = output<string>();
 
@@ -117,7 +119,7 @@ export class BodyMap {
   }
 
   protected fill(line: MuscleLine): string {
-    return muscleColor(line.id, line.sets_per_week, this.dark());
+    return this.fills()?.get(line.id) ?? muscleColor(line.id, line.sets_per_week, this.dark());
   }
 
   protected name(line: MuscleLine): string {

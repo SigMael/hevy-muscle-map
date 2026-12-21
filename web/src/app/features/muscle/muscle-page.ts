@@ -1,4 +1,4 @@
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,6 +28,7 @@ import {
 } from '../../core/muscles';
 import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
+import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
 import { GROWTH_FROM, Zone, muscleColor, zoneOf } from '../../core/zones';
 import { ExerciseWeights } from '../../shared/exercise-weights';
@@ -35,7 +36,7 @@ import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
-import { ConnectPanel } from '../connect/connect';
+import { LoadProblem } from '../connect/load-problem';
 
 /** An exercise as seen from the selected muscle. */
 interface Row {
@@ -59,7 +60,7 @@ const OTHERS_SHOWN = 3;
   imports: [
     TranslatePipe,
     RouterLink,
-    ConnectPanel,
+    LoadProblem,
     PeriodPicker,
     MuscleEditor,
     VolumeBar,
@@ -93,13 +94,13 @@ export class MusclePage {
     source: () => (this.library.hasValue() ? this.library.value() : undefined),
     computation: (next, previous) => next ?? previous?.value,
   });
-  protected readonly notConnected = computed(() => {
+  /** The page cannot show anything: nothing loaded yet, or no account to load from. */
+  protected readonly blocked = computed(() => {
     const error = this.library.error();
-    return error instanceof HttpErrorResponse && error.status === 401;
+    return !!error && (!this.shown() || isAccountProblem(error));
   });
-  protected readonly failed = computed(
-    () => this.library.error() !== undefined && !this.notConnected(),
-  );
+  /** The weights set by hand could not be saved. */
+  protected readonly weightsFailed = signal(false);
 
   protected readonly query = signal('');
   /** The custom exercise whose muscles are being edited. */
@@ -149,7 +150,7 @@ export class MusclePage {
           others: names.join(', '),
           perWeek: isCompetitionLift(exercise)
             ? 0
-            : (exercise.working_sets * weight) / library.weeks,
+            : (exercise.working_sets * weight) / library.averaged_weeks,
         };
       });
   });
@@ -202,6 +203,7 @@ export class MusclePage {
 
   protected open(muscleId: string): void {
     this.editing.set(null);
+    this.weightsFailed.set(false);
     this.query.set('');
     this.router.navigate([this.demo() ? '/demo/muscles' : '/muscles', muscleId]);
   }
@@ -256,12 +258,13 @@ export class MusclePage {
       if (own.weights[id] !== weight) changes[id] = weight;
     }
     const setup = this.myMuscles.setup();
+    this.weightsFailed.set(false);
     this.myMuscles
       .save({
         ...setup,
         weights: { ...setup.weights, [muscle.id]: { ...setup.weights[muscle.id], ...changes } },
       })
-      .subscribe();
+      .subscribe({ error: () => this.weightsFailed.set(true) });
   }
 
   protected edited(): void {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { hiddenSplits, imbalances, priorities } from '../../core/insights';
+import { imbalances, priorities } from '../../core/insights';
 import { MuscleInfo, MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
@@ -12,7 +12,7 @@ const MOSTLY_ESTIMATED = 0.5;
 
 /**
  * What the report means, in a few cards: the muscles to work on first, the biggest
- * imbalance, what one of Hevy's groups hides, and how much is only estimated.
+ * imbalance, and how much is only estimated.
  */
 @Component({
   selector: 'app-insight-cards',
@@ -62,29 +62,6 @@ const MOSTLY_ESTIMATED = 0.5;
           }
         </ul>
         @if (mostlyEstimated([pair.strong.muscle, pair.weak.muscle])) {
-          <p class="caveat">{{ 'insight.mostlyEstimated' | t }}</p>
-        }
-      </article>
-    }
-
-    @if (hidden(); as split) {
-      <article class="card">
-        <h2>{{ 'insight.hidden' | t }}</h2>
-        <p class="lead">
-          {{ 'insight.hevySays' | t: { group: i18n.hevyGroup(split.group) } }}
-        </p>
-        <ul class="rows">
-          @for (muscle of split.muscles; track muscle.id) {
-            <li>
-              <a [routerLink]="[musclesPath(), muscle.id]">
-                <span class="name">{{ name(muscle) }}</span>
-                <app-volume-bar [value]="muscle.sets_per_week" />
-                <span class="value">{{ i18n.number(muscle.sets_per_week) }}</span>
-              </a>
-            </li>
-          }
-        </ul>
-        @if (mostlyEstimated(split.muscles)) {
           <p class="caveat">{{ 'insight.mostlyEstimated' | t }}</p>
         }
       </article>
@@ -177,10 +154,6 @@ export class InsightCards {
   protected readonly i18n = inject(I18n);
   protected readonly focus = computed(() => priorities(this.report().muscles));
   protected readonly imbalance = computed(() => imbalances(this.report().muscles)[0]);
-  /** The runner-up: the clearest split already leads the overview, as Hevy vs you. */
-  protected readonly hidden = computed(
-    () => hiddenSplits(this.report().muscles, this.report().hevy_groups)[1],
-  );
   protected readonly estimatedPercent = computed(() => {
     const muscles = this.report().muscles;
     const total = muscles.reduce((sum, m) => sum + m.sets_per_week, 0);

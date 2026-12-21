@@ -1,0 +1,257 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hevy-key {
+  width: 3px;
+  height: 14px;
+  border-radius: 1.5px;
+  background: var(--text-primary);
+}
+
+.dot-keys {
+  display: inline-flex;
+}
+
+.dot-keys span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1b64be;
+}
+
+.dot-keys span + span {
+  margin-left: 2px;
+  background: #84b9f3;
+}
+
+.band-key {
+  width: 16px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--band);
+}
+
+.groups > li + li {
+  border-top: 1px solid var(--border);
+}
+
+/* A group: its name and numbers, then the scale. */
+.group {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 0 8px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+.group:hover:not(:disabled) {
+  background: none;
+}
+
+.group:hover strong {
+  text-decoration: underline;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.head strong {
+  flex: 1;
+  font-weight: 600;
+}
+
+.numbers {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.chevron {
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin: -3px 3px 0 0;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(45deg);
+  transition: transform 150ms;
+}
+
+[aria-expanded='true'] .chevron {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 30px;
+}
+
+/* The baseline every group shares. */
+.track::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border);
+  content: '';
+}
+
+.band {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 3px;
+  background: var(--band);
+  opacity: 0.6;
+}
+
+.spread {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--text-secondary);
+}
+
+.hevy {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 1.5px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface-1);
+  transform: translate(-50%, -50%);
+}
+
+.axis {
+  position: relative;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.axis span:first-child {
+  transform: none;
+}
+
+/* The open group: each muscle against Hevy's number. */
+.detail {
+  display: grid;
+  gap: 10px;
+  padding: 2px 0 14px;
+}
+
+.detail ul {
+  display: grid;
+  gap: 8px;
+}
+
+.detail a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 2.6em;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.detail a:hover .name {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.note a {
+  color: var(--link);
+}
+
+.link-button {
+  justify-self: start;
+}

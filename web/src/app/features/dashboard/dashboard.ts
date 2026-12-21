@@ -1,4 +1,4 @@
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,11 +16,12 @@ import { RouterLink } from '@angular/router';
 import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { hiddenSplits } from '../../core/insights';
+import { comparisons } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
+import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
 import {
   ACCESSORY_MUSCLES,
@@ -34,27 +35,34 @@ import {
 import { AdvancedInvite } from '../../shared/advanced-invite';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
-import { ConnectPanel } from '../connect/connect';
+import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from './body-3d';
 import { BodyMap } from './body-map';
-import { HevyVsYou } from './hevy-vs-you';
+import { HevyComparison } from './hevy-comparison';
 import { InsightCards } from './insight-cards';
 import { MuscleList } from './muscle-list';
 import { Weightlifting } from './weightlifting';
 
+/** Which numbers colour the figure: one per muscle, one per Hevy group, or half and half. */
+type View = 'muscles' | 'compare' | 'hevy';
+
+/** How much of the figure each view paints as Hevy would, in percent from the left. */
+const CURTAINS: Record<View, number> = { muscles: 0, compare: 50, hevy: 100 };
+
 /**
- * The overview: Hevy vs you on the group that hides the most, the figure coloured by
- * volume zone, what it means in a few cards, then every muscle as a list.
+ * The overview: the figure coloured by volume zone, next to Hevy's view of it on demand;
+ * Hevy's numbers against the muscles they stand for; what it means in a few cards; then
+ * every muscle as a list.
  */
 @Component({
   selector: 'app-dashboard',
   imports: [
     TranslatePipe,
-    ConnectPanel,
+    LoadProblem,
     Body3d,
     BodyMap,
     InsightCards,
-    HevyVsYou,
+    HevyComparison,
     MuscleList,
     Weightlifting,
     PeriodPicker,
@@ -87,76 +95,78 @@ export class DashboardPage {
     source: () => (this.report.hasValue() ? this.report.value() : undefined),
     computation: (next, previous) => next ?? previous?.value,
   });
-  protected readonly notConnected = computed(() => this.status() === 401);
-  protected readonly failed = computed(
-    () => this.report.error() !== undefined && !this.notConnected(),
-  );
+  /** The page cannot show anything: nothing loaded yet, or no account to load from. */
+  protected readonly blocked = computed(() => {
+    const error = this.report.error();
+    return !!error && (!this.shown() || isAccountProblem(error));
+  });
   /** WebGL missing: the flat front and back map instead of the 3D figure. */
   protected readonly flat = signal(false);
   /** The muscle picked on the figure, shown in place of the summary. */
   protected readonly selected = signal<string | null>(null);
   /** A zone picked in the legend: only its muscles keep their colour. */
   protected readonly zoneFilter = signal<Zone | null>(null);
-  /** Colour by muscle, or as Hevy would: one value for each of its groups. */
-  protected readonly view = signal<'muscles' | 'hevy'>('muscles');
+  protected readonly view = signal<View>('muscles');
+  /** The flat map has one paint: no half and half. */
+  protected readonly views = computed<View[]>(() =>
+    this.flat() ? ['muscles', 'hevy'] : ['muscles', 'compare', 'hevy'],
+  );
+  /** Follows the view, then the handle while comparing. */
+  protected readonly curtain = linkedSignal(() => CURTAINS[this.view()]);
 
-  /** Sets per week by muscle in the current view. */
-  private readonly values = computed(() => {
-    const report = this.shown();
-    if (!report) return new Map<string, number>();
-    if (this.view() === 'muscles') {
-      return new Map(report.muscles.map((m) => [m.id, m.sets_per_week]));
-    }
-    const groups = new Map(report.hevy_groups.map((g) => [g.group, g.sets_per_week]));
-    return new Map(report.muscles.map((m) => [m.id, groups.get(m.hevy_group) ?? 0]));
-  });
-  protected readonly fills = computed(
-    () => new Map([...this.values()].map(([id, sets]) => [id, muscleColor(id, sets, this.dark())])),
+  /** Sets per week by muscle, as Muscle Map counts them. */
+  private readonly ownValues = computed(
+    () => new Map((this.shown()?.muscles ?? []).map((m) => [m.id, m.sets_per_week])),
   );
-  protected readonly highlighted = computed<ReadonlySet<string> | null>(() => {
-    const zone = this.zoneFilter();
-    if (zone === null) return null;
-    return new Set(
-      [...this.values()].filter(([id, sets]) => inZone(id, sets, zone)).map(([id]) => id),
-    );
-  });
-  /** In Hevy's view each muscle merges into the Hevy group it is counted in. */
-  protected readonly groups = computed<ReadonlyMap<string, string> | null>(() =>
-    this.view() === 'hevy'
-      ? new Map((this.shown()?.muscles ?? []).map((m) => [m.id, m.hevy_group]))
-      : null,
+  private readonly hevyNumbers = computed(
+    () => new Map((this.shown()?.hevy_groups ?? []).map((g) => [g.group, g.sets_per_week])),
   );
-  /** What the figure says about a muscle: itself, or its Hevy group in Hevy's view. */
+  /** By muscle too: Hevy's one number for the group it is in. */
+  private readonly hevyValues = computed(
+    () =>
+      new Map(
+        (this.shown()?.muscles ?? []).map((m) => [m.id, this.hevyNumbers().get(m.hevy_group) ?? 0]),
+      ),
+  );
+  /** What the zones count: the muscles, or Hevy's groups in its own view. */
+  private readonly values = computed(() =>
+    this.view() === 'hevy' ? this.hevyValues() : this.ownValues(),
+  );
+  protected readonly fills = computed(() => this.fillsOf(this.ownValues()));
+  protected readonly highlighted = computed(() => this.inPickedZone(this.ownValues()));
+  /** The figure as Hevy sees it: each group one patch of one colour. */
+  protected readonly hevyPaint = computed(() => ({
+    fills: this.fillsOf(this.hevyValues()),
+    groups: new Map((this.shown()?.muscles ?? []).map((m) => [m.id, m.hevy_group])),
+    shown: this.inPickedZone(this.hevyValues()),
+  }));
+  /** What the figure says about a muscle: itself, or its Hevy group on Hevy's side. */
   protected readonly describe = computed(() => {
-    const report = this.shown();
-    if (this.view() === 'hevy' && report) {
-      const groups = new Map(report.hevy_groups.map((g) => [g.group, g.sets_per_week]));
-      return (muscle: MuscleLine) => ({
-        name: this.i18n.hevyGroup(muscle.hevy_group),
-        value: groups.get(muscle.hevy_group) ?? 0,
-      });
-    }
-    return (muscle: MuscleLine) => ({
-      name: shortName(muscle, this.i18n.lang()),
-      value: muscle.sets_per_week,
-    });
+    const numbers = this.hevyNumbers();
+    return (muscle: MuscleLine, hevy: boolean) =>
+      hevy
+        ? {
+            name: this.i18n.hevyGroup(muscle.hevy_group),
+            value: numbers.get(muscle.hevy_group) ?? 0,
+          }
+        : { name: shortName(muscle, this.i18n.lang()), value: muscle.sets_per_week };
   });
-  /** Hevy's view of the selected muscle: its group's one number, and what it is made of. */
+  /** The selected muscle's Hevy group: its one number, and what it is made of. */
   protected readonly selectedGroup = computed(() => {
-    const report = this.shown();
     const muscle = this.selectedLine();
-    if (this.view() !== 'hevy' || !report || !muscle) return undefined;
+    if (this.view() === 'muscles' || !muscle) return undefined;
     return {
       key: muscle.hevy_group,
-      hevy: report.hevy_groups.find((g) => g.group === muscle.hevy_group)?.sets_per_week ?? 0,
-      muscles: report.muscles.filter((m) => m.hevy_group === muscle.hevy_group),
+      hevy: this.hevyNumbers().get(muscle.hevy_group) ?? 0,
+      muscles: this.shown()!.muscles.filter((m) => m.hevy_group === muscle.hevy_group),
     };
   });
+  protected readonly forgetFailed = signal(false);
   private readonly hero = viewChild<ElementRef<HTMLElement>>('hero');
-  /** The Hevy group that hides the most, told up front. */
-  protected readonly versus = computed(() => {
+  /** Hevy's numbers against the muscles they stand for, the most telling group first. */
+  protected readonly comparisons = computed(() => {
     const report = this.shown();
-    return report ? hiddenSplits(report.muscles, report.hevy_groups)[0] : undefined;
+    return report ? comparisons(report.muscles, report.hevy_groups) : [];
   });
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
@@ -167,7 +177,7 @@ export class DashboardPage {
 
   protected readonly setsPerWeek = computed(() => {
     const report = this.shown();
-    return report ? report.working_sets / report.weeks : 0;
+    return report ? report.working_sets / report.averaged_weeks : 0;
   });
   /** How many muscles fall in each zone, most volume first. */
   protected readonly zones = computed(() => {
@@ -191,14 +201,19 @@ export class DashboardPage {
     this.zoneFilter.update((current) => (current === zone ? null : zone));
   }
 
-  protected setView(view: 'muscles' | 'hevy'): void {
+  protected setView(view: View): void {
     this.view.set(view);
+    this.curtain.set(CURTAINS[view]);
     this.zoneFilter.set(null);
   }
 
-  /** Hevy's view, with a muscle of the group picked: its panel shows what the group hides. */
-  protected showInHevyView(muscleId: string): void {
-    this.setView('hevy');
+  protected viewKey(view: View): TranslationKey {
+    return `view.${view}`;
+  }
+
+  /** Both paints, with a muscle of the group picked: its panel shows what the group hides. */
+  protected showOnFigure(muscleId: string): void {
+    this.setView(this.flat() ? 'hevy' : 'compare');
     this.selected.set(muscleId);
     this.hero()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -240,14 +255,23 @@ export class DashboardPage {
   }
 
   protected forget(): void {
-    if (confirm(this.i18n.t('settings.forgetConfirm'))) {
-      this.api.forgetMe().subscribe(() => this.report.reload());
-    }
+    if (!confirm(this.i18n.t('settings.forgetConfirm'))) return;
+    this.forgetFailed.set(false);
+    this.api.forgetMe().subscribe({
+      next: () => this.report.reload(),
+      error: () => this.forgetFailed.set(true),
+    });
   }
 
-  private status(): number | undefined {
-    const error = this.report.error();
-    return error instanceof HttpErrorResponse ? error.status : undefined;
+  private fillsOf(values: ReadonlyMap<string, number>): Map<string, string> {
+    return new Map([...values].map(([id, sets]) => [id, muscleColor(id, sets, this.dark())]));
+  }
+
+  /** The muscles in the zone picked in the legend; null when none is. */
+  private inPickedZone(values: ReadonlyMap<string, number>): ReadonlySet<string> | null {
+    const zone = this.zoneFilter();
+    if (zone === null) return null;
+    return new Set([...values].filter(([id, sets]) => inZone(id, sets, zone)).map(([id]) => id));
   }
 }
 

@@ -210,6 +210,23 @@ h2 {
   font-weight: 600;
 }
 
+/* Something could not be saved: said where the user asked for it. */
+.failure {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.failure::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #dc3c3d;
+  content: '';
+}
+
 .state {
   padding: 40px 0;
   color: var(--text-secondary);

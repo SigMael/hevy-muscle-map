@@ -18,6 +18,9 @@ import { GROWTH_FROM, HIGH_ABOVE, MAINTENANCE_FROM, zoneColor, zoneOf } from '..
         [style.width.%]="at(highAbove) - at(growthFrom)"
       ></span>
       <span class="bar" [style.width.%]="at(value())" [style.background]="color()"></span>
+      @if (mark(); as sets) {
+        <span class="mark" [style.left.%]="at(sets)"></span>
+      }
     </span>
     @if (scale()) {
       <span class="ticks" aria-hidden="true">
@@ -58,6 +61,15 @@ import { GROWTH_FROM, HIGH_ABOVE, MAINTENANCE_FROM, zoneColor, zoneOf } from '..
       min-width: 2px;
       border-radius: 0 4px 4px 0;
     }
+    .mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      margin-left: -3px;
+      background: var(--text-primary);
+      box-shadow: 0 0 0 1.5px var(--surface-1);
+    }
     .ticks {
       position: relative;
       display: block;
@@ -80,16 +92,18 @@ export class VolumeBar {
   /** Sets per week. */
   readonly value = input.required<number>();
   readonly scale = input(false);
+  /** The track's end, in sets a week; more fills it. */
+  readonly max = input(25);
+  /** Another number to set the bar against, such as Hevy's: a line across the track. */
+  readonly mark = input<number>();
 
   protected readonly growthFrom = GROWTH_FROM;
   protected readonly highAbove = HIGH_ABOVE;
   protected readonly ticks = [0, MAINTENANCE_FROM, GROWTH_FROM, HIGH_ABOVE];
-  /** The track runs to 25 sets a week; more fills it. */
-  private readonly max = 25;
   private readonly dark = prefersDark();
   protected readonly color = computed(() => zoneColor(zoneOf(this.value()), this.dark()));
 
   protected at(value: number): number {
-    return Math.min(100, (value / this.max) * 100);
+    return Math.min(100, (value / this.max()) * 100);
   }
 }

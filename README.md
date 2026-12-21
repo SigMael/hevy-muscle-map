@@ -75,13 +75,15 @@ The default paths are `data/`, `local/templates.json` and `local/workouts.json`;
 
 `crates/muscle-api` is the web back end (axum), runnable as a plain HTTP server or on AWS
 Lambda. It connects a Hevy account through OAuth, keeps a minimal copy of the user's
-workouts in sync (full fetch first, then `/v1/workouts/events`), and serves the report.
+workouts in sync (the whole history first, page by page over several requests, then
+`/v1/workouts/events`), and serves the report.
 
 | Route | |
 |---|---|
 | `GET /auth/login`, `GET /auth/callback` | Hevy OAuth (state checked, client secret kept server side) |
 | `POST /auth/logout` | Ends the session |
-| `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own split for comparison |
+| `POST /api/sync` | Carries the first import on for a few seconds, keeping what it read: called until `done`. The routes below answer 409 `not_synced` until then |
+| `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own count for comparison. A recent account is averaged since its first workout |
 | `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` (custom exercises) or `{"muscles": {...}}` (any exercise, built-in ones too) |
@@ -107,10 +109,15 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 `web/` is the Angular app, in English and French, light and dark, built for the phone first.
 
 - **Overview.** A 3D figure (three.js, drag to turn, tap a muscle) coloured by volume zone,
-  the muscles counted per zone, then a few cards that read the numbers for you: the muscles
-  to work on first, the biggest imbalance (front and rear delts, quads and hamstrings, chest
-  and upper back, biceps and triceps), and what one of Hevy's groups hides. Every muscle
-  follows as a list of bullet bars with the growth zone shaded.
+  the muscles counted per zone.
+- **Hevy next to Muscle Map.** On the figure, a curtain slides over the body: Hevy's one
+  number per group on the left, muscle by muscle on the right. Below, every group on one
+  scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
+  (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
+  a dot for each muscle it stands for.
+- **A few cards** read the numbers for you: the muscles to work on first and the biggest
+  imbalance (front and rear delts, quads and hamstrings, chest and upper back, biceps and
+  triceps). Every muscle follows as a list of bullet bars with the growth zone shaded.
 - **A page per muscle.** Where it stands against the growth zone, what would bring it there
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
@@ -122,8 +129,7 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 - `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
-and the others fade, with its numbers alongside. Tap a zone to light up only its muscles, or
-switch to "As in Hevy" to see the same body coloured with Hevy's coarse groups.
+and the others fade, with its numbers alongside. Tap a zone to light up only its muscles.
 
 The figure is [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh,
 released as CC0: the young male targets of its three ethnic sets in equal parts, the muscle

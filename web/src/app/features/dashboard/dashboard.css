@@ -33,8 +33,23 @@
   margin: 2px 0 0;
 }
 
+/* What the averages rest on, when it is not simply the whole period. */
+.average {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.average:last-of-type {
+  margin-bottom: 0;
+}
+
+.zones-title {
+  margin-top: 16px;
+}
+
 .sessions {
-  margin: 4px 0 20px;
+  margin: 4px 0;
   color: var(--text-secondary);
   font-size: 14px;
 }
@@ -84,9 +99,9 @@
 
 /* Which numbers colour the figure. */
 .views {
-  display: inline-flex;
-  align-self: flex-start;
-  margin-bottom: 14px;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 10px;
   padding: 3px;
   border-radius: 999px;
   background: var(--surface-2);
@@ -106,14 +121,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   color: var(--text-primary);
   font-weight: 600;
-}
-
-.view-note {
-  margin: -6px 0 14px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface-2);
-  font-size: 13px;
 }
 
 /* The muscle picked on the figure. */
@@ -284,8 +291,4 @@
 .panel .link-button {
   align-self: flex-start;
   text-align: left;
-}
-
-.versus {
-  margin-bottom: 16px;
 }
