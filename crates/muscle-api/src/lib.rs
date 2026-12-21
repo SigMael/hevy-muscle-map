@@ -2,6 +2,7 @@
 //! its workouts in sync, and serves the fine-grained muscle report.
 //!
 //! - `GET  /auth/login`, `GET /auth/callback`, `POST /auth/logout`: Hevy OAuth and session.
+//! - `POST /api/sync`: reads part of the user's history from Hevy; called until it is done.
 //! - `GET  /api/report?weeks=12`: the report, as JSON.
 //! - `GET /api/custom-exercises`, `PUT /api/corrections`, `PUT|DELETE /api/corrections/{id}`:
 //!   the user's custom exercises, suggested matches and the corrections they choose.
@@ -42,7 +43,9 @@ pub use hevy::HevyClient;
 pub use library::{Library, build as build_library};
 pub use my_muscles::{MyMuscles, build as build_my_muscles};
 pub use report::{Report, build as build_report};
-pub use store::{Account, Correction, MemoryStore, StoreError, SyncChanges, Tokens, UserStore};
+pub use store::{
+    Account, Correction, Import, MemoryStore, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+};
 
 /// The muscle referential and exercise catalog, shipped with the binary.
 pub struct Engine {
@@ -106,6 +109,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/login", get(auth::login))
         .route("/auth/callback", get(auth::callback))
         .route("/auth/logout", post(auth::logout))
+        .route("/api/sync", post(sync::import))
         .route("/api/report", get(report::report))
         .route("/api/me", delete(auth::forget_me))
         .route("/api/exercises", get(library::library))

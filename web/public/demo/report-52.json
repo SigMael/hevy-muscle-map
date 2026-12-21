@@ -1,5 +1,7 @@
 {
   "weeks": 52,
+  "averaged_weeks": 52,
+  "empty_weeks": 0,
   "workouts": 189,
   "working_sets": 3478,
   "muscles": [
@@ -421,55 +423,71 @@
   "hevy_groups": [
     {
       "group": "abdominals",
-      "sets_per_week": 4.04
+      "sets_per_week": 7.23
+    },
+    {
+      "group": "adductors",
+      "sets_per_week": 1.81
     },
     {
       "group": "biceps",
-      "sets_per_week": 6.37
+      "sets_per_week": 16.4
     },
     {
       "group": "calves",
-      "sets_per_week": 4.1
+      "sets_per_week": 7.27
     },
     {
       "group": "chest",
-      "sets_per_week": 6.4
+      "sets_per_week": 8.23
+    },
+    {
+      "group": "forearms",
+      "sets_per_week": 9.54
     },
     {
       "group": "full_body",
-      "sets_per_week": 4.52
-    },
-    {
-      "group": "glutes",
       "sets_per_week": 5.42
     },
     {
+      "group": "glutes",
+      "sets_per_week": 11.3
+    },
+    {
       "group": "hamstrings",
-      "sets_per_week": 4.1
+      "sets_per_week": 12.22
     },
     {
       "group": "lats",
-      "sets_per_week": 5.48
+      "sets_per_week": 13.23
+    },
+    {
+      "group": "lower_back",
+      "sets_per_week": 2.73
     },
     {
       "group": "other",
-      "sets_per_week": 0.92
+      "sets_per_week": 1.38
     },
     {
       "group": "quadriceps",
-      "sets_per_week": 7.65
+      "sets_per_week": 13.52
     },
     {
       "group": "shoulders",
-      "sets_per_week": 8.71
+      "sets_per_week": 15.58
+    },
+    {
+      "group": "traps",
+      "sets_per_week": 1.81
     },
     {
       "group": "triceps",
-      "sets_per_week": 4.15
+      "sets_per_week": 11.5
     },
     {
       "group": "upper_back",
-      "sets_per_week": 5.02
+      "sets_per_week": 12.77
     }
   ]
 }

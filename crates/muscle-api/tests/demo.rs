@@ -220,7 +220,7 @@ fn account(now: DateTime<Utc>) -> Account {
         workouts,
         synced_at: Some(now),
         templates_synced_at: Some(now),
-        stale: false,
+        ..Account::default()
     }
 }
 

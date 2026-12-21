@@ -29,6 +29,8 @@ pub struct LibraryParams {
 #[derive(Serialize)]
 pub struct Library {
     weeks: u32,
+    /// The weeks the averages are taken over, as in the report.
+    averaged_weeks: u32,
     /// Every muscle with its sets per week, as in the report.
     muscles: Vec<MuscleLine>,
     /// Sorted by title.
@@ -156,9 +158,12 @@ pub fn build(
             .then(a.template_id.cmp(&b.template_id))
     });
 
+    let averaged_weeks = period::span(account, weeks, now).weeks;
+
     Library {
         weeks,
-        muscles: muscle_lines(engine, setup, &volume, weeks),
+        averaged_weeks,
+        muscles: muscle_lines(engine, setup, &volume, averaged_weeks),
         exercises,
     }
 }

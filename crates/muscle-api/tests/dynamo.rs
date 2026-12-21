@@ -10,7 +10,9 @@ use aws_sdk_dynamodb::types::{
     AttributeDefinition, BillingMode, KeySchemaElement, KeyType, ScalarAttributeType,
 };
 use chrono::{Duration, TimeZone, Utc};
-use muscle_api::{Correction, DynamoStore, StoreError, SyncChanges, Tokens, UserStore};
+use muscle_api::{
+    Correction, DynamoStore, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+};
 use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use serde_json::json;
@@ -122,7 +124,7 @@ async fn a_sync_is_read_back_and_a_webhook_marks_it_stale() {
                 templates: Some(templates(900)),
                 templates_synced_at: Some(first),
                 upserted: ids.iter().map(|id| workout(id)).collect(),
-                deleted: Vec::new(),
+                ..SyncChanges::default()
             },
         )
         .await
@@ -150,6 +152,46 @@ async fn a_sync_is_read_back_and_a_webhook_marks_it_stale() {
         Some(first.timestamp())
     );
     assert!(account.stale);
+}
+
+#[tokio::test]
+async fn an_import_is_kept_page_after_page_until_the_sync_that_ends_it() {
+    let Some(store) = store().await else { return };
+    let started_at = Utc.with_ymd_and_hms(2026, 12, 20, 12, 0, 0).unwrap();
+    let import = |pages_read| Import {
+        started_at,
+        pages_read,
+        page_count: Some(3),
+    };
+    assert_eq!(store.sync_state("u1").await.unwrap(), SyncState::default());
+
+    store
+        .save_import("u1", vec![workout("w1")], import(1))
+        .await
+        .unwrap();
+    store
+        .save_import("u1", vec![workout("w2")], import(3))
+        .await
+        .unwrap();
+    let during = store.sync_state("u1").await.unwrap();
+    let changes = SyncChanges {
+        synced_at: started_at,
+        stale: true,
+        ..SyncChanges::default()
+    };
+    store.save_sync("u1", changes).await.unwrap();
+    // A slower request of the same import: it must not open it again.
+    store
+        .save_import("u1", vec![workout("w1")], import(1))
+        .await
+        .unwrap();
+    let after = store.sync_state("u1").await.unwrap();
+    let account = store.account("u1").await.unwrap().unwrap();
+
+    assert_eq!((during.synced_at, during.import), (None, Some(import(3))));
+    assert_eq!((after.synced_at, after.import), (Some(started_at), None));
+    assert_eq!(account.workouts.len(), 2);
+    assert!(account.stale, "the next read fetches what changed since");
 }
 
 #[tokio::test]

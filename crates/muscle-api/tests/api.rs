@@ -103,6 +103,27 @@ impl TestApp {
         assert_eq!(callback.headers()[header::LOCATION], "/");
     }
 
+    /// Carries the first import on, once; gives its progress.
+    async fn sync(&mut self) -> Response<Body> {
+        self.send(Request::post("/api/sync").body(Body::empty()).unwrap())
+            .await
+    }
+
+    /// Pages of one workout each, `count` of them, the first one the most recent.
+    async fn mount_history(&self, count: u32) {
+        for page in 1..=count {
+            Mock::given(method("GET"))
+                .and(path("/v1/workouts"))
+                .and(query_param("page", page.to_string()))
+                .respond_with(workouts_page(page, count))
+                .expect(1)
+                .with_priority(10)
+                .mount(&self.hevy)
+                .await;
+        }
+        self.mount_templates().await;
+    }
+
     async fn mount_account(&self, access_token: &str, workouts: Value) {
         Mock::given(method("GET"))
             .and(path("/v1/workouts"))
@@ -117,6 +138,10 @@ impl TestApp {
             .expect(1)
             .mount(&self.hevy)
             .await;
+        self.mount_templates().await;
+    }
+
+    async fn mount_templates(&self) {
         Mock::given(method("GET"))
             .and(path("/v1/exercise_templates"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "page": 1, "page_count": 1, "exercise_templates": [{
@@ -132,6 +157,12 @@ impl TestApp {
 fn state_param(login: &Response<Body>) -> String {
     let location = login.headers()[header::LOCATION].to_str().unwrap();
     location.split("state=").nth(1).unwrap().to_owned()
+}
+
+fn workouts_page(page: u32, count: u32) -> ResponseTemplate {
+    let workout = curl_workout(&format!("w{page}"), i64::from(page), 1);
+    ResponseTemplate::new(200)
+        .set_body_json(json!({ "page": page, "page_count": count, "workouts": [workout] }))
 }
 
 fn curl_workout(id: &str, days_ago: i64, sets: usize) -> Value {
@@ -189,12 +220,14 @@ async fn the_callback_refuses_a_state_it_did_not_issue() {
 async fn a_connected_user_gets_their_report_and_a_second_report_reuses_the_sync() {
     let mut test = TestApp::start().await;
     test.connect(3600).await;
-    test.mount_account("access-1", json!([curl_workout("w1", 1, 3)]))
+    test.mount_account("access-1", json!([curl_workout("w1", 25, 3)]))
         .await;
+    let sync = json_body(test.sync().await).await;
 
     let first = test.get("/api/report?weeks=4").await;
     let second = test.get("/api/report?weeks=4").await;
 
+    assert_eq!(sync["done"], true);
     assert_eq!(first.status(), StatusCode::OK);
     let report = json_body(first).await;
     assert_eq!(report["working_sets"], 3);
@@ -209,6 +242,87 @@ async fn a_connected_user_gets_their_report_and_a_second_report_reuses_the_sync(
         StatusCode::OK,
         "served from the stored copy: Hevy's mocks expect one call each"
     );
+}
+
+#[tokio::test]
+async fn a_long_history_is_imported_page_by_page_before_the_first_report() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    test.mount_history(11).await;
+
+    let too_early = test.get("/api/report").await;
+    let sync = json_body(test.sync().await).await;
+    let again = json_body(test.sync().await).await;
+    let report = json_body(test.get("/api/report?weeks=12").await).await;
+
+    assert_eq!(too_early.status(), StatusCode::CONFLICT);
+    assert_eq!(json_body(too_early).await["error"], "not_synced");
+    assert_eq!(
+        (&sync["done"], &again["done"]),
+        (&json!(true), &json!(true))
+    );
+    assert_eq!(report["workouts"], 11);
+    assert_eq!(
+        report["averaged_weeks"], 2,
+        "11 days of training, not 12 weeks"
+    );
+}
+
+#[tokio::test]
+async fn an_interrupted_import_keeps_its_pages_and_resumes_where_it_stopped() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    test.mount_history(7).await;
+    // Page 6 fails through all the retries of two calls, then answers.
+    Mock::given(method("GET"))
+        .and(path("/v1/workouts"))
+        .and(query_param("page", "6"))
+        .respond_with(ResponseTemplate::new(503).insert_header("retry-after", "0"))
+        .up_to_n_times(6)
+        .with_priority(1)
+        .mount(&test.hevy)
+        .await;
+    // Page 7 is read along with page 6 each time.
+    Mock::given(method("GET"))
+        .and(path("/v1/workouts"))
+        .and(query_param("page", "7"))
+        .respond_with(workouts_page(7, 7))
+        .with_priority(1)
+        .up_to_n_times(2)
+        .mount(&test.hevy)
+        .await;
+
+    let interrupted = json_body(test.sync().await).await;
+    let failed = test.sync().await;
+    let resumed = json_body(test.sync().await).await;
+    let report = json_body(test.get("/api/report").await).await;
+
+    assert_eq!(
+        interrupted,
+        json!({ "done": false, "pages_read": 5, "page_count": 7 })
+    );
+    assert_eq!(failed.status(), StatusCode::BAD_GATEWAY);
+    assert_eq!(json_body(failed).await["error"], "hevy_unavailable");
+    assert_eq!(resumed["done"], true);
+    assert_eq!(report["workouts"], 7);
+}
+
+#[tokio::test]
+async fn waits_and_asks_again_when_hevy_limits_the_rate() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    Mock::given(method("GET"))
+        .and(path("/v1/workouts"))
+        .respond_with(ResponseTemplate::new(429).insert_header("retry-after", "0"))
+        .up_to_n_times(2)
+        .with_priority(1)
+        .mount(&test.hevy)
+        .await;
+    test.mount_history(1).await;
+
+    let sync = json_body(test.sync().await).await;
+
+    assert_eq!(sync["done"], true);
 }
 
 #[tokio::test]
@@ -228,6 +342,7 @@ async fn an_expired_token_is_refreshed_and_the_new_refresh_token_kept() {
     test.mount_account("access-2", json!([curl_workout("w1", 1, 3)]))
         .await;
 
+    test.sync().await;
     let report = test.get("/api/report").await;
 
     assert_eq!(report.status(), StatusCode::OK);
@@ -244,6 +359,7 @@ async fn a_signed_webhook_makes_the_next_report_fetch_the_new_workouts() {
     test.connect(3600).await;
     test.mount_account("access-1", json!([curl_workout("w1", 1, 3)]))
         .await;
+    test.sync().await;
     test.get("/api/report").await;
     Mock::given(method("GET"))
         .and(path("/v1/workouts/events"))
@@ -302,9 +418,11 @@ fn sign(body: &[u8]) -> String {
     format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
 }
 
-/// A user who did 3 sets of a custom cable curl yesterday; Hevy also knows the built-in one.
-async fn mount_custom_curl(test: &TestApp) {
-    let start = (Utc::now() - Duration::days(1)).to_rfc3339();
+/// Connects a user who did 3 sets of a custom cable curl over three weeks ago; Hevy also
+/// knows the built-in one.
+async fn connect_with_a_custom_curl(test: &mut TestApp) {
+    test.connect(3600).await;
+    let start = (Utc::now() - Duration::days(25)).to_rfc3339();
     let sets: Vec<_> = (0..3)
         .map(|_| json!({ "type": "normal", "reps": 12, "weight_kg": 20.0 }))
         .collect();
@@ -328,6 +446,7 @@ async fn mount_custom_curl(test: &TestApp) {
         .expect(1)
         .mount(&test.hevy)
         .await;
+    assert_eq!(json_body(test.sync().await).await["done"], true);
 }
 
 fn put_correction(id: &str, body: Value) -> Request<Body> {
@@ -349,8 +468,7 @@ fn exercise<'v>(list: &'v Value, id: &str) -> &'v Value {
 #[tokio::test]
 async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estimate() {
     let mut test = TestApp::start().await;
-    test.connect(3600).await;
-    mount_custom_curl(&test).await;
+    connect_with_a_custom_curl(&mut test).await;
 
     let customs = json_body(test.get("/api/custom-exercises").await).await;
     let estimated = json_body(test.get("/api/report?weeks=4").await).await;
@@ -408,8 +526,7 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
 #[tokio::test]
 async fn accepted_suggestions_are_saved_all_at_once_or_not_at_all() {
     let mut test = TestApp::start().await;
-    test.connect(3600).await;
-    mount_custom_curl(&test).await;
+    connect_with_a_custom_curl(&mut test).await;
     let put_all = |body: Value| {
         Request::put("/api/corrections")
             .header(header::CONTENT_TYPE, "application/json")
@@ -448,8 +565,7 @@ async fn accepted_suggestions_are_saved_all_at_once_or_not_at_all() {
 #[tokio::test]
 async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices() {
     let mut test = TestApp::start().await;
-    test.connect(3600).await;
-    mount_custom_curl(&test).await;
+    connect_with_a_custom_curl(&mut test).await;
 
     let before = json_body(test.get("/api/exercises?weeks=4").await).await;
     let own_muscles = test
@@ -515,8 +631,7 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
 #[tokio::test]
 async fn a_user_shapes_their_own_muscle_list_and_every_count_follows_it() {
     let mut test = TestApp::start().await;
-    test.connect(3600).await;
-    mount_custom_curl(&test).await;
+    connect_with_a_custom_curl(&mut test).await;
     let put_setup = |body: Value| {
         Request::put("/api/my-muscles")
             .header(header::CONTENT_TYPE, "application/json")

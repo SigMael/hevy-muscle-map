@@ -1,6 +1,6 @@
 //! The period a page looks at: the last `weeks` weeks of workouts.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use chrono::{DateTime, Duration, Utc};
 use muscle_engine::hevy::Workout;
@@ -30,6 +30,38 @@ pub fn workouts(account: &Account, weeks: u32, now: DateTime<Utc>) -> Vec<&Worko
         .collect()
 }
 
+/// The weeks a period's averages are taken over, counted back from now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Span {
+    /// The whole period, or the weeks since the user's first workout when that is less:
+    /// three weeks of training are not averaged over three months.
+    pub weeks: u32,
+    /// Those without a single workout. They count in the averages: a break is a break.
+    pub empty_weeks: u32,
+}
+
+/// What the `weeks` weeks before `now` really cover for this user.
+pub fn span(account: &Account, weeks: u32, now: DateTime<Utc>) -> Span {
+    let trained: BTreeSet<u32> = account
+        .workouts
+        .values()
+        .map(|w| weeks_before(w, now))
+        .collect();
+    let covered = trained.last().map_or(weeks, |&first| weeks.min(first + 1));
+    let trained = trained.range(..covered).count() as u32;
+    Span {
+        weeks: covered,
+        empty_weeks: covered - trained,
+    }
+}
+
+/// How many full weeks before `now` the workout started; 0 within the last seven days.
+fn weeks_before(workout: &Workout, now: DateTime<Utc>) -> u32 {
+    let age = now.signed_duration_since(workout.start_time);
+    u32::try_from(age.num_seconds().max(0) / Duration::weeks(1).num_seconds())
+        .unwrap_or(u32::MAX - 1)
+}
+
 /// Working sets (warm-ups left out) per exercise template.
 pub fn working_sets<'w>(workouts: &[&'w Workout]) -> HashMap<&'w str, usize> {
     let mut sets = HashMap::new();
@@ -39,4 +71,54 @@ pub fn working_sets<'w>(workouts: &[&'w Workout]) -> HashMap<&'w str, usize> {
             .or_default() += exercise.working_sets();
     }
     sets
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::TimeZone;
+    use serde_json::json;
+
+    use super::*;
+
+    fn now() -> DateTime<Utc> {
+        Utc.with_ymd_and_hms(2026, 12, 21, 12, 0, 0).unwrap()
+    }
+
+    /// An account with one workout for each number of days ago.
+    fn account(days_ago: &[i64]) -> Account {
+        let workouts = days_ago
+            .iter()
+            .map(|days| {
+                let start = (now() - Duration::days(*days)).to_rfc3339();
+                let workout: Workout =
+                    serde_json::from_value(json!({ "id": start, "start_time": start })).unwrap();
+                (workout.id.clone(), workout)
+            })
+            .collect();
+        Account {
+            workouts,
+            ..Account::default()
+        }
+    }
+
+    #[test]
+    fn a_recent_account_is_averaged_since_its_first_workout() {
+        let span = span(&account(&[1, 8, 15, 20]), 12, now());
+
+        assert_eq!((span.weeks, span.empty_weeks), (3, 0));
+    }
+
+    #[test]
+    fn weeks_off_after_the_first_workout_count_and_are_reported() {
+        let span = span(&account(&[2, 30, 400]), 6, now());
+
+        assert_eq!((span.weeks, span.empty_weeks), (6, 4));
+    }
+
+    #[test]
+    fn without_any_workout_the_whole_period_is_empty() {
+        let span = span(&account(&[]), 4, now());
+
+        assert_eq!((span.weeks, span.empty_weeks), (4, 4));
+    }
 }

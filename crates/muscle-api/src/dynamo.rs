@@ -2,7 +2,8 @@
 //! partition `USER#<hevy user id>`:
 //!
 //! - `TOKENS`: OAuth tokens and their version, saved only if the version did not change;
-//! - `SYNC`: when the data was last synced, and whether a webhook marked it stale;
+//! - `SYNC`: when the data was last synced, whether a webhook marked it stale, and how far
+//!   the first import got until then;
 //! - `TEMPLATES`: the exercise templates, gzipped JSON (hundreds of them, one item);
 //! - `WORKOUT#<id>`: one workout, JSON;
 //! - `CORRECTION#<template id>`: one correction, JSON.
@@ -24,7 +25,9 @@ use flate2::write::GzEncoder;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use muscle_engine::{MuscleSetup, upgrade_muscles, upgrade_setup};
 
-use crate::store::{Account, Correction, StoreError, SyncChanges, Tokens, UserStore};
+use crate::store::{
+    Account, Correction, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+};
 
 const TOKENS: &str = "TOKENS";
 const SYNC: &str = "SYNC";
@@ -35,6 +38,8 @@ const SETUP: &str = "SETUP";
 /// BatchWriteItem takes at most 25 requests.
 const BATCH_SIZE: usize = 25;
 const BATCH_ATTEMPTS: u32 = 6;
+/// Added to the update that records a sync.
+const END_IMPORT: &str = "REMOVE import_started_at, import_pages_read, import_page_count";
 
 pub struct DynamoStore {
     client: Client,
@@ -73,6 +78,18 @@ impl DynamoStore {
             .collect::<Result<Vec<_>, _>>()
             .await
             .map_err(backend)
+    }
+
+    async fn put_workouts(&self, user_id: &str, workouts: &[Workout]) -> Result<(), StoreError> {
+        let requests = workouts
+            .iter()
+            .map(|workout| {
+                let mut item = key(user_id, &format!("{WORKOUT}{}", workout.id));
+                item.insert("data".into(), s(&to_json(workout)?));
+                put_request(item)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        self.write(requests).await
     }
 
     async fn put(&self, item: Item) -> Result<(), StoreError> {
@@ -174,7 +191,9 @@ impl UserStore for DynamoStore {
             let sort_key = text(&item, "sk")?;
             if sort_key == SYNC {
                 synced = true;
-                account.synced_at = optional_time(&item, "synced_at")?;
+                let state = sync_state_of(&item)?;
+                account.synced_at = state.synced_at;
+                account.import = state.import;
                 account.templates_synced_at = optional_time(&item, "templates_synced_at")?;
                 account.stale = matches!(item.get("stale"), Some(AttributeValue::Bool(true)));
             } else if sort_key == TEMPLATES {
@@ -187,17 +206,65 @@ impl UserStore for DynamoStore {
         Ok(synced.then_some(account))
     }
 
+    async fn sync_state(&self, user_id: &str) -> Result<SyncState, StoreError> {
+        let output = self
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .consistent_read(true)
+            .set_key(Some(key(user_id, SYNC)))
+            .send()
+            .await
+            .map_err(backend)?;
+        output
+            .item
+            .map_or(Ok(SyncState::default()), |item| sync_state_of(&item))
+    }
+
+    async fn save_import(
+        &self,
+        user_id: &str,
+        workouts: Vec<Workout>,
+        import: Import,
+    ) -> Result<(), StoreError> {
+        self.put_workouts(user_id, &workouts).await?;
+        // Last, so that pages cut short are read again.
+        let result = self
+            .client
+            .update_item()
+            .table_name(&self.table)
+            .set_key(Some(key(user_id, SYNC)))
+            .update_expression(
+                "SET import_started_at = :started, import_pages_read = :read, import_page_count = :count",
+            )
+            .condition_expression("attribute_not_exists(synced_at)")
+            .expression_attribute_values(":started", s(&import.started_at.to_rfc3339()))
+            .expression_attribute_values(":read", n(import.pages_read.into()))
+            .expression_attribute_values(":count", n(import.page_count.unwrap_or(0).into()))
+            .send()
+            .await;
+        match result {
+            Ok(_) => Ok(()),
+            // Another request finished the import first.
+            Err(error)
+                if error
+                    .as_service_error()
+                    .is_some_and(|e| e.is_conditional_check_failed_exception()) =>
+            {
+                Ok(())
+            }
+            Err(error) => Err(backend(error)),
+        }
+    }
+
     async fn save_sync(&self, user_id: &str, changes: SyncChanges) -> Result<(), StoreError> {
-        let mut requests = Vec::with_capacity(changes.upserted.len() + changes.deleted.len());
-        for workout in &changes.upserted {
-            let mut item = key(user_id, &format!("{WORKOUT}{}", workout.id));
-            item.insert("data".into(), s(&to_json(workout)?));
-            requests.push(put_request(item)?);
-        }
-        for id in &changes.deleted {
-            requests.push(delete_request(key(user_id, &format!("{WORKOUT}{id}")))?);
-        }
-        self.write(requests).await?;
+        self.put_workouts(user_id, &changes.upserted).await?;
+        let deletes = changes
+            .deleted
+            .iter()
+            .map(|id| delete_request(key(user_id, &format!("{WORKOUT}{id}"))))
+            .collect::<Result<Vec<_>, _>>()?;
+        self.write(deletes).await?;
         if let Some(templates) = &changes.templates {
             let mut item = key(user_id, TEMPLATES);
             item.insert(
@@ -213,14 +280,16 @@ impl UserStore for DynamoStore {
             .table_name(&self.table)
             .set_key(Some(key(user_id, SYNC)))
             .expression_attribute_values(":synced", s(&changes.synced_at.to_rfc3339()))
-            .expression_attribute_values(":fresh", AttributeValue::Bool(false));
+            .expression_attribute_values(":stale", AttributeValue::Bool(changes.stale));
         update = match changes.templates_synced_at {
             Some(at) => update
-                .update_expression(
-                    "SET synced_at = :synced, stale = :fresh, templates_synced_at = :templates",
-                )
+                .update_expression(format!(
+                    "SET synced_at = :synced, stale = :stale, templates_synced_at = :templates {END_IMPORT}"
+                ))
                 .expression_attribute_values(":templates", s(&at.to_rfc3339())),
-            None => update.update_expression("SET synced_at = :synced, stale = :fresh"),
+            None => update.update_expression(format!(
+                "SET synced_at = :synced, stale = :stale {END_IMPORT}"
+            )),
         };
         update.send().await.map_err(backend)?;
         Ok(())
@@ -365,11 +434,24 @@ fn optional_time(item: &Item, name: &str) -> Result<Option<DateTime<Utc>>, Store
         .transpose()
 }
 
+fn number<T: std::str::FromStr>(item: &Item, name: &str) -> Option<T> {
+    item.get(name)?.as_n().ok()?.parse().ok()
+}
+
+fn sync_state_of(item: &Item) -> Result<SyncState, StoreError> {
+    let import = optional_time(item, "import_started_at")?.map(|started_at| Import {
+        started_at,
+        pages_read: number(item, "import_pages_read").unwrap_or(0),
+        page_count: number(item, "import_page_count"),
+    });
+    Ok(SyncState {
+        synced_at: optional_time(item, "synced_at")?,
+        import,
+    })
+}
+
 fn tokens_of(item: &Item) -> Result<Tokens, StoreError> {
-    let version = item
-        .get("version")
-        .and_then(|v| v.as_n().ok())
-        .and_then(|v| v.parse().ok())
+    let version = number(item, "version")
         .ok_or_else(|| StoreError::Backend("attribute `version` missing".to_owned()))?;
     Ok(Tokens {
         access_token: text(item, "access_token")?.to_owned(),

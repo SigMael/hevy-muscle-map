@@ -32,7 +32,7 @@ public class Api extends Construct {
     private static final int MEMORY_MB = 256;
 
     /**
-     * A first sync fetches a whole history, ten workouts per request to Hevy.
+     * Leaves a step of a first import the time to give up on a slow Hevy by itself (see sync.rs).
      */
     private static final Duration TIMEOUT = Duration.seconds(29);
 

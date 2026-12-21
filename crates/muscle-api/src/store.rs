@@ -20,6 +20,25 @@ pub struct Tokens {
     pub version: u64,
 }
 
+/// The first import of a user's workouts, read from Hevy page by page over several
+/// requests: a long history takes longer than one request may.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Import {
+    /// What changes in Hevy from then on is fetched as events, once the import is done.
+    pub started_at: DateTime<Utc>,
+    pub pages_read: u32,
+    /// Unknown until the first page is read.
+    pub page_count: Option<u32>,
+}
+
+/// Where a user's copy stands, without the data itself.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SyncState {
+    /// Set once the whole history was imported.
+    pub synced_at: Option<DateTime<Utc>>,
+    pub import: Option<Import>,
+}
+
 /// The user's Hevy data, as last synced.
 #[derive(Debug, Clone, Default)]
 pub struct Account {
@@ -29,6 +48,7 @@ pub struct Account {
     pub templates_synced_at: Option<DateTime<Utc>>,
     /// Set by a webhook when a new workout was saved since the last sync.
     pub stale: bool,
+    pub import: Option<Import>,
 }
 
 /// How the user said one of their custom exercises should count.
@@ -52,10 +72,12 @@ pub struct SyncChanges {
     pub upserted: Vec<Workout>,
     /// Ids of deleted workouts.
     pub deleted: Vec<String>,
+    /// Whether more is already known to be waiting: the next read syncs again.
+    pub stale: bool,
 }
 
 impl Account {
-    /// Applies a sync to this copy; the account is no longer stale.
+    /// Applies a sync to this copy.
     pub fn apply(&mut self, changes: &SyncChanges) {
         if let Some(templates) = &changes.templates {
             self.templates = templates.clone();
@@ -68,7 +90,8 @@ impl Account {
         }
         self.synced_at = Some(changes.synced_at);
         self.templates_synced_at = changes.templates_synced_at.or(self.templates_synced_at);
-        self.stale = false;
+        self.stale = changes.stale;
+        self.import = None;
     }
 }
 
@@ -91,7 +114,15 @@ pub trait UserStore: Send + Sync {
         expected_version: Option<u64>,
     ) -> Result<(), StoreError>;
     async fn account(&self, user_id: &str) -> Result<Option<Account>, StoreError>;
-    /// Records a sync: workouts written or deleted, templates replaced, stale flag cleared.
+    async fn sync_state(&self, user_id: &str) -> Result<SyncState, StoreError>;
+    /// Keeps what an import has read so far, unless the account was synced meanwhile.
+    async fn save_import(
+        &self,
+        user_id: &str,
+        workouts: Vec<Workout>,
+        import: Import,
+    ) -> Result<(), StoreError>;
+    /// Records a sync: workouts written or deleted, templates replaced; ends an import.
     async fn save_sync(&self, user_id: &str, changes: SyncChanges) -> Result<(), StoreError>;
     async fn mark_stale(&self, user_id: &str) -> Result<(), StoreError>;
     /// The user's corrections, by custom exercise template id.
@@ -141,6 +172,34 @@ impl UserStore for MemoryStore {
 
     async fn account(&self, user_id: &str) -> Result<Option<Account>, StoreError> {
         Ok(self.accounts.lock().await.get(user_id).cloned())
+    }
+
+    async fn sync_state(&self, user_id: &str) -> Result<SyncState, StoreError> {
+        let accounts = self.accounts.lock().await;
+        Ok(accounts
+            .get(user_id)
+            .map(|account| SyncState {
+                synced_at: account.synced_at,
+                import: account.import,
+            })
+            .unwrap_or_default())
+    }
+
+    async fn save_import(
+        &self,
+        user_id: &str,
+        workouts: Vec<Workout>,
+        import: Import,
+    ) -> Result<(), StoreError> {
+        let mut accounts = self.accounts.lock().await;
+        let account = accounts.entry(user_id.to_owned()).or_default();
+        if account.synced_at.is_none() {
+            account
+                .workouts
+                .extend(workouts.into_iter().map(|w| (w.id.clone(), w)));
+            account.import = Some(import);
+        }
+        Ok(())
     }
 
     async fn save_sync(&self, user_id: &str, changes: SyncChanges) -> Result<(), StoreError> {

@@ -8,7 +8,7 @@ use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
 use muscle_engine::{
     ListedMuscle, Muscle, MuscleId, MuscleSetup, NotAttributed, Origin, Overrides,
-    VolumeCalculator, VolumeReport, hevy_primary_groups,
+    VolumeCalculator, VolumeReport, hevy_group_sets,
 };
 use serde::{Deserialize, Serialize};
 
@@ -30,6 +30,10 @@ pub struct ReportParams {
 #[derive(Serialize)]
 pub struct Report {
     weeks: u32,
+    /// The weeks the averages are taken over: fewer than `weeks` for a recent account.
+    averaged_weeks: u32,
+    /// Those without any workout.
+    empty_weeks: u32,
     workouts: usize,
     working_sets: usize,
     muscles: Vec<MuscleLine>,
@@ -37,7 +41,7 @@ pub struct Report {
     not_attributed: Vec<ReasonLine>,
     /// Custom exercises counted from Hevy's groups, most used first: worth mapping.
     estimated_exercises: Vec<ExerciseLine>,
-    /// Hevy's own split, for comparison.
+    /// Hevy's own count, for comparison.
     hevy_groups: Vec<GroupLine>,
 }
 
@@ -136,7 +140,7 @@ pub fn build(
     let calculator = VolumeCalculator::new(&engine.catalog, &account.templates, overrides)
         .with_setup(setup, &engine.referential);
     let volume = calculator.report(period.iter().copied());
-    let per_week = |sets: f64| round(sets / f64::from(weeks));
+    let span = period::span(account, weeks, now);
 
     let weightlifting = volume
         .weightlifting
@@ -172,19 +176,21 @@ pub fn build(
         .collect();
     estimated_exercises.sort_by(|a, b| b.sets.cmp(&a.sets).then(a.title.cmp(&b.title)));
     estimated_exercises.truncate(ESTIMATED_EXERCISES_SHOWN);
-    let hevy_groups = hevy_primary_groups(period.iter().copied(), &account.templates)
+    let hevy_groups = hevy_group_sets(period.iter().copied(), &account.templates)
         .into_iter()
         .map(|(group, sets)| GroupLine {
             group,
-            sets_per_week: per_week(sets as f64),
+            sets_per_week: round(sets / f64::from(span.weeks)),
         })
         .collect();
 
     Report {
         weeks,
+        averaged_weeks: span.weeks,
+        empty_weeks: span.empty_weeks,
         workouts: volume.workouts,
         working_sets: volume.working_sets,
-        muscles: muscle_lines(engine, setup, &volume, weeks),
+        muscles: muscle_lines(engine, setup, &volume, span.weeks),
         weightlifting,
         not_attributed,
         estimated_exercises,
