@@ -9,7 +9,7 @@
 //! - `PUT /api/corrections`: several corrections at once, by template id, all or nothing.
 //! - `DELETE /api/corrections/{template_id}`: back to the estimate from Hevy's groups.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use axum::Json;
 use axum::extract::{Path, Query, State};
@@ -234,7 +234,7 @@ pub async fn delete(
 }
 
 /// The engine overrides for the user's corrections, plus a guess for each custom exercise
-/// they have not corrected and whose title matches a built-in exercise closely enough. A
+/// they did and have not corrected, whose title matches a built-in exercise closely enough. A
 /// correction that no longer resolves (a built-in exercise removed from the catalog, a
 /// muscle the user removed) is skipped: the exercise's usual profile applies again.
 pub fn overrides_of(
@@ -250,11 +250,18 @@ pub fn overrides_of(
             let _ = overrides.insert(template_id, mapping, &known);
         }
     }
+    // Only exercises that appear in a workout can change a count.
+    let used: HashSet<&str> = account
+        .workouts
+        .values()
+        .flat_map(|w| &w.exercises)
+        .map(|e| e.exercise_template_id.as_str())
+        .collect();
     let suggester = Suggester::new(&engine.catalog, &account.templates);
     let guesses: Vec<_> = account
         .templates
         .iter()
-        .filter(|t| t.is_custom && !overrides.is_corrected(&t.id))
+        .filter(|t| t.is_custom && used.contains(t.id.as_str()) && !overrides.is_corrected(&t.id))
         .filter_map(|t| Some((t.id.as_str(), suggester.guess(t)?.template_id)))
         .collect();
     for (template_id, built_in) in guesses {
