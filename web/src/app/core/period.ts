@@ -1,8 +1,33 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, effect, signal } from '@angular/core';
 
-/** The period every page looks at, kept when moving between pages. */
+const KEY = 'muscle-map.weeks';
+const OPTIONS = [4, 12, 26, 52] as const;
+const DEFAULT_WEEKS = 12;
+
+/**
+ * The period every page looks at, kept when moving between pages and for the rest of the
+ * visit, so a reload or a muscle page opened from its address shows the same period.
+ */
 @Injectable({ providedIn: 'root' })
 export class Period {
-  readonly options = [4, 12, 26, 52] as const;
-  readonly weeks = signal<number>(12);
+  readonly options = OPTIONS;
+  readonly weeks = signal<number>(read());
+
+  private readonly remember = effect(() => {
+    const weeks = String(this.weeks());
+    try {
+      sessionStorage.setItem(KEY, weeks);
+    } catch {
+      // Private browsing may refuse storage: the period lasts until the page reloads.
+    }
+  });
+}
+
+function read(): number {
+  try {
+    const weeks = Number(sessionStorage.getItem(KEY));
+    return (OPTIONS as readonly number[]).includes(weeks) ? weeks : DEFAULT_WEEKS;
+  } catch {
+    return DEFAULT_WEEKS;
+  }
 }

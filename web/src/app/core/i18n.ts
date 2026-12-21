@@ -55,8 +55,8 @@ const EN = {
 
   'exercises.title': 'My custom exercises',
   'exercises.intro':
-    'Hevy only files custom exercises under a broad group, so their muscles are guessed. Match each one to a built-in exercise, or pick its muscles yourself.',
-  'exercises.sets': '{n} sets in the last year',
+    'Hevy only files custom exercises under a broad group, so their muscles are guessed: from the built-in exercise their name matches, else from that group. Confirm a match, or pick the muscles yourself.',
+  'exercises.sets': '{n} {n|set|sets} in the last year',
   'exercises.matched': 'Counted like {title}',
   'exercises.ownMuscles': 'Counted with your own muscles',
   'exercises.undo': 'Undo',
@@ -97,7 +97,8 @@ const EN = {
   'nav.overview': 'Overview',
   'nav.byMuscle': 'By muscle',
   'muscle.label': 'Muscle',
-  'muscle.estimated': '{pct}% of these sets are estimated from Hevy’s groups.',
+  'muscle.estimated':
+    '{pct}% of these sets are estimated: they come from custom exercises you have not matched yet.',
   'muscle.estimatedLink': 'Map your custom exercises',
   'muscle.sources': 'Your exercises for this muscle',
   'muscle.sourcesNote': 'Your sets of each exercise per week, times its weight on this muscle.',
@@ -157,7 +158,7 @@ const EN = {
   'zoneRange.growth': '10 to 20',
   'zoneRange.high': 'over 20',
   'insight.priorities': 'Work on these first',
-  'insight.missing': 'About {n} more sets a week to reach the growth zone',
+  'insight.missing': 'About {n} more {n|set|sets} a week to reach the growth zone',
   'insight.allGood': 'Every main muscle is in the growth zone. Keep it up.',
   'insight.ratio': '{ratio} more sets on one side than on the other.',
   'pair.delts': 'Front and rear delts',
@@ -168,26 +169,39 @@ const EN = {
   'insight.hevySays': 'Hevy files all of these under one group, “{group}”. Muscle by muscle:',
   'insight.estimated': '{pct}% of your sets are estimated',
   'insight.estimatedText':
-    'They come from custom exercises Hevy only files under a broad group. Say what they are and the map gets sharper.',
+    'They come from custom exercises you have not matched yet, counted as the built-in exercise their name matches or from Hevy’s broad groups. Confirm what they are and the map gets sharper.',
   'insight.estimatedLink': 'Match your custom exercises',
+  'insight.notCounted':
+    '{pct}% of your sets are not counted at all: Hevy files their exercises under “Other” or “Full body”.',
+  'insight.mostlyEstimated': 'Mostly estimated: match your custom exercises to be sure.',
   'app.short': 'Muscle Map',
   'verdict.none':
     'No sets for this muscle over the period: about {n} a week would bring it to the growth zone.',
-  'verdict.low': 'About {n} more sets a week to reach the growth zone (10 to 20).',
-  'verdict.maintenance': 'Enough to keep it. About {n} more sets a week to reach the growth zone.',
+  'verdict.low': 'About {n} more {n|set|sets} a week to reach the growth zone (10 to 20).',
+  'verdict.maintenance':
+    'Enough to keep it. About {n} more {n|set|sets} a week to reach the growth zone.',
   'verdict.growth': 'In the growth zone: 10 to 20 sets a week.',
   'verdict.high': 'Over 20 sets a week: more volume still helps some, with smaller returns.',
   'reco.title': 'To reach the growth zone',
   'reco.note': 'Any one of these is enough on its own. Exercises you already do come first.',
   'reco.known': 'You already do it',
-  'reco.more': '+{n} sets/week',
-  'reco.sets': '{n} sets/week',
+  'reco.more': '+{n} {n|set|sets}/week',
+  'reco.sets': '{n} {n|set|sets}/week',
   'exercises.toMatch': 'To match ({n})',
   'exercises.matchedTitle': 'Matched ({n})',
   'exercises.looksLike': 'Looks like',
   'exercises.useIt': 'Use it',
   'exercises.or': 'Or:',
-  'exercises.estimatedNow': 'Guessed for now:',
+  'exercises.countedAs': 'Counted as {title} until you confirm:',
+  'exercises.fromGroups': 'Guessed from Hevy’s groups for now:',
+  'exercises.notCounted':
+    'Not counted: Hevy files it under a group that says nothing about muscles, such as “Other”. Match it and its sets count.',
+  'exercises.bulkTitle': '{n} {n|exercise has|exercises have} a safe match',
+  'exercises.bulkText':
+    'Same name or close match, {sets} sets over the last year. Check them, untick any that is wrong, and match them in one go.',
+  'exercises.bulkReview': 'Review them',
+  'exercises.bulkApply': 'Match {n} {n|exercise|exercises}',
+  'exercises.bulkClose': 'Close',
   'editor.scale': 'One dot: the muscle helps a little. Four: it does most of the work.',
   'panel.close': 'Close',
   'panel.open': 'Exercises and advice',
@@ -199,7 +213,7 @@ const EN = {
   'zones.hint': 'Tap a zone to show only its muscles.',
   'panel.details': 'Details',
   'zones.accessories':
-    '{n} small accessory muscles (neck, forearms, hip flexors…) left untrained stay grey: few people train them on purpose.',
+    '{n} small accessory {n|muscle|muscles} (neck, forearms, hip flexors…) left untrained {n|stays|stay} grey: few people train them on purpose.',
   'panel.hevyKicker': 'In Hevy, a single group',
   'panel.hevySplit': 'Muscle Map splits it into {n} muscles:',
   'panel.hevyHow':
@@ -353,8 +367,8 @@ const FR: Record<TranslationKey, string> = {
 
   'exercises.title': 'Mes exercices perso',
   'exercises.intro':
-    'Hevy range les exercices perso dans un seul grand groupe : leurs muscles sont donc devinés. Associez chacun à un exercice de base, ou choisissez vous-même ses muscles.',
-  'exercises.sets': '{n} séries sur la dernière année',
+    'Hevy range les exercices perso dans un seul grand groupe : leurs muscles sont donc devinés, d’après l’exercice de base dont le nom ressemble, sinon d’après ce groupe. Confirmez une association, ou choisissez vous-même les muscles.',
+  'exercises.sets': '{n} {n|série|séries} sur la dernière année',
   'exercises.matched': 'Compté comme {title}',
   'exercises.ownMuscles': 'Compté avec vos propres muscles',
   'exercises.undo': 'Annuler',
@@ -396,7 +410,8 @@ const FR: Record<TranslationKey, string> = {
   'nav.overview': 'Vue d’ensemble',
   'nav.byMuscle': 'Par muscle',
   'muscle.label': 'Muscle',
-  'muscle.estimated': '{pct} % de ces séries sont estimées à partir des groupes Hevy.',
+  'muscle.estimated':
+    '{pct} % de ces séries sont estimées : elles viennent d’exercices perso pas encore associés.',
   'muscle.estimatedLink': 'Associer vos exercices perso',
   'muscle.sources': 'Vos exercices pour ce muscle',
   'muscle.sourcesNote':
@@ -457,7 +472,7 @@ const FR: Record<TranslationKey, string> = {
   'zoneRange.growth': '10 à 20',
   'zoneRange.high': 'plus de 20',
   'insight.priorities': 'À travailler en priorité',
-  'insight.missing': 'Environ {n} séries de plus par semaine pour la zone de progression',
+  'insight.missing': 'Environ {n} {n|série|séries} de plus par semaine pour la zone de progression',
   'insight.allGood':
     'Tous vos muscles principaux sont dans la zone de progression. Continuez comme ça.',
   'insight.ratio': '{ratio} plus de séries d’un côté que de l’autre.',
@@ -469,15 +484,18 @@ const FR: Record<TranslationKey, string> = {
   'insight.hevySays': 'Hevy range tout cela dans un seul groupe, « {group} ». Muscle par muscle :',
   'insight.estimated': '{pct} % de vos séries sont estimées',
   'insight.estimatedText':
-    'Elles viennent d’exercices perso que Hevy range seulement dans un grand groupe. Dites à quoi ils correspondent et la carte devient plus précise.',
+    'Elles viennent d’exercices perso pas encore associés, comptés comme l’exercice de base dont le nom ressemble, ou d’après les grands groupes de Hevy. Confirmez à quoi ils correspondent et la carte devient plus précise.',
   'insight.estimatedLink': 'Associer vos exercices perso',
+  'insight.notCounted':
+    '{pct} % de vos séries ne sont pas comptées du tout : Hevy range leurs exercices dans « Autre » ou « Corps entier ».',
+  'insight.mostlyEstimated': 'Surtout estimé : associez vos exercices perso pour en être sûr.',
   'app.short': 'Muscle Map',
   'verdict.none':
     'Aucune série pour ce muscle sur la période : environ {n} par semaine l’amèneraient dans la zone de progression.',
   'verdict.low':
-    'Environ {n} séries de plus par semaine pour atteindre la zone de progression (10 à 20).',
+    'Environ {n} {n|série|séries} de plus par semaine pour atteindre la zone de progression (10 à 20).',
   'verdict.maintenance':
-    'Assez pour l’entretenir. Environ {n} séries de plus par semaine pour la zone de progression.',
+    'Assez pour l’entretenir. Environ {n} {n|série|séries} de plus par semaine pour la zone de progression.',
   'verdict.growth': 'Dans la zone de progression : 10 à 20 séries par semaine.',
   'verdict.high':
     'Plus de 20 séries par semaine : le volume en plus aide encore, avec des gains plus faibles.',
@@ -485,14 +503,23 @@ const FR: Record<TranslationKey, string> = {
   'reco.note':
     'Une seule de ces options suffit. Les exercices que vous faites déjà passent en premier.',
   'reco.known': 'Vous le faites déjà',
-  'reco.more': '+{n} séries/sem.',
-  'reco.sets': '{n} séries/sem.',
+  'reco.more': '+{n} {n|série|séries}/sem.',
+  'reco.sets': '{n} {n|série|séries}/sem.',
   'exercises.toMatch': 'À associer ({n})',
   'exercises.matchedTitle': 'Déjà associés ({n})',
   'exercises.looksLike': 'Ressemble à',
   'exercises.useIt': 'Utiliser',
   'exercises.or': 'Ou :',
-  'exercises.estimatedNow': 'Deviné pour l’instant :',
+  'exercises.countedAs': 'Compté comme {title} tant que vous ne confirmez pas :',
+  'exercises.fromGroups': 'Deviné d’après les groupes Hevy pour l’instant :',
+  'exercises.notCounted':
+    'Pas compté : Hevy le range dans un groupe qui ne dit rien des muscles, comme « Autre ». Associez-le pour que ses séries comptent.',
+  'exercises.bulkTitle': '{n} {n|exercice a|exercices ont} une correspondance sûre',
+  'exercises.bulkText':
+    'Même nom ou très proche, {sets} séries sur la dernière année. Relisez, décochez ceux qui ne vont pas, et associez-les en une fois.',
+  'exercises.bulkReview': 'Les relire',
+  'exercises.bulkApply': 'Associer {n} {n|exercice|exercices}',
+  'exercises.bulkClose': 'Fermer',
   'editor.scale': 'Un point : le muscle aide un peu. Quatre : il fait l’essentiel du travail.',
   'panel.close': 'Fermer',
   'panel.open': 'Exercices et conseils',
@@ -504,7 +531,7 @@ const FR: Record<TranslationKey, string> = {
   'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
   'panel.details': 'Détails',
   'zones.accessories':
-    '{n} petits muscles annexes (cou, avant-bras, fléchisseurs de hanche…) non travaillés restent en gris : peu de gens les travaillent exprès.',
+    '{n} {n|petit muscle annexe|petits muscles annexes} (cou, avant-bras, fléchisseurs de hanche…) non {n|travaillé reste|travaillés restent} en gris : peu de gens les travaillent exprès.',
   'panel.hevyKicker': 'Dans Hevy, un seul groupe',
   'panel.hevySplit': 'Muscle Map le découpe en {n} muscles :',
   'panel.hevyHow':
@@ -610,10 +637,21 @@ const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr:
 export class I18n {
   readonly lang = signal<Lang>(navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en');
 
+  /**
+   * The text of `key` with its `{name}` placeholders filled in. `{name|one|other}` picks
+   * a word by the number `name`: `one` for 1 in English, under 2 in French.
+   */
   t(key: TranslationKey, params: Record<string, string | number> = {}): string {
-    return DICTIONARIES[this.lang()][key].replace(/\{(\w+)\}/g, (_, name: string) =>
-      String(params[name] ?? ''),
-    );
+    return DICTIONARIES[this.lang()][key]
+      .replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, name: string, one: string, other: string) =>
+        this.isOne(params[name]) ? one : other,
+      )
+      .replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ''));
+  }
+
+  private isOne(value: string | number | undefined): boolean {
+    const n = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
+    return this.lang() === 'fr' ? Math.abs(n) < 2 : n === 1;
   }
 
   number(value: number, fractionDigits = 1): string {

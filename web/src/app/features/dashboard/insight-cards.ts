@@ -3,9 +3,12 @@ import { RouterLink } from '@angular/router';
 
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { imbalances, mostHiddenSplit, priorities } from '../../core/insights';
-import { MuscleInfo, Report } from '../../core/models';
+import { MuscleInfo, MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
+
+/** Above this estimated share, a card's conclusion may change once exercises are matched. */
+const MOSTLY_ESTIMATED = 0.5;
 
 /**
  * What the report means, in a few cards: the muscles to work on first, the biggest
@@ -27,9 +30,12 @@ import { VolumeBar } from '../../shared/volume-bar';
                 <app-volume-bar [value]="item.muscle.sets_per_week" />
                 <span class="value">{{ i18n.number(item.muscle.sets_per_week) }}</span>
               </a>
-              <span class="detail">{{
-                'insight.missing' | t: { n: i18n.number(item.missing, 0) }
-              }}</span>
+              <span class="detail"
+                >{{ 'insight.missing' | t: { n: i18n.number(item.missing, 0) } }}
+                @if (mostlyEstimated([item.muscle])) {
+                  · <span class="caveat">{{ 'badge.estimate' | t }}</span>
+                }
+              </span>
             </li>
           }
         </ul>
@@ -55,6 +61,9 @@ import { VolumeBar } from '../../shared/volume-bar';
             </li>
           }
         </ul>
+        @if (mostlyEstimated([pair.strong.muscle, pair.weak.muscle])) {
+          <p class="caveat">{{ 'insight.mostlyEstimated' | t }}</p>
+        }
       </article>
     }
 
@@ -75,13 +84,19 @@ import { VolumeBar } from '../../shared/volume-bar';
             </li>
           }
         </ul>
+        @if (mostlyEstimated(split.muscles)) {
+          <p class="caveat">{{ 'insight.mostlyEstimated' | t }}</p>
+        }
       </article>
     }
 
-    @if (estimatedPercent() >= 10) {
+    @if (estimatedPercent() >= 10 || notCountedPercent() >= 2) {
       <article class="card">
         <h2>{{ 'insight.estimated' | t: { pct: estimatedPercent() } }}</h2>
         <p class="lead">{{ 'insight.estimatedText' | t }}</p>
+        @if (notCountedPercent() >= 2) {
+          <p class="lead">{{ 'insight.notCounted' | t: { pct: notCountedPercent() } }}</p>
+        }
         <a class="action" [routerLink]="exercisesPath()">{{ 'insight.estimatedLink' | t }} →</a>
       </article>
     }
@@ -141,6 +156,12 @@ import { VolumeBar } from '../../shared/volume-bar';
       color: var(--text-secondary);
       font-size: 12px;
     }
+    .caveat {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-style: italic;
+    }
     .action {
       margin-top: auto;
       color: var(--link);
@@ -165,10 +186,23 @@ export class InsightCards {
     const estimated = muscles.reduce((sum, m) => sum + m.sets_per_week * m.estimated_share, 0);
     return total > 0 ? Math.round((estimated / total) * 100) : 0;
   });
+  /** Sets left out of the map because Hevy's group says nothing about muscles. */
+  protected readonly notCountedPercent = computed(() => {
+    const report = this.report();
+    const sets = report.not_attributed
+      .filter((line) => line.reason === 'no_muscle_group')
+      .reduce((sum, line) => sum + line.sets, 0);
+    return report.working_sets > 0 ? Math.round((sets / report.working_sets) * 100) : 0;
+  });
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
   protected readonly exercisesPath = computed(() =>
     this.demo() ? '/demo/exercises' : '/exercises',
   );
+
+  /** Whether a card's numbers rest mostly on estimates, so it should say so. */
+  protected mostlyEstimated(muscles: MuscleLine[]): boolean {
+    return muscles.some((m) => m.estimated_share > MOSTLY_ESTIMATED);
+  }
 
   protected name(muscle: MuscleInfo): string {
     return shortName(muscle, this.i18n.lang());

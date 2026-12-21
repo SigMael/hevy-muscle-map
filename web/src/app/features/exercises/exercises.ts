@@ -24,10 +24,13 @@ import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { ConnectPanel } from '../connect/connect';
 
+/** Suggestions accepted in one go: same words, or a close match on every count. */
+const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
+
 /**
- * The user's custom exercises: those still estimated from Hevy's groups first, each with
- * the closest built-in exercise one tap away, or an editor to choose its muscles; then
- * those already matched.
+ * The user's custom exercises: those still estimated first, each with the closest built-in
+ * exercise one tap away, or an editor to choose its muscles, and every safe match to
+ * review and accept in one go; then those already matched.
  */
 @Component({
   selector: 'app-exercises',
@@ -43,6 +46,50 @@ import { ConnectPanel } from '../connect/connect';
       </header>
       @if (exercises.hasValue()) {
         @let referential = exercises.value().muscles;
+        @if (safe().length > 0) {
+          <section class="card bulk">
+            <h3>{{ 'exercises.bulkTitle' | t: { n: safe().length } }}</h3>
+            <p class="lead">{{ 'exercises.bulkText' | t: { sets: safeSets() } }}</p>
+            @if (reviewing()) {
+              <ul class="review">
+                @for (exercise of safe(); track exercise.template_id) {
+                  <li>
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="!unticked().has(exercise.template_id)"
+                        (change)="toggle(exercise.template_id)"
+                      />
+                      <span class="mine">{{ exercise.title }}</span>
+                      <span class="arrow" aria-hidden="true">→</span>
+                      <strong>{{ exercise.suggestions[0].title }}</strong>
+                      <span class="confidence">{{
+                        confidenceKey(exercise.suggestions[0]) | t
+                      }}</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+              <div class="actions">
+                <button
+                  type="button"
+                  class="primary"
+                  [disabled]="demo() || saving() || ticked().length === 0"
+                  (click)="matchTicked()"
+                >
+                  {{ 'exercises.bulkApply' | t: { n: ticked().length } }}
+                </button>
+                <button type="button" class="link-button" (click)="reviewing.set(false)">
+                  {{ 'exercises.bulkClose' | t }}
+                </button>
+              </div>
+            } @else {
+              <button type="button" class="primary start" (click)="reviewing.set(true)">
+                {{ 'exercises.bulkReview' | t }}
+              </button>
+            }
+          </section>
+        }
         @if (toMatch().length > 0) {
           <h2>{{ 'exercises.toMatch' | t: { n: toMatch().length } }}</h2>
           @for (exercise of toMatch(); track exercise.template_id) {
@@ -92,14 +139,18 @@ import { ConnectPanel } from '../connect/connect';
               } @else {
                 <p class="none">{{ 'exercises.none' | t }}</p>
               }
-              <p class="counts">
-                <span class="label">{{ 'exercises.estimatedNow' | t }}</span>
-                @for (muscle of countsFor(exercise, referential); track muscle.id) {
-                  <span class="chip"
-                    >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
-                  /></span>
-                }
-              </p>
+              @if (exercise.source === 'none') {
+                <p class="not-counted">{{ 'exercises.notCounted' | t }}</p>
+              } @else {
+                <p class="counts">
+                  <span class="label">{{ countsLabel(exercise) }}</span>
+                  @for (muscle of countsFor(exercise, referential); track muscle.id) {
+                    <span class="chip"
+                      >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
+                    /></span>
+                  }
+                </p>
+              }
               @if (editing() === exercise.template_id) {
                 <app-muscle-editor
                   [templateId]="exercise.template_id"
@@ -298,6 +349,49 @@ import { ConnectPanel } from '../connect/connect';
     .matched {
       gap: 8px;
     }
+    .not-counted {
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      box-shadow: inset 3px 0 0 #dc3c3d;
+      font-size: 13px;
+    }
+    .bulk {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .bulk .lead {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .bulk .start {
+      justify-self: start;
+    }
+    .review {
+      display: grid;
+      gap: 6px;
+      max-height: 420px;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+    }
+    .review label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .review input {
+      align-self: center;
+    }
+    .review .mine,
+    .review .arrow {
+      color: var(--text-secondary);
+    }
   `,
 })
 export class ExercisesPage {
@@ -323,12 +417,58 @@ export class ExercisesPage {
   protected readonly toMatch = computed(() => this.all().filter((e) => !e.correction));
   protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
 
+  /** Exercises to match whose first suggestion is safe enough to accept in one go. */
+  protected readonly safe = computed(() =>
+    this.toMatch().filter((e) => SAFE_CONFIDENCES.has(e.suggestions[0]?.confidence)),
+  );
+  protected readonly safeSets = computed(() =>
+    this.safe().reduce((sum, e) => sum + e.working_sets, 0),
+  );
+  protected readonly reviewing = signal(false);
+  /** Safe matches the user rejected while reviewing them. */
+  protected readonly unticked = signal<ReadonlySet<string>>(new Set());
+  protected readonly ticked = computed(() =>
+    this.safe().filter((e) => !this.unticked().has(e.template_id)),
+  );
+  protected readonly saving = signal(false);
+
   protected name(muscle: MuscleInfo): string {
     return shortName(muscle, this.i18n.lang());
   }
 
   protected countsFor(exercise: CustomExercise, referential: MuscleInfo[]): MuscleInfo[] {
     return byWeight(exercise.muscles, referential);
+  }
+
+  protected countsLabel(exercise: CustomExercise): string {
+    const guess = exercise.suggestions[0];
+    return exercise.source === 'guess' && guess
+      ? this.i18n.t('exercises.countedAs', { title: guess.title })
+      : this.i18n.t('exercises.fromGroups');
+  }
+
+  protected toggle(templateId: string): void {
+    this.unticked.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(templateId)) next.add(templateId);
+      return next;
+    });
+  }
+
+  protected matchTicked(): void {
+    const corrections: Record<string, Correction> = Object.fromEntries(
+      this.ticked().map((e) => [e.template_id, { same_as: e.suggestions[0].template_id }]),
+    );
+    this.saving.set(true);
+    this.api.saveCorrections(corrections).subscribe({
+      next: () => {
+        this.reviewing.set(false);
+        this.unticked.set(new Set());
+        this.exercises.reload();
+      },
+      complete: () => this.saving.set(false),
+      error: () => this.saving.set(false),
+    });
   }
 
   protected statusKey(exercise: CustomExercise): TranslationKey {

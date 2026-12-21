@@ -136,6 +136,22 @@ describe('recommendations', () => {
     ]);
   });
 
+  it('among exercises you already do, puts the most targeted first', () => {
+    const arms: Library = {
+      weeks: 4,
+      muscles: [muscle('brachialis', 6)],
+      exercises: [
+        exercise('Bicep Curl (Dumbbell)', { brachialis: 0.75 }, { common: true, working_sets: 20 }),
+        exercise('Hammer Curl (Cable)', { brachialis: 1 }, { working_sets: 10 }),
+      ],
+    };
+
+    expect(recommendations(arms, 'brachialis').map((r) => r.exercise.title)).toEqual([
+      'Hammer Curl (Cable)',
+      'Bicep Curl (Dumbbell)',
+    ]);
+  });
+
   it('has nothing to add once the muscle is in the growth zone', () => {
     expect(
       recommendations({ ...library, muscles: [muscle('delt_rear', 12)] }, 'delt_rear'),

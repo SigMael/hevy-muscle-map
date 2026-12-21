@@ -132,8 +132,8 @@ export interface Recommendation {
 
 /**
  * What to add to bring a muscle into the growth zone: exercises where it does most of the
- * work, those the user already does first, then staples, then the most targeted; one
- * variant per movement.
+ * work, those the user already does first (the most targeted of them first), then staples,
+ * then the most targeted; one variant per movement.
  */
 export function recommendations(library: Library, muscleId: string, limit = 3): Recommendation[] {
   const muscle = library.muscles.find((m) => m.id === muscleId);
@@ -147,6 +147,7 @@ export function recommendations(library: Library, muscleId: string, limit = 3): 
     .sort(
       (a, b) =>
         Number(b.working_sets > 0) - Number(a.working_sets > 0) ||
+        (a.working_sets > 0 && b.muscles[muscleId] - a.muscles[muscleId]) ||
         Number(!!b.common) - Number(!!a.common) ||
         b.muscles[muscleId] - a.muscles[muscleId] ||
         specificity(b) - specificity(a) ||

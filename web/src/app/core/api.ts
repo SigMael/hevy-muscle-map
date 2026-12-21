@@ -27,6 +27,11 @@ export class Api {
     return this.http.put<void>(`api/corrections/${encodeURIComponent(templateId)}`, correction);
   }
 
+  /** Several corrections at once, by template id: all are saved, or none. */
+  saveCorrections(corrections: Record<string, Correction>): Observable<void> {
+    return this.http.put<void>('api/corrections', corrections);
+  }
+
   deleteCorrection(templateId: string): Observable<void> {
     return this.http.delete<void>(`api/corrections/${encodeURIComponent(templateId)}`);
   }

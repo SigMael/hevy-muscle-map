@@ -35,7 +35,7 @@ export type MuscleOrigin = 'referential' | 'added' | 'part' | 'merged';
 
 export interface MuscleLine extends MuscleInfo {
   sets_per_week: number;
-  /** Share of the sets estimated from Hevy's groups, 0 to 1. */
+  /** Share of the sets estimated (custom exercises not matched yet), 0 to 1. */
   estimated_share: number;
 }
 
@@ -81,7 +81,12 @@ export interface CustomExercise {
   title: string;
   working_sets: number;
   correction: Correction | null;
-  /** What one set counts for now: the correction, else the estimate from Hevy's groups. */
+  /**
+   * Where `muscles` comes from: the user's correction, a guess (the first suggestion, until
+   * confirmed), Hevy's groups, or nothing (Hevy's group says nothing about muscles).
+   */
+  source: 'correction' | 'guess' | 'groups' | 'none';
+  /** What one set counts for now; empty when not counted. */
   muscles: MuscleWeights;
   suggestions: Suggestion[];
 }
@@ -100,7 +105,8 @@ export interface LibraryExercise {
   custom: boolean;
   /** A staple most lifters know, preferred when suggesting what to add. */
   common?: boolean;
-  source: 'curated' | 'correction' | 'estimate';
+  /** `guess` and `estimate` are estimates: a custom exercise the user has not matched. */
+  source: 'curated' | 'correction' | 'guess' | 'estimate';
   /** Competition lifts (snatch, clean, jerk, clean and jerk) stay out of the muscle map. */
   weightlifting?: LiftFamily;
   muscles: MuscleWeights;
