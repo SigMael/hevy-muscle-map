@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { imbalances, mostHiddenSplit, priorities } from '../../core/insights';
+import { hiddenSplits, imbalances, priorities } from '../../core/insights';
 import { MuscleInfo, MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
@@ -177,8 +177,9 @@ export class InsightCards {
   protected readonly i18n = inject(I18n);
   protected readonly focus = computed(() => priorities(this.report().muscles));
   protected readonly imbalance = computed(() => imbalances(this.report().muscles)[0]);
-  protected readonly hidden = computed(() =>
-    mostHiddenSplit(this.report().muscles, this.report().hevy_groups),
+  /** The runner-up: the clearest split already leads the overview, as Hevy vs you. */
+  protected readonly hidden = computed(
+    () => hiddenSplits(this.report().muscles, this.report().hevy_groups)[1],
   );
   protected readonly estimatedPercent = computed(() => {
     const muscles = this.report().muscles;

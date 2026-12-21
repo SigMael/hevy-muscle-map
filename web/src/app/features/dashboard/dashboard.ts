@@ -2,18 +2,21 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
+import { hiddenSplits } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { MyMusclesStore } from '../../core/my-muscles';
@@ -34,13 +37,14 @@ import { VolumeBar } from '../../shared/volume-bar';
 import { ConnectPanel } from '../connect/connect';
 import { Body3d } from './body-3d';
 import { BodyMap } from './body-map';
+import { HevyVsYou } from './hevy-vs-you';
 import { InsightCards } from './insight-cards';
 import { MuscleList } from './muscle-list';
 import { Weightlifting } from './weightlifting';
 
 /**
- * The overview: the figure coloured by volume zone, what it means in a few cards, then
- * every muscle as a list.
+ * The overview: Hevy vs you on the group that hides the most, the figure coloured by
+ * volume zone, what it means in a few cards, then every muscle as a list.
  */
 @Component({
   selector: 'app-dashboard',
@@ -50,6 +54,7 @@ import { Weightlifting } from './weightlifting';
     Body3d,
     BodyMap,
     InsightCards,
+    HevyVsYou,
     MuscleList,
     Weightlifting,
     PeriodPicker,
@@ -147,6 +152,12 @@ export class DashboardPage {
       muscles: report.muscles.filter((m) => m.hevy_group === muscle.hevy_group),
     };
   });
+  private readonly hero = viewChild<ElementRef<HTMLElement>>('hero');
+  /** The Hevy group that hides the most, told up front. */
+  protected readonly versus = computed(() => {
+    const report = this.shown();
+    return report ? hiddenSplits(report.muscles, report.hevy_groups)[0] : undefined;
+  });
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
   );
@@ -183,6 +194,13 @@ export class DashboardPage {
   protected setView(view: 'muscles' | 'hevy'): void {
     this.view.set(view);
     this.zoneFilter.set(null);
+  }
+
+  /** Hevy's view, with a muscle of the group picked: its panel shows what the group hides. */
+  protected showInHevyView(muscleId: string): void {
+    this.setView('hevy');
+    this.selected.set(muscleId);
+    this.hero()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected name(muscle: MuscleLine): string {

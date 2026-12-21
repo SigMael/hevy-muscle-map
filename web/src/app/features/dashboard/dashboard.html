@@ -9,7 +9,10 @@
   <app-period-picker />
 
   <div class="content" [class.reloading]="report.isLoading()">
-    <section class="hero card">
+    @if (versus(); as split) {
+      <app-hevy-vs-you class="card versus" [split]="split" (explore)="showInHevyView($event)" />
+    }
+    <section #hero class="hero card">
       <div class="figure">
         @if (flat()) {
           <app-body-map [muscles]="data.muscles" (picked)="selected.set($event)" />

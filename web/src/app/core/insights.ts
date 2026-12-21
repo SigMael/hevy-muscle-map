@@ -63,9 +63,9 @@ export interface Imbalance {
 
 /** Pairs where one side gets at least twice the sets of the other, worst first. */
 export function imbalances(muscles: MuscleLine[]): Imbalance[] {
-  const byId = new Map(muscles.map((m) => [m.id, m]));
   const side = (ids: string[]): Side | undefined => {
-    const lines = ids.map((id) => byId.get(id)).filter((m): m is MuscleLine => !!m);
+    // A muscle detailed into its parts counts through them.
+    const lines = muscles.filter((m) => ids.includes(m.id) || ids.includes(m.part_of ?? ''));
     if (lines.length === 0) return undefined;
     const busiest = lines.reduce((a, b) => (b.sets_per_week > a.sets_per_week ? b : a));
     return { muscle: busiest, setsPerWeek: busiest.sets_per_week };
@@ -96,6 +96,11 @@ export function mostHiddenSplit(
   muscles: MuscleLine[],
   hevyGroups: GroupLine[],
 ): HiddenSplit | undefined {
+  return hiddenSplits(muscles, hevyGroups)[0];
+}
+
+/** The Hevy groups whose muscles differ by at least twice, the biggest difference first. */
+export function hiddenSplits(muscles: MuscleLine[], hevyGroups: GroupLine[]): HiddenSplit[] {
   const candidates = hevyGroups.flatMap((group) => {
     const parts = muscles
       .filter((m) => m.hevy_group === group.group && !ACCESSORY_MUSCLES.has(m.id))
@@ -117,7 +122,14 @@ export function mostHiddenSplit(
   candidates.sort(
     (a, b) => b.spread - a.spread || b.split.hevySetsPerWeek - a.split.hevySetsPerWeek,
   );
-  return candidates[0]?.split;
+  return candidates.map((candidate) => candidate.split);
+}
+
+/** How many times more sets the busiest muscle of a split gets than the least busy one. */
+export function spreadOf(split: HiddenSplit): number {
+  const values = split.muscles.map((m) => m.sets_per_week);
+  const bottom = Math.min(...values);
+  return bottom > 0 ? Math.max(...values) / bottom : Infinity;
 }
 
 /** An exercise worth adding for a muscle, and how many sets a week would close the gap. */

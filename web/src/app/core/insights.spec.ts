@@ -88,6 +88,17 @@ describe('imbalances', () => {
       ['delts', 'delt_front', 'delt_rear', 4],
     ]);
   });
+
+  it('counts a muscle detailed into its parts through them', () => {
+    const result = imbalances([
+      { ...muscle('vastus_lateralis', 6), part_of: 'quads_vasti' },
+      { ...muscle('vastus_medialis', 6), part_of: 'quads_vasti' },
+      muscle('quads_rectus_femoris', 1),
+      muscle('hamstrings', 11),
+    ]);
+
+    expect(result.map((i) => i.pair)).not.toContain('thighs');
+  });
 });
 
 describe('mostHiddenSplit', () => {

@@ -285,3 +285,7 @@
   align-self: flex-start;
   text-align: left;
 }
+
+.versus {
+  margin-bottom: 16px;
+}

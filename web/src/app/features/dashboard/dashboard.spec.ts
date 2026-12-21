@@ -54,7 +54,7 @@ describe('DashboardPage', () => {
     expect(fixture.nativeElement.querySelector('.hero-value').textContent.trim()).toBe('30');
   });
 
-  it('points out the least trained muscles and what Hevy’s groups hide', async () => {
+  it('leads with Hevy vs you, then points out the least trained muscles', async () => {
     const line = (id: string, sets: number, hevyGroup: string): MuscleLine => ({
       id,
       name: id,
@@ -94,7 +94,14 @@ describe('DashboardPage', () => {
     expect(cards).toEqual([
       { title: 'Work on these first', muscles: ['delt_rear', 'delt_side'] },
       { title: 'Front and rear delts', muscles: ['delt_front', 'delt_rear'] },
-      { title: 'What Hevy doesn’t show', muscles: ['delt_front', 'delt_side', 'delt_rear'] },
+    ]);
+    const versus = fixture.nativeElement.querySelector('app-hevy-vs-you') as HTMLElement;
+    expect(versus.querySelector('h2')!.textContent).toContain('a 6.0× gap');
+    expect([...versus.querySelectorAll('.name')].map((n) => n.textContent!.trim())).toEqual([
+      'Shoulders',
+      'delt_front',
+      'delt_side',
+      'delt_rear',
     ]);
   });
 

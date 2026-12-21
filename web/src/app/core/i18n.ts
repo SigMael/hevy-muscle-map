@@ -171,6 +171,13 @@ const EN = {
   'insight.estimatedText':
     'They come from custom exercises you have not matched yet, counted as the built-in exercise their name matches or from Hevy’s broad groups. Confirm what they are and the map gets sharper.',
   'insight.estimatedLink': 'Match your custom exercises',
+  'versus.kicker': 'Hevy vs you',
+  'versus.headline': 'One number for “{group}” in Hevy, a {ratio} gap in your training',
+  'versus.hevy': 'Hevy: one group, one number',
+  'versus.you': 'You: muscle by muscle',
+  'versus.note':
+    'Sets per week. Hevy counts a whole set for each exercise’s main group; Muscle Map shares every set among the muscles it works.',
+  'versus.explore': 'See it on the figure',
   'insight.notCounted':
     '{pct}% of your sets are not counted at all: Hevy files their exercises under “Other” or “Full body”.',
   'insight.mostlyEstimated': 'Mostly estimated: match your custom exercises to be sure.',
@@ -486,6 +493,14 @@ const FR: Record<TranslationKey, string> = {
   'insight.estimatedText':
     'Elles viennent d’exercices perso pas encore associés, comptés comme l’exercice de base dont le nom ressemble, ou d’après les grands groupes de Hevy. Confirmez à quoi ils correspondent et la carte devient plus précise.',
   'insight.estimatedLink': 'Associer vos exercices perso',
+  'versus.kicker': 'Hevy vs vous',
+  'versus.headline':
+    'Un seul chiffre pour «\u00a0{group}\u00a0» dans Hevy, un écart de\u00a0{ratio} chez vous',
+  'versus.hevy': 'Hevy : un groupe, un chiffre',
+  'versus.you': 'Vous : muscle par muscle',
+  'versus.note':
+    'Séries par semaine. Hevy compte une série entière pour le groupe principal de chaque exercice ; Muscle Map répartit chaque série entre les muscles qu’il travaille.',
+  'versus.explore': 'Le voir sur la figure',
   'insight.notCounted':
     '{pct} % de vos séries ne sont pas comptées du tout : Hevy range leurs exercices dans « Autre » ou « Corps entier ».',
   'insight.mostlyEstimated': 'Surtout estimé : associez vos exercices perso pour en être sûr.',
