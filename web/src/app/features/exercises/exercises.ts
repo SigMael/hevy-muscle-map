@@ -34,7 +34,7 @@ type Tab = 'toMatch' | 'matched';
 /**
  * The user's custom exercises, from the most sets to the fewest: how far the map is
  * confirmed, every safe match to review and accept in one go, then one card per exercise
- * still to match, and the matched ones, compact, to change or undo.
+ * still to match, most done first, and the matched ones, compact, to change or undo.
  */
 @Component({
   selector: 'app-exercises',
@@ -371,12 +371,8 @@ export class ExercisesPage {
   protected readonly all = computed(() =>
     this.exercises.hasValue() ? this.exercises.value().exercises : [],
   );
-  /** Those not counted at all first, then the most done. */
-  protected readonly toMatch = computed(() =>
-    this.all()
-      .filter((e) => !e.correction)
-      .sort((a, b) => Number(b.source === 'none') - Number(a.source === 'none')),
-  );
+  /** The most done first, as the API lists them: they change the map the most. */
+  protected readonly toMatch = computed(() => this.all().filter((e) => !e.correction));
   protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
   /** Share of the custom exercises' sets that count with muscles the user confirmed. */
   protected readonly confirmedPercent = computed(() => {
