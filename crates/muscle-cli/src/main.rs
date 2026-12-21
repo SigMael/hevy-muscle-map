@@ -14,7 +14,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use muscle_engine::{
     Catalog, Confidence, NotAttributed, Overrides, Referential, Suggester, VolumeCalculator,
-    VolumeReport, exercises_to_toml,
+    VolumeReport, exercises_to_toml, hevy_group_sets,
 };
 
 #[derive(Parser)]
@@ -298,24 +298,15 @@ fn print_weightlifting(report: &VolumeReport) {
     }
 }
 
-/// Hevy's own view, counting each working set once under the exercise's primary group.
+/// Hevy's own count, for comparison.
 fn print_hevy_groups(account: &Account, weeks: f64) {
-    let groups: BTreeMap<&str, &str> = account
-        .templates
-        .iter()
-        .map(|t| (t.id.as_str(), t.primary_muscle_group.as_str()))
+    let mut sets: Vec<_> = hevy_group_sets(&account.workouts, &account.templates)
+        .into_iter()
         .collect();
-    let mut sets: BTreeMap<&str, usize> = BTreeMap::new();
-    for (id, used) in account.working_sets_by_template() {
-        *sets
-            .entry(groups.get(id).copied().unwrap_or("unknown"))
-            .or_default() += used;
-    }
-    let mut sets: Vec<_> = sets.into_iter().collect();
-    sets.sort_by_key(|(_, used)| std::cmp::Reverse(*used));
-    println!("\nHevy primary groups (sets/week):");
+    sets.sort_by(|a, b| b.1.total_cmp(&a.1));
+    println!("\nHevy groups (sets/week, secondary groups count half):");
     for (group, used) in sets {
-        println!("  {:<14} {:>5.1}", group, used as f64 / weeks);
+        println!("  {:<14} {:>5.1}", group, used / weeks);
     }
 }
 

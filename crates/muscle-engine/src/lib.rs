@@ -32,5 +32,5 @@ pub use referential::{Muscle, MuscleId, Referential};
 pub use retired::{upgrade_muscles, upgrade_setup};
 pub use setup::{ListedMuscle, Merge, MuscleSetup, Origin, SetupError};
 pub use suggest::{Confidence, Suggester, Suggestion};
-pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_primary_groups};
+pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_group_sets};
 pub use weightlifting::{LiftFamily, LiftVolume};

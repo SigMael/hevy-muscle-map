@@ -186,22 +186,32 @@ fn add_lift(volume: &mut LiftVolume, exercise: &WorkoutExercise) {
     }
 }
 
-/// Hevy's own view: each working set counted once under the exercise's primary group.
-pub fn hevy_primary_groups<'w>(
+/// Weight of a set for each secondary group of its exercise, in Hevy.
+const HEVY_SECONDARY_WEIGHT: f64 = 0.5;
+
+/// Hevy's own "sets per muscle group": every set, warm-ups included, counts 1 for the
+/// exercise's primary group and 0.5 for each secondary one. See
+/// <https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work>.
+pub fn hevy_group_sets<'w>(
     workouts: impl IntoIterator<Item = &'w Workout>,
     templates: &[ExerciseTemplate],
-) -> BTreeMap<String, usize> {
-    let groups: HashMap<&str, &str> = templates
-        .iter()
-        .map(|t| (t.id.as_str(), t.primary_muscle_group.as_str()))
-        .collect();
-    let mut sets = BTreeMap::new();
+) -> BTreeMap<String, f64> {
+    let templates: HashMap<&str, &ExerciseTemplate> =
+        templates.iter().map(|t| (t.id.as_str(), t)).collect();
+    let mut groups = BTreeMap::new();
     for exercise in workouts.into_iter().flat_map(|w| &w.exercises) {
-        let id = exercise.exercise_template_id.as_str();
-        let group = groups.get(id).copied().unwrap_or("unknown");
-        *sets.entry(group.to_owned()).or_default() += exercise.working_sets();
+        let Some(template) = templates.get(exercise.exercise_template_id.as_str()) else {
+            continue;
+        };
+        let sets = exercise.sets.len() as f64;
+        *groups
+            .entry(template.primary_muscle_group.clone())
+            .or_default() += sets;
+        for group in &template.secondary_muscle_groups {
+            *groups.entry(group.clone()).or_default() += sets * HEVY_SECONDARY_WEIGHT;
+        }
     }
-    sets
+    groups
 }
 
 #[cfg(test)]
@@ -368,6 +378,33 @@ mod tests {
                 .contains_key(&NotAttributed::CompetitionLift)
         );
         assert_eq!(report.weightlifting[&LiftFamily::Snatch].sets, 2);
+    }
+
+    #[test]
+    fn counts_as_hevy_does_half_for_secondary_groups_and_warm_ups_included() {
+        let templates = [
+            template("PRESS", "chest", &["triceps", "shoulders"]),
+            template("PUSHDOWN", "triceps", &[]),
+        ];
+        let session = workout(
+            "2026-12-14T18:00:00+00:00",
+            &[
+                ("PRESS", &["warmup", "normal", "normal", "failure"]),
+                ("PUSHDOWN", &["normal", "normal"]),
+                ("GONE", &["normal"]),
+            ],
+        );
+
+        let groups = hevy_group_sets([&session], &templates);
+
+        assert_eq!(
+            groups,
+            BTreeMap::from([
+                ("chest".to_owned(), 4.0),
+                ("shoulders".to_owned(), 2.0),
+                ("triceps".to_owned(), 4.0),
+            ])
+        );
     }
 
     #[test]
