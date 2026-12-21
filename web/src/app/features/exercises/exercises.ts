@@ -15,26 +15,30 @@ import {
   Correction,
   CustomExercise,
   CustomExercises,
-  MuscleInfo,
+  Library,
   Suggestion,
 } from '../../core/models';
-import { byWeight, shortName } from '../../core/muscles';
 import { MyMusclesStore } from '../../core/my-muscles';
-import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { ConnectPanel } from '../connect/connect';
+import { MatchCard } from './match-card';
+import { MuscleChips } from './muscle-chips';
 
 /** Suggestions accepted in one go: same words, or a close match on every count. */
 const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
+/** The library covers the year, like the custom exercises. */
+const LIBRARY_WEEKS = 52;
+
+type Tab = 'toMatch' | 'matched';
 
 /**
- * The user's custom exercises: those still estimated first, each with the closest built-in
- * exercise one tap away, or an editor to choose its muscles, and every safe match to
- * review and accept in one go; then those already matched.
+ * The user's custom exercises, from the most sets to the fewest: how far the map is
+ * confirmed, every safe match to review and accept in one go, then one card per exercise
+ * still to match, and the matched ones, compact, to change or undo.
  */
 @Component({
   selector: 'app-exercises',
-  imports: [TranslatePipe, ConnectPanel, MuscleEditor, LevelDots],
+  imports: [TranslatePipe, ConnectPanel, MatchCard, MuscleChips, MuscleEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (notConnected()) {
@@ -46,9 +50,31 @@ const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
       </header>
       @if (exercises.hasValue()) {
         @let referential = exercises.value().muscles;
+        @if (all().length > 0) {
+          <section class="card progress" aria-live="polite">
+            <p class="headline">
+              <strong>{{ 'match.progress' | t: { pct: confirmedPercent() } }}</strong>
+            </p>
+            <div
+              class="meter"
+              role="progressbar"
+              [attr.aria-valuenow]="confirmedPercent()"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span [style.width.%]="confirmedPercent()"></span>
+            </div>
+            <p class="detail">
+              {{
+                'match.progressDetail' | t: { matched: matched().length, left: toMatch().length }
+              }}
+            </p>
+          </section>
+        }
+
         @if (safe().length > 0) {
           <section class="card bulk">
-            <h3>{{ 'exercises.bulkTitle' | t: { n: safe().length } }}</h3>
+            <h2 class="bulk-title">{{ 'exercises.bulkTitle' | t: { n: safe().length } }}</h2>
             <p class="lead">{{ 'exercises.bulkText' | t: { sets: safeSets() } }}</p>
             @if (reviewing()) {
               <ul class="review">
@@ -63,9 +89,6 @@ const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
                       <span class="mine">{{ exercise.title }}</span>
                       <span class="arrow" aria-hidden="true">→</span>
                       <strong>{{ exercise.suggestions[0].title }}</strong>
-                      <span class="confidence">{{
-                        confidenceKey(exercise.suggestions[0]) | t
-                      }}</span>
                     </label>
                   </li>
                 }
@@ -90,140 +113,88 @@ const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
             }
           </section>
         }
-        @if (toMatch().length > 0) {
-          <h2>{{ 'exercises.toMatch' | t: { n: toMatch().length } }}</h2>
+
+        @if (all().length > 0) {
+          <div class="tabs" role="tablist">
+            @for (option of tabs; track option) {
+              <button
+                type="button"
+                role="tab"
+                [class.selected]="tab() === option"
+                [attr.aria-selected]="tab() === option"
+                (click)="tab.set(option)"
+              >
+                {{
+                  tabKey(option)
+                    | t: { n: option === 'toMatch' ? toMatch().length : matched().length }
+                }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (tab() === 'toMatch') {
           @for (exercise of toMatch(); track exercise.template_id) {
-            <article class="card">
-              <header>
-                <h3>{{ exercise.title }}</h3>
-                <span class="sets">{{ 'exercises.sets' | t: { n: exercise.working_sets } }}</span>
-              </header>
-              @if (exercise.suggestions[0]; as best) {
-                <div class="best">
-                  <div>
-                    <span class="label">{{ 'exercises.looksLike' | t }}</span>
-                    <strong>{{ best.title }}</strong>
-                    <span class="confidence">{{ confidenceKey(best) | t }}</span>
+            <app-match-card
+              class="card"
+              [exercise]="exercise"
+              [referential]="referential"
+              [builtIns]="builtIns()"
+              [demo]="demo()"
+              (changed)="exercises.reload()"
+            />
+          } @empty {
+            @if (all().length > 0) {
+              <p class="none">{{ 'match.allDone' | t }}</p>
+            }
+          }
+        } @else {
+          <ul class="card matched">
+            @for (exercise of matched(); track exercise.template_id) {
+              <li>
+                <div class="row">
+                  <span class="mine">{{ exercise.title }}</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                  <strong>{{ matchedTitle(exercise) }}</strong>
+                </div>
+                @if (editing() === exercise.template_id) {
+                  <app-muscle-editor
+                    [templateId]="exercise.template_id"
+                    [exerciseTitle]="exercise.title"
+                    [muscles]="referential"
+                    [initial]="exercise.muscles"
+                    [readOnly]="demo()"
+                    (saved)="edited()"
+                    (cancelled)="editing.set(null)"
+                  />
+                } @else {
+                  <app-muscle-chips [weights]="exercise.muscles" [referential]="referential" />
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="link-button"
+                      (click)="editing.set(exercise.template_id)"
+                    >
+                      {{ 'exercises.editMuscles' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="link-button"
+                      [disabled]="demo()"
+                      (click)="undo(exercise)"
+                    >
+                      {{ 'exercises.undo' | t }}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    class="primary"
-                    [disabled]="demo()"
-                    (click)="use(exercise, best)"
-                  >
-                    {{ 'exercises.useIt' | t }}
-                  </button>
-                </div>
-                @if (exercise.suggestions.length > 1) {
-                  <p class="others">
-                    {{ 'exercises.or' | t }}
-                    @for (
-                      other of exercise.suggestions.slice(1);
-                      track other.template_id;
-                      let last = $last
-                    ) {
-                      <button
-                        type="button"
-                        class="link-button"
-                        [disabled]="demo()"
-                        (click)="use(exercise, other)"
-                      >
-                        {{ other.title }}
-                      </button>
-                      @if (!last) {
-                        <span> · </span>
-                      }
-                    }
-                  </p>
                 }
-              } @else {
-                <p class="none">{{ 'exercises.none' | t }}</p>
-              }
-              @if (exercise.source === 'none') {
-                <p class="not-counted">{{ 'exercises.notCounted' | t }}</p>
-              } @else {
-                <p class="counts">
-                  <span class="label">{{ countsLabel(exercise) }}</span>
-                  @for (muscle of countsFor(exercise, referential); track muscle.id) {
-                    <span class="chip"
-                      >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
-                    /></span>
-                  }
-                </p>
-              }
-              @if (editing() === exercise.template_id) {
-                <app-muscle-editor
-                  [templateId]="exercise.template_id"
-                  [exerciseTitle]="exercise.title"
-                  [muscles]="referential"
-                  [initial]="exercise.muscles"
-                  [readOnly]="demo()"
-                  (saved)="edited()"
-                  (cancelled)="editing.set(null)"
-                />
-              } @else {
-                <button
-                  type="button"
-                  class="link-button"
-                  (click)="editing.set(exercise.template_id)"
-                >
-                  {{ 'exercises.chooseMuscles' | t }}
-                </button>
-              }
-            </article>
-          }
+              </li>
+            } @empty {
+              <li class="none">{{ 'match.noneMatched' | t }}</li>
+            }
+          </ul>
         }
-        @if (matched().length > 0) {
-          <h2>{{ 'exercises.matchedTitle' | t: { n: matched().length } }}</h2>
-          @for (exercise of matched(); track exercise.template_id) {
-            <article class="card matched">
-              <header>
-                <h3>{{ exercise.title }}</h3>
-                <span class="sets">{{ 'exercises.sets' | t: { n: exercise.working_sets } }}</span>
-              </header>
-              <p class="status">
-                ✓ {{ statusKey(exercise) | t: { title: matchedTitle(exercise) } }}
-              </p>
-              <p class="counts">
-                @for (muscle of countsFor(exercise, referential); track muscle.id) {
-                  <span class="chip"
-                    >{{ name(muscle) }} <app-level-dots [weight]="exercise.muscles[muscle.id]"
-                  /></span>
-                }
-              </p>
-              @if (editing() === exercise.template_id) {
-                <app-muscle-editor
-                  [templateId]="exercise.template_id"
-                  [exerciseTitle]="exercise.title"
-                  [muscles]="referential"
-                  [initial]="exercise.muscles"
-                  [readOnly]="demo()"
-                  (saved)="edited()"
-                  (cancelled)="editing.set(null)"
-                />
-              } @else {
-                <div class="actions">
-                  <button
-                    type="button"
-                    class="link-button"
-                    (click)="editing.set(exercise.template_id)"
-                  >
-                    {{ 'exercises.editMuscles' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    class="link-button"
-                    [disabled]="demo()"
-                    (click)="undo(exercise)"
-                  >
-                    {{ 'exercises.undo' | t }}
-                  </button>
-                </div>
-              }
-            </article>
-          }
-        }
-        @if (exercises.value().exercises.length === 0) {
+
+        @if (all().length === 0) {
           <p class="none">{{ 'exercises.empty' | t }}</p>
         }
         @if (demo()) {
@@ -246,126 +217,54 @@ const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
       margin: 0 0 4px;
       font-size: 24px;
     }
-    .intro p {
+    .intro p,
+    .lead,
+    .detail {
       margin: 0;
       color: var(--text-secondary);
     }
-    h2 {
-      margin: 12px 0 0;
+    .none {
+      margin: 0;
       color: var(--text-secondary);
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
-    .card {
+    .progress {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-      padding: 16px 18px;
-    }
-    .card > header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 4px 12px;
-    }
-    h3 {
-      margin: 0;
-      font-size: 16px;
-    }
-    .sets,
-    .confidence,
-    .label,
-    .none {
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-    .none {
-      margin: 0;
-    }
-    .best {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-    }
-    .best > div {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 2px 8px;
-    }
-    .primary {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 600;
-    }
-    .primary:hover:not(:disabled) {
-      background: var(--accent);
-      opacity: 0.85;
-    }
-    .others,
-    .status {
-      margin: 0;
-      font-size: 13px;
-    }
-    .others {
-      color: var(--text-secondary);
-    }
-    .others .link-button {
-      font-size: 13px;
-    }
-    .counts {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      box-shadow: 0 0 0 1px var(--border);
-      font-size: 13px;
-    }
-    .card > .link-button {
-      justify-self: start;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .matched {
       gap: 8px;
     }
-    .not-counted {
+    .headline {
       margin: 0;
-      padding: 8px 12px;
-      border-radius: 10px;
+      font-size: 17px;
+    }
+    .meter {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 5px;
       background: var(--surface-2);
-      box-shadow: inset 3px 0 0 #dc3c3d;
+    }
+    .meter span {
+      display: block;
+      height: 100%;
+      border-radius: 5px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+    .detail {
       font-size: 13px;
     }
     .bulk {
+      display: grid;
+      gap: 10px;
       box-shadow: 0 0 0 1px var(--accent);
     }
-    .bulk .lead {
+    .bulk-title {
       margin: 0;
-      color: var(--text-secondary);
+      font-size: 16px;
+    }
+    .lead {
       font-size: 14px;
     }
-    .bulk .start {
+    .start {
       justify-self: start;
     }
     .review {
@@ -377,20 +276,69 @@ const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
       overflow-y: auto;
       list-style: none;
     }
-    .review label {
+    .review label,
+    .row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 2px 8px;
       font-size: 14px;
+    }
+    .review label {
       cursor: pointer;
     }
     .review input {
       align-self: center;
     }
-    .review .mine,
-    .review .arrow {
+    .mine,
+    .arrow {
       color: var(--text-secondary);
+    }
+    .primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      justify-self: start;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .tabs button {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      font-size: 14px;
+    }
+    .tabs .selected {
+      background: var(--surface-1);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+      font-weight: 600;
+    }
+    .matched {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 4px 18px;
+      list-style: none;
+    }
+    .matched li {
+      display: grid;
+      gap: 8px;
+      padding: 12px 0;
+    }
+    .matched li + li {
+      border-top: 1px solid var(--border);
     }
   `,
 })
@@ -398,24 +346,44 @@ export class ExercisesPage {
   readonly demo = input(false);
 
   private readonly api = inject(Api);
-  private readonly i18n = inject(I18n);
   private readonly myMuscles = inject(MyMusclesStore);
+  private readonly i18n = inject(I18n);
   private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly exercises = httpResource<CustomExercises>(() =>
     this.api.customExercisesUrl(this.demo(), this.myMuscles.version()),
+  );
+  /** Every exercise with what one set counts for: previews and search of built-in ones. */
+  private readonly library = httpResource<Library>(() =>
+    this.api.libraryUrl(LIBRARY_WEEKS, this.demo(), this.myMuscles.version()),
+  );
+  protected readonly builtIns = computed(() =>
+    this.library.hasValue() ? this.library.value().exercises.filter((e) => !e.custom) : [],
   );
   protected readonly notConnected = computed(() => {
     const error = this.exercises.error();
     return error instanceof HttpErrorResponse && error.status === 401;
   });
-  /** The exercise whose muscles are being chosen. */
+  protected readonly tabs: Tab[] = ['toMatch', 'matched'];
+  protected readonly tab = signal<Tab>('toMatch');
+  /** The matched exercise whose muscles are being changed. */
   protected readonly editing = signal<string | null>(null);
 
-  private readonly all = computed(() =>
+  protected readonly all = computed(() =>
     this.exercises.hasValue() ? this.exercises.value().exercises : [],
   );
-  protected readonly toMatch = computed(() => this.all().filter((e) => !e.correction));
+  /** Those not counted at all first, then the most done. */
+  protected readonly toMatch = computed(() =>
+    this.all()
+      .filter((e) => !e.correction)
+      .sort((a, b) => Number(b.source === 'none') - Number(a.source === 'none')),
+  );
   protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
+  /** Share of the custom exercises' sets that count with muscles the user confirmed. */
+  protected readonly confirmedPercent = computed(() => {
+    const sets = (list: CustomExercise[]) => list.reduce((sum, e) => sum + e.working_sets, 0);
+    const total = sets(this.all());
+    return total > 0 ? Math.round((sets(this.matched()) / total) * 100) : 0;
+  });
 
   /** Exercises to match whose first suggestion is safe enough to accept in one go. */
   protected readonly safe = computed(() =>
@@ -432,19 +400,8 @@ export class ExercisesPage {
   );
   protected readonly saving = signal(false);
 
-  protected name(muscle: MuscleInfo): string {
-    return shortName(muscle, this.i18n.lang());
-  }
-
-  protected countsFor(exercise: CustomExercise, referential: MuscleInfo[]): MuscleInfo[] {
-    return byWeight(exercise.muscles, referential);
-  }
-
-  protected countsLabel(exercise: CustomExercise): string {
-    const guess = exercise.suggestions[0];
-    return exercise.source === 'guess' && guess
-      ? this.i18n.t('exercises.countedAs', { title: guess.title })
-      : this.i18n.t('exercises.fromGroups');
+  protected tabKey(tab: Tab): TranslationKey {
+    return `match.tab.${tab}`;
   }
 
   protected toggle(templateId: string): void {
@@ -471,28 +428,13 @@ export class ExercisesPage {
     });
   }
 
-  protected statusKey(exercise: CustomExercise): TranslationKey {
-    return exercise.correction && 'same_as' in exercise.correction
-      ? 'exercises.matched'
-      : 'exercises.ownMuscles';
-  }
-
   protected matchedTitle(exercise: CustomExercise): string {
     const correction = exercise.correction;
-    if (!correction || !('same_as' in correction)) return '';
-    const suggested = exercise.suggestions.find((s) => s.template_id === correction.same_as);
-    return suggested?.title ?? correction.same_as;
-  }
-
-  protected confidenceKey(suggestion: Suggestion): TranslationKey {
-    return `confidence.${suggestion.confidence}`;
-  }
-
-  protected use(exercise: CustomExercise, suggestion: Suggestion): void {
-    const correction: Correction = { same_as: suggestion.template_id };
-    this.api
-      .saveCorrection(exercise.template_id, correction)
-      .subscribe(() => this.exercises.reload());
+    if (!correction || !('same_as' in correction)) return this.i18n.t('exercises.ownMuscles');
+    const known =
+      exercise.suggestions.find((s: Suggestion) => s.template_id === correction.same_as)?.title ??
+      this.builtIns().find((e) => e.template_id === correction.same_as)?.title;
+    return known ?? correction.same_as;
   }
 
   protected undo(exercise: CustomExercise): void {
