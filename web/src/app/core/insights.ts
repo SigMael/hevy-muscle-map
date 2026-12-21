@@ -27,7 +27,7 @@ export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
 /** Opposite sides worth keeping in balance. A side counts its busiest muscle. */
 const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
   { key: 'delts', sides: [['delt_front'], ['delt_rear']] },
-  { key: 'thighs', sides: [['quads_vasti', 'quads_rectus_femoris'], ['hamstrings']] },
+  { key: 'thighs', sides: [['quadriceps'], ['hamstrings']] },
   {
     key: 'torso',
     sides: [

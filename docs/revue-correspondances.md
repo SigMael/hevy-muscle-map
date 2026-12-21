@@ -31,19 +31,19 @@ Les sources et les règles de calcul sont en fin de document.
 |---|---|---|
 | 17 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,5 · pec. haut 0,25 · triceps long 0,25 · trapèze sup. 0,25 | Kettlebell Shoulder Press, Overhead Press (Dumbbell), Overhead Press (Smith Machine), Seated Overhead Press (Barbell), Seated Overhead Press (Dumbbell), Seated Shoulder Press (Machine), Shoulder Press (Dumbbell), Shoulder Press (Machine Plates) |
 | 18 | delt. ant. 1 · pec. haut 0,25 · delt. lat. 0,25 | Front Raise (Band), Front Raise (Barbell), Front Raise (Cable), Front Raise (Dumbbell), Front Raise (Suspension), Plate Front Raise |
-| 19 | delt. ant. 1 · vastes 1 · grand fessier 0,75 · triceps lat./méd. 0,5 · delt. lat. 0,25 · droit fémoral 0,25 | Thruster (Barbell), Thruster (Kettlebell) |
+| 19 | delt. ant. 1 · quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · triceps lat./méd. 0,5 · delt. lat. 0,25 | Thruster (Barbell), Thruster (Kettlebell) |
 | 20 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,5 · pec. haut 0,25 · triceps long 0,25 · trapèze sup. 0,25 · grand droit 0,25 | Overhead Press (Barbell), Standing Military Press (Barbell) |
-| 21 | delt. ant. 1 · grand fessier 1 · trapèze sup. 0,75 · vastes 0,75 · ischios 0,75 · delt. lat. 0,5 · triceps lat./méd. 0,5 · lombaires 0,5 | Clean and Press |
+| 21 | delt. ant. 1 · grand fessier 1 · trapèze sup. 0,75 · quadriceps 0,75 (droit fémoral 0) · ischios 0,75 · delt. lat. 0,5 · triceps lat./méd. 0,5 · lombaires 0,5 | Clean and Press |
 | 22 | delt. ant. 1 · triceps lat./méd. 0,5 · trapèze sup. 0,5 · grand droit 0,25 | Handstand Hold |
-| 23 | delt. ant. 1 · triceps lat./méd. 0,75 · delt. lat. 0,5 · trapèze sup. 0,5 · vastes 0,25 | Press Under (haltérophilie, hors carte) |
-| 24 | delt. ant. 1 · triceps lat./méd. 0,75 · delt. lat. 0,5 · vastes 0,5 · grand fessier 0,5 · trapèze sup. 0,25 | Split Jerk (haltérophilie, hors carte) |
+| 23 | delt. ant. 1 · triceps lat./méd. 0,75 · delt. lat. 0,5 · trapèze sup. 0,5 · quadriceps 0,25 (droit fémoral 0) | Press Under (haltérophilie, hors carte) |
+| 24 | delt. ant. 1 · triceps lat./méd. 0,75 · delt. lat. 0,5 · quadriceps 0,5 (droit fémoral 0) · grand fessier 0,5 · trapèze sup. 0,25 | Split Jerk (haltérophilie, hors carte) |
 | 25 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,5 · triceps long 0,25 | Arnold Press (Dumbbell) |
 | 26 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,75 · trapèze sup. 0,5 · pec. haut 0,25 · triceps long 0,25 | Handstand Push Up |
 | 27 | delt. ant. 0,5 · delt. lat. 0,5 · delt. post. 0,5 · obliques 0,5 · pec. milieu/bas 0,25 · grand droit 0,25 | Kettlebell Around the World |
 | 28 | delt. ant. 0,5 · delt. lat. 0,5 · delt. post. 0,5 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,25 | Kettlebell Halo |
 | 29 | delt. ant. 1 · delt. lat. 0,5 · trapèze sup. 0,5 | Overhead Plate Raise |
 | 30 | delt. ant. 1 · triceps lat./méd. 0,75 · pec. haut 0,5 · triceps long 0,25 | Pike Pushup |
-| 31 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,75 · vastes 0,5 · triceps long 0,25 · grand fessier 0,25 | Push Press |
+| 31 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,75 · quadriceps 0,5 (droit fémoral 0) · triceps long 0,25 · grand fessier 0,25 | Push Press |
 | 32 | delt. ant. 1 · pec. haut 0,75 · triceps lat./méd. 0,5 · obliques 0,25 | Single Arm Landmine Press (Barbell) |
 | 33 | delt. lat. 1 · delt. ant. 0,25 · delt. post. 0,25 · trapèze sup. 0,25 | Lateral Raise (Band), Lateral Raise (Cable), Lateral Raise (Dumbbell), Lateral Raise (Machine), Seated Lateral Raise (Dumbbell), Single Arm Lateral Raise (Cable) |
 | 34 | delt. lat. 1 · trapèze sup. 0,75 · delt. ant. 0,5 · biceps 0,25 · brachial 0,25 | Upright Row (Barbell), Upright Row (Cable), Upright Row (Dumbbell) |
@@ -70,7 +70,7 @@ Les sources et les règles de calcul sont en fin de document.
 | 50 | triceps lat./méd. 1 · triceps long 0,5 · pec. milieu/bas 0,25 | Wide-Elbow Triceps Press (Dumbbell) |
 | 51 | fléch. avant-bras 1 | Behind the Back Wrist Curl (Barbell), Seated Palms Up Wrist Curl, Seated Wrist Curl (Barbell) |
 | 52 | fléch. avant-bras 1 · ext. avant-bras 1 · delt. ant. 0,25 | Wrist Roller |
-| 53 | fléch. avant-bras 1 · trapèze sup. 0,75 · obliques 0,5 · grand droit 0,25 · vastes 0,25 · moyen fessier 0,25 | Farmers Walk |
+| 53 | fléch. avant-bras 1 · trapèze sup. 0,75 · obliques 0,5 · grand droit 0,25 · quadriceps 0,25 (droit fémoral 0) · moyen fessier 0,25 | Farmers Walk |
 | 54 | fléch. avant-bras 1 · obliques 1 · trapèze sup. 0,5 · moyen fessier 0,5 | Suitcase Carry (Dumbbell) |
 | 55 | fléch. avant-bras 1 · grand dorsal 0,25 | Dead Hang |
 | 56 | ext. avant-bras 1 | Reverse Wrist Curl (Dumbbell), Seated Wrist Extension (Barbell) |
@@ -91,18 +91,18 @@ Les sources et les règles de calcul sont en fin de document.
 | 66 | grand dorsal 1 · pec. milieu/bas 0,5 · triceps long 0,5 | Pullover (Machine) |
 | 67 | grand dorsal 1 · trapèze moy./rhomboïdes 1 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 | Sternum Pull up (Gironda) |
 | 68 | trapèze sup. 1 · fléch. avant-bras 0,25 | Shrug (Barbell), Shrug (Cable), Shrug (Dumbbell), Shrug (Machine), Shrug (Smith Machine) |
-| 69 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · vastes 0,5 · fléch. avant-bras 0,25 | Clean Pull, Jump Shrug |
-| 70 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · delt. lat. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · vastes 0,5 | Deadlift High Pull |
+| 69 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) · fléch. avant-bras 0,25 | Clean Pull, Jump Shrug |
+| 70 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · delt. lat. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) | Deadlift High Pull |
 | 71 | trapèze sup. 1 · grand fessier 0,75 · delt. lat. 0,5 · trapèze moy./rhomboïdes 0,5 · ischios 0,5 | Kettlebell High Pull |
 | 72 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · brachio-radial 0,25 | Bent Over Row (Band), Chest Supported Incline Row (Dumbbell), Chest Supported T Bar Row, Iso-Lateral Row (Machine), Seal Row (Barbell), Seal Row (Dumbbell), Seated Cable Row - Bar Grip, Seated Row (Machine) |
 | 73 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · lombaires 0,5 · brachio-radial 0,25 | Bent Over Row (Barbell), Bent Over Row (Dumbbell), Bent Over Row (Smith Machine), Gorilla Row (Kettlebell), Landmine Row, Pendlay Row (Barbell), T Bar Row |
 | 74 | trapèze moy./rhomboïdes 1 · delt. lat. 0,5 · delt. post. 0,5 | Chest Supported Y Raise (Dumbbell), Standing Y Raise (Cable) |
 | 75 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · grand droit 0,25 | Inverted Row, Low Row (Suspension) |
-| 76 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · vastes 0,75 · biceps 0,5 · grand fessier 0,5 · brachial 0,25 | Squat Row |
+| 76 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · quadriceps 0,75 (droit fémoral 0) · biceps 0,5 · grand fessier 0,5 · brachial 0,25 | Squat Row |
 | 77 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · grand droit 0,5 · obliques 0,5 · pec. milieu/bas 0,25 · delt. ant. 0,25 · biceps 0,25 | Renegade Row (Dumbbell) |
 | 78 | trapèze moy./rhomboïdes 1 · grand dorsal 0,5 · fléch. avant-bras 0,25 | Scapular Pull Ups |
 | 79 | trapèze moy./rhomboïdes 1 · delt. post. 0,75 · brachial 0,5 · grand dorsal 0,5 · biceps 0,25 · trapèze sup. 0,25 | Seated Cable Row - Bar Wide Grip |
-| 80 | lombaires 1 · grand fessier 1 · ischios 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · vastes 0,5 · adducteurs 0,5 · grand dorsal 0,25 | Deadlift (Band), Deadlift (Barbell), Deadlift (Dumbbell), Deadlift (Smith Machine) |
+| 80 | lombaires 1 · grand fessier 1 · ischios 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · quadriceps 0,5 (droit fémoral 0) · adducteurs 0,5 · grand dorsal 0,25 | Deadlift (Band), Deadlift (Barbell), Deadlift (Dumbbell), Deadlift (Smith Machine) |
 | 81 | lombaires 1 · ischios 0,75 · grand fessier 0,75 | Back Extension (Hyperextension), Back Extension (Weighted Hyperextension) |
 | 82 | lombaires 0,5 · ischios 0,5 · grand fessier 0,5 · triceps lat./méd. 0,25 · grand droit 0,25 | Reverse Plank |
 | 83 | lombaires 1 · grand fessier 0,5 · grand droit 0,25 | Bird Dog |
@@ -137,57 +137,59 @@ Les sources et les règles de calcul sont en fin de document.
 | 107 | obliques 1 · grand droit 0,75 | Elbow to Knee |
 | 108 | obliques 1 · grand droit 0,5 · delt. ant. 0,25 | Landmine 180 |
 | 109 | obliques 1 · grand droit 0,25 · moyen fessier 0,25 | Side Plank |
-| 110 | obliques 1 · delt. ant. 0,75 · delt. lat. 0,5 · grand droit 0,5 · vastes 0,5 · grand fessier 0,5 · triceps lat./méd. 0,25 | Kettlebell Turkish Get Up |
+| 110 | obliques 1 · delt. ant. 0,75 · delt. lat. 0,5 · grand droit 0,5 · quadriceps 0,5 (droit fémoral 0) · grand fessier 0,5 · triceps lat./méd. 0,25 | Kettlebell Turkish Get Up |
 | 111 | fléch. hanche 1 · grand droit 0,75 | Ab Scissors, Flutter Kicks |
 
 ## Jambes (validé le 20/12/2026)
 
+Depuis le 21/12/2026, le quadriceps est un seul muscle (la valeur des anciens « vastes »). Entre parenthèses, le poids de sa partie droit fémoral, qui ne compte que pour qui détaille le quadriceps.
+
 | # | Profil | Exercices |
 |---|---|---|
-| 112 | droit fémoral 1 · vastes 1 | Leg Extension (Machine), Single Leg Extensions, Sissy Squat (Weighted) |
-| 113 | vastes 1 · grand fessier 1 · adducteurs 0,5 · droit fémoral 0,25 · moyen fessier 0,25 | Bulgarian Split Squat (Barbell), Bulgarian Split Squat (Dumbbell), Lunge, Lunge (Barbell), Lunge (Dumbbell), Reverse Lunge, Reverse Lunge (Barbell), Reverse Lunge (Dumbbell), Split Squat (Dumbbell), Walking Lunge, Walking Lunge (Dumbbell), Walking Lunge (Sandbag) |
-| 114 | vastes 1 · grand fessier 0,5 · adducteurs 0,5 · droit fémoral 0,25 | Hack Squat (Machine), Leg Press (Machine), Leg Press Horizontal (Machine), Pendulum Squat (Machine), Single Leg Press (Machine), Squat (Machine), Squat (Smith Machine) |
-| 115 | vastes 1 · grand fessier 0,75 · adducteurs 0,75 · droit fémoral 0,25 | Belt Squat (Machine), Squat (Band), Squat (Bodyweight), Squat (Dumbbell), Squat (Suspension) |
-| 116 | vastes 1 · grand fessier 1 · trapèze sup. 0,75 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · droit fémoral 0,25 · gastrocnémiens 0,25 | Clean (haltérophilie, hors carte), Hang Clean (haltérophilie, hors carte), Kettlebell Clean, Power Clean (haltérophilie, hors carte) |
-| 117 | vastes 1 · grand fessier 0,75 · gastrocnémiens 0,5 · ischios 0,25 · soléaire 0,25 | Box Jump, Frog Jumps, Jump Squat |
-| 118 | vastes 1 · grand fessier 0,75 · adducteurs 0,75 · lombaires 0,5 · droit fémoral 0,25 | Full Squat, Pause Squat (Barbell), Squat (Barbell) |
-| 119 | vastes 1 · grand fessier 1 · droit fémoral 0,25 · moyen fessier 0,25 · adducteurs 0,25 | Dumbbell Step Up, Step Up |
-| 120 | vastes 1 · adducteurs 0,75 · grand fessier 0,5 · grand droit 0,25 · droit fémoral 0,25 | Goblet Squat, Kettlebell Goblet Squat |
-| 121 | vastes 1 · grand fessier 1 · delt. ant. 0,75 · trapèze sup. 0,75 · ischios 0,75 · triceps lat./méd. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 | Clean and Jerk (haltérophilie, hors carte) |
-| 122 | vastes 1 · delt. ant. 0,75 · grand fessier 0,75 · pec. haut 0,5 · triceps lat./méd. 0,5 | Landmine Squat and Press |
-| 123 | vastes 1 · grand fessier 0,75 · adducteurs 0,75 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · delt. ant. 0,25 · droit fémoral 0,25 | Overhead Squat |
-| 124 | vastes 1 · grand fessier 0,75 · gastrocnémiens 0,5 · delt. ant. 0,25 · triceps lat./méd. 0,25 | Sled Push |
-| 125 | vastes 1 · delt. ant. 0,75 · grand fessier 0,5 · triceps lat./méd. 0,25 · droit fémoral 0,25 | Wall Ball |
-| 126 | vastes 1 · grand fessier 0,75 · droit fémoral 0,25 · moyen fessier 0,25 | Assisted Pistol Squats |
-| 127 | vastes 1 · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand fessier 0,5 · grand droit 0,25 · droit fémoral 0,25 | Front Squat |
-| 128 | vastes 1 · grand fessier 0,5 · fléch. avant-bras 0,25 · trapèze sup. 0,25 · droit fémoral 0,25 · adducteurs 0,25 | Hack Squat |
-| 129 | vastes 1 · grand fessier 1 · gastrocnémiens 0,5 · droit fémoral 0,25 · soléaire 0,25 | Jumping Lunge |
-| 130 | vastes 1 · grand fessier 0,75 · moyen fessier 0,5 · gastrocnémiens 0,5 · soléaire 0,25 | Lateral Box Jump |
-| 131 | vastes 1 · grand fessier 1 · adducteurs 0,5 · delt. ant. 0,25 · trapèze sup. 0,25 · grand droit 0,25 · droit fémoral 0,25 | Overhead Dumbbell Lunge |
-| 132 | vastes 1 · grand fessier 0,75 · moyen fessier 0,5 · fléch. hanche 0,25 · droit fémoral 0,25 | Pistol Squat |
-| 133 | vastes 1 · droit fémoral 0,25 | Wall Sit |
-| 134 | vastes 1 · grand fessier 0,75 · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · biceps 0,25 · droit fémoral 0,25 | Zercher Squat |
+| 112 | quadriceps 1 (droit fémoral 1) | Leg Extension (Machine), Single Leg Extensions, Sissy Squat (Weighted) |
+| 113 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · adducteurs 0,5 · moyen fessier 0,25 | Bulgarian Split Squat (Barbell), Bulgarian Split Squat (Dumbbell), Lunge, Lunge (Barbell), Lunge (Dumbbell), Reverse Lunge, Reverse Lunge (Barbell), Reverse Lunge (Dumbbell), Split Squat (Dumbbell), Walking Lunge, Walking Lunge (Dumbbell), Walking Lunge (Sandbag) |
+| 114 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,5 · adducteurs 0,5 | Hack Squat (Machine), Leg Press (Machine), Leg Press Horizontal (Machine), Pendulum Squat (Machine), Single Leg Press (Machine), Squat (Machine), Squat (Smith Machine) |
+| 115 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 | Belt Squat (Machine), Squat (Band), Squat (Bodyweight), Squat (Dumbbell), Squat (Suspension) |
+| 116 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · trapèze sup. 0,75 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · gastrocnémiens 0,25 | Clean (haltérophilie, hors carte), Hang Clean (haltérophilie, hors carte), Kettlebell Clean, Power Clean (haltérophilie, hors carte) |
+| 117 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · gastrocnémiens 0,5 · ischios 0,25 · soléaire 0,25 | Box Jump, Frog Jumps, Jump Squat |
+| 118 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · lombaires 0,5 | Full Squat, Pause Squat (Barbell), Squat (Barbell) |
+| 119 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · moyen fessier 0,25 · adducteurs 0,25 | Dumbbell Step Up, Step Up |
+| 120 | quadriceps 1 (droit fémoral 0,25) · adducteurs 0,75 · grand fessier 0,5 · grand droit 0,25 | Goblet Squat, Kettlebell Goblet Squat |
+| 121 | quadriceps 1 (droit fémoral 0) · grand fessier 1 · delt. ant. 0,75 · trapèze sup. 0,75 · ischios 0,75 · triceps lat./méd. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 | Clean and Jerk (haltérophilie, hors carte) |
+| 122 | quadriceps 1 (droit fémoral 0) · delt. ant. 0,75 · grand fessier 0,75 · pec. haut 0,5 · triceps lat./méd. 0,5 | Landmine Squat and Press |
+| 123 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · delt. ant. 0,25 | Overhead Squat |
+| 124 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · gastrocnémiens 0,5 · delt. ant. 0,25 · triceps lat./méd. 0,25 | Sled Push |
+| 125 | quadriceps 1 (droit fémoral 0,25) · delt. ant. 0,75 · grand fessier 0,5 · triceps lat./méd. 0,25 | Wall Ball |
+| 126 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · moyen fessier 0,25 | Assisted Pistol Squats |
+| 127 | quadriceps 1 (droit fémoral 0,25) · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand fessier 0,5 · grand droit 0,25 | Front Squat |
+| 128 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,5 · fléch. avant-bras 0,25 · trapèze sup. 0,25 · adducteurs 0,25 | Hack Squat |
+| 129 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · gastrocnémiens 0,5 · soléaire 0,25 | Jumping Lunge |
+| 130 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · moyen fessier 0,5 · gastrocnémiens 0,5 · soléaire 0,25 | Lateral Box Jump |
+| 131 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · adducteurs 0,5 · delt. ant. 0,25 · trapèze sup. 0,25 · grand droit 0,25 | Overhead Dumbbell Lunge |
+| 132 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · moyen fessier 0,5 · fléch. hanche 0,25 | Pistol Squat |
+| 133 | quadriceps 1 (droit fémoral 0,25) | Wall Sit |
+| 134 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · biceps 0,25 | Zercher Squat |
 | 135 | ischios 1 · gastrocnémiens 0,25 | Lying Leg Curl (Machine), Nordic Hamstrings Curls, Seated Leg Curl (Machine), Standing Leg Curls |
 | 136 | ischios 1 · lombaires 0,75 · grand fessier 0,75 · adducteurs 0,5 · fléch. avant-bras 0,25 · trapèze moy./rhomboïdes 0,25 | Romanian Deadlift (Barbell), Romanian Deadlift (Dumbbell), Romanian Deadlift (Smith Machine), Straight Leg Deadlift |
 | 137 | ischios 1 · grand fessier 1 · lombaires 0,5 · moyen fessier 0,5 · adducteurs 0,25 | Single Leg Romanian Deadlift (Barbell), Single Leg Romanian Deadlift (Dumbbell) |
-| 138 | ischios 0,75 · grand fessier 0,75 · fléch. avant-bras 0,5 · grand dorsal 0,5 · trapèze moy./rhomboïdes 0,5 · vastes 0,5 | Sled Pull |
+| 138 | ischios 0,75 · grand fessier 0,75 · fléch. avant-bras 0,5 · grand dorsal 0,5 · trapèze moy./rhomboïdes 0,5 · quadriceps 0,5 (droit fémoral 0) | Sled Pull |
 | 139 | ischios 1 · grand fessier 0,5 · gastrocnémiens 0,25 | Glute Ham Raise |
-| 140 | grand fessier 1 · vastes 0,25 · ischios 0,25 · adducteurs 0,25 | Glute Bridge, Glute Bridge (Barbell), Hip Thrust, Hip Thrust (Barbell), Hip Thrust (Dumbbell), Hip Thrust (Machine), Hip Thrust (Smith Machine), Partial Glute Bridge (Barbell), Single Leg Glute Bridge, Single Leg Hip Thrust, Single Leg Hip Thrust (Dumbbell) |
-| 141 | grand fessier 1 · trapèze sup. 0,75 · vastes 0,75 · ischios 0,75 · delt. ant. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 · triceps lat./méd. 0,25 · gastrocnémiens 0,25 | Dumbbell Snatch, Hang Snatch (haltérophilie, hors carte), Kettlebell Snatch, Power Snatch (haltérophilie, hors carte), Snatch (haltérophilie, hors carte) |
+| 140 | grand fessier 1 · quadriceps 0,25 (droit fémoral 0) · ischios 0,25 · adducteurs 0,25 | Glute Bridge, Glute Bridge (Barbell), Hip Thrust, Hip Thrust (Barbell), Hip Thrust (Dumbbell), Hip Thrust (Machine), Hip Thrust (Smith Machine), Partial Glute Bridge (Barbell), Single Leg Glute Bridge, Single Leg Hip Thrust, Single Leg Hip Thrust (Dumbbell) |
+| 141 | grand fessier 1 · trapèze sup. 0,75 · quadriceps 0,75 (droit fémoral 0) · ischios 0,75 · delt. ant. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 · triceps lat./méd. 0,25 · gastrocnémiens 0,25 | Dumbbell Snatch, Hang Snatch (haltérophilie, hors carte), Kettlebell Snatch, Power Snatch (haltérophilie, hors carte), Snatch (haltérophilie, hors carte) |
 | 142 | grand fessier 1 · ischios 0,5 · moyen fessier 0,25 | Glute Kickback (Machine), Glute Kickback on Floor, Rear Kick (Machine), Standing Cable Glute Kickbacks |
-| 143 | grand fessier 1 · adducteurs 1 · vastes 0,75 · droit fémoral 0,25 | Sumo Squat, Sumo Squat (Barbell), Sumo Squat (Dumbbell), Sumo Squat (Kettlebell) |
+| 143 | grand fessier 1 · adducteurs 1 · quadriceps 0,75 (droit fémoral 0,25) | Sumo Squat, Sumo Squat (Barbell), Sumo Squat (Dumbbell), Sumo Squat (Kettlebell) |
 | 144 | grand fessier 1 · ischios 0,75 · lombaires 0,5 · delt. ant. 0,25 · fléch. avant-bras 0,25 · grand droit 0,25 | Kettlebell Swing |
 | 145 | grand fessier 1 · ischios 0,75 · lombaires 0,25 | Cable Pull Through |
-| 146 | grand fessier 1 · lombaires 0,75 · vastes 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · adducteurs 0,5 · trapèze moy./rhomboïdes 0,25 | Deadlift (Trap bar) |
+| 146 | grand fessier 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · adducteurs 0,5 · trapèze moy./rhomboïdes 0,25 | Deadlift (Trap bar) |
 | 147 | grand fessier 1 · moyen fessier 0,25 · adducteurs 0,25 | Frog Pumps (Dumbbell) |
 | 148 | grand fessier 1 · lombaires 0,75 · ischios 0,75 | Reverse Hyperextension |
-| 149 | grand fessier 1 · adducteurs 1 · lombaires 0,75 · vastes 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · trapèze moy./rhomboïdes 0,25 | Sumo Deadlift |
-| 150 | grand fessier 1 · vastes 0,75 · lombaires 0,5 · adducteurs 0,5 · droit fémoral 0,25 | Box Squat (Barbell) |
-| 151 | grand fessier 1 · vastes 0,75 · moyen fessier 0,75 · adducteurs 0,5 | Curtsy Lunge (Dumbbell) |
+| 149 | grand fessier 1 · adducteurs 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · trapèze moy./rhomboïdes 0,25 | Sumo Deadlift |
+| 150 | grand fessier 1 · quadriceps 0,75 (droit fémoral 0,25) · lombaires 0,5 · adducteurs 0,5 | Box Squat (Barbell) |
+| 151 | grand fessier 1 · quadriceps 0,75 (droit fémoral 0) · moyen fessier 0,75 · adducteurs 0,5 | Curtsy Lunge (Dumbbell) |
 | 152 | moyen fessier 1 · grand fessier 0,25 | Clamshell, Hip Abduction (Cable), Hip Abduction (Machine), Lateral Band Walks, Lateral Leg Raises |
 | 153 | moyen fessier 1 · grand fessier 0,5 | Fire Hydrants |
 | 154 | adducteurs 1 | Hip Adduction (Cable), Hip Adduction (Machine) |
-| 155 | adducteurs 1 · vastes 0,75 · grand fessier 0,75 · moyen fessier 0,25 | Lateral Lunge, Lateral Squat |
+| 155 | adducteurs 1 · quadriceps 0,75 (droit fémoral 0) · grand fessier 0,75 · moyen fessier 0,25 | Lateral Lunge, Lateral Squat |
 | 156 | gastrocnémiens 1 · soléaire 0,75 | Calf Extension (Machine), Calf Press (Machine), Single Leg Standing Calf Raise, Single Leg Standing Calf Raise (Barbell), Single Leg Standing Calf Raise (Dumbbell), Single Leg Standing Calf Raise (Machine), Standing Calf Raise, Standing Calf Raise (Barbell), Standing Calf Raise (Dumbbell), Standing Calf Raise (Machine), Standing Calf Raise (Smith) |
 | 157 | soléaire 1 | Seated Calf Raise |
 
@@ -236,7 +238,7 @@ Chacun compose sa liste à partir de l'anatomie : on n'invente pas de muscle, on
 |---|---|---|
 | Milieu et bas des pectoraux | milieu (sterno-costal), bas (abdominal) | bas 0,25 sur le développé et les écartés inclinés, l'écarté poulie basse vers le haut et les pompes pieds surélevés |
 | Trapèze moyen et inférieur, rhomboïdes | trapèze moyen et rhomboïdes, trapèze inférieur | inférieur 0,5 sur les rowings ; 0 sur le jump shrug |
-| Vastes | vaste latéral, vaste médial | aucun |
+| Quadriceps | droit fémoral, vaste latéral, vaste médial | droit fémoral 1 sur le leg extension et le sissy squat lesté, 0,25 sur squats, presses, fentes et épaulés, 0 ailleurs ; vastes : aucun |
 | Adducteurs | grand adducteur, long et court adducteurs | long et court : 0,25 sur squats, fentes, presses et soulevés (0 là où les adducteurs ne comptaient que 0,25) ; pleins sur la machine, les positions sumo et les fentes latérales |
 | Gastrocnémiens | jumeau interne, jumeau externe | aucun |
 

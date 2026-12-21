@@ -324,12 +324,12 @@ fn compact(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap() + "\n"
 }
 
-/// The demo user's own muscle list: the vasti detailed into the outer quad and the
-/// teardrop, the serratus anterior and the teres major added, the neck hidden.
+/// The demo user's own muscle list: the quadriceps detailed into the rectus femoris, the
+/// outer quad and the teardrop, the serratus anterior and the teres major added, the neck hidden.
 fn demo_setup() -> MuscleSetup {
     MuscleSetup {
         added: ["serratus_anterior".to_owned(), "teres_major".to_owned()].into(),
-        splits: ["quads_vasti".to_owned()].into(),
+        splits: ["quadriceps".to_owned()].into(),
         hidden: ["neck".to_owned()].into(),
         ..MuscleSetup::default()
     }

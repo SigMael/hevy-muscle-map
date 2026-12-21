@@ -21,8 +21,8 @@ use chrono::{DateTime, Utc};
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
-use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
+use muscle_engine::{MuscleSetup, upgrade_muscles, upgrade_setup};
 
 use crate::store::{Account, Correction, StoreError, SyncChanges, Tokens, UserStore};
 
@@ -257,7 +257,11 @@ impl UserStore for DynamoStore {
             .iter()
             .map(|item| {
                 let template_id = text(item, "sk")?.trim_start_matches(CORRECTION).to_owned();
-                Ok((template_id, from_json(text(item, "data")?)?))
+                let mut correction = from_json(text(item, "data")?)?;
+                if let Correction::Muscles(muscles) = &mut correction {
+                    upgrade_muscles(muscles);
+                }
+                Ok((template_id, correction))
             })
             .collect()
     }
@@ -299,10 +303,12 @@ impl UserStore for DynamoStore {
         };
         // A list saved before muscles came from the referential's anatomy (free muscles
         // placed by hand) no longer reads: the user starts again from the default list.
-        Ok(from_json(text(&item, "data")?).unwrap_or_else(|error| {
+        let mut setup = from_json(text(&item, "data")?).unwrap_or_else(|error| {
             tracing::warn!(%error, "muscle list in an old format, ignored");
             MuscleSetup::default()
-        }))
+        });
+        upgrade_setup(&mut setup);
+        Ok(setup)
     }
 
     async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError> {

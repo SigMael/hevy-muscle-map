@@ -119,19 +119,19 @@ export const REGIONS: Region[] = [
     axis: [-0.3, 1, 0],
   },
   {
-    muscle: 'quads_rectus_femoris',
+    muscle: 'quadriceps',
     at: along(HIP, KNEE, 0.45, [0, 0, 0.075]),
     size: [0.055, 0.22, 0.05],
     axis: THIGH,
   },
   {
-    muscle: 'quads_vasti',
+    muscle: 'quadriceps',
     at: along(HIP, KNEE, 0.55, [-0.065, 0, 0.025]),
     size: [0.055, 0.23, 0.08],
     axis: THIGH,
   },
   {
-    muscle: 'quads_vasti',
+    muscle: 'quadriceps',
     at: along(HIP, KNEE, 0.8, [0.045, 0, 0.045]),
     size: [0.05, 0.1, 0.055],
     axis: THIGH,
@@ -208,7 +208,15 @@ export const PART_SEEDS: Record<string, V[]> = {
     [-0.096, 1.391, -0.074],
   ],
   lower_traps: [[-0.05, 1.2, -0.079]],
-  vastus_lateralis: [[-0.17, 0.708, 0.042]],
+  // The rectus femoris down the middle of the front, the vasti on either side.
+  quads_rectus_femoris: [
+    [-0.111, 0.8, 0.08],
+    [-0.113, 0.68, 0.09],
+  ],
+  vastus_lateralis: [
+    [-0.17, 0.708, 0.042],
+    [-0.158, 0.82, 0.055],
+  ],
   vastus_medialis: [[-0.07, 0.582, 0.083]],
   // The magnus behind and low, the longus and brevis in front, high.
   adductor_magnus: [

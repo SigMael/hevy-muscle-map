@@ -15,7 +15,8 @@
 # details: weights on optional muscles (serratus anterior, teres major, infraspinatus) and
 # on anatomical parts where they differ from their whole muscle (0 = not worked). They
 # count only for users who have those muscles in their list; see muscles.toml and
-# docs/revue-correspondances.md for the sources.
+# docs/revue-correspondances.md for the sources. The rectus femoris, a part of the
+# quadriceps that squats, presses and lunges barely grow, is detailed on most leg exercises.
 # The comment above each entry is Hevy's own classification: primary | secondary.
 
 # abdominals | -
@@ -1118,34 +1119,39 @@ kind = "conditioning"
 title = "Clean"
 kind = "strength"
 weightlifting = "clean"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."652FEA39"]
 title = "Clean Pull"
 kind = "strength"
 weightlifting = "pull"
-muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5, forearm_flexors = 0.25 }
+muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quadriceps = 0.5, forearm_flexors = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."9E09CEC3"]
 title = "Clean and Jerk"
 kind = "strength"
 weightlifting = "clean_and_jerk"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, delt_front = 0.75, traps_upper = 0.75, hamstrings = 0.75, triceps_lateral_medial = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, delt_front = 0.75, traps_upper = 0.75, hamstrings = 0.75, triceps_lateral_medial = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."D3095577"]
 title = "Clean and Press"
 kind = "strength"
-muscles = { delt_front = 1.0, glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_side = 0.5, triceps_lateral_medial = 0.5, lower_back = 0.5 }
+muscles = { delt_front = 1.0, glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_side = 0.5, triceps_lateral_medial = 0.5, lower_back = 0.5 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."FA5D0DE1"]
 title = "Deadlift High Pull"
 kind = "strength"
 weightlifting = "pull"
-muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, delt_side = 0.5, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5 }
+muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, delt_side = 0.5, mid_back = 0.5, lower_back = 0.5, quadriceps = 0.5 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."7DA843A3"]
@@ -1156,14 +1162,16 @@ kind = "mobility"
 [exercise."F3717B0E"]
 title = "Dumbbell Snatch"
 kind = "strength"
-muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+muscles = { glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."50C613D0"]
 title = "Farmers Walk"
 common = true
 kind = "strength"
-muscles = { forearm_flexors = 1.0, traps_upper = 0.75, obliques = 0.5, rectus_abdominis = 0.25, quads_vasti = 0.25, glute_med = 0.25 }
+muscles = { forearm_flexors = 1.0, traps_upper = 0.75, obliques = 0.5, rectus_abdominis = 0.25, quadriceps = 0.25, glute_med = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."0E608350"]
@@ -1188,14 +1196,16 @@ muscles = { delt_front = 1.0, triceps_lateral_medial = 0.5, traps_upper = 0.5, r
 title = "Hang Clean"
 kind = "strength"
 weightlifting = "clean"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."F4E77594"]
 title = "Hang Snatch"
 kind = "strength"
 weightlifting = "snatch"
-muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+muscles = { glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."C9CCB878"]
@@ -1212,8 +1222,8 @@ kind = "conditioning"
 title = "Jump Shrug"
 kind = "strength"
 weightlifting = "pull"
-muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_vasti = 0.5, forearm_flexors = 0.25 }
-details = { lower_traps = 0.0 }
+muscles = { traps_upper = 1.0, glute_max = 1.0, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quadriceps = 0.5, forearm_flexors = 0.25 }
+details = { lower_traps = 0.0, quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."991833C2"]
@@ -1224,7 +1234,8 @@ kind = "conditioning"
 [exercise."F99C211D"]
 title = "Kettlebell Clean"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | traps
 [exercise."9B13BA4B"]
@@ -1236,7 +1247,8 @@ muscles = { traps_upper = 1.0, glute_max = 0.75, delt_side = 0.5, mid_back = 0.5
 [exercise."89304423"]
 title = "Kettlebell Snatch"
 kind = "strength"
-muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+muscles = { glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."F8A0FCCA"]
@@ -1248,13 +1260,15 @@ muscles = { glute_max = 1.0, hamstrings = 0.75, lower_back = 0.5, delt_front = 0
 [exercise."5F8903BF"]
 title = "Kettlebell Turkish Get Up"
 kind = "strength"
-muscles = { obliques = 1.0, delt_front = 0.75, delt_side = 0.5, rectus_abdominis = 0.5, quads_vasti = 0.5, glute_max = 0.5, triceps_lateral_medial = 0.25 }
+muscles = { obliques = 1.0, delt_front = 0.75, delt_side = 0.5, rectus_abdominis = 0.5, quadriceps = 0.5, glute_max = 0.5, triceps_lateral_medial = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."983274DD"]
 title = "Landmine Squat and Press"
 kind = "strength"
-muscles = { quads_vasti = 1.0, delt_front = 0.75, glute_max = 0.75, chest_clavicular = 0.5, triceps_lateral_medial = 0.5 }
+muscles = { quadriceps = 1.0, delt_front = 0.75, glute_max = 0.75, chest_clavicular = 0.5, triceps_lateral_medial = 0.5 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."F49E31D6"]
@@ -1273,8 +1287,8 @@ details = { teres_major = 0.5 }
 title = "Overhead Squat"
 kind = "strength"
 weightlifting = "squat"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, traps_upper = 0.5, mid_back = 0.5, rectus_abdominis = 0.5, delt_front = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75, traps_upper = 0.5, mid_back = 0.5, rectus_abdominis = 0.5, delt_front = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."EC2510CD"]
@@ -1286,54 +1300,61 @@ kind = "mobility"
 title = "Power Clean"
 kind = "strength"
 weightlifting = "clean"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, quads_rectus_femoris = 0.25, gastrocnemius = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, traps_upper = 0.75, hamstrings = 0.75, mid_back = 0.5, lower_back = 0.5, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."E22F9358"]
 title = "Power Snatch"
 kind = "strength"
 weightlifting = "snatch"
-muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+muscles = { glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."84A77566"]
 title = "Press Under"
 kind = "strength"
 weightlifting = "snatch"
-muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, traps_upper = 0.5, quads_vasti = 0.25 }
+muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, traps_upper = 0.5, quadriceps = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."7D1BD41D"]
 title = "Sled Pull"
 kind = "strength"
-muscles = { hamstrings = 0.75, glute_max = 0.75, forearm_flexors = 0.5, lats = 0.5, mid_back = 0.5, quads_vasti = 0.5 }
+muscles = { hamstrings = 0.75, glute_max = 0.75, forearm_flexors = 0.5, lats = 0.5, mid_back = 0.5, quadriceps = 0.5 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."AC0A1BF3"]
 title = "Sled Push"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, delt_front = 0.25, triceps_lateral_medial = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, gastrocnemius = 0.5, delt_front = 0.25, triceps_lateral_medial = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."FB09C938"]
 title = "Snatch"
 kind = "strength"
 weightlifting = "snatch"
-muscles = { glute_max = 1.0, traps_upper = 0.75, quads_vasti = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+muscles = { glute_max = 1.0, traps_upper = 0.75, quadriceps = 0.75, hamstrings = 0.75, delt_front = 0.5, mid_back = 0.5, lower_back = 0.5, delt_side = 0.25, triceps_lateral_medial = 0.25, gastrocnemius = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."E764B907"]
 title = "Split Jerk"
 kind = "strength"
 weightlifting = "jerk"
-muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, quads_vasti = 0.5, glute_max = 0.5, traps_upper = 0.25 }
+muscles = { delt_front = 1.0, triceps_lateral_medial = 0.75, delt_side = 0.5, quadriceps = 0.5, glute_max = 0.5, traps_upper = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."A8814C06"]
 title = "Squat Row"
 kind = "strength"
-muscles = { mid_back = 1.0, lats = 0.75, quads_vasti = 0.75, biceps_brachii = 0.5, glute_max = 0.5, brachialis = 0.25 }
-details = { lower_traps = 0.5, teres_major = 0.25 }
+muscles = { mid_back = 1.0, lats = 0.75, quadriceps = 0.75, biceps_brachii = 0.5, glute_max = 0.5, brachialis = 0.25 }
+details = { lower_traps = 0.5, teres_major = 0.25, quads_rectus_femoris = 0.0 }
 
 # full_body | -
 [exercise."7593855D"]
@@ -1345,19 +1366,22 @@ muscles = { forearm_flexors = 1.0, obliques = 1.0, traps_upper = 0.5, glute_med 
 [exercise."90E506D5"]
 title = "Thruster (Barbell)"
 kind = "strength"
-muscles = { delt_front = 1.0, quads_vasti = 1.0, glute_max = 0.75, triceps_lateral_medial = 0.5, delt_side = 0.25, quads_rectus_femoris = 0.25 }
+muscles = { delt_front = 1.0, quadriceps = 1.0, glute_max = 0.75, triceps_lateral_medial = 0.5, delt_side = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."10313AFD"]
 title = "Thruster (Kettlebell)"
 kind = "strength"
-muscles = { delt_front = 1.0, quads_vasti = 1.0, glute_max = 0.75, triceps_lateral_medial = 0.5, delt_side = 0.25, quads_rectus_femoris = 0.25 }
+muscles = { delt_front = 1.0, quadriceps = 1.0, glute_max = 0.75, triceps_lateral_medial = 0.5, delt_side = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."A1F47ACC"]
 title = "Wall Ball"
 kind = "strength"
-muscles = { quads_vasti = 1.0, delt_front = 0.75, glute_max = 0.5, triceps_lateral_medial = 0.25, quads_rectus_femoris = 0.25 }
+muscles = { quadriceps = 1.0, delt_front = 0.75, glute_max = 0.5, triceps_lateral_medial = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # full_body | -
 [exercise."79EF4E4F"]
@@ -1391,37 +1415,37 @@ muscles = { glute_med = 1.0, glute_max = 0.25 }
 [exercise."99507114"]
 title = "Deadlift (Band)"
 kind = "strength"
-muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quadriceps = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."C6272009"]
 title = "Deadlift (Barbell)"
 common = true
 kind = "strength"
-muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quadriceps = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."5F4E6DD3"]
 title = "Deadlift (Dumbbell)"
 kind = "strength"
-muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quadriceps = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."20870ED5"]
 title = "Deadlift (Smith Machine)"
 kind = "strength"
-muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quads_vasti = 0.5, adductors = 0.5, lats = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { lower_back = 1.0, glute_max = 1.0, hamstrings = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, mid_back = 0.5, quadriceps = 0.5, adductors = 0.5, lats = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, lower_back, upper_back, lats, traps
 [exercise."B923B230"]
 title = "Deadlift (Trap bar)"
 kind = "strength"
-muscles = { glute_max = 1.0, lower_back = 0.75, quads_vasti = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, hamstrings = 0.5, adductors = 0.5, mid_back = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { glute_max = 1.0, lower_back = 0.75, quadriceps = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, hamstrings = 0.5, adductors = 0.5, mid_back = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.0 }
 
 # glutes | -
 [exercise."2AF8B552"]
@@ -1441,15 +1465,15 @@ details = { adductors_longus_brevis = 0.0 }
 title = "Glute Bridge"
 common = true
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, adductors, quadriceps
 [exercise."49C922A1"]
 title = "Glute Bridge (Barbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings
 [exercise."CBA02382"]
@@ -1467,37 +1491,37 @@ muscles = { glute_max = 1.0, hamstrings = 0.5, glute_med = 0.25 }
 [exercise."92B8C7E1"]
 title = "Hip Thrust"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."D57C2EC7"]
 title = "Hip Thrust (Barbell)"
 common = true
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."DA5430FC"]
 title = "Hip Thrust (Dumbbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."68CE0B9B"]
 title = "Hip Thrust (Machine)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps, adductors
 [exercise."291ABA92"]
 title = "Hip Thrust (Smith Machine)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | abductors
 [exercise."EC02979E"]
@@ -1515,8 +1539,8 @@ muscles = { glute_med = 1.0, glute_max = 0.25 }
 [exercise."FBEE8279"]
 title = "Partial Glute Bridge (Barbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings
 [exercise."1ADF8723"]
@@ -1534,22 +1558,22 @@ muscles = { glute_max = 1.0, lower_back = 0.75, hamstrings = 0.75 }
 [exercise."CBC0D834"]
 title = "Single Leg Glute Bridge"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps
 [exercise."487B3755"]
 title = "Single Leg Hip Thrust"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings, quadriceps
 [exercise."D1CD146F"]
 title = "Single Leg Hip Thrust (Dumbbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.25, hamstrings = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { glute_max = 1.0, quadriceps = 0.25, hamstrings = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.0 }
 
 # glutes | hamstrings
 [exercise."ACB2751D"]
@@ -1561,7 +1585,8 @@ muscles = { glute_max = 1.0, hamstrings = 0.5, glute_med = 0.25 }
 [exercise."D20D7BBE"]
 title = "Sumo Deadlift"
 kind = "strength"
-muscles = { glute_max = 1.0, adductors = 1.0, lower_back = 0.75, quads_vasti = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, hamstrings = 0.5, mid_back = 0.25 }
+muscles = { glute_max = 1.0, adductors = 1.0, lower_back = 0.75, quadriceps = 0.75, forearm_flexors = 0.5, traps_upper = 0.5, hamstrings = 0.5, mid_back = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # hamstrings | glutes
 [exercise."68B83EE0"]
@@ -1894,370 +1919,385 @@ kind = "mobility"
 [exercise."5BFF35BA"]
 title = "Assisted Pistol Squats"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, quads_rectus_femoris = 0.25, glute_med = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, glute_med = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."3D1CDC75"]
 title = "Belt Squat (Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."56092DD1"]
 title = "Box Jump"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | hamstrings, glutes
 [exercise."38FC1AB9"]
 title = "Box Squat (Barbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.75, lower_back = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { glute_max = 1.0, quadriceps = 0.75, lower_back = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."0F24286A"]
 title = "Bulgarian Split Squat (Barbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."B5D3A742"]
 title = "Bulgarian Split Squat (Dumbbell)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings, adductors
 [exercise."D39EC9EB"]
 title = "Curtsy Lunge (Dumbbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, quads_vasti = 0.75, glute_med = 0.75, adductors = 0.5 }
+muscles = { glute_max = 1.0, quadriceps = 0.75, glute_med = 0.75, adductors = 0.5 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | glutes, hamstrings
 [exercise."BF6ECE89"]
 title = "Dumbbell Step Up"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, quads_rectus_femoris = 0.25, glute_med = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, glute_med = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings, calves
 [exercise."207DC636"]
 title = "Frog Jumps"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | hamstrings, glutes
 [exercise."5046D0A9"]
 title = "Front Squat"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, adductors = 0.75, mid_back = 0.5, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, adductors = 0.75, mid_back = 0.5, glute_max = 0.5, rectus_abdominis = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."1283BBA6"]
 title = "Full Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."3D0C7C75"]
 title = "Goblet Squat"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."AC5A4C58"]
 title = "Hack Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, forearm_flexors = 0.25, traps_upper = 0.25, quads_rectus_femoris = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, forearm_flexors = 0.25, traps_upper = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."1E42FD5F"]
 title = "Hack Squat (Machine)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."70D4EBBF"]
 title = "Jump Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, gastrocnemius = 0.5, hamstrings = 0.25, soleus = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."5CC07A1F"]
 title = "Jumping Lunge"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, gastrocnemius = 0.5, quads_rectus_femoris = 0.25, soleus = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, gastrocnemius = 0.5, soleus = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."A127DA73"]
 title = "Kettlebell Goblet Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, adductors = 0.75, glute_max = 0.5, rectus_abdominis = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, calves
 [exercise."07EBC4DC"]
 title = "Lateral Box Jump"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, glute_med = 0.5, gastrocnemius = 0.5, soleus = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, glute_med = 0.5, gastrocnemius = 0.5, soleus = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | hamstrings, glutes, abductors
 [exercise."F2A37357"]
 title = "Lateral Lunge"
 kind = "strength"
-muscles = { adductors = 1.0, quads_vasti = 0.75, glute_max = 0.75, glute_med = 0.25 }
+muscles = { adductors = 1.0, quadriceps = 0.75, glute_max = 0.75, glute_med = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | hamstrings, glutes, abductors
 [exercise."D731CCA8"]
 title = "Lateral Squat"
 kind = "strength"
-muscles = { adductors = 1.0, quads_vasti = 0.75, glute_max = 0.75, glute_med = 0.25 }
+muscles = { adductors = 1.0, quadriceps = 0.75, glute_max = 0.75, glute_med = 0.25 }
+details = { quads_rectus_femoris = 0.0 }
 
 # quadriceps | -
 [exercise."75A4F6C4"]
 title = "Leg Extension (Machine)"
 common = true
 kind = "strength"
-muscles = { quads_rectus_femoris = 1.0, quads_vasti = 1.0 }
+muscles = { quadriceps = 1.0 }
 
 # quadriceps | glutes, hamstrings
 [exercise."C7973E0E"]
 title = "Leg Press (Machine)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."0EB695C9"]
 title = "Leg Press Horizontal (Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."5E1A7777"]
 title = "Lunge"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."6E6EE645"]
 title = "Lunge (Barbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."B537D09F"]
 title = "Lunge (Dumbbell)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, shoulders, triceps, upper_back
 [exercise."4C6721B9"]
 title = "Overhead Dumbbell Lunge"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, delt_front = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, delt_front = 0.25, traps_upper = 0.25, rectus_abdominis = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."CE1054CE"]
 title = "Pause Squat (Barbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."30E293E3"]
 title = "Pendulum Squat (Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."3FF6A22E"]
 title = "Pistol Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, glute_med = 0.5, hip_flexors = 0.25, quads_rectus_femoris = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, glute_med = 0.5, hip_flexors = 0.25 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."C284D923"]
 title = "Reverse Lunge"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."818BA121"]
 title = "Reverse Lunge (Barbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."FFDA283B"]
 title = "Reverse Lunge (Dumbbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | -
 [exercise."629AE73D"]
 title = "Single Leg Extensions"
 kind = "strength"
-muscles = { quads_rectus_femoris = 1.0, quads_vasti = 1.0 }
+muscles = { quadriceps = 1.0 }
 
 # quadriceps | glutes, hamstrings
 [exercise."3FD83744"]
 title = "Single Leg Press (Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | -
 [exercise."F5DEF1EB"]
 title = "Sissy Squat (Weighted)"
 kind = "strength"
-muscles = { quads_rectus_femoris = 1.0, quads_vasti = 1.0 }
+muscles = { quadriceps = 1.0 }
 
 # quadriceps | hamstrings, glutes
 [exercise."20C1A3CB"]
 title = "Split Squat (Dumbbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."F1258206"]
 title = "Squat (Band)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."D04AC939"]
 title = "Squat (Barbell)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75, lower_back = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."9694DA61"]
 title = "Squat (Bodyweight)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."DCFF3E9F"]
 title = "Squat (Dumbbell)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."CC35A01F"]
 title = "Squat (Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."DDCC3821"]
 title = "Squat (Smith Machine)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.5, adductors = 0.5, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.5, adductors = 0.5 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."B82D6418"]
 title = "Squat (Suspension)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."128A2381"]
 title = "Step Up"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, quads_rectus_femoris = 0.25, glute_med = 0.25, adductors = 0.25 }
-details = { adductors_longus_brevis = 0.0 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, glute_med = 0.25, adductors = 0.25 }
+details = { adductors_longus_brevis = 0.0, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, adductors, hamstrings
 [exercise."3F5F8D40"]
 title = "Sumo Squat"
 kind = "strength"
-muscles = { glute_max = 1.0, adductors = 1.0, quads_vasti = 0.75, quads_rectus_femoris = 0.25 }
+muscles = { glute_max = 1.0, adductors = 1.0, quadriceps = 0.75 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, adductors
 [exercise."6622E5A0"]
 title = "Sumo Squat (Barbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, adductors = 1.0, quads_vasti = 0.75, quads_rectus_femoris = 0.25 }
+muscles = { glute_max = 1.0, adductors = 1.0, quadriceps = 0.75 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, adductors, hamstrings
 [exercise."05293BCA"]
 title = "Sumo Squat (Dumbbell)"
 kind = "strength"
-muscles = { glute_max = 1.0, adductors = 1.0, quads_vasti = 0.75, quads_rectus_femoris = 0.25 }
+muscles = { glute_max = 1.0, adductors = 1.0, quadriceps = 0.75 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, adductors, hamstrings
 [exercise."5E10D0E6"]
 title = "Sumo Squat (Kettlebell)"
 kind = "strength"
-muscles = { glute_max = 1.0, adductors = 1.0, quads_vasti = 0.75, quads_rectus_femoris = 0.25 }
+muscles = { glute_max = 1.0, adductors = 1.0, quadriceps = 0.75 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."32HKJ34K"]
 title = "Walking Lunge"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | glutes, hamstrings
 [exercise."A733CC5B"]
 title = "Walking Lunge (Dumbbell)"
 common = true
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes
 [exercise."F30A4F01"]
 title = "Walking Lunge (Sandbag)"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 1.0, adductors = 0.5, quads_rectus_femoris = 0.25, glute_med = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 1.0, adductors = 0.5, glute_med = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # quadriceps | abdominals
 [exercise."C8706C80"]
 title = "Wall Sit"
 kind = "strength"
-muscles = { quads_vasti = 1.0, quads_rectus_femoris = 0.25 }
+muscles = { quadriceps = 1.0 }
+details = { quads_rectus_femoris = 0.25 }
 
 # quadriceps | hamstrings, glutes, biceps
 [exercise."40C6A9FC"]
 title = "Zercher Squat"
 kind = "strength"
-muscles = { quads_vasti = 1.0, glute_max = 0.75, adductors = 0.75, mid_back = 0.5, rectus_abdominis = 0.5, biceps_brachii = 0.25, quads_rectus_femoris = 0.25 }
-details = { adductors_longus_brevis = 0.25 }
+muscles = { quadriceps = 1.0, glute_max = 0.75, adductors = 0.75, mid_back = 0.5, rectus_abdominis = 0.5, biceps_brachii = 0.25 }
+details = { adductors_longus_brevis = 0.25, quads_rectus_femoris = 0.25 }
 
 # shoulders | triceps
 [exercise."A69FF221"]
@@ -2426,8 +2466,8 @@ muscles = { delt_front = 1.0, chest_clavicular = 0.25, delt_side = 0.25 }
 [exercise."542F3CD5"]
 title = "Push Press"
 kind = "strength"
-muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, quads_vasti = 0.5, triceps_long = 0.25, glute_max = 0.25 }
-details = { serratus_anterior = 0.5 }
+muscles = { delt_front = 1.0, delt_side = 0.75, triceps_lateral_medial = 0.75, quadriceps = 0.5, triceps_long = 0.25, glute_max = 0.25 }
+details = { serratus_anterior = 0.5, quads_rectus_femoris = 0.0 }
 
 # shoulders | upper_back
 [exercise."C315DC2A"]

@@ -166,18 +166,11 @@ region = "core"
 hevy_group = "abdominals"
 
 [[muscle]]
-id = "quads_rectus_femoris"
-name = "Rectus femoris"
-name_fr = "Droit fémoral"
-region = "legs"
-hevy_group = "quadriceps"
-
-[[muscle]]
-id = "quads_vasti"
-name = "Vasti (outer, inner, mid quads)"
-name_fr = "Vastes (vaste latéral, médial, intermédiaire)"
-short = "Vasti"
-short_fr = "Vastes"
+id = "quadriceps"
+name = "Quadriceps"
+name_fr = "Quadriceps"
+short = "Quads"
+short_fr = "Quadriceps"
 region = "legs"
 hevy_group = "quadriceps"
 
@@ -319,6 +312,16 @@ why = "Below the shoulder blades, pulling them down. Y raises work them most; in
 why_fr = "Sous les omoplates, qu'il abaisse. Les Y raises le travaillent le plus ; dans les rowings il seconde le trapèze moyen."
 
 [[muscle]]
+id = "quads_rectus_femoris"
+name = "Rectus femoris"
+name_fr = "Droit fémoral"
+region = "legs"
+hevy_group = "quadriceps"
+part_of = "quadriceps"
+why = "The middle of the front thigh, the only quad that also lifts the knee towards the chest. Leg extensions grow it; squats, presses and lunges barely do."
+why_fr = "Le milieu de l'avant de la cuisse, seul quadriceps qui fléchit aussi la hanche. Le leg extension le fait grossir ; squats, presses et fentes très peu."
+
+[[muscle]]
 id = "vastus_lateralis"
 name = "Vastus lateralis (outer quad)"
 name_fr = "Vaste latéral"
@@ -326,7 +329,7 @@ short = "Outer quad"
 short_fr = "Vaste latéral"
 region = "legs"
 hevy_group = "quadriceps"
-part_of = "quads_vasti"
+part_of = "quadriceps"
 why = "The outer sweep of the thigh."
 why_fr = "Le galbe extérieur de la cuisse."
 
@@ -338,7 +341,7 @@ short = "Teardrop"
 short_fr = "Vaste médial"
 region = "legs"
 hevy_group = "quadriceps"
-part_of = "quads_vasti"
+part_of = "quadriceps"
 why = "The teardrop above the inner knee. No exercise has been shown to favour it: it counts like the outer quad unless you say otherwise."
 why_fr = "La goutte d'eau au-dessus du genou. Aucun exercice ne le privilégie de façon démontrée : il compte comme le vaste latéral sauf si vous le changez."
 

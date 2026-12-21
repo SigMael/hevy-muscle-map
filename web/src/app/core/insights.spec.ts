@@ -75,8 +75,7 @@ describe('imbalances', () => {
     const result = imbalances([
       muscle('delt_front', 8),
       muscle('delt_rear', 2),
-      muscle('quads_vasti', 10),
-      muscle('quads_rectus_femoris', 3),
+      muscle('quadriceps', 10),
       muscle('hamstrings', 6),
       muscle('biceps_brachii', 1),
       muscle('brachialis', 1.5),
@@ -91,9 +90,9 @@ describe('imbalances', () => {
 
   it('counts a muscle detailed into its parts through them', () => {
     const result = imbalances([
-      { ...muscle('vastus_lateralis', 6), part_of: 'quads_vasti' },
-      { ...muscle('vastus_medialis', 6), part_of: 'quads_vasti' },
-      muscle('quads_rectus_femoris', 1),
+      { ...muscle('vastus_lateralis', 6), part_of: 'quadriceps' },
+      { ...muscle('vastus_medialis', 6), part_of: 'quadriceps' },
+      { ...muscle('quads_rectus_femoris', 1), part_of: 'quadriceps' },
       muscle('hamstrings', 11),
     ]);
 

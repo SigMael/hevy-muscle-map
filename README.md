@@ -8,8 +8,8 @@ the work went with a finer muscle referential and weighted contributions per exe
 That referential is a starting point, not a rule: each user shapes their own muscle list,
 the way Hevy lets them make their own exercises, but from the body's anatomy rather than
 from scratch. Add a muscle the standard list leaves out (serratus anterior, teres major,
-infraspinatus), detail one into its anatomical parts (outer quad and teardrop, mid and
-lower traps...), merge several into one, hide or rename any of them, and change what any
+infraspinatus), detail one into its anatomical parts (quadriceps into rectus femoris, outer
+quad and teardrop; mid and lower traps...), merge several into one, hide or rename any of them, and change what any
 exercise counts for, built-in ones included. Every count, the figure included, follows.
 
 ## How it would fit in Hevy
@@ -19,7 +19,7 @@ proposal comes in three levels, each one opt-in, so nobody gets more than they a
 
 1. **Default: Hevy as it is.** Same groups, same charts, same exercise pages. Nothing new
    to learn, nothing in the way of logging a workout.
-2. **Detailed muscle map, a setting.** 28 muscles instead of 17 groups (the three delts,
+2. **Detailed muscle map, a setting.** 27 muscles instead of 17 groups (the three delts,
    biceps and brachialis, upper and lower chest...), counted in fractional sets from
    research-based profiles of every built-in exercise; the 3D heatmap by volume zone;
    what to train next and why. Hevy's own view stays one tap away ("As in Hevy").
@@ -39,7 +39,7 @@ same. The demo has it on.
 
 ## Layout
 
-- `data/muscles.toml`: the 28 muscles of the standard list, each tied to the Hevy group it is
+- `data/muscles.toml`: the 27 muscles of the standard list, each tied to the Hevy group it is
   counted under, plus the optional muscles a user can add and the anatomical parts a muscle
   can be detailed into, with why a lifter would want them.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
@@ -145,7 +145,7 @@ for a few seconds.
 | Change | Choices | What it counts |
 |---|---|---|
 | Add | Serratus anterior, teres major, infraspinatus and teres minor: muscles a bodybuilder may follow that the figure can show | The built-in exercises that work them, as set from the research; adjustable from the muscle's page |
-| Detail | Mid and lower chest, mid back (mid traps and rhomboids, lower traps), vasti (outer quad, teardrop), adductors (magnus, longus and brevis), gastrocnemius (inner and outer heads) | Each part like the whole muscle, unless the research says otherwise (lower traps in rows, lower chest on an incline...) |
+| Detail | Mid and lower chest, mid back (mid traps and rhomboids, lower traps), quadriceps (rectus femoris, outer quad, teardrop), adductors (magnus, longus and brevis), gastrocnemius (inner and outer heads) | Each part like the whole muscle, unless the research says otherwise (lower traps in rows, lower chest on an incline, rectus femoris in squats...) |
 | Merge | Muscles of the standard list counted as one (for instance biceps and brachialis) | The highest of their weights, so a set is never counted twice |
 | Hide | Any muscle; hidden ones are listed apart and can be shown again | Left out everywhere |
 | Rename | Any muscle, or back to its name | Unchanged |
@@ -214,6 +214,6 @@ the infrastructure on every pull request and push.
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
 Ready to deploy: the API works against Hevy's documented endpoints (tested with a fake Hevy),
 the front runs on demo data, and the AWS infrastructure is deployed. The demo's own list
-details the vasti, adds the serratus anterior and the teres major, and hides the neck.
+details the quadriceps, adds the serratus anterior and the teres major, and hides the neck.
 
 Independent project, not affiliated with or endorsed by Hevy.

@@ -7,7 +7,6 @@
 export const MERGE_PRESETS: { muscles: string[]; name: { en: string; fr: string } }[] = [
   { muscles: ['triceps_long', 'triceps_lateral_medial'], name: { en: 'Triceps', fr: 'Triceps' } },
   { muscles: ['chest_clavicular', 'chest_sternal'], name: { en: 'Chest', fr: 'Pectoraux' } },
-  { muscles: ['quads_rectus_femoris', 'quads_vasti'], name: { en: 'Quads', fr: 'Quadriceps' } },
   { muscles: ['gastrocnemius', 'soleus'], name: { en: 'Calves', fr: 'Mollets' } },
   { muscles: ['delt_front', 'delt_side', 'delt_rear'], name: { en: 'Delts', fr: 'Deltoïdes' } },
   {

@@ -16,6 +16,7 @@ mod catalog;
 mod error;
 pub mod hevy;
 mod referential;
+mod retired;
 mod setup;
 mod suggest;
 mod text;
@@ -28,6 +29,7 @@ pub use catalog::{
 };
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
+pub use retired::{upgrade_muscles, upgrade_setup};
 pub use setup::{ListedMuscle, Merge, MuscleSetup, Origin, SetupError};
 pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_primary_groups};

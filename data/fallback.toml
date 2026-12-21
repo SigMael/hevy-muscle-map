@@ -45,8 +45,7 @@ rectus_abdominis = 1.0
 obliques = 0.5
 
 [group.quadriceps]
-quads_vasti = 1.0
-quads_rectus_femoris = 0.5
+quadriceps = 1.0
 
 [group.hamstrings]
 hamstrings = 1.0

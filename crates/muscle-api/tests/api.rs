@@ -371,7 +371,7 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         .await;
     let corrected = json_body(test.get("/api/report?weeks=4").await).await;
 
-    assert_eq!(customs["muscles"].as_array().unwrap().len(), 28);
+    assert_eq!(customs["muscles"].as_array().unwrap().len(), 27);
     let custom = &customs["exercises"][0];
     assert_eq!(custom["template_id"], "custom-1");
     assert_eq!(custom["working_sets"], 3);
@@ -462,7 +462,7 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
     let customs = json_body(test.get("/api/custom-exercises").await).await;
 
     assert_eq!(before["weeks"], 4);
-    assert_eq!(before["muscles"].as_array().unwrap().len(), 28);
+    assert_eq!(before["muscles"].as_array().unwrap().len(), 27);
     assert_eq!(
         muscle(&before, "biceps_brachii"),
         0.75,
@@ -558,9 +558,9 @@ async fn a_user_shapes_their_own_muscle_list_and_every_count_follows_it() {
         ))
         .await;
 
-    assert_eq!(empty["base"].as_array().unwrap().len(), 28);
+    assert_eq!(empty["base"].as_array().unwrap().len(), 27);
     let catalog = empty["catalog"].as_array().unwrap();
-    assert_eq!(catalog.len(), 13, "3 optional muscles and 10 parts");
+    assert_eq!(catalog.len(), 14, "3 optional muscles and 11 parts");
     let lower_traps = catalog.iter().find(|m| m["id"] == "lower_traps").unwrap();
     assert_eq!(lower_traps["part_of"], "mid_back");
     assert_eq!(lower_traps["origin"], "part");
