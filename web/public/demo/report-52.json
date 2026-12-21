@@ -1,7 +1,7 @@
 {
   "weeks": 52,
   "workouts": 189,
-  "working_sets": 3358,
+  "working_sets": 3478,
   "muscles": [
     {
       "id": "chest_clavicular",
@@ -50,8 +50,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 7.44,
-      "estimated_share": 0.0
+      "sets_per_week": 8.13,
+      "estimated_share": 0.09
     },
     {
       "id": "delt_side",
@@ -62,8 +62,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 5.25,
-      "estimated_share": 0.0
+      "sets_per_week": 5.94,
+      "estimated_share": 0.12
     },
     {
       "id": "delt_rear",
@@ -74,8 +74,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 5.38,
-      "estimated_share": 0.0
+      "sets_per_week": 5.73,
+      "estimated_share": 0.06
     },
     {
       "id": "biceps_brachii",
@@ -268,8 +268,8 @@
       "region": "legs",
       "hevy_group": "quadriceps",
       "origin": "referential",
-      "sets_per_week": 3.25,
-      "estimated_share": 0.21
+      "sets_per_week": 2.91,
+      "estimated_share": 0.12
     },
     {
       "id": "vastus_lateralis",
@@ -322,8 +322,8 @@
       "region": "legs",
       "hevy_group": "glutes",
       "origin": "referential",
-      "sets_per_week": 9.84,
-      "estimated_share": 0.0
+      "sets_per_week": 10.53,
+      "estimated_share": 0.07
     },
     {
       "id": "glute_med",
@@ -346,8 +346,8 @@
       "region": "legs",
       "hevy_group": "adductors",
       "origin": "referential",
-      "sets_per_week": 6.1,
-      "estimated_share": 0.0
+      "sets_per_week": 6.79,
+      "estimated_share": 0.1
     },
     {
       "id": "gastrocnemius",
@@ -390,6 +390,10 @@
   ],
   "not_attributed": [
     {
+      "reason": "no_muscle_group",
+      "sets": 48
+    },
+    {
       "reason": "weightlifting",
       "sets": 235
     }
@@ -398,6 +402,11 @@
     {
       "template_id": "demo-3",
       "title": "Old school hack squat",
+      "sets": 72
+    },
+    {
+      "template_id": "demo-6",
+      "title": "Viking machine",
       "sets": 72
     },
     {
@@ -440,12 +449,16 @@
       "sets_per_week": 5.48
     },
     {
+      "group": "other",
+      "sets_per_week": 0.92
+    },
+    {
       "group": "quadriceps",
       "sets_per_week": 7.65
     },
     {
       "group": "shoulders",
-      "sets_per_week": 7.33
+      "sets_per_week": 8.71
     },
     {
       "group": "triceps",

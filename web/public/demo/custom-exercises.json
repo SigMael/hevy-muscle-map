@@ -319,6 +319,7 @@
       "correction": {
         "same_as": "D5D0354D"
       },
+      "source": "correction",
       "muscles": {
         "delt_front": 0.25,
         "delt_rear": 0.25,
@@ -354,6 +355,7 @@
           "brachioradialis": 0.5
         }
       },
+      "source": "correction",
       "muscles": {
         "biceps_brachii": 0.5,
         "brachialis": 1.0,
@@ -382,8 +384,11 @@
       "title": "Old school hack squat",
       "working_sets": 72,
       "correction": null,
+      "source": "guess",
       "muscles": {
-        "quads_rectus_femoris": 0.5,
+        "adductors": 0.5,
+        "glute_max": 0.5,
+        "quads_rectus_femoris": 0.25,
         "vastus_lateralis": 1.0,
         "vastus_medialis": 1.0
       },
@@ -406,10 +411,49 @@
       ]
     },
     {
+      "template_id": "demo-6",
+      "title": "Viking machine",
+      "working_sets": 72,
+      "correction": null,
+      "source": "groups",
+      "muscles": {
+        "delt_front": 0.5,
+        "delt_rear": 0.25,
+        "delt_side": 0.5
+      },
+      "suggestions": []
+    },
+    {
+      "template_id": "demo-5",
+      "title": "Gym 80 neck harness",
+      "working_sets": 48,
+      "correction": null,
+      "source": "none",
+      "muscles": {},
+      "suggestions": [
+        {
+          "template_id": "22FEDCA4",
+          "title": "Lying Neck Curls",
+          "confidence": "low"
+        },
+        {
+          "template_id": "0910BD28",
+          "title": "Lying Neck Extension",
+          "confidence": "low"
+        },
+        {
+          "template_id": "31B8DA0F",
+          "title": "Lying Neck Curls (Weighted)",
+          "confidence": "low"
+        }
+      ]
+    },
+    {
       "template_id": "demo-1",
       "title": "Cable curl with cuff",
       "working_sets": 46,
       "correction": null,
+      "source": "guess",
       "muscles": {
         "biceps_brachii": 1.0,
         "brachialis": 0.75,

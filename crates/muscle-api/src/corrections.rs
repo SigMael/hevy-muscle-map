@@ -6,6 +6,7 @@
 //! - `PUT /api/corrections/{template_id}`: `{"same_as": "<built-in id>"}` or
 //!   `{"muscles": {"brachialis": 1.0, ...}}`, in the user's own muscles. Built-in exercises
 //!   take `muscles` too: the user's say on how an exercise works them.
+//! - `PUT /api/corrections`: several corrections at once, by template id, all or nothing.
 //! - `DELETE /api/corrections/{template_id}`: back to the estimate from Hevy's groups.
 
 use std::collections::BTreeMap;
@@ -16,7 +17,7 @@ use axum::http::StatusCode;
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
 use muscle_engine::{
-    Attribution, ExerciseKind, ExerciseMapping, MuscleId, MuscleSetup, Overrides, Suggester,
+    Attribution, ExerciseKind, ExerciseMapping, MuscleId, MuscleSetup, Overrides, Source, Suggester,
 };
 use serde::{Deserialize, Serialize};
 
@@ -29,6 +30,8 @@ use crate::{AppState, Engine, period};
 
 const SUGGESTIONS_SHOWN: usize = 3;
 const DEFAULT_WEEKS: u32 = 52;
+/// More than a user has custom exercises, low enough to fit in one request.
+const MAX_CORRECTIONS_AT_ONCE: usize = 500;
 
 #[derive(Deserialize)]
 pub struct ListParams {
@@ -47,8 +50,11 @@ pub struct CustomExercise {
     title: String,
     working_sets: usize,
     correction: Option<Correction>,
-    /// What one working set counts for now: the correction, else the estimate from Hevy's
-    /// groups. Empty when Hevy's group says nothing about muscles.
+    /// Where `muscles` comes from: `correction`, `guess` (the first suggestion, until the
+    /// user confirms it), `groups` (Hevy's groups) or `none` (not counted: Hevy files it
+    /// under a group that says nothing about muscles, such as "other").
+    source: &'static str,
+    /// What one working set counts for now. Empty when not counted.
     muscles: BTreeMap<String, f64>,
     suggestions: Vec<SuggestionLine>,
 }
@@ -91,43 +97,50 @@ pub fn build(
 ) -> CustomExercises {
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
-    let overrides = overrides_of(engine, corrections, setup);
+    let overrides = overrides_of(engine, account, corrections, setup);
     let suggester = Suggester::new(&engine.catalog, &account.templates);
 
     let mut exercises: Vec<_> = account
         .templates
         .iter()
         .filter(|t| t.is_custom && sets.contains_key(t.id.as_str()))
-        .map(|template| CustomExercise {
-            template_id: template.id.clone(),
-            title: template.title.clone(),
-            working_sets: sets[template.id.as_str()],
-            correction: corrections.get(&template.id).cloned(),
-            muscles: match engine
+        .map(|template| {
+            let attribution = engine
                 .catalog
-                .attribute(&template.id, Some(template), &overrides)
-            {
-                Attribution::Muscles { profile, .. } => setup
-                    .apply(
-                        &engine.referential,
-                        &template.id,
-                        &profile,
-                        &engine.catalog.details(&template.id, &overrides),
-                    )
+                .attribute(&template.id, Some(template), &overrides);
+            let (source, muscles) = match attribution {
+                Attribution::Muscles { profile, source } => (
+                    source_code(source),
+                    setup
+                        .apply(
+                            &engine.referential,
+                            &template.id,
+                            &profile,
+                            &engine.catalog.details(&template.id, &overrides),
+                        )
+                        .into_iter()
+                        .map(|(muscle, weight)| (muscle.to_string(), weight))
+                        .collect(),
+                ),
+                Attribution::NotAttributed(_) => ("none", BTreeMap::new()),
+            };
+            CustomExercise {
+                template_id: template.id.clone(),
+                title: template.title.clone(),
+                working_sets: sets[template.id.as_str()],
+                correction: corrections.get(&template.id).cloned(),
+                source,
+                muscles,
+                suggestions: suggester
+                    .suggest(template, SUGGESTIONS_SHOWN)
                     .into_iter()
-                    .map(|(muscle, weight)| (muscle.to_string(), weight))
+                    .map(|s| SuggestionLine {
+                        template_id: s.template_id,
+                        title: s.title,
+                        confidence: s.confidence.as_str(),
+                    })
                     .collect(),
-                Attribution::NotAttributed(_) => BTreeMap::new(),
-            },
-            suggestions: suggester
-                .suggest(template, SUGGESTIONS_SHOWN)
-                .into_iter()
-                .map(|s| SuggestionLine {
-                    template_id: s.template_id,
-                    title: s.title,
-                    confidence: s.confidence.as_str(),
-                })
-                .collect(),
+            }
         })
         .collect();
     exercises.sort_by(|a, b| {
@@ -147,35 +160,64 @@ pub async fn put(
     Path(template_id): Path<String>,
     Json(correction): Json<Correction>,
 ) -> Result<StatusCode, ApiError> {
+    put_all(
+        State(state),
+        jar,
+        Json(BTreeMap::from([(template_id, correction)])),
+    )
+    .await
+}
+
+/// Saves several corrections at once, such as every suggestion the user accepted. Nothing
+/// is saved unless all of them are valid.
+pub async fn put_all(
+    State(state): State<AppState>,
+    jar: SignedCookieJar,
+    Json(corrections): Json<BTreeMap<String, Correction>>,
+) -> Result<StatusCode, ApiError> {
     let user_id = session_user(&jar)?;
-    let account = synced_account(&state, &user_id).await?;
-    let template = account.templates.iter().find(|t| t.id == template_id);
-    let built_in = state.engine.catalog.mapping(&template_id).is_some();
-    match (template.map(|t| t.is_custom), &correction) {
-        (Some(true), _) => {}
-        (Some(false), Correction::Muscles(_)) => {}
-        (None, Correction::Muscles(_)) if built_in => {}
-        (Some(false), Correction::SameAs(_)) | (None, Correction::SameAs(_)) if built_in => {
-            return Err(ApiError::BadRequest(
-                "a built-in exercise takes muscles, not another exercise",
-            ));
-        }
-        _ => return Err(ApiError::BadRequest("unknown exercise")),
+    if corrections.is_empty() || corrections.len() > MAX_CORRECTIONS_AT_ONCE {
+        return Err(ApiError::BadRequest(
+            "between 1 and 500 corrections at once",
+        ));
     }
+    let account = synced_account(&state, &user_id).await?;
     let setup = state.store.setup(&user_id).await?;
-    let mapping = mapping_of(&state.engine, &correction)?;
-    Overrides::default()
-        .insert(
-            &template_id,
-            mapping,
-            &setup.known(&state.engine.referential),
-        )
-        .map_err(|_| ApiError::BadRequest("unknown muscle or weight outside (0, 1]"))?;
-    state
-        .store
-        .save_correction(&user_id, &template_id, correction)
-        .await?;
+    let known = setup.known(&state.engine.referential);
+    for (template_id, correction) in &corrections {
+        check(&state.engine, &account, template_id, correction)?;
+        let mapping = mapping_of(&state.engine, correction)?;
+        Overrides::default()
+            .insert(template_id, mapping, &known)
+            .map_err(|_| ApiError::BadRequest("unknown muscle or weight outside (0, 1]"))?;
+    }
+    for (template_id, correction) in corrections {
+        state
+            .store
+            .save_correction(&user_id, &template_id, correction)
+            .await?;
+    }
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// A custom exercise takes either kind of correction; a built-in one only takes muscles.
+fn check(
+    engine: &Engine,
+    account: &Account,
+    template_id: &str,
+    correction: &Correction,
+) -> Result<(), ApiError> {
+    let template = account.templates.iter().find(|t| t.id == template_id);
+    let built_in = engine.catalog.mapping(template_id).is_some();
+    match (template.map(|t| t.is_custom), correction) {
+        (Some(true), _) => Ok(()),
+        (Some(false), Correction::Muscles(_)) => Ok(()),
+        (None, Correction::Muscles(_)) if built_in => Ok(()),
+        (Some(false), Correction::SameAs(_)) | (None, Correction::SameAs(_)) if built_in => Err(
+            ApiError::BadRequest("a built-in exercise takes muscles, not another exercise"),
+        ),
+        _ => Err(ApiError::BadRequest("unknown exercise")),
+    }
 }
 
 pub async fn delete(
@@ -191,11 +233,13 @@ pub async fn delete(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The engine overrides for the user's corrections. A correction that no longer resolves
-/// (a built-in exercise removed from the catalog, a muscle the user removed) is skipped:
-/// the exercise's usual profile applies again.
+/// The engine overrides for the user's corrections, plus a guess for each custom exercise
+/// they have not corrected and whose title matches a built-in exercise closely enough. A
+/// correction that no longer resolves (a built-in exercise removed from the catalog, a
+/// muscle the user removed) is skipped: the exercise's usual profile applies again.
 pub fn overrides_of(
     engine: &Engine,
+    account: &Account,
     corrections: &BTreeMap<String, Correction>,
     setup: &MuscleSetup,
 ) -> Overrides {
@@ -206,7 +250,27 @@ pub fn overrides_of(
             let _ = overrides.insert(template_id, mapping, &known);
         }
     }
+    let suggester = Suggester::new(&engine.catalog, &account.templates);
+    let guesses: Vec<_> = account
+        .templates
+        .iter()
+        .filter(|t| t.is_custom && !overrides.is_corrected(&t.id))
+        .filter_map(|t| Some((t.id.as_str(), suggester.guess(t)?.template_id)))
+        .collect();
+    for (template_id, built_in) in guesses {
+        overrides.guess(template_id, &built_in);
+    }
     overrides
+}
+
+fn source_code(source: Source) -> &'static str {
+    match source {
+        Source::Override => "correction",
+        Source::Guess => "guess",
+        Source::Fallback => "groups",
+        // A custom exercise is never in the catalog.
+        Source::Curated => "groups",
+    }
 }
 
 fn mapping_of(engine: &Engine, correction: &Correction) -> Result<ExerciseMapping, ApiError> {

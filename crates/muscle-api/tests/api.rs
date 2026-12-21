@@ -378,8 +378,9 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
     assert_eq!(
         custom["muscles"],
         json!({ "biceps_brachii": 1.0, "brachialis": 0.75, "brachioradialis": 0.25 }),
-        "Hevy's biceps group, until corrected"
+        "the cable curl its title matches, until confirmed"
     );
+    assert_eq!(custom["source"], "guess");
     assert_eq!(custom["suggestions"][0]["template_id"], "ADA8623C");
     let share = |report: &Value| {
         report["muscles"]
@@ -402,6 +403,46 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         0.56,
         "the cable curl's profile now applies"
     );
+}
+
+#[tokio::test]
+async fn accepted_suggestions_are_saved_all_at_once_or_not_at_all() {
+    let mut test = TestApp::start().await;
+    test.connect(3600).await;
+    mount_custom_curl(&test).await;
+    let put_all = |body: Value| {
+        Request::put("/api/corrections")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+
+    let one_invalid = test
+        .send(put_all(json!({
+            "custom-1": { "same_as": "ADA8623C" },
+            "ADA8623C": { "same_as": "ADA8623C" }
+        })))
+        .await;
+    let after_refusal = json_body(test.get("/api/custom-exercises").await).await;
+    let empty = test.send(put_all(json!({}))).await;
+    let accepted = test
+        .send(put_all(json!({ "custom-1": { "same_as": "ADA8623C" } })))
+        .await;
+    let after = json_body(test.get("/api/custom-exercises").await).await;
+
+    assert_eq!(one_invalid.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        after_refusal["exercises"][0]["correction"],
+        Value::Null,
+        "nothing saved"
+    );
+    assert_eq!(empty.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(accepted.status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        after["exercises"][0]["correction"],
+        json!({ "same_as": "ADA8623C" })
+    );
+    assert_eq!(after["exercises"][0]["source"], "correction");
 }
 
 #[tokio::test]
@@ -449,7 +490,10 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
         "cardio and mobility are left out"
     );
     let custom = exercise(&before, "custom-1");
-    assert_eq!(custom["source"], "estimate");
+    assert_eq!(
+        custom["source"], "guess",
+        "counted as the built-in exercise its title matches until confirmed"
+    );
     assert_eq!(custom["custom"], true);
     assert_eq!(custom["working_sets"], 3);
 

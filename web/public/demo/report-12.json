@@ -1,7 +1,7 @@
 {
   "weeks": 12,
   "workouts": 44,
-  "working_sets": 814,
+  "working_sets": 847,
   "muscles": [
     {
       "id": "chest_clavicular",
@@ -50,8 +50,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 7.56,
-      "estimated_share": 0.0
+      "sets_per_week": 8.94,
+      "estimated_share": 0.15
     },
     {
       "id": "delt_side",
@@ -62,8 +62,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 5.73,
-      "estimated_share": 0.0
+      "sets_per_week": 7.1,
+      "estimated_share": 0.19
     },
     {
       "id": "delt_rear",
@@ -74,8 +74,8 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 6.19,
-      "estimated_share": 0.0
+      "sets_per_week": 6.88,
+      "estimated_share": 0.1
     },
     {
       "id": "biceps_brachii",
@@ -394,7 +394,13 @@
       "sets": 110
     }
   ],
-  "estimated_exercises": [],
+  "estimated_exercises": [
+    {
+      "template_id": "demo-6",
+      "title": "Viking machine",
+      "sets": 33
+    }
+  ],
   "hevy_groups": [
     {
       "group": "abdominals",
@@ -434,7 +440,7 @@
     },
     {
       "group": "shoulders",
-      "sets_per_week": 9.17
+      "sets_per_week": 11.92
     },
     {
       "group": "triceps",

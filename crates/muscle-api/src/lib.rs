@@ -3,8 +3,8 @@
 //!
 //! - `GET  /auth/login`, `GET /auth/callback`, `POST /auth/logout`: Hevy OAuth and session.
 //! - `GET  /api/report?weeks=12`: the report, as JSON.
-//! - `GET /api/custom-exercises`, `PUT|DELETE /api/corrections/{id}`: the user's custom
-//!   exercises, suggested matches and the corrections they choose.
+//! - `GET /api/custom-exercises`, `PUT /api/corrections`, `PUT|DELETE /api/corrections/{id}`:
+//!   the user's custom exercises, suggested matches and the corrections they choose.
 //! - `DELETE /api/me`: forgets the user (tokens, data and corrections).
 //! - `POST /webhooks/hevy`: Hevy's notification of a new workout.
 
@@ -111,6 +111,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/exercises", get(library::library))
         .route("/api/my-muscles", get(my_muscles::get).put(my_muscles::put))
         .route("/api/custom-exercises", get(corrections::list))
+        .route("/api/corrections", put(corrections::put_all))
         .route(
             "/api/corrections/{template_id}",
             put(corrections::put).delete(corrections::delete),

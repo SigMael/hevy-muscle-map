@@ -17,6 +17,9 @@ const MUSCLE_WORD_WEIGHT: f64 = 0.5;
 const EQUIPMENT_BONUS: f64 = 0.15;
 /// Taken from the score when both exercises name their equipment and none is shared.
 const EQUIPMENT_PENALTY: f64 = 0.25;
+/// Lowest confidence at which a suggestion counts a custom exercise the user has not
+/// associated yet. Below it, Hevy's groups say more than the title does.
+const GUESS_CONFIDENCE: Confidence = Confidence::Medium;
 /// Hevy groups that say nothing about the exercise.
 const UNKNOWN_GROUPS: &[&str] = &["other"];
 
@@ -180,6 +183,15 @@ impl<'a> Suggester<'a> {
         });
         suggestions.truncate(limit);
         suggestions
+    }
+
+    /// The built-in exercise `custom` most likely is, when the match is close enough to
+    /// count it as that exercise rather than from its Hevy groups.
+    pub fn guess(&self, custom: &ExerciseTemplate) -> Option<Suggestion> {
+        self.suggest(custom, 1)
+            .into_iter()
+            .next()
+            .filter(|suggestion| suggestion.confidence >= GUESS_CONFIDENCE)
     }
 
     fn score(
@@ -364,6 +376,19 @@ mod tests {
             as_triceps.confidence <= Confidence::Medium,
             "an ambiguous title is never sure: {as_triceps:?}"
         );
+    }
+
+    #[test]
+    fn guesses_only_from_a_close_enough_match() {
+        let templates = built_ins();
+        let catalog = catalog_of(&templates);
+        let suggester = Suggester::new(&catalog, &templates);
+
+        let close = suggester.guess(&custom("Curl poulie avec cuff", "biceps", "machine"));
+        let unrelated = suggester.guess(&custom("Brachial cable", "other", "none"));
+
+        assert_eq!(close.map(|s| s.template_id), Some("CABLE_CURL".to_owned()));
+        assert_eq!(unrelated, None);
     }
 
     #[test]

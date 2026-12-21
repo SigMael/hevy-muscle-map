@@ -13,7 +13,8 @@ use crate::{
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Volume {
     pub sets: f64,
-    /// Part of `sets` that comes from the fallback on Hevy's groups, not from a real mapping.
+    /// Part of `sets` that comes from an estimate (a guess or Hevy's groups), not from a
+    /// checked mapping.
     pub estimated_sets: f64,
 }
 
@@ -25,8 +26,8 @@ pub struct VolumeReport {
     pub by_muscle: BTreeMap<MuscleId, Volume>,
     /// Working sets not attributed to any muscle, by reason.
     pub not_attributed: BTreeMap<NotAttributed, usize>,
-    /// Working sets attributed through the fallback, by exercise template id: the
-    /// exercises most worth mapping.
+    /// Working sets attributed by an estimate (a guess or the fallback), by exercise
+    /// template id: the exercises most worth mapping.
     pub estimated_exercises: BTreeMap<String, usize>,
     /// Olympic weightlifting, by family.
     pub weightlifting: BTreeMap<LiftFamily, LiftVolume>,
@@ -162,7 +163,7 @@ fn add_muscles(
     source: Source,
     sets: usize,
 ) {
-    let estimated = source == Source::Fallback;
+    let estimated = source.is_estimate();
     if estimated {
         *report.estimated_exercises.entry(id.to_owned()).or_default() += sets;
     }

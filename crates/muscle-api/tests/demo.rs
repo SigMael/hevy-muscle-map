@@ -69,6 +69,7 @@ const FIRST_HALF: [&[Slot]; 4] = [
         slot("demo-3", 3, 10, 120.0),
         slot("Seated Calf Raise", 3, 15, 40.0),
         slot("Plank", 3, 1, 0.0),
+        slot("demo-5", 2, 15, 10.0),
     ],
 ];
 
@@ -78,6 +79,7 @@ const SECOND_HALF: [&[Slot]; 4] = [
         slot("Bench Press (Barbell)", 4, 6, 85.0),
         slot("Bent Over Row (Barbell)", 4, 8, 75.0),
         slot("Overhead Press (Barbell)", 3, 6, 50.0),
+        slot("demo-6", 3, 10, 40.0),
         slot("Face Pull", 3, 15, 20.0),
         slot("demo-4", 3, 12, 20.0),
         slot("Skullcrusher (Barbell)", 3, 10, 30.0),
@@ -107,11 +109,13 @@ const SECOND_HALF: [&[Slot]; 4] = [
 ];
 
 /// The user's own exercises: made-up names, like a real user's.
-const CUSTOM: [(&str, &str, &str); 4] = [
+const CUSTOM: [(&str, &str, &str); 6] = [
     ("demo-1", "Cable curl with cuff", "biceps"),
     ("demo-2", "Lateral raise machine (single arm)", "shoulders"),
     ("demo-3", "Old school hack squat", "quadriceps"),
     ("demo-4", "Brachialis cable curl", "biceps"),
+    ("demo-5", "Gym 80 neck harness", "other"),
+    ("demo-6", "Viking machine", "shoulders"),
 ];
 
 #[test]
@@ -135,7 +139,7 @@ fn the_demo_data_is_up_to_date() {
     ]);
     let setup = demo_setup();
     setup.validate(&engine.referential).unwrap();
-    let overrides = overrides_of(&engine, &corrections, &setup);
+    let overrides = overrides_of(&engine, &account, &corrections, &setup);
 
     let mut files = vec![
         (

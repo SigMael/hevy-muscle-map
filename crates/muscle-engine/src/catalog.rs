@@ -40,8 +40,18 @@ pub enum Source {
     Override,
     /// Our curated mapping of a Hevy built-in exercise.
     Curated,
+    /// A custom exercise counted as the built-in exercise it most likely is, until the
+    /// user confirms it: an estimate.
+    Guess,
     /// Derived from Hevy's primary and secondary groups: an estimate.
     Fallback,
+}
+
+impl Source {
+    /// Whether the profile is our estimate rather than a mapping someone checked.
+    pub fn is_estimate(self) -> bool {
+        matches!(self, Self::Guess | Self::Fallback)
+    }
 }
 
 /// Why a set is not attributed to any muscle.
@@ -73,9 +83,14 @@ pub struct Catalog {
     fallback: HashMap<String, Profile>,
 }
 
-/// A user's own corrections, keyed by exercise template id. Same format as the catalog.
+/// What is known about one user's exercises beyond the catalog, keyed by exercise
+/// template id: their own corrections (same format as the catalog), then, for custom
+/// exercises they have not corrected, the built-in exercise each most likely is.
 #[derive(Debug, Clone, Default)]
-pub struct Overrides(HashMap<String, ExerciseMapping>);
+pub struct Overrides {
+    corrections: HashMap<String, ExerciseMapping>,
+    guesses: HashMap<String, String>,
+}
 
 #[derive(Deserialize)]
 struct RawExercises {
@@ -139,11 +154,8 @@ impl Catalog {
 
     /// The weightlifting family of an exercise, from the user's overrides first.
     pub fn weightlifting(&self, template_id: &str, overrides: &Overrides) -> Option<LiftFamily> {
-        overrides
-            .0
-            .get(template_id)
-            .or_else(|| self.exercises.get(template_id))
-            .and_then(|mapping| mapping.weightlifting)
+        self.mapping_for(template_id, overrides)
+            .and_then(|(mapping, _)| mapping.weightlifting)
     }
 
     /// Whether a built-in exercise is a staple most lifters know.
@@ -154,11 +166,8 @@ impl Catalog {
     /// The curated mapping of a built-in exercise.
     /// What one set of `template_id` gives optional muscles and parts, beyond its profile.
     pub fn details(&self, template_id: &str, overrides: &Overrides) -> Profile {
-        overrides
-            .0
-            .get(template_id)
-            .or_else(|| self.exercises.get(template_id))
-            .map(|mapping| mapping.details.clone())
+        self.mapping_for(template_id, overrides)
+            .map(|(mapping, _)| mapping.details.clone())
             .unwrap_or_default()
     }
 
@@ -185,16 +194,32 @@ impl Catalog {
         template: Option<&ExerciseTemplate>,
         overrides: &Overrides,
     ) -> Attribution {
-        if let Some(mapping) = overrides.0.get(template_id) {
-            return attribution_of(mapping, Source::Override);
-        }
-        if let Some(mapping) = self.exercises.get(template_id) {
-            return attribution_of(mapping, Source::Curated);
+        if let Some((mapping, source)) = self.mapping_for(template_id, overrides) {
+            return attribution_of(mapping, source);
         }
         match template {
             Some(template) => self.fallback_for(template),
             None => Attribution::NotAttributed(NotAttributed::UnknownTemplate),
         }
+    }
+
+    /// The mapping an exercise is counted with, short of the fallback on Hevy's groups.
+    fn mapping_for<'m>(
+        &'m self,
+        template_id: &str,
+        overrides: &'m Overrides,
+    ) -> Option<(&'m ExerciseMapping, Source)> {
+        if let Some(mapping) = overrides.corrections.get(template_id) {
+            return Some((mapping, Source::Override));
+        }
+        if let Some(mapping) = self.exercises.get(template_id) {
+            return Some((mapping, Source::Curated));
+        }
+        overrides
+            .guesses
+            .get(template_id)
+            .and_then(|built_in| self.exercises.get(built_in))
+            .map(|mapping| (mapping, Source::Guess))
     }
 
     fn fallback_for(&self, template: &ExerciseTemplate) -> Attribution {
@@ -222,12 +247,25 @@ impl Catalog {
 impl Overrides {
     pub fn from_toml(source: &str, referential: &Referential) -> Result<Self, DataError> {
         let entries = parse_exercises(source, referential)?;
-        Ok(Self(
-            entries
+        Ok(Self {
+            corrections: entries
                 .into_iter()
                 .map(|entry| (entry.id, entry.mapping))
                 .collect(),
-        ))
+            guesses: HashMap::new(),
+        })
+    }
+
+    /// Counts the custom exercise `template_id` as the built-in exercise `built_in` until
+    /// the user corrects it. A correction always wins over a guess.
+    pub fn guess(&mut self, template_id: &str, built_in: &str) {
+        self.guesses
+            .insert(template_id.to_owned(), built_in.to_owned());
+    }
+
+    /// Whether the user corrected this exercise.
+    pub fn is_corrected(&self, template_id: &str) -> bool {
+        self.corrections.contains_key(template_id)
     }
 
     /// Adds or replaces the correction of one exercise, after checking its muscles.
@@ -253,7 +291,7 @@ impl Overrides {
             .partition(|(id, _)| referential.is_detail(id));
         mapping.muscles = muscles;
         mapping.details.extend::<Profile>(details);
-        self.0.insert(template_id.to_owned(), mapping);
+        self.corrections.insert(template_id.to_owned(), mapping);
         Ok(())
     }
 }
@@ -576,6 +614,50 @@ pub(crate) mod tests {
                 source: Source::Fallback,
             }
         );
+    }
+
+    #[test]
+    fn a_guess_counts_a_custom_exercise_as_its_built_in_even_without_a_muscle_group() {
+        let unknown_group = template("CUSTOM", "other", &[]);
+        let mut overrides = Overrides::default();
+        overrides.guess("CUSTOM", "HAMMER");
+
+        let attribution = catalog().attribute("CUSTOM", Some(&unknown_group), &overrides);
+
+        assert_eq!(
+            attribution,
+            Attribution::Muscles {
+                profile: profile(&[("brachialis", 1.0), ("biceps_brachii", 0.5)]),
+                source: Source::Guess,
+            }
+        );
+        assert!(Source::Guess.is_estimate());
+    }
+
+    #[test]
+    fn the_users_correction_wins_over_a_guess() {
+        let mut overrides = Overrides::from_toml(
+            r#"
+            [exercise."CUSTOM"]
+            title = "Custom"
+            kind = "strength"
+            muscles = { biceps_brachii = 1.0 }
+            "#,
+            &referential(),
+        )
+        .unwrap();
+        overrides.guess("CUSTOM", "HAMMER");
+
+        let attribution = catalog().attribute("CUSTOM", None, &overrides);
+
+        assert_eq!(
+            attribution,
+            Attribution::Muscles {
+                profile: profile(&[("biceps_brachii", 1.0)]),
+                source: Source::Override,
+            }
+        );
+        assert!(overrides.is_corrected("CUSTOM"));
     }
 
     #[test]

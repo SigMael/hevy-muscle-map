@@ -65,7 +65,7 @@ pub async fn library(
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
     let setup = state.store.setup(&user_id).await?;
-    let overrides = overrides_of(&state.engine, &corrections, &setup);
+    let overrides = overrides_of(&state.engine, &account, &corrections, &setup);
     Ok(Json(build(
         &state.engine,
         &account,
@@ -167,6 +167,7 @@ fn source_code(source: Source) -> &'static str {
     match source {
         Source::Override => "correction",
         Source::Curated => "curated",
+        Source::Guess => "guess",
         Source::Fallback => "estimate",
     }
 }
