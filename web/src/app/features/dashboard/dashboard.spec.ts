@@ -23,11 +23,12 @@ describe('DashboardPage', () => {
     TestBed.inject(HttpTestingController)
       .expectOne('api/report?weeks=12')
       .flush({ error: 'not_connected' }, { status: 401, statusText: 'Unauthorized' });
-    await new Promise((resolve) => setTimeout(resolve));
-    // The example of the page, which does without it.
-    TestBed.inject(HttpTestingController)
-      .expectOne('demo/routines.json')
-      .flush('', { status: 404, statusText: 'Not Found' });
+    // The example of the page, which does without it: asked for once the page is drawn.
+    const example = await vi.waitFor(() => {
+      TestBed.tick();
+      return TestBed.inject(HttpTestingController).expectOne('demo/routines.json');
+    });
+    example.flush('', { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('app-connect a.button').getAttribute('href')).toBe(
