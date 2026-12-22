@@ -115,10 +115,15 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
   (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
   a dot for each muscle it stands for.
-- **A few cards** read the numbers for you: the muscles to work on first and the biggest
-  imbalance (front and rear delts, quads and hamstrings, chest and upper back, biceps and
-  triceps). Every muscle follows as a list of bullet bars with the growth zone shaded.
-- **A page per muscle.** Where it stands against the growth zone, what would bring it there
+- **Your priorities.** Nobody brings up everything at once: pick up to three muscles to aim
+  for 10 sets a week; the others only need to stay above 4. The choice stays in the browser.
+  The next card names the biggest imbalance (front and rear delts, quads and hamstrings,
+  chest and upper back, biceps and triceps).
+- **Week after week.** Muscles by weeks, each square in its zone's colour, with all the sets
+  of the week above and whether each muscle went up or down over the period. Priorities and
+  what moved the most come first. Weeks are seven days ending today, as in the averages, so
+  the last one is never half empty. Every muscle follows as a list of bullet bars.
+- **A page per muscle.** Where it stands against its target, what would bring it there
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
 - **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
@@ -167,10 +172,14 @@ as in Pelland et al. 2024):
 
 | Zone | Sets per week | Why |
 |---|---|---|
-| Light | under 4 | probably not enough to keep the muscle |
-| Maintenance | 4 to 10 | about a third of a building volume keeps most of it (Bickel et al. 2011) |
-| Growth | 10 to 20 | 10 or more grow muscle better than fewer (Schoenfeld, Ogborn & Krieger 2017); 12 to 20 suggested for trained lifters (Baz-Valle et al. 2022) |
-| High | over 20 | still useful for some, with diminishing returns (Baz-Valle et al. 2022, Pelland et al. 2024) |
+| Light | under 4 | 4 sets are the least with a detectable gain |
+| Growth | 4 to 10 | enough to grow, and where each set brings the most (5 to 10 in the study) |
+| Solid | 10 to 20 | grows more, each added set bringing less (11 to 18 in the study); 10 and more also in Schoenfeld, Ogborn & Krieger 2017, 12 to 20 for trained lifters in Baz-Valle et al. 2022 |
+| High | over 20 | still useful for some, with the smallest returns |
+
+The marks are those of Pelland et al., the study the fractional count comes from (67 studies,
+[table 2](https://sportrxiv.org/index.php/server/preprint/view/460)). It tried secondary
+muscles at 0, 0.5 and 1 only: our 0.25 and 0.75 refine it and are an extrapolation.
 
 Small muscles few people train on purpose (neck, hip flexors, forearms, brachioradialis)
 stay on the map but are never pointed out as lacking.

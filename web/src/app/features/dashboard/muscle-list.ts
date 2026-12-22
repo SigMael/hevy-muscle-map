@@ -6,7 +6,7 @@ import { MuscleLine, Region } from '../../core/models';
 import { REGIONS, shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
 
-/** Every muscle by region, with its weekly sets against the growth zone: the map as a list. */
+/** Every muscle by region, with its weekly sets against the useful range: the map as a list. */
 @Component({
   selector: 'app-muscle-list',
   imports: [TranslatePipe, RouterLink, VolumeBar],

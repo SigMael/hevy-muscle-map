@@ -32,7 +32,7 @@ const EN = {
   'unit.setsPerWeek': 'sets/week',
   'muscles.title': 'All muscles',
   'muscles.note':
-    'Sets per week for each muscle. The shaded part of each bar is the growth zone, 10 to 20 sets.',
+    'Sets per week for each muscle. The shaded part of each bar is 4 to 20 sets, where muscles grow.',
   'lifting.title': 'Weightlifting',
   'lifting.note':
     'Snatches, cleans and jerks train technique and power more than muscle size: they are counted here, not on the map.',
@@ -130,8 +130,8 @@ const EN = {
   'map3d.hint': 'Drag to turn · tap a muscle',
   'zone.none': 'Not trained',
   'zone.low': 'Light',
-  'zone.maintenance': 'Maintenance',
   'zone.growth': 'Growth zone',
+  'zone.solid': 'Solid volume',
   'zone.high': 'High volume',
   'nav.label': 'Sections',
   'nav.languageLabel': 'Switch to French',
@@ -146,15 +146,12 @@ const EN = {
   'zones.title': 'Your muscles by zone',
   'zones.muscles': '{n}',
   'zones.source':
-    'Sets per week, each set counted for the exercise’s weight on the muscle. Growth zone after Schoenfeld et al. 2017 and Baz-Valle et al. 2022.',
+    'Sets per week, each set counted for the exercise’s weight on the muscle. Marks after Pelland et al. (67 studies): from 4 sets the gain can be measured, 5 to 10 bring the most per set, then each set brings a little less.',
   'zoneRange.none': '0',
   'zoneRange.low': 'under 4',
-  'zoneRange.maintenance': '4 to 10',
-  'zoneRange.growth': '10 to 20',
+  'zoneRange.growth': '4 to 10',
+  'zoneRange.solid': '10 to 20',
   'zoneRange.high': 'over 20',
-  'insight.priorities': 'Work on these first',
-  'insight.missing': 'About {n} more {n|set|sets} a week to reach the growth zone',
-  'insight.allGood': 'Every main muscle is in the growth zone. Keep it up.',
   'insight.ratio': '{ratio} more sets on one side than on the other.',
   'pair.delts': 'Front and rear delts',
   'pair.thighs': 'Quads and hamstrings',
@@ -202,13 +199,16 @@ const EN = {
   'exercises.undoFailed': 'Could not undo. Try again.',
   'app.short': 'Muscle Map',
   'verdict.none':
-    'No sets for this muscle over the period: about {n} a week would bring it to the growth zone.',
-  'verdict.low': 'About {n} more {n|set|sets} a week to reach the growth zone (10 to 20).',
-  'verdict.maintenance':
-    'Enough to keep it. About {n} more {n|set|sets} a week to reach the growth zone.',
-  'verdict.growth': 'In the growth zone: 10 to 20 sets a week.',
+    'No sets for this muscle over the period. Muscle gain starts to be measurable from about {n} a week.',
+  'verdict.low':
+    'About {n} more {n|set|sets} a week to reach 4, where muscle gain starts to be measurable.',
+  'verdict.growth':
+    'Enough to grow, and where each set brings the most. To push this muscle further, make it a priority.',
+  'verdict.solid':
+    '10 to 20 sets a week: more growth than at a lower volume, each added set bringing a little less.',
+  'verdict.focus': 'One of your priorities: about {n} more {n|set|sets} a week to reach 10.',
   'verdict.high': 'Over 20 sets a week: more volume still helps some, with smaller returns.',
-  'reco.title': 'To reach the growth zone',
+  'reco.title': 'To reach {target} sets a week',
   'reco.note': 'Any one of these is enough on its own. Exercises you already do come first.',
   'reco.known': 'You already do it',
   'reco.more': '+{n} {n|set|sets}/week',
@@ -343,6 +343,35 @@ const EN = {
   'advanced.turnOn': 'Turn on advanced mode',
   'advanced.on': 'Advanced mode on',
   'advanced.turnOff': 'Turn it off',
+  'zones.useful': '4 to 20 sets, where muscles grow',
+  'focus.title': 'Your priorities',
+  'focus.pick':
+    'Pick up to {limit} muscles to bring up. Aim for {target} sets a week for them; the others only need to stay above {minimum}.',
+  'focus.choose': 'Choose my muscles',
+  'focus.change': 'Change',
+  'focus.done': 'Done',
+  'focus.missing': 'About {n} more {n|set|sets} a week to reach {target}',
+  'focus.reached': 'Target of {target} sets a week reached',
+  'focus.low': 'Other muscles under {minimum} sets a week, good to know but nothing urgent:',
+  'focus.noneLow': 'Every other muscle gets {minimum} sets a week or more.',
+  'focus.badge': 'Priority',
+  'focus.add': 'Make it a priority',
+  'focus.remove': 'One of my priorities',
+  'focus.full':
+    'You already have {limit} priorities: remove one from the overview to choose this muscle.',
+  'weeks.title': 'Week after week',
+  'weeks.note': 'One square per week, coloured like the figure.',
+  'weeks.trendNote': 'On the right, the last {n} weeks against the {n} before.',
+  'weeks.hint': 'Touch a square to read its week.',
+  'weeks.label': 'Sets by muscle and by week. Use the arrow keys to read them.',
+  'weeks.total': '{dates}: {sets} {sets|set|sets} in all, {n} {n|workout|workouts}.',
+  'weeks.cell': '{name}: {sets} sets.',
+  'weeks.allSets': 'All sets',
+  'weeks.up': 'up',
+  'weeks.down': 'down',
+  'weeks.steady': 'steady',
+  'weeks.all': 'See all {n} muscles',
+  'weeks.fewer': 'See fewer',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -378,7 +407,7 @@ const FR: Record<TranslationKey, string> = {
   'unit.setsPerWeek': 'séries/sem.',
   'muscles.title': 'Tous les muscles',
   'muscles.note':
-    'Séries par semaine pour chaque muscle. La partie ombrée de chaque barre est la zone de progression, de 10 à 20 séries.',
+    'Séries par semaine pour chaque muscle. La partie ombrée de chaque barre va de 4 à 20 séries, là où un muscle progresse.',
   'lifting.title': 'Haltérophilie',
   'lifting.note':
     'Arrachés, épaulés et jetés travaillent la technique et la puissance plus que le volume musculaire : ils sont comptés ici, pas sur la carte.',
@@ -478,8 +507,8 @@ const FR: Record<TranslationKey, string> = {
   'map3d.hint': 'Glissez pour tourner · touchez un muscle',
   'zone.none': 'Pas travaillé',
   'zone.low': 'Peu travaillé',
-  'zone.maintenance': 'Entretien',
   'zone.growth': 'Zone de progression',
+  'zone.solid': 'Volume soutenu',
   'zone.high': 'Volume élevé',
   'nav.label': 'Sections',
   'nav.languageLabel': 'Passer en anglais',
@@ -494,16 +523,12 @@ const FR: Record<TranslationKey, string> = {
   'zones.title': 'Vos muscles par zone',
   'zones.muscles': '{n}',
   'zones.source':
-    'Séries par semaine, chaque série comptée selon la part du muscle dans l’exercice. Zone de progression d’après Schoenfeld et al. 2017 et Baz-Valle et al. 2022.',
+    'Séries par semaine, chaque série comptée selon la part du muscle dans l’exercice. Repères d’après Pelland et al. (67 études) : dès 4 séries le gain se mesure, de 5 à 10 chaque série rapporte le plus, puis un peu moins.',
   'zoneRange.none': '0',
   'zoneRange.low': 'moins de 4',
-  'zoneRange.maintenance': '4 à 10',
-  'zoneRange.growth': '10 à 20',
+  'zoneRange.growth': '4 à 10',
+  'zoneRange.solid': '10 à 20',
   'zoneRange.high': 'plus de 20',
-  'insight.priorities': 'À travailler en priorité',
-  'insight.missing': 'Environ {n} {n|série|séries} de plus par semaine pour la zone de progression',
-  'insight.allGood':
-    'Tous vos muscles principaux sont dans la zone de progression. Continuez comme ça.',
   'insight.ratio': '{ratio} plus de séries d’un côté que de l’autre.',
   'pair.delts': 'Épaule : avant et arrière',
   'pair.thighs': 'Cuisse : avant et arrière',
@@ -555,15 +580,18 @@ const FR: Record<TranslationKey, string> = {
   'exercises.undoFailed': 'Impossible d’annuler. Réessayez.',
   'app.short': 'Muscle Map',
   'verdict.none':
-    'Aucune série pour ce muscle sur la période : environ {n} par semaine l’amèneraient dans la zone de progression.',
+    'Aucune série pour ce muscle sur la période. La prise de muscle commence à se mesurer vers {n} par semaine.',
   'verdict.low':
-    'Environ {n} {n|série|séries} de plus par semaine pour atteindre la zone de progression (10 à 20).',
-  'verdict.maintenance':
-    'Assez pour l’entretenir. Environ {n} {n|série|séries} de plus par semaine pour la zone de progression.',
-  'verdict.growth': 'Dans la zone de progression : 10 à 20 séries par semaine.',
+    'Environ {n} {n|série|séries} de plus par semaine pour atteindre 4, là où la prise de muscle commence à se mesurer.',
+  'verdict.growth':
+    'Assez pour progresser, et là où chaque série rapporte le plus. Pour pousser ce muscle plus loin, faites-en une priorité.',
+  'verdict.solid':
+    'De 10 à 20 séries par semaine : plus de progrès qu’à faible volume, chaque série ajoutée rapportant un peu moins.',
+  'verdict.focus':
+    'Une de vos priorités : environ {n} {n|série|séries} de plus par semaine pour atteindre 10.',
   'verdict.high':
     'Plus de 20 séries par semaine : le volume en plus aide encore, avec des gains plus faibles.',
-  'reco.title': 'Pour atteindre la zone de progression',
+  'reco.title': 'Pour atteindre {target} séries par semaine',
   'reco.note':
     'Une seule de ces options suffit. Les exercices que vous faites déjà passent en premier.',
   'reco.known': 'Vous le faites déjà',
@@ -702,6 +730,36 @@ const FR: Record<TranslationKey, string> = {
   'advanced.turnOn': 'Activer le mode avancé',
   'advanced.on': 'Mode avancé activé',
   'advanced.turnOff': 'Le désactiver',
+  'zones.useful': '4 à 20 séries, là où un muscle progresse',
+  'focus.title': 'Vos priorités',
+  'focus.pick':
+    'Choisissez jusqu’à {limit} muscles à développer. Visez {target} séries par semaine pour eux ; les autres ont seulement besoin de rester au-dessus de {minimum}.',
+  'focus.choose': 'Choisir mes muscles',
+  'focus.change': 'Modifier',
+  'focus.done': 'Terminé',
+  'focus.missing': 'Environ {n} {n|série|séries} de plus par semaine pour atteindre {target}',
+  'focus.reached': 'Objectif de {target} séries par semaine atteint',
+  'focus.low':
+    'Autres muscles sous {minimum} séries par semaine, bon à savoir mais rien d’urgent :',
+  'focus.noneLow': 'Tous les autres muscles sont à {minimum} séries par semaine ou plus.',
+  'focus.badge': 'Priorité',
+  'focus.add': 'En faire une priorité',
+  'focus.remove': 'Une de mes priorités',
+  'focus.full':
+    'Vous avez déjà {limit} priorités : retirez-en une depuis la vue d’ensemble pour choisir ce muscle.',
+  'weeks.title': 'Semaine après semaine',
+  'weeks.note': 'Un carré par semaine, coloré comme la figure.',
+  'weeks.trendNote': 'À droite, les {n} dernières semaines comparées aux {n} précédentes.',
+  'weeks.hint': 'Touchez un carré pour lire sa semaine.',
+  'weeks.label': 'Séries par muscle et par semaine. Utilisez les flèches du clavier pour les lire.',
+  'weeks.total': '{dates} : {sets} {sets|série|séries} en tout, {n} {n|séance|séances}.',
+  'weeks.cell': '{name} : {sets} séries.',
+  'weeks.allSets': 'Toutes séries',
+  'weeks.up': 'en hausse',
+  'weeks.down': 'en baisse',
+  'weeks.steady': 'stable',
+  'weeks.all': 'Voir les {n} muscles',
+  'weeks.fewer': 'Réduire',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };

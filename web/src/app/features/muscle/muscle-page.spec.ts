@@ -75,22 +75,35 @@ describe('MusclePage', () => {
     return fixture;
   }
 
-  it('says where the muscle stands and what would bring it to the growth zone', async () => {
+  it('says where the muscle stands and what would bring it to its target', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.querySelector('.hero-value')!.textContent!.trim()).toBe('3.0');
     expect(element.querySelector('.pill')!.textContent!.trim()).toBe('Light');
-    expect(element.querySelector('.verdict')!.textContent).toContain('About 7 more sets a week');
-    const recos = [...element.querySelectorAll('.recos li')].map((li) => [
-      li.querySelector('strong')!.textContent!.trim(),
-      li.querySelector('.plus')!.textContent!.trim(),
-    ]);
+    expect(element.querySelector('.verdict')!.textContent).toContain('About 1 more set a week');
+    const recos = () =>
+      [...element.querySelectorAll('.recos li')].map((li) => [
+        li.querySelector('strong')!.textContent!.trim(),
+        li.querySelector('.plus')!.textContent!.trim(),
+      ]);
     // More of what is already done first; the competition lift is never suggested.
-    expect(recos).toEqual([
+    expect(recos()).toEqual([
+      ['Hammer Curl', '+1 set/week'],
+      ['Preacher Curl', '2 sets/week'],
+    ]);
+
+    // A priority aims higher.
+    element.querySelector<HTMLButtonElement>('button.focus')!.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.verdict')!.textContent).toContain(
+      'about 7 more sets a week to reach 10',
+    );
+    expect(recos()).toEqual([
       ['Hammer Curl', '+7 sets/week'],
       ['Preacher Curl', '10 sets/week'],
     ]);
+    localStorage.clear();
   });
 
   it('shows where the muscle’s sets come from, competition lifts left out', async () => {

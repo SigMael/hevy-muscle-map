@@ -124,7 +124,9 @@
             </span>
           </p>
           <app-volume-bar [value]="muscle.sets_per_week" [scale]="true" />
-          <p class="verdict">{{ verdictKey(zoneOf(muscle)) | t: { n: selectedMissing() } }}</p>
+          <p class="verdict">
+            {{ verdictKey(selectedVerdict().key) | t: { n: selectedVerdict().missing } }}
+          </p>
           <a class="action" [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.open' | t }} →</a>
         </div>
       } @else {
@@ -184,6 +186,10 @@
     }
 
     <app-insight-cards [report]="data" [demo]="demo()" />
+
+    @if (data.by_week.length > 1 && data.workouts > 0) {
+      <app-week-map class="card" [report]="data" [demo]="demo()" />
+    }
 
     <section class="card">
       <h2>{{ 'muscles.title' | t }}</h2>

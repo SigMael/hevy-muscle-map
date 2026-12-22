@@ -58,6 +58,19 @@
   font-size: 15px;
 }
 
+.focus {
+  margin-top: 12px;
+}
+
+.focus[aria-pressed='true'] {
+  border-color: var(--text-primary);
+  font-weight: 600;
+}
+
+.focus span {
+  color: var(--focus);
+}
+
 .status .note {
   margin: 8px 0 0;
 }

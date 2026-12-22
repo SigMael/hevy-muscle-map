@@ -108,6 +108,10 @@ const SECOND_HALF: [&[Slot]; 4] = [
     ],
 ];
 
+/// Exercises pushed over the last weeks, to bring up the side delts and the upper chest.
+const PUSHED: [&str; 2] = ["demo-2", "Incline Bench Press (Dumbbell)"];
+const PUSHED_WEEKS: usize = 5;
+
 /// The user's own exercises: made-up names, like a real user's.
 const CUSTOM: [(&str, &str, &str); 6] = [
     ("demo-1", "Cable curl with cuff", "biceps"),
@@ -212,7 +216,7 @@ fn account(now: DateTime<Utc>) -> Account {
                 + Duration::days([0, 1, 3, 4][day])
                 + Duration::hours(18);
             let id = format!("demo-w{week:02}-{day}");
-            workouts.insert(id.clone(), workout(id, start, session));
+            workouts.insert(id.clone(), workout(id, start, session, week));
         }
     }
     Account {
@@ -224,7 +228,19 @@ fn account(now: DateTime<Utc>) -> Account {
     }
 }
 
-fn workout(id: String, start: DateTime<Utc>, session: &[Slot]) -> Workout {
+/// The sets of an exercise `week` weeks ago: half of them in a deload every seven weeks, and
+/// two more of what is being pushed.
+fn sets_done(slot: &Slot, week: usize) -> usize {
+    if week % 7 == 6 {
+        slot.sets.div_ceil(2)
+    } else if week < PUSHED_WEEKS && PUSHED.contains(&slot.exercise) {
+        slot.sets + 2
+    } else {
+        slot.sets
+    }
+}
+
+fn workout(id: String, start: DateTime<Utc>, session: &[Slot], week: usize) -> Workout {
     Workout {
         id,
         start_time: start.fixed_offset(),
@@ -250,7 +266,7 @@ fn workout(id: String, start: DateTime<Utc>, session: &[Slot]) -> Workout {
                     exercise_template_id: template_id,
                     title: slot.exercise.to_owned(),
                     sets: std::iter::once(warm_up)
-                        .chain(std::iter::repeat_n(working, slot.sets))
+                        .chain(std::iter::repeat_n(working, sets_done(slot, week)))
                         .collect(),
                 }
             })

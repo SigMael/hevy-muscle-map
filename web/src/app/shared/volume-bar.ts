@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { prefersDark } from '../core/theme';
-import { GROWTH_FROM, HIGH_ABOVE, MAINTENANCE_FROM, zoneColor, zoneOf } from '../core/zones';
+import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, zoneColor, zoneOf } from '../core/zones';
 
 /**
- * Weekly sets as a bullet bar: the growth zone (10 to 20) shaded on the track, the bar
- * in its zone's colour. `scale` shows the 0, 4, 10 and 20 marks under it.
+ * Weekly sets as a bullet bar: the useful range (4 to 20) shaded on the track, the
+ * bar in its zone's colour. `scale` shows the 0, 4, 10 and 20 marks under it.
  */
 @Component({
   selector: 'app-volume-bar',
@@ -94,12 +94,12 @@ export class VolumeBar {
   readonly scale = input(false);
   /** The track's end, in sets a week; more fills it. */
   readonly max = input(25);
-  /** Another number to set the bar against, such as Hevy's: a line across the track. */
+  /** Another number to set the bar against, such as Hevy's or a target: a line across the track. */
   readonly mark = input<number>();
 
   protected readonly growthFrom = GROWTH_FROM;
   protected readonly highAbove = HIGH_ABOVE;
-  protected readonly ticks = [0, MAINTENANCE_FROM, GROWTH_FROM, HIGH_ABOVE];
+  protected readonly ticks = [0, GROWTH_FROM, SOLID_FROM, HIGH_ABOVE];
   private readonly dark = prefersDark();
   protected readonly color = computed(() => zoneColor(zoneOf(this.value()), this.dark()));
 

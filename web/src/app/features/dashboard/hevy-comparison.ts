@@ -49,7 +49,7 @@ interface Dot {
       <li>
         <span class="dot-keys"><span></span><span></span></span>{{ 'versus.legendYou' | t }}
       </li>
-      <li><span class="band-key"></span>{{ 'zone.growth' | t }}</li>
+      <li><span class="band-key"></span>{{ 'zones.useful' | t }}</li>
     </ul>
 
     <ul class="groups">

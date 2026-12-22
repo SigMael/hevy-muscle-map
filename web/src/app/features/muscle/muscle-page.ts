@@ -13,8 +13,9 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
+import { FOCUS_LIMIT, Focus } from '../../core/focus';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { recommendations } from '../../core/insights';
+import { Verdict, missingSets, recommendations, targetOf, verdictOf } from '../../core/insights';
 import { Library, LibraryExercise, MuscleInfo, MuscleLine, Region } from '../../core/models';
 import {
   LEVELS,
@@ -30,7 +31,7 @@ import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
-import { GROWTH_FROM, Zone, muscleColor, zoneOf } from '../../core/zones';
+import { Zone, muscleColor, zoneOf } from '../../core/zones';
 import { ExerciseWeights } from '../../shared/exercise-weights';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
@@ -52,7 +53,7 @@ interface Row {
 const OTHERS_SHOWN = 3;
 
 /**
- * One muscle: where it stands against the growth zone, what to add to get there, the
+ * One muscle: where it stands against its target, what to add to get there, the
  * exercises that feed it now, and every exercise that trains it, folded away.
  */
 @Component({
@@ -85,6 +86,7 @@ export class MusclePage {
 
   protected readonly myMuscles = inject(MyMusclesStore);
   protected readonly advanced = inject(AdvancedMode);
+  private readonly focus = inject(Focus);
   private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly library = httpResource<Library>(() =>
     this.api.libraryUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
@@ -122,8 +124,22 @@ export class MusclePage {
     const muscle = this.selected();
     return muscle ? muscleColor(muscle.id, muscle.sets_per_week, this.dark()) : '';
   });
+  /** Whether the user wants to bring this muscle up: it then aims for more sets. */
+  protected readonly focused = computed(() =>
+    this.focus.of(this.demo()).includes(this.selected()?.id ?? ''),
+  );
+  protected readonly focusFull = computed(() => {
+    const listed = this.shown()?.muscles ?? [];
+    const chosen = this.focus.of(this.demo()).filter((id) => listed.some((m) => m.id === id));
+    return chosen.length >= FOCUS_LIMIT;
+  });
+  protected readonly focusLimit = FOCUS_LIMIT;
+  protected readonly target = computed(() => targetOf(this.focused()));
   protected readonly missing = computed(() =>
-    Math.max(0, Math.ceil(GROWTH_FROM - (this.selected()?.sets_per_week ?? 0))),
+    missingSets(this.selected()?.sets_per_week ?? 0, this.focused()),
+  );
+  protected readonly verdict = computed(() =>
+    verdictOf(this.selected()?.sets_per_week ?? 0, this.focused()),
   );
   protected readonly estimatedPercent = computed(() =>
     Math.round((this.selected()?.estimated_share ?? 0) * 100),
@@ -155,11 +171,11 @@ export class MusclePage {
       });
   });
 
-  /** What to add to reach the growth zone. */
+  /** What to add to reach the target. */
   protected readonly recommended = computed(() => {
     const library = this.shown();
     const muscle = this.selected();
-    return library && muscle ? recommendations(library, muscle.id) : [];
+    return library && muscle ? recommendations(library, muscle.id, this.target()) : [];
   });
 
   /** The exercises that brought sets to this muscle over the period, biggest first. */
@@ -224,8 +240,12 @@ export class MusclePage {
     return `zone.${zone}`;
   }
 
-  protected verdictKey(zone: Zone): TranslationKey {
-    return `verdict.${zone}`;
+  protected verdictKey(verdict: Verdict): TranslationKey {
+    return `verdict.${verdict}`;
+  }
+
+  protected toggleFocus(muscle: MuscleLine): void {
+    this.focus.toggle(muscle.id, this.shown()?.muscles ?? [], this.demo());
   }
 
   /**

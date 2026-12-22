@@ -15,23 +15,16 @@ import { RouterLink } from '@angular/router';
 
 import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
+import { Focus } from '../../core/focus';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { comparisons } from '../../core/insights';
+import { Verdict, comparisons, missingSets, verdictOf } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
-import {
-  ACCESSORY_MUSCLES,
-  GROWTH_FROM,
-  ZONES,
-  Zone,
-  muscleColor,
-  zoneColor,
-  zoneOf,
-} from '../../core/zones';
+import { ACCESSORY_MUSCLES, ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
 import { AdvancedInvite } from '../../shared/advanced-invite';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
@@ -41,6 +34,7 @@ import { BodyMap } from './body-map';
 import { HevyComparison } from './hevy-comparison';
 import { InsightCards } from './insight-cards';
 import { MuscleList } from './muscle-list';
+import { WeekMap } from './week-map';
 import { Weightlifting } from './weightlifting';
 
 /** Which numbers colour the figure: one per muscle, one per Hevy group, or half and half. */
@@ -51,8 +45,8 @@ const CURTAINS: Record<View, number> = { muscles: 0, compare: 50, hevy: 100 };
 
 /**
  * The overview: the figure coloured by volume zone, next to Hevy's view of it on demand;
- * Hevy's numbers against the muscles they stand for; what it means in a few cards; then
- * every muscle as a list.
+ * Hevy's numbers against the muscles they stand for; what it means in a few cards; how it
+ * moves week after week; then every muscle as a list.
  */
 @Component({
   selector: 'app-dashboard',
@@ -63,6 +57,7 @@ const CURTAINS: Record<View, number> = { muscles: 0, compare: 50, hevy: 100 };
     BodyMap,
     InsightCards,
     HevyComparison,
+    WeekMap,
     MuscleList,
     Weightlifting,
     PeriodPicker,
@@ -85,6 +80,7 @@ export class DashboardPage {
 
   protected readonly myMuscles = inject(MyMusclesStore);
   protected readonly advanced = inject(AdvancedMode);
+  private readonly focus = inject(Focus);
   protected readonly report = httpResource<Report>(() =>
     this.api.reportUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
   );
@@ -171,9 +167,12 @@ export class DashboardPage {
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
   );
-  protected readonly selectedMissing = computed(() =>
-    Math.max(0, Math.ceil(GROWTH_FROM - (this.selectedLine()?.sets_per_week ?? 0))),
-  );
+  /** What to say of the selected muscle, and the sets a week it lacks to reach its target. */
+  protected readonly selectedVerdict = computed(() => {
+    const sets = this.selectedLine()?.sets_per_week ?? 0;
+    const focused = this.focus.of(this.demo()).includes(this.selected() ?? '');
+    return { key: verdictOf(sets, focused), missing: missingSets(sets, focused) };
+  });
 
   protected readonly setsPerWeek = computed(() => {
     const report = this.shown();
@@ -234,8 +233,8 @@ export class DashboardPage {
     return muscleColor(muscle.id, muscle.sets_per_week, this.dark());
   }
 
-  protected verdictKey(zone: Zone): TranslationKey {
-    return `verdict.${zone}`;
+  protected verdictKey(verdict: Verdict): TranslationKey {
+    return `verdict.${verdict}`;
   }
 
   constructor() {

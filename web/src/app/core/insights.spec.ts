@@ -1,4 +1,14 @@
-import { comparisons, hidesADifference, imbalances, priorities, recommendations } from './insights';
+import {
+  comparisons,
+  hidesADifference,
+  imbalances,
+  missingSets,
+  movers,
+  recommendations,
+  trendOf,
+  underMinimum,
+  verdictOf,
+} from './insights';
 import { Library, LibraryExercise, MuscleLine } from './models';
 import { muscleColor, zoneOf } from './zones';
 
@@ -35,10 +45,10 @@ describe('zones', () => {
     expect([0, 2, 4, 9.9, 10, 20, 20.5].map(zoneOf)).toEqual([
       'none',
       'low',
-      'maintenance',
-      'maintenance',
       'growth',
       'growth',
+      'solid',
+      'solid',
       'high',
     ]);
   });
@@ -53,19 +63,52 @@ describe('muscle colours', () => {
   });
 });
 
-describe('priorities', () => {
-  it('names the muscles furthest under the growth zone, small accessory muscles aside', () => {
-    const result = priorities([
-      muscle('delt_front', 12),
+describe('targets', () => {
+  it('asks 10 sets of a muscle the user wants to bring up, 4 of the others', () => {
+    expect([missingSets(2.5, true), missingSets(2.5, false)]).toEqual([8, 2]);
+    expect([missingSets(6, true), missingSets(6, false)]).toEqual([4, 0]);
+  });
+
+  it('calls a muscle in the growth zone short only when it is a priority', () => {
+    expect([verdictOf(6, true), verdictOf(6, false), verdictOf(12, true)]).toEqual([
+      'focus',
+      'growth',
+      'solid',
+    ]);
+  });
+
+  it('lists the other muscles under the minimum in order, small accessory ones aside', () => {
+    const muscles = [
+      muscle('delt_front', 3),
       muscle('delt_rear', 2),
       muscle('neck', 0),
-      muscle('hamstrings', 6),
-      muscle('lats', 11),
-    ]);
+      muscle('lats', 5),
+      muscle('soleus', 0),
+    ];
 
-    expect(result.map((p) => [p.muscle.id, p.missing])).toEqual([
-      ['delt_rear', 8],
-      ['hamstrings', 4],
+    expect(underMinimum(muscles, ['delt_rear']).map((m) => m.id)).toEqual(['delt_front', 'soleus']);
+  });
+});
+
+describe('week after week', () => {
+  it('sets the last half of the period against the one before', () => {
+    expect(trendOf([9, 4, 6, 8, 10])).toBe(4);
+    expect(trendOf([4, 8, 6])).toBeUndefined();
+  });
+
+  it('shows the priorities first, then what moved the most', () => {
+    const weekly = (id: string, byWeek: number[]) => ({ ...muscle(id, 5), by_week: byWeek });
+    const muscles = [
+      weekly('lats', [5, 5, 5, 5]),
+      weekly('delt_rear', [6, 6, 2, 2]),
+      weekly('neck', [0, 0, 9, 9]),
+      weekly('delt_side', [4, 4, 5, 5]),
+    ];
+
+    expect(movers(muscles, ['lats'], 3).map((m) => m.id)).toEqual([
+      'lats',
+      'delt_rear',
+      'delt_side',
     ]);
   });
 });
@@ -163,7 +206,7 @@ describe('recommendations', () => {
   };
 
   it('suggests more of what you do, then staples, one variant per movement', () => {
-    const result = recommendations(library, 'delt_rear');
+    const result = recommendations(library, 'delt_rear', 10);
 
     expect(result.map((r) => [r.exercise.title, r.sets, r.known])).toEqual([
       ['Face Pull', 6, true],
@@ -183,15 +226,15 @@ describe('recommendations', () => {
       ],
     };
 
-    expect(recommendations(arms, 'brachialis').map((r) => r.exercise.title)).toEqual([
+    expect(recommendations(arms, 'brachialis', 10).map((r) => r.exercise.title)).toEqual([
       'Hammer Curl (Cable)',
       'Bicep Curl (Dumbbell)',
     ]);
   });
 
-  it('has nothing to add once the muscle is in the growth zone', () => {
+  it('has nothing to add once the muscle reaches its target', () => {
     expect(
-      recommendations({ ...library, muscles: [muscle('delt_rear', 12)] }, 'delt_rear'),
+      recommendations({ ...library, muscles: [muscle('delt_rear', 12)] }, 'delt_rear', 10),
     ).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use muscle_engine::{
     ListedMuscle, Muscle, MuscleId, MuscleSetup, NotAttributed, Origin, Overrides,
     VolumeCalculator, VolumeReport, hevy_group_sets,
@@ -36,6 +36,8 @@ pub struct Report {
     empty_weeks: u32,
     workouts: usize,
     working_sets: usize,
+    /// The weeks averaged, oldest first; each muscle's `by_week` follows the same order.
+    by_week: Vec<WeekLine>,
     muscles: Vec<MuscleLine>,
     weightlifting: Vec<LiftLine>,
     not_attributed: Vec<ReasonLine>,
@@ -77,6 +79,17 @@ pub struct MuscleLine {
     sets_per_week: f64,
     /// Share of the sets estimated from Hevy's groups, between 0 and 1.
     estimated_share: f64,
+    /// Sets in each week of the period, oldest first. In the report only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    by_week: Vec<f64>,
+}
+
+/// Seven days of the period.
+#[derive(Serialize)]
+struct WeekLine {
+    start: NaiveDate,
+    workouts: usize,
+    working_sets: usize,
 }
 
 #[derive(Serialize)]
@@ -141,6 +154,27 @@ pub fn build(
         .with_setup(setup, &engine.referential);
     let volume = calculator.report(period.iter().copied());
     let span = period::span(account, weeks, now);
+    let volume_by_week: Vec<_> = period::by_week(&period, span, now)
+        .into_iter()
+        .map(|week| calculator.report(week))
+        .collect();
+    let by_week = period::week_starts(span, now)
+        .into_iter()
+        .zip(&volume_by_week)
+        .map(|(start, week)| WeekLine {
+            start,
+            workouts: week.workouts,
+            working_sets: week.working_sets,
+        })
+        .collect();
+    let mut muscles = muscle_lines(engine, setup, &volume, span.weeks);
+    for line in &mut muscles {
+        let id = MuscleId::new(line.muscle.id.as_str());
+        line.by_week = volume_by_week
+            .iter()
+            .map(|week| round(week.by_muscle.get(&id).map_or(0.0, |v| v.sets)))
+            .collect();
+    }
 
     let weightlifting = volume
         .weightlifting
@@ -190,7 +224,8 @@ pub fn build(
         empty_weeks: span.empty_weeks,
         workouts: volume.workouts,
         working_sets: volume.working_sets,
-        muscles: muscle_lines(engine, setup, &volume, span.weeks),
+        by_week,
+        muscles,
         weightlifting,
         not_attributed,
         estimated_exercises,
@@ -289,6 +324,7 @@ pub fn muscle_lines(
                 } else {
                     0.0
                 },
+                by_week: vec![],
             }
         })
         .collect()

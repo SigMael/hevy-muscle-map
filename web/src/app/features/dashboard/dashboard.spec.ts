@@ -39,6 +39,7 @@ describe('DashboardPage', () => {
       empty_weeks: 0,
       workouts: 10,
       working_sets: 120,
+      by_week: [],
       muscles: [],
       weightlifting: [],
       not_attributed: [],
@@ -63,6 +64,7 @@ describe('DashboardPage', () => {
       empty_weeks: 1,
       workouts: 6,
       working_sets: 120,
+      by_week: [],
       muscles: [],
       weightlifting: [],
       not_attributed: [],
@@ -83,7 +85,7 @@ describe('DashboardPage', () => {
     ]);
   });
 
-  it('sets Hevy’s number against its muscles, then points out the least trained ones', async () => {
+  it('sets Hevy’s number against its muscles, then points out the imbalance', async () => {
     const line = (id: string, sets: number, hevyGroup: string): MuscleLine => ({
       id,
       name: id,
@@ -99,6 +101,7 @@ describe('DashboardPage', () => {
       empty_weeks: 0,
       workouts: 10,
       working_sets: 120,
+      by_week: [],
       muscles: [
         line('delt_front', 12, 'shoulders'),
         line('delt_side', 9, 'shoulders'),
@@ -123,7 +126,7 @@ describe('DashboardPage', () => {
       }),
     );
     expect(cards).toEqual([
-      { title: 'Work on these first', muscles: ['delt_rear', 'delt_side'] },
+      { title: 'Your priorities', muscles: [] },
       { title: 'Front and rear delts', muscles: ['delt_front', 'delt_rear'] },
     ]);
     const versus = fixture.nativeElement.querySelector('app-hevy-comparison') as HTMLElement;
@@ -157,6 +160,7 @@ describe('DashboardPage', () => {
       empty_weeks: 0,
       workouts: 10,
       working_sets: 120,
+      by_week: [],
       muscles: [line('delt_front', 12, 'shoulders'), line('delt_rear', 2, 'shoulders')],
       weightlifting: [],
       not_attributed: [],
@@ -191,7 +195,7 @@ describe('DashboardPage', () => {
       await fixture.whenStable();
 
       expect(element.querySelector('.panel .muscle-name')!.textContent!.trim()).toBe('delt_rear');
-      expect(element.querySelector('.panel .verdict')!.textContent).toContain('About 8 more sets');
+      expect(element.querySelector('.panel .verdict')!.textContent).toContain('About 2 more sets');
       expect(element.querySelector('.panel a.action')!.getAttribute('href')).toBe(
         '/muscles/delt_rear',
       );
@@ -205,8 +209,8 @@ describe('DashboardPage', () => {
       const element: HTMLElement = fixture.nativeElement;
       expect(counts(element)).toEqual([
         ['High volume', '0'],
-        ['Growth zone', '1'],
-        ['Maintenance', '0'],
+        ['Solid volume', '1'],
+        ['Growth zone', '0'],
         ['Light', '1'],
         ['Not trained', '0'],
       ]);
@@ -220,7 +224,7 @@ describe('DashboardPage', () => {
       hevy.click();
       await fixture.whenStable();
       // Hevy's one number for the group colours both delts the same.
-      expect(counts(element)[2]).toEqual(['Maintenance', '2']);
+      expect(counts(element)[2]).toEqual(['Growth zone', '2']);
       expect(light.getAttribute('aria-pressed')).toBe('false');
     });
 

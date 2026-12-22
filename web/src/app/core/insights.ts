@@ -1,25 +1,57 @@
 /**
- * What the numbers say, worked out for the user: the muscles to work on first, the
- * imbalances worth knowing, what Hevy's coarse groups hide, and what to add to reach the
- * growth zone. Pure functions of the API's data.
+ * What the numbers say, worked out for the user: how far each muscle is from its target,
+ * what is moving, the imbalances worth knowing, what Hevy's coarse groups hide, and what to
+ * add. Pure functions of the API's data.
  */
 import { GroupLine, Library, LibraryExercise, MuscleLine } from './models';
 import { isCompetitionLift } from './muscles';
-import { ACCESSORY_MUSCLES, GROWTH_FROM } from './zones';
+import { ACCESSORY_MUSCLES, GROWTH_FROM, SOLID_FROM, Zone, zoneOf } from './zones';
 
-/** A muscle under the growth zone, and the sets per week it lacks to get there. */
-export interface Priority {
-  muscle: MuscleLine;
-  missing: number;
+/** The sets a week worth aiming for: more for the few muscles the user wants to bring up. */
+export function targetOf(focused: boolean): number {
+  return focused ? SOLID_FROM : GROWTH_FROM;
 }
 
-/** The trained-on-purpose muscles furthest under the growth zone, least trained first. */
-export function priorities(muscles: MuscleLine[], limit = 3): Priority[] {
-  return muscles
-    .filter((m) => !ACCESSORY_MUSCLES.has(m.id) && m.sets_per_week < GROWTH_FROM)
-    .sort((a, b) => a.sets_per_week - b.sets_per_week)
-    .slice(0, limit)
-    .map((muscle) => ({ muscle, missing: GROWTH_FROM - muscle.sets_per_week }));
+/** Whole sets a week a muscle lacks to reach its target; 0 once there. */
+export function missingSets(setsPerWeek: number, focused: boolean): number {
+  return Math.max(0, Math.ceil(targetOf(focused) - setsPerWeek));
+}
+
+export type Verdict = Zone | 'focus';
+
+/** What to say of a muscle: its zone, or how far one the user wants to bring up still is. */
+export function verdictOf(setsPerWeek: number, focused: boolean): Verdict {
+  return focused && missingSets(setsPerWeek, true) > 0 ? 'focus' : zoneOf(setsPerWeek);
+}
+
+/**
+ * The muscles outside the user's focus that get too little to grow, in the list's order:
+ * worth knowing, not a ranking. Small accessory muscles aside.
+ */
+export function underMinimum(muscles: MuscleLine[], focus: string[]): MuscleLine[] {
+  return muscles.filter(
+    (m) => !focus.includes(m.id) && !ACCESSORY_MUSCLES.has(m.id) && m.sets_per_week < GROWTH_FROM,
+  );
+}
+
+/**
+ * How a muscle's volume moves: the average of the period's last half less that of the half
+ * before (the oldest week of an odd number aside). Undefined under four weeks.
+ */
+export function trendOf(byWeek: number[]): number | undefined {
+  const half = Math.floor(byWeek.length / 2);
+  if (half < 2) return undefined;
+  const average = (weeks: number[]) => weeks.reduce((sum, sets) => sum + sets, 0) / half;
+  return average(byWeek.slice(-half)) - average(byWeek.slice(-2 * half, -half));
+}
+
+/** The user's focus first, then the muscles whose volume moved the most. */
+export function movers(muscles: MuscleLine[], focus: string[], limit = 8): MuscleLine[] {
+  const move = (m: MuscleLine) => Math.abs(trendOf(m.by_week ?? []) ?? 0);
+  const others = muscles
+    .filter((m) => !focus.includes(m.id) && !ACCESSORY_MUSCLES.has(m.id))
+    .sort((a, b) => move(b) - move(a));
+  return [...muscles.filter((m) => focus.includes(m.id)), ...others].slice(0, limit);
 }
 
 export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
@@ -133,21 +165,26 @@ export function spreadOf(comparison: GroupComparison): number {
 export interface Recommendation {
   exercise: LibraryExercise;
   weight: number;
-  /** Sets per week of this exercise alone that would reach the growth zone. */
+  /** Sets per week of this exercise alone that would reach the target. */
   sets: number;
   /** Already done over the period: doing a bit more of it is the easy way. */
   known: boolean;
 }
 
 /**
- * What to add to bring a muscle into the growth zone: exercises where it does most of the
+ * What to add to bring a muscle to `target` sets a week: exercises where it does most of the
  * work, those the user already does first (the most targeted of them first), then staples,
  * then the most targeted; one variant per movement.
  */
-export function recommendations(library: Library, muscleId: string, limit = 3): Recommendation[] {
+export function recommendations(
+  library: Library,
+  muscleId: string,
+  target: number,
+  limit = 3,
+): Recommendation[] {
   const muscle = library.muscles.find((m) => m.id === muscleId);
   if (!muscle) return [];
-  const missing = GROWTH_FROM - muscle.sets_per_week;
+  const missing = target - muscle.sets_per_week;
   if (missing <= 0) return [];
   const specificity = (e: LibraryExercise) =>
     e.muscles[muscleId] / Object.values(e.muscles).reduce((sum, w) => sum + w, 0);

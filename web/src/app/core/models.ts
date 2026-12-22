@@ -8,6 +8,8 @@ export interface Report {
   empty_weeks: number;
   workouts: number;
   working_sets: number;
+  /** The weeks averaged, oldest first. */
+  by_week: WeekLine[];
   muscles: MuscleLine[];
   weightlifting: LiftLine[];
   not_attributed: ReasonLine[];
@@ -41,6 +43,16 @@ export interface MuscleLine extends MuscleInfo {
   sets_per_week: number;
   /** Share of the sets estimated (custom exercises not matched yet), 0 to 1. */
   estimated_share: number;
+  /** In the report only: its sets in each of the report's weeks. */
+  by_week?: number[];
+}
+
+/** Seven days of the period. */
+export interface WeekLine {
+  /** Its first day, as `2026-12-14`. */
+  start: string;
+  workouts: number;
+  working_sets: number;
 }
 
 export type Region = 'chest' | 'shoulders' | 'arms' | 'back' | 'core' | 'legs' | 'neck';

@@ -2,47 +2,25 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { imbalances, priorities } from '../../core/insights';
+import { imbalances } from '../../core/insights';
 import { MuscleInfo, MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
+import { FocusCard } from './focus-card';
 
 /** Above this estimated share, a card's conclusion may change once exercises are matched. */
 const MOSTLY_ESTIMATED = 0.5;
 
 /**
- * What the report means, in a few cards: the muscles to work on first, the biggest
+ * What the report means, in a few cards: the muscles the user wants to bring up, the biggest
  * imbalance, and how much is only estimated.
  */
 @Component({
   selector: 'app-insight-cards',
-  imports: [TranslatePipe, RouterLink, VolumeBar],
+  imports: [TranslatePipe, RouterLink, VolumeBar, FocusCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="card">
-      <h2>{{ 'insight.priorities' | t }}</h2>
-      @if (focus().length > 0) {
-        <ul class="rows">
-          @for (item of focus(); track item.muscle.id) {
-            <li>
-              <a [routerLink]="[musclesPath(), item.muscle.id]">
-                <span class="name">{{ name(item.muscle) }}</span>
-                <app-volume-bar [value]="item.muscle.sets_per_week" />
-                <span class="value">{{ i18n.number(item.muscle.sets_per_week) }}</span>
-              </a>
-              <span class="detail"
-                >{{ 'insight.missing' | t: { n: i18n.number(item.missing, 0) } }}
-                @if (mostlyEstimated([item.muscle])) {
-                  · <span class="caveat">{{ 'badge.estimate' | t }}</span>
-                }
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="good">{{ 'insight.allGood' | t }}</p>
-      }
-    </article>
+    <app-focus-card class="card" [muscles]="report().muscles" [demo]="demo()" />
 
     @if (imbalance(); as pair) {
       <article class="card">
@@ -93,8 +71,7 @@ const MOSTLY_ESTIMATED = 0.5;
       margin: 0;
       font-size: 16px;
     }
-    .lead,
-    .good {
+    .lead {
       margin: 0;
       color: var(--text-secondary);
       font-size: 14px;
@@ -129,10 +106,6 @@ const MOSTLY_ESTIMATED = 0.5;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
-    .detail {
-      color: var(--text-secondary);
-      font-size: 12px;
-    }
     .caveat {
       margin: 0;
       color: var(--text-secondary);
@@ -152,7 +125,6 @@ export class InsightCards {
   readonly demo = input(false);
 
   protected readonly i18n = inject(I18n);
-  protected readonly focus = computed(() => priorities(this.report().muscles));
   protected readonly imbalance = computed(() => imbalances(this.report().muscles)[0]);
   protected readonly estimatedPercent = computed(() => {
     const muscles = this.report().muscles;

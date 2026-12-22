@@ -318,7 +318,7 @@
     {
       "template_id": "demo-2",
       "title": "Lateral raise machine (single arm)",
-      "working_sets": 96,
+      "working_sets": 98,
       "correction": {
         "same_as": "D5D0354D"
       },
@@ -350,7 +350,7 @@
     {
       "template_id": "demo-4",
       "title": "Brachialis cable curl",
-      "working_sets": 72,
+      "working_sets": 69,
       "correction": {
         "muscles": {
           "biceps_brachii": 0.5,
@@ -385,7 +385,7 @@
     {
       "template_id": "demo-3",
       "title": "Old school hack squat",
-      "working_sets": 72,
+      "working_sets": 69,
       "correction": null,
       "source": "guess",
       "muscles": {
@@ -416,7 +416,7 @@
     {
       "template_id": "demo-6",
       "title": "Viking machine",
-      "working_sets": 72,
+      "working_sets": 69,
       "correction": null,
       "source": "groups",
       "muscles": {
@@ -429,7 +429,7 @@
     {
       "template_id": "demo-5",
       "title": "Gym 80 neck harness",
-      "working_sets": 48,
+      "working_sets": 45,
       "correction": null,
       "source": "none",
       "muscles": {},
@@ -454,7 +454,7 @@
     {
       "template_id": "demo-1",
       "title": "Cable curl with cuff",
-      "working_sets": 46,
+      "working_sets": 43,
       "correction": null,
       "source": "guess",
       "muscles": {

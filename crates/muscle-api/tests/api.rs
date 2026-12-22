@@ -237,6 +237,20 @@ async fn a_connected_user_gets_their_report_and_a_second_report_reuses_the_sync(
         "3 sets over 4 weeks"
     );
     assert_eq!(muscle(&report, "brachialis"), 0.56, "3 × 0.75 over 4 weeks");
+    let weekly_sets: Vec<_> = report["by_week"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|week| week["working_sets"].as_u64().unwrap())
+        .collect();
+    assert_eq!(weekly_sets, [3, 0, 0, 0], "oldest week first");
+    let biceps = report["muscles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["id"] == "biceps_brachii")
+        .unwrap();
+    assert_eq!(biceps["by_week"], json!([3.0, 0.0, 0.0, 0.0]));
     assert_eq!(
         second.status(),
         StatusCode::OK,

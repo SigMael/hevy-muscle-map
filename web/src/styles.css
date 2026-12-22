@@ -14,7 +14,7 @@
   --on-accent: #ffffff;
   --link: #1b64be;
   --focus: #f47230;
-  /* The growth zone on volume bars. */
+  /* The useful range, 4 to 20 sets, on volume bars. */
   --band: #dcdcdc;
 }
 

@@ -3,7 +3,29 @@
   "averaged_weeks": 4,
   "empty_weeks": 0,
   "workouts": 15,
-  "working_sets": 291,
+  "working_sets": 307,
+  "by_week": [
+    {
+      "start": "2026-11-21",
+      "workouts": 4,
+      "working_sets": 81
+    },
+    {
+      "start": "2026-11-28",
+      "workouts": 4,
+      "working_sets": 81
+    },
+    {
+      "start": "2026-12-05",
+      "workouts": 3,
+      "working_sets": 64
+    },
+    {
+      "start": "2026-12-12",
+      "workouts": 4,
+      "working_sets": 81
+    }
+  ],
   "muscles": [
     {
       "id": "chest_clavicular",
@@ -14,8 +36,14 @@
       "region": "chest",
       "hevy_group": "chest",
       "origin": "referential",
-      "sets_per_week": 5.75,
-      "estimated_share": 0.0
+      "sets_per_week": 7.75,
+      "estimated_share": 0.0,
+      "by_week": [
+        7.75,
+        7.75,
+        7.75,
+        7.75
+      ]
     },
     {
       "id": "chest_sternal",
@@ -26,8 +54,14 @@
       "region": "chest",
       "hevy_group": "chest",
       "origin": "referential",
-      "sets_per_week": 7.0,
-      "estimated_share": 0.0
+      "sets_per_week": 8.0,
+      "estimated_share": 0.0,
+      "by_week": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
     },
     {
       "id": "serratus_anterior",
@@ -41,7 +75,13 @@
       "why": "The ridges along the ribs under the armpit, seen arms overhead. Push-ups and overhead presses work it.",
       "why_fr": "Les reliefs sur les côtes sous l'aisselle, visibles bras levés. Travaillé par les pompes et les développés au-dessus de la tête.",
       "sets_per_week": 1.5,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        1.5,
+        1.5,
+        1.5,
+        1.5
+      ]
     },
     {
       "id": "delt_front",
@@ -52,8 +92,14 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 9.75,
-      "estimated_share": 0.15
+      "sets_per_week": 11.75,
+      "estimated_share": 0.13,
+      "by_week": [
+        11.75,
+        11.75,
+        11.75,
+        11.75
+      ]
     },
     {
       "id": "delt_side",
@@ -64,8 +110,14 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 7.75,
-      "estimated_share": 0.19
+      "sets_per_week": 9.75,
+      "estimated_share": 0.15,
+      "by_week": [
+        9.75,
+        9.75,
+        9.75,
+        9.75
+      ]
     },
     {
       "id": "delt_rear",
@@ -76,8 +128,14 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "origin": "referential",
-      "sets_per_week": 7.5,
-      "estimated_share": 0.1
+      "sets_per_week": 8.0,
+      "estimated_share": 0.09,
+      "by_week": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
     },
     {
       "id": "biceps_brachii",
@@ -89,7 +147,13 @@
       "hevy_group": "biceps",
       "origin": "referential",
       "sets_per_week": 8.75,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        8.75,
+        8.75,
+        8.75,
+        8.75
+      ]
     },
     {
       "id": "brachialis",
@@ -101,7 +165,13 @@
       "hevy_group": "biceps",
       "origin": "referential",
       "sets_per_week": 11.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        11.0,
+        11.0,
+        11.0,
+        11.0
+      ]
     },
     {
       "id": "brachioradialis",
@@ -113,7 +183,13 @@
       "hevy_group": "forearms",
       "origin": "referential",
       "sets_per_week": 7.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        7.0,
+        7.0,
+        7.0,
+        7.0
+      ]
     },
     {
       "id": "triceps_long",
@@ -124,8 +200,14 @@
       "region": "arms",
       "hevy_group": "triceps",
       "origin": "referential",
-      "sets_per_week": 8.5,
-      "estimated_share": 0.0
+      "sets_per_week": 9.0,
+      "estimated_share": 0.0,
+      "by_week": [
+        9.0,
+        9.0,
+        9.0,
+        9.0
+      ]
     },
     {
       "id": "triceps_lateral_medial",
@@ -136,8 +218,14 @@
       "region": "arms",
       "hevy_group": "triceps",
       "origin": "referential",
-      "sets_per_week": 11.0,
-      "estimated_share": 0.0
+      "sets_per_week": 12.0,
+      "estimated_share": 0.0,
+      "by_week": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ]
     },
     {
       "id": "forearm_flexors",
@@ -149,7 +237,13 @@
       "hevy_group": "forearms",
       "origin": "referential",
       "sets_per_week": 2.44,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        3.0,
+        3.0,
+        0.75,
+        3.0
+      ]
     },
     {
       "id": "forearm_extensors",
@@ -161,7 +255,13 @@
       "hevy_group": "forearms",
       "origin": "referential",
       "sets_per_week": 0.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "lats",
@@ -173,7 +273,13 @@
       "hevy_group": "lats",
       "origin": "referential",
       "sets_per_week": 10.13,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        10.5,
+        10.5,
+        9.0,
+        10.5
+      ]
     },
     {
       "id": "traps_upper",
@@ -184,8 +290,14 @@
       "region": "back",
       "hevy_group": "traps",
       "origin": "referential",
-      "sets_per_week": 3.63,
-      "estimated_share": 0.0
+      "sets_per_week": 4.13,
+      "estimated_share": 0.0,
+      "by_week": [
+        4.5,
+        4.5,
+        3.0,
+        4.5
+      ]
     },
     {
       "id": "mid_back",
@@ -197,7 +309,13 @@
       "hevy_group": "upper_back",
       "origin": "referential",
       "sets_per_week": 11.13,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        11.5,
+        11.5,
+        10.0,
+        11.5
+      ]
     },
     {
       "id": "lower_back",
@@ -209,7 +327,13 @@
       "hevy_group": "lower_back",
       "origin": "referential",
       "sets_per_week": 8.5,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        9.25,
+        9.25,
+        6.25,
+        9.25
+      ]
     },
     {
       "id": "teres_major",
@@ -223,7 +347,13 @@
       "why": "Between the lats and the shoulder blade: width at the top of the back. Works with the lats in pull-ups, pulldowns and rows.",
       "why_fr": "Entre le grand dorsal et l'omoplate : de la largeur en haut du dos. Travaille avec le grand dorsal en tractions, tirages et rowings.",
       "sets_per_week": 4.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ]
     },
     {
       "id": "rectus_abdominis",
@@ -235,7 +365,13 @@
       "hevy_group": "abdominals",
       "origin": "referential",
       "sets_per_week": 3.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        3.75,
+        3.75,
+        0.75,
+        3.75
+      ]
     },
     {
       "id": "obliques",
@@ -247,7 +383,13 @@
       "hevy_group": "abdominals",
       "origin": "referential",
       "sets_per_week": 1.13,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        1.5,
+        1.5,
+        0.0,
+        1.5
+      ]
     },
     {
       "id": "hip_flexors",
@@ -259,7 +401,13 @@
       "hevy_group": "abdominals",
       "origin": "referential",
       "sets_per_week": 2.25,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        3.0,
+        3.0,
+        0.0,
+        3.0
+      ]
     },
     {
       "id": "quads_rectus_femoris",
@@ -274,7 +422,13 @@
       "why": "The middle of the front thigh, the only quad that also lifts the knee towards the chest. Leg extensions grow it; squats, presses and lunges barely do.",
       "why_fr": "Le milieu de l'avant de la cuisse, seul quadriceps qui fléchit aussi la hanche. Le leg extension le fait grossir ; squats, presses et fentes très peu.",
       "sets_per_week": 1.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
     },
     {
       "id": "vastus_lateralis",
@@ -289,7 +443,13 @@
       "why": "The outer sweep of the thigh.",
       "why_fr": "Le galbe extérieur de la cuisse.",
       "sets_per_week": 5.69,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        6.25,
+        6.25,
+        4.0,
+        6.25
+      ]
     },
     {
       "id": "vastus_medialis",
@@ -304,7 +464,13 @@
       "why": "The teardrop above the inner knee. No exercise has been shown to favour it: it counts like the outer quad unless you say otherwise.",
       "why_fr": "La goutte d'eau au-dessus du genou. Aucun exercice ne le privilégie de façon démontrée : il compte comme le vaste latéral sauf si vous le changez.",
       "sets_per_week": 5.69,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        6.25,
+        6.25,
+        4.0,
+        6.25
+      ]
     },
     {
       "id": "hamstrings",
@@ -316,7 +482,13 @@
       "hevy_group": "hamstrings",
       "origin": "referential",
       "sets_per_week": 10.5,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        12.0,
+        12.0,
+        6.0,
+        12.0
+      ]
     },
     {
       "id": "glute_max",
@@ -328,7 +500,13 @@
       "hevy_group": "glutes",
       "origin": "referential",
       "sets_per_week": 9.75,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        11.25,
+        11.25,
+        5.25,
+        11.25
+      ]
     },
     {
       "id": "glute_med",
@@ -340,7 +518,13 @@
       "hevy_group": "abductors",
       "origin": "referential",
       "sets_per_week": 0.0,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "adductors",
@@ -352,7 +536,13 @@
       "hevy_group": "adductors",
       "origin": "referential",
       "sets_per_week": 6.19,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        6.75,
+        6.75,
+        4.5,
+        6.75
+      ]
     },
     {
       "id": "gastrocnemius",
@@ -364,7 +554,13 @@
       "hevy_group": "calves",
       "origin": "referential",
       "sets_per_week": 4.31,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        4.5,
+        4.5,
+        3.75,
+        4.5
+      ]
     },
     {
       "id": "soleus",
@@ -376,7 +572,13 @@
       "hevy_group": "calves",
       "origin": "referential",
       "sets_per_week": 2.25,
-      "estimated_share": 0.0
+      "estimated_share": 0.0,
+      "by_week": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ]
     }
   ],
   "weightlifting": [
@@ -425,7 +627,7 @@
     },
     {
       "group": "chest",
-      "sets_per_week": 9.0
+      "sets_per_week": 11.0
     },
     {
       "group": "forearms",
@@ -457,7 +659,7 @@
     },
     {
       "group": "shoulders",
-      "sets_per_week": 21.5
+      "sets_per_week": 24.5
     },
     {
       "group": "traps",
@@ -465,7 +667,7 @@
     },
     {
       "group": "triceps",
-      "sets_per_week": 14.5
+      "sets_per_week": 15.5
     },
     {
       "group": "upper_back",

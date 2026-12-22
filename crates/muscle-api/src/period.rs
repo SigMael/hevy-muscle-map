@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Utc};
 use muscle_engine::hevy::Workout;
 
 use crate::error::ApiError;
@@ -53,6 +53,30 @@ pub fn span(account: &Account, weeks: u32, now: DateTime<Utc>) -> Span {
         weeks: covered,
         empty_weeks: covered - trained,
     }
+}
+
+/// The period's workouts by week, oldest week first: seven-day weeks ending now, as the
+/// averages count them, so the last one is never a week that has only just begun.
+pub fn by_week<'w>(
+    workouts: &[&'w Workout],
+    span: Span,
+    now: DateTime<Utc>,
+) -> Vec<Vec<&'w Workout>> {
+    let mut by_week = vec![Vec::new(); span.weeks as usize];
+    for &workout in workouts {
+        // A workout started to the second at the period's edge belongs to its first week.
+        let age = weeks_before(workout, now).min(span.weeks - 1);
+        by_week[(span.weeks - 1 - age) as usize].push(workout);
+    }
+    by_week
+}
+
+/// The first day of each of the period's weeks, in the order of [`by_week`].
+pub fn week_starts(span: Span, now: DateTime<Utc>) -> Vec<NaiveDate> {
+    (1..=span.weeks)
+        .rev()
+        .map(|age| (now - Duration::weeks(i64::from(age))).date_naive())
+        .collect()
 }
 
 /// How many full weeks before `now` the workout started; 0 within the last seven days.
@@ -113,6 +137,22 @@ mod tests {
         let span = span(&account(&[2, 30, 400]), 6, now());
 
         assert_eq!((span.weeks, span.empty_weeks), (6, 4));
+    }
+
+    #[test]
+    fn workouts_fall_in_seven_day_weeks_ending_now() {
+        let account = account(&[0, 6, 7, 21]);
+        let span = span(&account, 3, now());
+        let period = workouts(&account, 3, now());
+
+        let counts: Vec<_> = by_week(&period, span, now()).iter().map(Vec::len).collect();
+        let starts: Vec<_> = week_starts(span, now())
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+
+        assert_eq!(counts, [1, 1, 2]);
+        assert_eq!(starts, ["2026-11-30", "2026-12-07", "2026-12-14"]);
     }
 
     #[test]
