@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 
 import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
+import { Updates } from './core/updates';
 
 interface Tab {
   path: string;
@@ -106,6 +107,10 @@ export class App {
   );
   protected readonly demo = computed(() => this.url().startsWith('/demo'));
   protected readonly tabs = TABS;
+
+  constructor() {
+    inject(Updates).watch();
+  }
 
   protected link(path: string): string {
     const base = this.demo() ? '/demo' : '';
