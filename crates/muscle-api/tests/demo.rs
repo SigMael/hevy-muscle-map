@@ -10,10 +10,8 @@ use std::{env, fs};
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use muscle_api::{
-    Account, Correction, Engine, build_custom_exercises, build_library, build_my_muscles,
-    build_report, overrides_of,
+    Account, Correction, Engine, build_custom_exercises, build_library, build_report, overrides_of,
 };
-use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise, WorkoutSet};
 use serde::Serialize;
 
@@ -73,7 +71,7 @@ const FIRST_HALF: [&[Slot]; 4] = [
     ],
 ];
 
-/// The second half adds rear delts, hamstrings, brachialis work and weightlifting.
+/// The second half adds rear delts, hamstrings and brachialis work.
 const SECOND_HALF: [&[Slot]; 4] = [
     &[
         slot("Bench Press (Barbell)", 4, 6, 85.0),
@@ -85,8 +83,8 @@ const SECOND_HALF: [&[Slot]; 4] = [
         slot("Skullcrusher (Barbell)", 3, 10, 30.0),
     ],
     &[
-        slot("Power Clean", 5, 3, 70.0),
         slot("Squat (Barbell)", 4, 5, 110.0),
+        slot("Leg Press (Machine)", 3, 10, 190.0),
         slot("Romanian Deadlift (Barbell)", 3, 8, 100.0),
         slot("Lying Leg Curl (Machine)", 3, 12, 40.0),
         slot("Standing Calf Raise (Machine)", 3, 12, 85.0),
@@ -100,8 +98,8 @@ const SECOND_HALF: [&[Slot]; 4] = [
         slot("Overhead Triceps Extension (Cable)", 3, 12, 25.0),
     ],
     &[
-        slot("Snatch", 5, 2, 50.0),
         slot("Deadlift (Barbell)", 3, 5, 150.0),
+        slot("Bulgarian Split Squat (Dumbbell)", 3, 10, 18.0),
         slot("Hip Thrust (Barbell)", 3, 10, 110.0),
         slot("Seated Leg Curl (Machine)", 3, 12, 45.0),
         slot("Hanging Leg Raise", 3, 12, 0.0),
@@ -141,39 +139,26 @@ fn the_demo_data_is_up_to_date() {
             ])),
         ),
     ]);
-    let setup = demo_setup();
-    setup.validate(&engine.referential).unwrap();
-    let overrides = overrides_of(&engine, &account, &corrections, &setup);
+    let overrides = overrides_of(&engine, &account, &corrections);
 
-    let mut files = vec![
-        (
-            "custom-exercises.json".to_owned(),
-            pretty(&build_custom_exercises(
-                &engine,
-                &account,
-                &corrections,
-                &setup,
-                52,
-                now,
-            )),
-        ),
-        (
-            "my-muscles.json".to_owned(),
-            pretty(&build_my_muscles(&engine, setup.clone())),
-        ),
-    ];
+    let mut files = vec![(
+        "custom-exercises.json".to_owned(),
+        pretty(&build_custom_exercises(
+            &engine,
+            &account,
+            &corrections,
+            52,
+            now,
+        )),
+    )];
     for weeks in PERIODS {
         files.push((
             format!("report-{weeks}.json"),
-            pretty(&build_report(
-                &engine, &account, &overrides, &setup, weeks, now,
-            )),
+            pretty(&build_report(&engine, &account, &overrides, weeks, now)),
         ));
         files.push((
             format!("exercises-{weeks}.json"),
-            compact(&build_library(
-                &engine, &account, &overrides, &setup, weeks, now,
-            )),
+            compact(&build_library(&engine, &account, &overrides, weeks, now)),
         ));
     }
 
@@ -338,15 +323,4 @@ fn pretty(value: &impl Serialize) -> String {
 
 fn compact(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap() + "\n"
-}
-
-/// The demo user's own muscle list: the quadriceps detailed into the rectus femoris, the
-/// outer quad and the teardrop, the serratus anterior and the teres major added, the neck hidden.
-fn demo_setup() -> MuscleSetup {
-    MuscleSetup {
-        added: ["serratus_anterior".to_owned(), "teres_major".to_owned()].into(),
-        splits: ["quadriceps".to_owned()].into(),
-        hidden: ["neck".to_owned()].into(),
-        ..MuscleSetup::default()
-    }
 }

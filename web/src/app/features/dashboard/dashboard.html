@@ -38,7 +38,6 @@
             [(curtain)]="curtain"
             [comparing]="true"
             [sides]="['Hevy', i18n.t('app.short')]"
-            [layout]="myMuscles.layout()"
             [describe]="describe()"
             [detailsBase]="musclesPath()"
             (unsupported)="showFlat()"
@@ -198,18 +197,10 @@
       <h2>{{ 'muscles.title' | t }}</h2>
       <p class="note">{{ 'muscles.note' | t }}</p>
       <app-muscle-list [muscles]="data.muscles" [linkBase]="musclesPath()" />
+      @if (liftingSets() > 0) {
+        <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
+      }
     </section>
-
-    @if (!advanced.on(demo())) {
-      <app-advanced-invite />
-    }
-
-    @if (data.weightlifting.length > 0) {
-      <section class="card">
-        <h2>{{ 'lifting.title' | t }}</h2>
-        <app-weightlifting [lifts]="data.weightlifting" />
-      </section>
-    }
 
     @if (!demo()) {
       <p class="forget">

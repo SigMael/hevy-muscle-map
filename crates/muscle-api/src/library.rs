@@ -1,6 +1,7 @@
 //! `GET /api/exercises?weeks=12`: every exercise that trains a muscle, with the weight of
 //! each muscle in one working set and how many working sets the user did over the period.
-//! The front ranks them per muscle.
+//! The front ranks them per muscle. The snatch, the clean and the jerk are listed without
+//! muscles, so that a custom variant of them can be matched.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -8,7 +9,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
-use muscle_engine::{Attribution, MuscleSetup, Overrides, Source, VolumeCalculator};
+use muscle_engine::{Attribution, NotAttributed, Overrides, Source, VolumeCalculator};
 use serde::{Deserialize, Serialize};
 
 use crate::auth::session_user;
@@ -50,9 +51,7 @@ struct LibraryExercise {
     /// `curated` (our mapping of a built-in exercise), `correction` (the user's own) or
     /// `estimate` (from Hevy's groups).
     source: &'static str,
-    /// The weightlifting family, if any. Competition lifts stay out of the muscle map.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    weightlifting: Option<&'static str>,
+    /// Empty when its sets count for no muscle.
     muscles: BTreeMap<String, f64>,
     working_sets: usize,
 }
@@ -66,13 +65,11 @@ pub async fn library(
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
-    let setup = state.store.setup(&user_id).await?;
-    let overrides = overrides_of(&state.engine, &account, &corrections, &setup);
+    let overrides = overrides_of(&state.engine, &account, &corrections);
     Ok(Json(build(
         &state.engine,
         &account,
         &overrides,
-        &setup,
         weeks,
         Utc::now(),
     )))
@@ -84,14 +81,12 @@ pub fn build(
     engine: &Engine,
     account: &Account,
     overrides: &Overrides,
-    setup: &MuscleSetup,
     weeks: u32,
     now: DateTime<Utc>,
 ) -> Library {
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
     let volume = VolumeCalculator::new(&engine.catalog, &account.templates, overrides)
-        .with_setup(setup, &engine.referential)
         .report(workouts.iter().copied());
     let templates: HashMap<&str, _> = account
         .templates
@@ -113,20 +108,15 @@ pub fn build(
         .into_iter()
         .filter_map(|id| {
             let template = templates.get(id).copied();
-            let Attribution::Muscles { profile, source } =
-                engine.catalog.attribute(id, template, overrides)
-            else {
-                return None;
+            let (profile, source) = match engine.catalog.attribute(id, template, overrides) {
+                Attribution::Muscles { profile, source } => (profile, source),
+                Attribution::NotAttributed(NotAttributed::Weightlifting)
+                    if engine.catalog.mapping(id).is_some() =>
+                {
+                    (BTreeMap::new(), Source::Curated)
+                }
+                Attribution::NotAttributed(_) => return None,
             };
-            let profile = setup.apply(
-                &engine.referential,
-                id,
-                &profile,
-                &engine.catalog.details(id, overrides),
-            );
-            if profile.is_empty() {
-                return None;
-            }
             Some(LibraryExercise {
                 template_id: id.to_owned(),
                 title: template
@@ -140,10 +130,6 @@ pub fn build(
                 custom: template.is_some_and(|t| t.is_custom),
                 common: engine.catalog.is_common(id),
                 source: source_code(source),
-                weightlifting: engine
-                    .catalog
-                    .weightlifting(id, overrides)
-                    .map(|family| family.as_str()),
                 muscles: profile
                     .into_iter()
                     .map(|(muscle, weight)| (muscle.to_string(), weight))
@@ -163,7 +149,7 @@ pub fn build(
     Library {
         weeks,
         averaged_weeks,
-        muscles: muscle_lines(engine, setup, &volume, averaged_weeks),
+        muscles: muscle_lines(engine, &volume, averaged_weeks),
         exercises,
     }
 }

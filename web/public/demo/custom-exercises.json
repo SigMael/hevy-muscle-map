@@ -7,8 +7,7 @@
       "short": "Upper chest",
       "short_fr": "Haut des pectoraux",
       "region": "chest",
-      "hevy_group": "chest",
-      "origin": "referential"
+      "hevy_group": "chest"
     },
     {
       "id": "chest_sternal",
@@ -17,20 +16,7 @@
       "short": "Mid & lower chest",
       "short_fr": "Milieu et bas des pectoraux",
       "region": "chest",
-      "hevy_group": "chest",
-      "origin": "referential"
-    },
-    {
-      "id": "serratus_anterior",
-      "name": "Serratus anterior",
-      "name_fr": "Dentelé antérieur",
-      "short": "Serratus anterior",
-      "short_fr": "Dentelé antérieur",
-      "region": "chest",
-      "hevy_group": "chest",
-      "origin": "added",
-      "why": "The ridges along the ribs under the armpit, seen arms overhead. Push-ups and overhead presses work it.",
-      "why_fr": "Les reliefs sur les côtes sous l'aisselle, visibles bras levés. Travaillé par les pompes et les développés au-dessus de la tête."
+      "hevy_group": "chest"
     },
     {
       "id": "delt_front",
@@ -39,8 +25,7 @@
       "short": "Front delts",
       "short_fr": "Deltoïde antérieur",
       "region": "shoulders",
-      "hevy_group": "shoulders",
-      "origin": "referential"
+      "hevy_group": "shoulders"
     },
     {
       "id": "delt_side",
@@ -49,8 +34,7 @@
       "short": "Side delts",
       "short_fr": "Deltoïde latéral",
       "region": "shoulders",
-      "hevy_group": "shoulders",
-      "origin": "referential"
+      "hevy_group": "shoulders"
     },
     {
       "id": "delt_rear",
@@ -59,8 +43,7 @@
       "short": "Rear delts",
       "short_fr": "Deltoïde postérieur",
       "region": "shoulders",
-      "hevy_group": "shoulders",
-      "origin": "referential"
+      "hevy_group": "shoulders"
     },
     {
       "id": "biceps_brachii",
@@ -69,8 +52,7 @@
       "short": "Biceps brachii",
       "short_fr": "Biceps brachial",
       "region": "arms",
-      "hevy_group": "biceps",
-      "origin": "referential"
+      "hevy_group": "biceps"
     },
     {
       "id": "brachialis",
@@ -79,8 +61,7 @@
       "short": "Brachialis",
       "short_fr": "Brachial",
       "region": "arms",
-      "hevy_group": "biceps",
-      "origin": "referential"
+      "hevy_group": "biceps"
     },
     {
       "id": "brachioradialis",
@@ -89,8 +70,7 @@
       "short": "Brachioradialis",
       "short_fr": "Brachio-radial",
       "region": "arms",
-      "hevy_group": "forearms",
-      "origin": "referential"
+      "hevy_group": "forearms"
     },
     {
       "id": "triceps_long",
@@ -99,8 +79,7 @@
       "short": "Triceps, long head",
       "short_fr": "Triceps, chef long",
       "region": "arms",
-      "hevy_group": "triceps",
-      "origin": "referential"
+      "hevy_group": "triceps"
     },
     {
       "id": "triceps_lateral_medial",
@@ -109,8 +88,7 @@
       "short": "Triceps, outer heads",
       "short_fr": "Triceps, autres chefs",
       "region": "arms",
-      "hevy_group": "triceps",
-      "origin": "referential"
+      "hevy_group": "triceps"
     },
     {
       "id": "forearm_flexors",
@@ -119,8 +97,7 @@
       "short": "Forearm flexors",
       "short_fr": "Fléchisseurs avant-bras",
       "region": "arms",
-      "hevy_group": "forearms",
-      "origin": "referential"
+      "hevy_group": "forearms"
     },
     {
       "id": "forearm_extensors",
@@ -129,8 +106,7 @@
       "short": "Forearm extensors",
       "short_fr": "Extenseurs avant-bras",
       "region": "arms",
-      "hevy_group": "forearms",
-      "origin": "referential"
+      "hevy_group": "forearms"
     },
     {
       "id": "lats",
@@ -139,8 +115,7 @@
       "short": "Lats",
       "short_fr": "Grand dorsal",
       "region": "back",
-      "hevy_group": "lats",
-      "origin": "referential"
+      "hevy_group": "lats"
     },
     {
       "id": "traps_upper",
@@ -149,8 +124,7 @@
       "short": "Upper traps",
       "short_fr": "Trapèze supérieur",
       "region": "back",
-      "hevy_group": "traps",
-      "origin": "referential"
+      "hevy_group": "traps"
     },
     {
       "id": "mid_back",
@@ -159,8 +133,7 @@
       "short": "Mid back",
       "short_fr": "Milieu du dos",
       "region": "back",
-      "hevy_group": "upper_back",
-      "origin": "referential"
+      "hevy_group": "upper_back"
     },
     {
       "id": "lower_back",
@@ -169,20 +142,7 @@
       "short": "Lower back",
       "short_fr": "Lombaires",
       "region": "back",
-      "hevy_group": "lower_back",
-      "origin": "referential"
-    },
-    {
-      "id": "teres_major",
-      "name": "Teres major",
-      "name_fr": "Grand rond",
-      "short": "Teres major",
-      "short_fr": "Grand rond",
-      "region": "back",
-      "hevy_group": "lats",
-      "origin": "added",
-      "why": "Between the lats and the shoulder blade: width at the top of the back. Works with the lats in pull-ups, pulldowns and rows.",
-      "why_fr": "Entre le grand dorsal et l'omoplate : de la largeur en haut du dos. Travaille avec le grand dorsal en tractions, tirages et rowings."
+      "hevy_group": "lower_back"
     },
     {
       "id": "rectus_abdominis",
@@ -191,8 +151,7 @@
       "short": "Abs",
       "short_fr": "Abdominaux",
       "region": "core",
-      "hevy_group": "abdominals",
-      "origin": "referential"
+      "hevy_group": "abdominals"
     },
     {
       "id": "obliques",
@@ -201,8 +160,7 @@
       "short": "Obliques",
       "short_fr": "Obliques",
       "region": "core",
-      "hevy_group": "abdominals",
-      "origin": "referential"
+      "hevy_group": "abdominals"
     },
     {
       "id": "hip_flexors",
@@ -211,47 +169,16 @@
       "short": "Hip flexors",
       "short_fr": "Fléchisseurs hanche",
       "region": "core",
-      "hevy_group": "abdominals",
-      "origin": "referential"
+      "hevy_group": "abdominals"
     },
     {
-      "id": "quads_rectus_femoris",
-      "name": "Rectus femoris",
-      "name_fr": "Droit fémoral",
-      "short": "Rectus femoris",
-      "short_fr": "Droit fémoral",
+      "id": "quadriceps",
+      "name": "Quadriceps",
+      "name_fr": "Quadriceps",
+      "short": "Quads",
+      "short_fr": "Quadriceps",
       "region": "legs",
-      "hevy_group": "quadriceps",
-      "origin": "part",
-      "part_of": "quadriceps",
-      "why": "The middle of the front thigh, the only quad that also lifts the knee towards the chest. Leg extensions grow it; squats, presses and lunges barely do.",
-      "why_fr": "Le milieu de l'avant de la cuisse, seul quadriceps qui fléchit aussi la hanche. Le leg extension le fait grossir ; squats, presses et fentes très peu."
-    },
-    {
-      "id": "vastus_lateralis",
-      "name": "Vastus lateralis (outer quad)",
-      "name_fr": "Vaste latéral",
-      "short": "Outer quad",
-      "short_fr": "Vaste latéral",
-      "region": "legs",
-      "hevy_group": "quadriceps",
-      "origin": "part",
-      "part_of": "quadriceps",
-      "why": "The outer sweep of the thigh.",
-      "why_fr": "Le galbe extérieur de la cuisse."
-    },
-    {
-      "id": "vastus_medialis",
-      "name": "Vastus medialis (teardrop)",
-      "name_fr": "Vaste médial (goutte d'eau)",
-      "short": "Teardrop",
-      "short_fr": "Vaste médial",
-      "region": "legs",
-      "hevy_group": "quadriceps",
-      "origin": "part",
-      "part_of": "quadriceps",
-      "why": "The teardrop above the inner knee. No exercise has been shown to favour it: it counts like the outer quad unless you say otherwise.",
-      "why_fr": "La goutte d'eau au-dessus du genou. Aucun exercice ne le privilégie de façon démontrée : il compte comme le vaste latéral sauf si vous le changez."
+      "hevy_group": "quadriceps"
     },
     {
       "id": "hamstrings",
@@ -260,8 +187,7 @@
       "short": "Hamstrings",
       "short_fr": "Ischio-jambiers",
       "region": "legs",
-      "hevy_group": "hamstrings",
-      "origin": "referential"
+      "hevy_group": "hamstrings"
     },
     {
       "id": "glute_max",
@@ -270,8 +196,7 @@
       "short": "Glute max",
       "short_fr": "Grand fessier",
       "region": "legs",
-      "hevy_group": "glutes",
-      "origin": "referential"
+      "hevy_group": "glutes"
     },
     {
       "id": "glute_med",
@@ -280,8 +205,7 @@
       "short": "Glute med",
       "short_fr": "Moyen fessier",
       "region": "legs",
-      "hevy_group": "abductors",
-      "origin": "referential"
+      "hevy_group": "abductors"
     },
     {
       "id": "adductors",
@@ -290,8 +214,7 @@
       "short": "Adductors",
       "short_fr": "Adducteurs",
       "region": "legs",
-      "hevy_group": "adductors",
-      "origin": "referential"
+      "hevy_group": "adductors"
     },
     {
       "id": "gastrocnemius",
@@ -300,8 +223,7 @@
       "short": "Gastrocnemius",
       "short_fr": "Jumeaux",
       "region": "legs",
-      "hevy_group": "calves",
-      "origin": "referential"
+      "hevy_group": "calves"
     },
     {
       "id": "soleus",
@@ -310,8 +232,16 @@
       "short": "Soleus",
       "short_fr": "Soléaire",
       "region": "legs",
-      "hevy_group": "calves",
-      "origin": "referential"
+      "hevy_group": "calves"
+    },
+    {
+      "id": "neck",
+      "name": "Neck",
+      "name_fr": "Cou",
+      "short": "Neck",
+      "short_fr": "Cou",
+      "region": "neck",
+      "hevy_group": "neck"
     }
   ],
   "exercises": [
@@ -391,9 +321,7 @@
       "muscles": {
         "adductors": 0.5,
         "glute_max": 0.5,
-        "quads_rectus_femoris": 0.25,
-        "vastus_lateralis": 1.0,
-        "vastus_medialis": 1.0
+        "quadriceps": 1.0
       },
       "suggestions": [
         {

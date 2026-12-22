@@ -9,7 +9,7 @@ use axum_extra::extract::cookie::Key;
 use chrono::{Duration, Utc};
 use hmac::{Hmac, Mac};
 use http_body_util::BodyExt;
-use muscle_api::{AppState, Config, MemoryStore, UserStore, router};
+use muscle_api::{AppState, Config, Correction, MemoryStore, UserStore, router};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use tower::ServiceExt;
@@ -610,14 +610,27 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
         snatch["title"], "Snatch",
         "the catalog's title when Hevy's is unknown"
     );
-    assert_eq!(snatch["weightlifting"], "snatch");
-    assert!(
-        before["exercises"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|e| !e["muscles"].as_object().unwrap().is_empty()),
-        "cardio and mobility are left out"
+    let without_muscles: Vec<_> = before["exercises"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["muscles"].as_object().unwrap().is_empty())
+        .map(|e| e["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        without_muscles,
+        [
+            "Clean",
+            "Clean and Jerk",
+            "Hang Clean",
+            "Hang Snatch",
+            "Power Clean",
+            "Power Snatch",
+            "Press Under",
+            "Snatch",
+            "Split Jerk"
+        ],
+        "weightlifting is listed to match custom variants; cardio and mobility are left out"
     );
     let custom = exercise(&before, "custom-1");
     assert_eq!(
@@ -643,103 +656,46 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
 }
 
 #[tokio::test]
-async fn a_user_shapes_their_own_muscle_list_and_every_count_follows_it() {
+async fn only_custom_exercises_take_a_correction() {
     let mut test = TestApp::start().await;
     connect_with_a_custom_curl(&mut test).await;
-    let put_setup = |body: Value| {
-        Request::put("/api/my-muscles")
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(body.to_string()))
-            .unwrap()
-    };
-    let setup = json!({
-        "added": ["serratus_anterior"],
-        "splits": ["mid_back"],
-        "merges": [],
-        "hidden": ["neck"],
-        "names": { "lats": "Wings" },
-        "weights": {
-            "serratus_anterior": { "custom-1": 0.5 },
-            "lower_traps": { "custom-1": 1.0 }
-        }
-    });
-
-    let empty = json_body(test.get("/api/my-muscles").await).await;
-    let made_up = test
-        .send(put_setup(json!({ "added": ["my-own-muscle"] })))
-        .await;
-    let no_parts = test
-        .send(put_setup(json!({ "splits": ["biceps_brachii"] })))
-        .await;
-    let saved = test.send(put_setup(setup.clone())).await;
-    let mine = json_body(test.get("/api/my-muscles").await).await;
-    let report = json_body(test.get("/api/report?weeks=4").await).await;
-    let part_correction = test
-        .send(put_correction(
+    let muscles = json!({ "muscles": { "brachialis": 1.0 } });
+    // Saved when built-in exercises could be changed too.
+    test.store
+        .save_correction(
+            "user-1",
             "ADA8623C",
-            json!({ "muscles": { "biceps_brachii": 1.0, "lower_traps": 0.25 } }),
-        ))
-        .await;
-    let unknown_muscle = test
-        .send(put_correction(
-            "ADA8623C",
-            json!({ "muscles": { "nope": 1.0 } }),
-        ))
-        .await;
+            serde_json::from_value(muscles.clone()).unwrap(),
+        )
+        .await
+        .unwrap();
 
-    assert_eq!(empty["base"].as_array().unwrap().len(), 27);
-    let catalog = empty["catalog"].as_array().unwrap();
-    assert_eq!(catalog.len(), 14, "3 optional muscles and 11 parts");
-    let lower_traps = catalog.iter().find(|m| m["id"] == "lower_traps").unwrap();
-    assert_eq!(lower_traps["part_of"], "mid_back");
-    assert_eq!(lower_traps["origin"], "part");
-    assert!(
-        lower_traps["why_fr"]
-            .as_str()
-            .unwrap()
-            .contains("omoplates")
-    );
-    assert_eq!(empty["setup"]["splits"], json!([]));
-    assert_eq!(
-        made_up.status(),
-        StatusCode::BAD_REQUEST,
-        "only the referential's muscles"
-    );
-    assert_eq!(no_parts.status(), StatusCode::BAD_REQUEST);
-    assert_eq!(saved.status(), StatusCode::NO_CONTENT);
-    assert_eq!(mine["setup"], setup);
-    let ids: Vec<_> = report["muscles"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|m| m["id"].as_str().unwrap().to_owned())
-        .collect();
-    assert!(!ids.contains(&"neck".to_owned()) && !ids.contains(&"mid_back".to_owned()));
-    assert!(ids.contains(&"mid_traps_rhomboids".to_owned()));
-    // 3 estimated sets of the custom curl over 4 weeks, weighed by the user.
-    assert_eq!(muscle(&report, "serratus_anterior"), 0.38);
-    assert_eq!(muscle(&report, "lower_traps"), 0.75);
-    assert_eq!(muscle(&report, "mid_traps_rhomboids"), 0.0);
-    let find = |id: &str| {
-        report["muscles"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|m| m["id"] == id)
-            .unwrap()
-            .clone()
-    };
-    assert_eq!(find("lats")["name"], "Wings");
-    assert_eq!(find("lats")["renamed"], true);
-    assert_eq!(find("serratus_anterior")["origin"], "added");
-    assert_eq!(find("serratus_anterior")["name_fr"], "Dentelé antérieur");
-    assert_eq!(find("lower_traps")["origin"], "part");
-    assert_eq!(
-        part_correction.status(),
-        StatusCode::NO_CONTENT,
-        "built-in exercises take muscles, parts included"
-    );
-    assert_eq!(unknown_muscle.status(), StatusCode::BAD_REQUEST);
+    let built_in = test.send(put_correction("ADA8623C", muscles)).await;
+    let library = json_body(test.get("/api/exercises?weeks=4").await).await;
+
+    assert_eq!(built_in.status(), StatusCode::BAD_REQUEST);
+    let curl = exercise(&library, "ADA8623C");
+    assert_eq!(curl["source"], "curated");
+    assert_eq!(curl["muscles"]["biceps_brachii"], 1.0);
+}
+
+#[tokio::test]
+async fn a_correction_that_no_longer_resolves_is_to_make_again() {
+    let mut test = TestApp::start().await;
+    connect_with_a_custom_curl(&mut test).await;
+    test.store
+        .save_correction(
+            "user-1",
+            "custom-1",
+            Correction::Muscles([("my-merged-muscle".to_owned(), 1.0)].into()),
+        )
+        .await
+        .unwrap();
+
+    let customs = json_body(test.get("/api/custom-exercises").await).await;
+
+    assert_eq!(customs["exercises"][0]["correction"], Value::Null);
+    assert_eq!(customs["exercises"][0]["source"], "guess");
 }
 
 #[tokio::test]

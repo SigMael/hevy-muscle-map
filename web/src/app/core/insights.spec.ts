@@ -130,17 +130,6 @@ describe('imbalances', () => {
       ['delts', 'delt_front', 'delt_rear', 4],
     ]);
   });
-
-  it('counts a muscle detailed into its parts through them', () => {
-    const result = imbalances([
-      { ...muscle('vastus_lateralis', 6), part_of: 'quadriceps' },
-      { ...muscle('vastus_medialis', 6), part_of: 'quadriceps' },
-      { ...muscle('quads_rectus_femoris', 1), part_of: 'quadriceps' },
-      muscle('hamstrings', 11),
-    ]);
-
-    expect(result.map((i) => i.pair)).not.toContain('thighs');
-  });
 });
 
 describe('comparisons', () => {
@@ -201,7 +190,7 @@ describe('recommendations', () => {
       exercise('Rear Delt Reverse Fly (Cable)', { delt_rear: 1 }, { common: true }),
       exercise('Face Pull', { delt_rear: 1, mid_back: 0.5 }, { common: true, working_sets: 12 }),
       exercise('Bent Over Row', { delt_rear: 0.5, lats: 1 }, { working_sets: 20 }),
-      exercise('Snatch', { delt_rear: 1 }, { weightlifting: 'snatch', working_sets: 10 }),
+      exercise('Snatch', {}, { working_sets: 10 }),
     ],
   };
 

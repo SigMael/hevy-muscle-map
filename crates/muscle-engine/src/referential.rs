@@ -40,32 +40,12 @@ pub struct Muscle {
     pub region: String,
     /// The Hevy muscle group this muscle is counted under in Hevy.
     pub hevy_group: String,
-    /// Not in the default list: a user adds it to theirs.
-    #[serde(default)]
-    pub optional: bool,
-    /// An anatomical part of a muscle of the default list, shown when a user details it.
-    #[serde(default)]
-    pub part_of: Option<MuscleId>,
-    /// Why a lifter would want it in their list (optional muscles).
-    #[serde(default)]
-    pub why: Option<String>,
-    #[serde(default)]
-    pub why_fr: Option<String>,
 }
 
-impl Muscle {
-    /// In the default list: neither optional nor a part.
-    pub fn is_default(&self) -> bool {
-        !self.optional && self.part_of.is_none()
-    }
-}
-
-/// The muscles we know, in display order: the default list, the optional muscles a user can
-/// add, and the anatomical parts a muscle of the default list can be detailed into.
+/// The muscles we track, in display order.
 #[derive(Debug, Clone)]
 pub struct Referential {
-    all: Vec<Muscle>,
-    default: Vec<Muscle>,
+    muscles: Vec<Muscle>,
     positions: HashMap<MuscleId, usize>,
 }
 
@@ -87,57 +67,21 @@ impl Referential {
                 return Err(DataError::DuplicateMuscle(muscle.id.to_string()));
             }
         }
-        for muscle in &muscles {
-            if let Some(whole) = &muscle.part_of {
-                let fits = positions.get(whole).map(|&i| &muscles[i]).is_some_and(|w| {
-                    w.is_default() && w.region == muscle.region && !muscle.optional
-                });
-                if !fits {
-                    return Err(DataError::BadPart(muscle.id.to_string()));
-                }
-            }
-        }
-        let default = muscles.iter().filter(|m| m.is_default()).cloned().collect();
-        Ok(Self {
-            all: muscles,
-            default,
-            positions,
-        })
+        Ok(Self { muscles, positions })
     }
 
-    /// The default list: what everyone sees before shaping their own.
     pub fn muscles(&self) -> &[Muscle] {
-        &self.default
-    }
-
-    /// Every muscle, optional ones and parts included.
-    pub fn all(&self) -> &[Muscle] {
-        &self.all
-    }
-
-    /// The muscles a user can add to their list.
-    pub fn optional(&self) -> impl Iterator<Item = &Muscle> {
-        self.all.iter().filter(|m| m.optional)
-    }
-
-    /// The anatomical parts of a muscle of the default list, if it can be detailed.
-    pub fn parts_of<'a>(&'a self, whole: &'a str) -> impl Iterator<Item = &'a Muscle> + 'a {
-        self.all
-            .iter()
-            .filter(move |m| m.part_of.as_ref().is_some_and(|w| w.as_str() == whole))
+        &self.muscles
     }
 
     pub fn get(&self, id: &MuscleId) -> Option<&Muscle> {
-        self.positions.get(id).map(|&position| &self.all[position])
+        self.positions
+            .get(id)
+            .map(|&position| &self.muscles[position])
     }
 
     pub fn contains(&self, id: &MuscleId) -> bool {
         self.positions.contains_key(id)
-    }
-
-    /// Optional muscles and parts: counted only for users who have them in their list.
-    pub fn is_detail(&self, id: &MuscleId) -> bool {
-        self.get(id).is_some_and(|m| !m.is_default())
     }
 }
 
@@ -187,43 +131,5 @@ mod tests {
         let error = Referential::from_toml(&lats_twice).unwrap_err();
 
         assert!(matches!(error, DataError::DuplicateMuscle(id) if id == "lats"));
-    }
-
-    #[test]
-    fn keeps_optional_muscles_and_parts_out_of_the_default_list() {
-        let source = format!(
-            "{TWO_MUSCLES}
-[[muscle]]
-id = \"teres_major\"
-name = \"Teres major\"
-name_fr = \"Grand rond\"
-region = \"back\"
-hevy_group = \"lats\"
-optional = true
-
-[[muscle]]
-id = \"upper_lats\"
-name = \"Upper lats\"
-name_fr = \"Haut du dorsal\"
-region = \"back\"
-hevy_group = \"lats\"
-part_of = \"lats\"
-"
-        );
-        let referential = Referential::from_toml(&source).unwrap();
-
-        let ids = |muscles: &[Muscle]| muscles.iter().map(|m| m.id.to_string()).collect::<Vec<_>>();
-        assert_eq!(ids(referential.muscles()), ["brachialis", "lats"]);
-        assert_eq!(referential.all().len(), 4);
-        assert_eq!(referential.optional().count(), 1);
-        assert_eq!(referential.parts_of("lats").count(), 1);
-        assert!(referential.is_detail(&MuscleId::new("upper_lats")));
-        assert!(!referential.is_detail(&MuscleId::new("lats")));
-
-        let orphan = source.replace("part_of = \"lats\"", "part_of = \"traps\"");
-        assert!(matches!(
-            Referential::from_toml(&orphan).unwrap_err(),
-            DataError::BadPart(id) if id == "upper_lats"
-        ));
     }
 }

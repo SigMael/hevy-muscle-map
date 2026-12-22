@@ -1,17 +1,14 @@
 /**
  * The 3D muscle map: MakeHuman's CC0 body (see web/scripts/build-body.py) with each muscle
- * painted on its surface, following the user's own muscle list.
+ * painted on its surface.
  *
- * - A muscle of the referential is a region, an ellipsoid (see body-3d.regions.ts): each
- *   point of the skin takes the region it lies deepest in, with a thin groove where two meet.
- * - A split muscle's region goes, point by point, to the part with the nearest seed (see
- *   PART_SEEDS).
- * - An optional muscle is a region too, left out of the figure until the user adds it.
- * - Merged muscles share one patch of colour, no groove.
+ * - A muscle is a region, an ellipsoid (see body-3d.regions.ts): each point of the skin takes
+ *   the region it lies deepest in, with a thin groove where two meet.
+ * - Muscles painted as one group share one patch of colour, no groove.
  * - The body can wear a second paint, such as Hevy's groups, left of a curtain that slides
  *   across the view: both paints show at once, one half each.
  *
- * All of it is read from float textures in the fragment shader, which keeps clear of the
+ * All of it is read from a float texture in the fragment shader, which keeps clear of the
  * uniform limits of phone GPUs. Picking runs the same tests on the CPU.
  *
  * The scene animates itself (colours, glow, camera); `update` advances it and says whether
@@ -44,9 +41,8 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import type { FigureLayout } from '../../core/figure-layout';
 import { BodySurface } from './body-3d.mesh';
-import { DEPTH_OFFSET, PART_SEEDS, REGIONS, V, basis } from './body-3d.regions';
+import { DEPTH_OFFSET, REGIONS, basis } from './body-3d.regions';
 
 /** Both sides of every region, as matrices taking figure space into the unit sphere. */
 const INSTANCES = REGIONS.flatMap((region) =>
@@ -62,15 +58,12 @@ const INSTANCES = REGIONS.flatMap((region) =>
     toWorld.setPosition(centre);
     return {
       muscle: region.muscle,
-      optional: region.optional ?? false,
-      view: region.view === undefined ? null : region.view * side,
       centre,
       toUnit: toWorld.invert(),
     };
   }),
 );
 const COUNT = INSTANCES.length;
-const MAX_SEEDS = 128;
 
 const VERTEX_HEAD = /* glsl */ `
 varying vec3 vFigure;
@@ -78,33 +71,23 @@ varying vec3 vFigure;
 const FRAGMENT_HEAD = /* glsl */ `
 varying vec3 vFigure;
 uniform highp sampler2D uRegions;
-uniform highp sampler2D uSeeds;
-uniform int uSeedCount;
 uniform vec3 uBody;
 uniform float uCurtain;
 `;
 const REGION_TEXELS = 8;
-const SEED_TEXELS = 4;
 /**
- * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group, split, absent, optional, 6:
- * fill and glow of the second paint, 7: its group), then the split parts (texels 0: place
- * and split, 1 and 2: the two paints, 3: their groups). Absent regions (optional muscles
- * not in the list) are skipped; optional ones present are drawn over the others. A groove
- * where two areas meet, unless they share a group.
+ * Regions (texels 0-3: the matrix, 4: fill and glow, 5: group, 6 and 7: the same in the
+ * second paint). A groove where two areas meet, unless they share a group.
  */
 const FRAGMENT_COLOR = /* glsl */ `
 bool second = gl_FragCoord.x < uCurtain;
 float best = 1.0;
-float bestRaw = 1.0;
 float next = 1.0;
 float bestGroup = -1.0;
 float nextGroup = -2.0;
-float split = -1.0;
 vec3 fill = uBody;
 float regionGlow = 0.0;
 for (int i = 0; i < ${COUNT}; i++) {
-  vec4 meta = texelFetch(uRegions, ivec2(5, i), 0);
-  if (meta.z > 0.5) continue;
   mat4 toUnit = mat4(
     texelFetch(uRegions, ivec2(0, i), 0),
     texelFetch(uRegions, ivec2(1, i), 0),
@@ -112,52 +95,24 @@ for (int i = 0; i < ${COUNT}; i++) {
     texelFetch(uRegions, ivec2(3, i), 0));
   vec3 local = (toUnit * vec4(vFigure, 1.0)).xyz;
   float depth = dot(local, local);
-  float rank = meta.w > 0.5 && depth < 1.0 ? depth - 1.0 : depth;
-  float group = second ? texelFetch(uRegions, ivec2(7, i), 0).x : meta.x;
-  if (rank < best) {
+  float group = texelFetch(uRegions, ivec2(second ? 7 : 5, i), 0).x;
+  if (depth < best) {
     vec4 look = texelFetch(uRegions, ivec2(second ? 6 : 4, i), 0);
     next = best;
     nextGroup = bestGroup;
-    best = rank;
-    bestRaw = depth;
+    best = depth;
     bestGroup = group;
-    split = meta.y;
     fill = look.rgb;
     regionGlow = look.a;
-  } else if (rank < next) {
-    next = rank;
+  } else if (depth < next) {
+    next = depth;
     nextGroup = group;
   }
 }
-float seam = nextGroup == bestGroup ? 1.0 : next - best;
-float edge = seam;
-if (best < 1.0 && split >= 0.0) {
-  // The nearest seed, and the nearest one of another part: no groove within a part.
-  float near = 1e9;
-  float nearOther = 1e9;
-  float part = -1.0;
-  for (int s = 0; s < uSeedCount; s++) {
-    vec4 seed = texelFetch(uSeeds, ivec2(0, s), 0);
-    if (seed.w != split) continue;
-    float d = distance(vFigure, seed.xyz);
-    vec4 groups = texelFetch(uSeeds, ivec2(3, s), 0);
-    float group = second ? groups.y : groups.x;
-    if (d < near) {
-      if (group != part) nearOther = near;
-      near = d;
-      part = group;
-      vec4 look = texelFetch(uSeeds, ivec2(second ? 2 : 1, s), 0);
-      fill = look.rgb;
-      regionGlow = look.a;
-    } else if (group != part && d < nearOther) {
-      nearOther = d;
-    }
-  }
-  edge = min(edge, (nearOther - near) * 15.0);
-}
+float edge = nextGroup == bestGroup ? 1.0 : next - best;
 // Towards the bare skin the paint fades out, which hides the facets of the mesh; the groove
 // only marks where two areas meet.
-float cover = best < 1.0 ? smoothstep(0.0, 0.09, 1.0 - bestRaw) : 0.0;
+float cover = best < 1.0 ? smoothstep(0.0, 0.09, 1.0 - best) : 0.0;
 float groove = 1.0 - 0.3 * cover * (1.0 - smoothstep(0.0, 0.06, edge));
 diffuseColor.rgb = mix(uBody, fill, cover) * groove;
 `;
@@ -170,7 +125,7 @@ totalEmissiveRadiance += fill * cover * regionGlow * (0.5 + 0.5 * rim);
 
 /** One way to colour the body. */
 export interface Paint {
-  /** Muscle id (in the user's list) to fill. */
+  /** Muscle id to fill. */
   fills: ReadonlyMap<string, string>;
   /** Muscles merged into one patch (muscle id to group key), seams and selection included. */
   groups?: ReadonlyMap<string, string>;
@@ -182,13 +137,11 @@ export interface Paint {
 export interface Focus {
   selected: string | null;
   hovered: string | null;
-  /** Whether the others fade while one is selected. */
-  dim?: boolean;
 }
 
-/** Something painted: a region's side or a part's seed. Null id: hidden. */
-interface Spot {
-  id: string | null;
+/** A side of a region, as painted. */
+interface Area {
+  id: string;
   at: Vector3;
   /** Its look in the first paint, then in the second. */
   looks: [Look, Look];
@@ -201,23 +154,15 @@ interface Look {
   glow: number;
 }
 
-interface Seed extends Spot {
-  split: number;
-}
-
 const COLOR_MS = 450;
 const CAMERA_MS = 700;
 const FAR = { distance: 4.4, height: 0.88 };
-
-function spot(id: string | null, at: Vector3): Spot {
-  return { id, at, looks: [look(), look()] };
-}
 
 function look(): Look {
   return { from: new Color(), to: new Color(), fill: new Color(), glow: 0 };
 }
 
-/** Owns the WebGL scene: build once, lay out, recolour, focus, turn, pick. */
+/** Owns the WebGL scene: build once, recolour, focus, turn, pick. */
 export class BodyScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -226,22 +171,17 @@ export class BodyScene {
   private readonly mesh: Mesh;
   private readonly material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   private readonly regionData = new Float32Array(REGION_TEXELS * 4 * COUNT);
-  private readonly seedData = new Float32Array(SEED_TEXELS * 4 * MAX_SEEDS);
   private readonly regionTexture = floatTexture(this.regionData, REGION_TEXELS, COUNT);
-  private readonly seedTexture = floatTexture(this.seedData, SEED_TEXELS, MAX_SEEDS);
-  private readonly counts = { seeds: { value: 0 } };
   /** Pixels from the left the second paint covers. */
   private readonly curtainAt = { value: 0 };
   private readonly body = new Color();
   private readonly raycaster = new Raycaster();
 
-  private layout: FigureLayout = { areas: {}, added: [], splits: [] };
-  private areas: Spot[] = INSTANCES.map((i) => spot(i.muscle, i.centre));
-  /** For each region: the index of the split it belongs to, or -1. */
-  private splitOf = new Array<number>(COUNT).fill(-1);
-  /** For each region: whether it is left out (an optional muscle not in the list). */
-  private absent = INSTANCES.map((i) => i.optional);
-  private seeds: Seed[] = [];
+  private readonly areas: Area[] = INSTANCES.map((i) => ({
+    id: i.muscle,
+    at: i.centre,
+    looks: [look(), look()],
+  }));
   private bodyColor = '#f3f3f3';
   private paints: [Paint, Paint] = [
     { fills: new Map(), shown: null },
@@ -279,8 +219,6 @@ export class BodyScene {
     });
     this.material.onBeforeCompile = (shader) => {
       shader.uniforms['uRegions'] = { value: this.regionTexture };
-      shader.uniforms['uSeeds'] = { value: this.seedTexture };
-      shader.uniforms['uSeedCount'] = this.counts.seeds;
       shader.uniforms['uBody'] = { value: this.body };
       shader.uniforms['uCurtain'] = this.curtainAt;
       shader.vertexShader =
@@ -306,7 +244,7 @@ export class BodyScene {
     this.scene.add(this.figure);
     this.scene.add(groundShadow());
     this.placeCamera();
-    this.setLayout(this.layout);
+    this.retarget(true);
   }
 
   get rotation(): number {
@@ -315,31 +253,6 @@ export class BodyScene {
 
   set rotation(radians: number) {
     this.figure.rotation.y = radians;
-  }
-
-  /** The user's muscle list on the figure: merges, hidden muscles, parts, added muscles. */
-  setLayout(layout: FigureLayout): void {
-    this.layout = layout;
-    const added = new Set(layout.added);
-    const splitIndex = new Map(layout.splits.map((split, k) => [split.muscle, k]));
-    this.absent = INSTANCES.map((instance) => instance.optional && !added.has(instance.muscle));
-    this.areas = INSTANCES.map((instance, i) => {
-      const id = instance.muscle in layout.areas ? layout.areas[instance.muscle] : instance.muscle;
-      const drawn = !this.absent[i] && !splitIndex.has(instance.muscle);
-      return spot(drawn ? id : null, instance.centre);
-    });
-    this.splitOf = INSTANCES.map((instance) => splitIndex.get(instance.muscle) ?? -1);
-    this.seeds = layout.splits
-      .flatMap((split, k) =>
-        split.parts.flatMap((part) =>
-          (PART_SEEDS[part.id] ?? []).flatMap((seed) =>
-            sides(seed).map((at) => ({ ...spot(part.hidden ? null : part.id, at), split: k })),
-          ),
-        ),
-      )
-      .slice(0, MAX_SEEDS);
-    this.counts.seeds.value = this.seeds.length;
-    this.retarget(true);
   }
 
   /**
@@ -377,15 +290,8 @@ export class BodyScene {
     const current = this.rotation;
     let best = current;
     let bestTurn = Infinity;
-    const facings = [
-      ...this.areas.flatMap((s, i) =>
-        s.id === muscle ? [INSTANCES[i].view ?? -Math.atan2(s.at.x, s.at.z + DEPTH_OFFSET)] : [],
-      ),
-      ...this.seeds
-        .filter((s) => s.id === muscle)
-        .map((s) => -Math.atan2(s.at.x, s.at.z + DEPTH_OFFSET)),
-    ];
-    for (const facing of facings) {
+    for (const { at } of this.areasOf(muscle)) {
+      const facing = -Math.atan2(at.x, at.z + DEPTH_OFFSET);
       const turns = Math.round((current - facing) / (2 * Math.PI));
       const target = facing + turns * 2 * Math.PI;
       if (Math.abs(target - current) < bestTurn) {
@@ -407,7 +313,7 @@ export class BodyScene {
     const t = Math.min(1, (now - this.colorStart) / COLOR_MS);
     const eased = ease(t);
     const pulse = 0.75 + 0.25 * Math.sin(now / 260);
-    for (const s of this.allSpots()) {
+    for (const s of this.areas) {
       s.looks.forEach((l, i) => {
         l.fill.copy(l.from).lerp(l.to, eased);
         l.glow = this.together(i, s.id, this.focus.selected)
@@ -439,25 +345,16 @@ export class BodyScene {
     if (!hit) return null;
     const point = this.mesh.worldToLocal(hit.point.clone());
     let best = 1;
-    let index = -1;
+    let muscle: string | null = null;
     const local = new Vector3();
-    INSTANCES.forEach((instance, i) => {
-      if (this.absent[i]) return;
+    for (const instance of INSTANCES) {
       const depth = local.copy(point).applyMatrix4(instance.toUnit).lengthSq();
-      // Optional muscles are drawn over the others, as in the shader.
-      const rank = instance.optional && depth < 1 ? depth - 1 : depth;
-      if (rank < best) {
-        best = rank;
-        index = i;
+      if (depth < best) {
+        best = depth;
+        muscle = instance.muscle;
       }
-    });
-    if (index < 0) return null;
-    const split = this.splitOf[index];
-    if (split < 0) return this.areas[index].id;
-    const seeds = this.seeds.filter((s) => s.split === split);
-    return seeds.length
-      ? seeds.reduce((a, b) => (point.distanceTo(a.at) <= point.distanceTo(b.at) ? a : b)).id
-      : null;
+    }
+    return muscle;
   }
 
   render(): void {
@@ -471,22 +368,18 @@ export class BodyScene {
         (object.material as MeshBasicMaterial).dispose();
       }
     });
-    [this.regionTexture, this.seedTexture].forEach((t) => t.dispose());
+    this.regionTexture.dispose();
     this.renderer.dispose();
   }
 
-  private allSpots(): Spot[] {
-    return [...this.areas, ...this.seeds];
-  }
-
-  private spotsOf(muscle: string): Spot[] {
-    return this.allSpots().filter((s) => s.id === muscle);
+  private areasOf(muscle: string): Area[] {
+    return this.areas.filter((area) => area.id === muscle);
   }
 
   private centreOf(muscle: string): Vector3 | null {
-    const spots = this.spotsOf(muscle);
-    if (spots.length === 0) return null;
-    return spots.reduce((sum, s) => sum.add(s.at), new Vector3()).divideScalar(spots.length);
+    const areas = this.areasOf(muscle);
+    if (areas.length === 0) return null;
+    return areas.reduce((sum, a) => sum.add(a.at), new Vector3()).divideScalar(areas.length);
   }
 
   private groupKey(paint: number, muscle: string): string {
@@ -494,18 +387,14 @@ export class BodyScene {
   }
 
   /** Whether a paint shows a muscle with another: the same one, or in the same group. */
-  private together(paint: number, muscle: string | null, other: string | null): boolean {
-    return (
-      muscle !== null &&
-      other !== null &&
-      this.groupKey(paint, muscle) === this.groupKey(paint, other)
-    );
+  private together(paint: number, muscle: string, other: string | null): boolean {
+    return other !== null && this.groupKey(paint, muscle) === this.groupKey(paint, other);
   }
 
-  /** Works out every spot's colours from the paints and the focus, then blends to them. */
+  /** Works out every area's colours from the paints and the focus, then blends to them. */
   private retarget(instant: boolean): void {
     this.body.set(this.bodyColor);
-    for (const s of this.allSpots()) {
+    for (const s of this.areas) {
       s.looks.forEach((l, i) => {
         // Start from wherever the blend has got to.
         l.from.copy(l.fill);
@@ -521,13 +410,12 @@ export class BodyScene {
   }
 
   /** A muscle's colour in a paint, faded towards the body when something else stands out. */
-  private colorOf(paint: number, id: string | null): Color {
+  private colorOf(paint: number, id: string): Color {
     const { fills, shown } = this.paints[paint];
-    const fill = new Color((id && fills.get(id)) || this.bodyColor);
-    if (id === null) return fill;
-    const { selected, dim } = this.focus;
+    const fill = new Color(fills.get(id) ?? this.bodyColor);
+    const { selected } = this.focus;
     if (shown && !shown.has(id)) return fill.lerp(this.body, 0.82);
-    if (dim !== false && selected !== null && !this.together(paint, id, selected)) {
+    if (selected !== null && !this.together(paint, id, selected)) {
       return fill.lerp(this.body, 0.62);
     }
     return fill;
@@ -536,39 +424,20 @@ export class BodyScene {
   private writeTextures(): void {
     const keys = new Map<string, number>();
     /** A number for the patch a muscle belongs to in a paint. */
-    const group = (paint: number, id: string | null) => {
-      const key = id === null ? '' : `${paint}:${this.groupKey(paint, id)}`;
+    const group = (paint: number, id: string) => {
+      const key = `${paint}:${this.groupKey(paint, id)}`;
       if (!keys.has(key)) keys.set(key, keys.size);
       return keys.get(key)!;
     };
     const texel = ({ fill, glow }: Look) => [fill.r, fill.g, fill.b, glow];
     this.areas.forEach((s, i) => {
       const [first, second] = s.looks;
-      const optional = INSTANCES[i].optional ? 1 : 0;
       this.regionData.set(
-        [
-          ...texel(first),
-          ...[group(0, s.id), this.splitOf[i], this.absent[i] ? 1 : 0, optional],
-          ...texel(second),
-          group(1, s.id),
-        ],
+        [...texel(first), ...[group(0, s.id), 0, 0, 0], ...texel(second), group(1, s.id)],
         (i * REGION_TEXELS + 4) * 4,
       );
     });
-    this.seeds.forEach((s, i) => {
-      const [first, second] = s.looks;
-      this.seedData.set(
-        [
-          ...[s.at.x, s.at.y, s.at.z, s.split],
-          ...texel(first),
-          ...texel(second),
-          ...[group(0, s.id), group(1, s.id)],
-        ],
-        i * SEED_TEXELS * 4,
-      );
-    });
     this.regionTexture.needsUpdate = true;
-    this.seedTexture.needsUpdate = true;
   }
 
   private placeCamera(): void {
@@ -582,11 +451,6 @@ export class BodyScene {
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
   }
-}
-
-/** A point of the right side and its mirror on the left. */
-function sides(at: V): Vector3[] {
-  return [new Vector3(...at), new Vector3(-at[0], at[1], at[2])];
 }
 
 function floatTexture(data: Float32Array, width: number, height: number): DataTexture {

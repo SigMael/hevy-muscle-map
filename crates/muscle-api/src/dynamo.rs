@@ -7,7 +7,9 @@
 //! - `TEMPLATES`: the exercise templates, gzipped JSON (hundreds of them, one item);
 //! - `WORKOUT#<id>`: one workout, JSON;
 //! - `CORRECTION#<template id>`: one correction, JSON.
-//! - `SETUP`: the user's own muscle list, JSON.
+//!
+//! A `SETUP` item may remain from when users could shape their own muscle list: nothing
+//! reads it, and it goes with the rest when the user is forgotten.
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
@@ -23,7 +25,7 @@ use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
-use muscle_engine::{MuscleSetup, upgrade_muscles, upgrade_setup};
+use muscle_engine::upgrade_muscles;
 
 use crate::store::{
     Account, Correction, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
@@ -34,7 +36,6 @@ const SYNC: &str = "SYNC";
 const TEMPLATES: &str = "TEMPLATES";
 const WORKOUT: &str = "WORKOUT#";
 const CORRECTION: &str = "CORRECTION#";
-const SETUP: &str = "SETUP";
 /// BatchWriteItem takes at most 25 requests.
 const BATCH_SIZE: usize = 25;
 const BATCH_ATTEMPTS: u32 = 6;
@@ -355,35 +356,6 @@ impl UserStore for DynamoStore {
             .await
             .map_err(backend)?;
         Ok(())
-    }
-
-    async fn setup(&self, user_id: &str) -> Result<MuscleSetup, StoreError> {
-        let output = self
-            .client
-            .get_item()
-            .table_name(&self.table)
-            .consistent_read(true)
-            .set_key(Some(key(user_id, SETUP)))
-            .send()
-            .await
-            .map_err(backend)?;
-        let Some(item) = output.item else {
-            return Ok(MuscleSetup::default());
-        };
-        // A list saved before muscles came from the referential's anatomy (free muscles
-        // placed by hand) no longer reads: the user starts again from the default list.
-        let mut setup = from_json(text(&item, "data")?).unwrap_or_else(|error| {
-            tracing::warn!(%error, "muscle list in an old format, ignored");
-            MuscleSetup::default()
-        });
-        upgrade_setup(&mut setup);
-        Ok(setup)
-    }
-
-    async fn save_setup(&self, user_id: &str, setup: &MuscleSetup) -> Result<(), StoreError> {
-        let mut item = key(user_id, SETUP);
-        item.insert("data".into(), s(&to_json(setup)?));
-        self.put(item).await
     }
 
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {

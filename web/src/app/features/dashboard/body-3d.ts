@@ -21,7 +21,6 @@ import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
 import { decodeBody } from './body-3d.mesh';
-import { FigureLayout, PLAIN_LAYOUT } from '../../core/figure-layout';
 import type { BodyScene, Paint } from './body-3d.scene';
 
 /** What the figure says about a muscle under the pointer or selected. */
@@ -78,7 +77,7 @@ const CURTAIN_GRIP = 20;
           <span>{{ i18n.number(hovered.value) }} {{ 'unit.setsPerWeek' | t }}</span>
         </div>
       }
-      @if (chip() && selectedLine(); as muscle) {
+      @if (selectedLine(); as muscle) {
         <div class="chip-bar" [class.raised]="comparing()">
           <span
             class="dot"
@@ -355,8 +354,6 @@ export class Body3d {
   readonly comparing = input(false);
   /** What to call each side while comparing. */
   readonly sides = input<[string, string]>(['', '']);
-  /** The user's muscle list on the figure: parts, added muscles, merges, hidden muscles. */
-  readonly layout = input<FigureLayout>(PLAIN_LAYOUT);
   /** What the tooltip and the selection strip say about a muscle, in either paint. */
   readonly describe = input<(muscle: MuscleLine, second: boolean) => Description>((muscle) => ({
     name: shortName(muscle, this.i18n.lang()),
@@ -366,10 +363,6 @@ export class Body3d {
   readonly selected = model<string | null>(null);
   /** Whether it was picked in the second paint: Hevy's group rather than the muscle. */
   readonly selectedInSecond = model(false);
-  /** Whether the other muscles fade while one is selected. */
-  readonly dimOthers = input(true);
-  /** Whether a phone shows the selected muscle in a strip over the figure. */
-  readonly chip = input(true);
   /** Where a muscle's page is, for the link under a selection; none when null. */
   readonly detailsBase = input<string | null>(null);
   /** WebGL is not available: show the 2D map instead. */
@@ -424,7 +417,6 @@ export class Body3d {
       scene.setFocus({
         selected,
         hovered: this.hover()?.muscle.id ?? null,
-        dim: this.dimOthers(),
       });
       this.kick();
     });
@@ -434,12 +426,6 @@ export class Body3d {
       const share = this.curtain() / 100;
       scene.slideCurtain(share, this.reducedMotion || this.held);
       this.held = false;
-      this.kick();
-    });
-    effect(() => {
-      const scene = this.scene();
-      if (!scene) return;
-      scene.setLayout(this.layout());
       this.kick();
     });
     effect(() => {

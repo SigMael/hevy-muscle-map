@@ -4,8 +4,8 @@
 //!   first, with their current correction, the muscles they count for and the best built-in
 //!   matches. The muscles of the referential come along, for the muscle editor.
 //! - `PUT /api/corrections/{template_id}`: `{"same_as": "<built-in id>"}` or
-//!   `{"muscles": {"brachialis": 1.0, ...}}`, in the user's own muscles. Built-in exercises
-//!   take `muscles` too: the user's say on how an exercise works them.
+//!   `{"muscles": {"brachialis": 1.0, ...}}`. Custom exercises only: a built-in one counts
+//!   with its curated muscles.
 //! - `PUT /api/corrections`: several corrections at once, by template id, all or nothing.
 //! - `DELETE /api/corrections/{template_id}`: back to the estimate from Hevy's groups.
 
@@ -17,7 +17,8 @@ use axum::http::StatusCode;
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
 use muscle_engine::{
-    Attribution, ExerciseKind, ExerciseMapping, MuscleId, MuscleSetup, Overrides, Source, Suggester,
+    Attribution, ExerciseKind, ExerciseMapping, MuscleId, NotAttributed, Overrides, Source,
+    Suggester,
 };
 use serde::{Deserialize, Serialize};
 
@@ -49,10 +50,12 @@ pub struct CustomExercise {
     template_id: String,
     title: String,
     working_sets: usize,
+    /// None when it no longer resolves: the exercise is to match again.
     correction: Option<Correction>,
     /// Where `muscles` comes from: `correction`, `guess` (the first suggestion, until the
-    /// user confirms it), `groups` (Hevy's groups) or `none` (not counted: Hevy files it
-    /// under a group that says nothing about muscles, such as "other").
+    /// user confirms it), `groups` (Hevy's groups), `weightlifting` (matched or likely a
+    /// snatch, a clean or a jerk: not counted) or `none` (not counted: Hevy files it under a
+    /// group that says nothing about muscles, such as "other").
     source: &'static str,
     /// What one working set counts for now. Empty when not counted.
     muscles: BTreeMap<String, f64>,
@@ -75,12 +78,10 @@ pub async fn list(
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
-    let setup = state.store.setup(&user_id).await?;
     Ok(Json(build(
         &state.engine,
         &account,
         &corrections,
-        &setup,
         weeks,
         Utc::now(),
     )))
@@ -91,13 +92,12 @@ pub fn build(
     engine: &Engine,
     account: &Account,
     corrections: &BTreeMap<String, Correction>,
-    setup: &MuscleSetup,
     weeks: u32,
     now: DateTime<Utc>,
 ) -> CustomExercises {
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
-    let overrides = overrides_of(engine, account, corrections, setup);
+    let overrides = overrides_of(engine, account, corrections);
     let suggester = Suggester::new(&engine.catalog, &account.templates);
 
     let mut exercises: Vec<_> = account
@@ -111,24 +111,24 @@ pub fn build(
             let (source, muscles) = match attribution {
                 Attribution::Muscles { profile, source } => (
                     source_code(source),
-                    setup
-                        .apply(
-                            &engine.referential,
-                            &template.id,
-                            &profile,
-                            &engine.catalog.details(&template.id, &overrides),
-                        )
+                    profile
                         .into_iter()
                         .map(|(muscle, weight)| (muscle.to_string(), weight))
                         .collect(),
                 ),
+                Attribution::NotAttributed(NotAttributed::Weightlifting) => {
+                    ("weightlifting", BTreeMap::new())
+                }
                 Attribution::NotAttributed(_) => ("none", BTreeMap::new()),
             };
             CustomExercise {
                 template_id: template.id.clone(),
                 title: template.title.clone(),
                 working_sets: sets[template.id.as_str()],
-                correction: corrections.get(&template.id).cloned(),
+                correction: corrections
+                    .get(&template.id)
+                    .filter(|_| overrides.is_corrected(&template.id))
+                    .cloned(),
                 source,
                 muscles,
                 suggestions: suggester
@@ -149,7 +149,7 @@ pub fn build(
             .then(a.title.cmp(&b.title))
     });
     CustomExercises {
-        muscles: muscle_infos(engine, setup),
+        muscles: muscle_infos(engine),
         exercises,
     }
 }
@@ -182,13 +182,13 @@ pub async fn put_all(
         ));
     }
     let account = synced_account(&state, &user_id).await?;
-    let setup = state.store.setup(&user_id).await?;
-    let known = setup.known(&state.engine.referential);
     for (template_id, correction) in &corrections {
-        check(&state.engine, &account, template_id, correction)?;
+        if !is_custom(&account, template_id) {
+            return Err(ApiError::BadRequest("not one of your custom exercises"));
+        }
         let mapping = mapping_of(&state.engine, correction)?;
         Overrides::default()
-            .insert(template_id, mapping, &known)
+            .insert(template_id, mapping, &state.engine.referential)
             .map_err(|_| ApiError::BadRequest("unknown muscle or weight outside (0, 1]"))?;
     }
     for (template_id, correction) in corrections {
@@ -200,24 +200,11 @@ pub async fn put_all(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// A custom exercise takes either kind of correction; a built-in one only takes muscles.
-fn check(
-    engine: &Engine,
-    account: &Account,
-    template_id: &str,
-    correction: &Correction,
-) -> Result<(), ApiError> {
-    let template = account.templates.iter().find(|t| t.id == template_id);
-    let built_in = engine.catalog.mapping(template_id).is_some();
-    match (template.map(|t| t.is_custom), correction) {
-        (Some(true), _) => Ok(()),
-        (Some(false), Correction::Muscles(_)) => Ok(()),
-        (None, Correction::Muscles(_)) if built_in => Ok(()),
-        (Some(false), Correction::SameAs(_)) | (None, Correction::SameAs(_)) if built_in => Err(
-            ApiError::BadRequest("a built-in exercise takes muscles, not another exercise"),
-        ),
-        _ => Err(ApiError::BadRequest("unknown exercise")),
-    }
+fn is_custom(account: &Account, template_id: &str) -> bool {
+    account
+        .templates
+        .iter()
+        .any(|t| t.id == template_id && t.is_custom)
 }
 
 pub async fn delete(
@@ -236,18 +223,20 @@ pub async fn delete(
 /// The engine overrides for the user's corrections, plus a guess for each custom exercise
 /// they did and have not corrected, whose title matches a built-in exercise closely enough. A
 /// correction that no longer resolves (a built-in exercise removed from the catalog, a
-/// muscle the user removed) is skipped: the exercise's usual profile applies again.
+/// muscle no longer in the list) is skipped: the exercise is estimated again. So is one saved
+/// when built-in exercises could be corrected too: they count with their curated muscles.
 pub fn overrides_of(
     engine: &Engine,
     account: &Account,
     corrections: &BTreeMap<String, Correction>,
-    setup: &MuscleSetup,
 ) -> Overrides {
-    let known = setup.known(&engine.referential);
     let mut overrides = Overrides::default();
     for (template_id, correction) in corrections {
+        if engine.catalog.mapping(template_id).is_some() {
+            continue;
+        }
         if let Ok(mapping) = mapping_of(engine, correction) {
-            let _ = overrides.insert(template_id, mapping, &known);
+            let _ = overrides.insert(template_id, mapping, &engine.referential);
         }
     }
     // Only exercises that appear in a workout can change a count.
@@ -293,8 +282,7 @@ fn mapping_of(engine: &Engine, correction: &Correction) -> Result<ExerciseMappin
                 .iter()
                 .map(|(id, weight)| (MuscleId::new(id.as_str()), *weight))
                 .collect(),
-            details: Default::default(),
-            weightlifting: None,
+            weightlifting: false,
         }),
     }
 }

@@ -316,6 +316,7 @@ export class MatchCard {
       case 'none':
         return this.i18n.t('match.todayNone');
       case 'guess':
+      case 'weightlifting':
         return this.i18n.t('match.todayGuess', { title: exercise.suggestions[0]?.title ?? '' });
       default:
         return this.i18n.t('match.todayGroups');

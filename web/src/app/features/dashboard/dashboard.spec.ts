@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { I18n } from '../../core/i18n';
-import { EMPTY_SETUP } from '../../core/models';
 import { MuscleLine, Report } from '../../core/models';
 import { DashboardPage } from './dashboard';
 
@@ -24,7 +23,6 @@ describe('DashboardPage', () => {
     TestBed.inject(HttpTestingController)
       .expectOne('api/report?weeks=12')
       .flush({ error: 'not_connected' }, { status: 401, statusText: 'Unauthorized' });
-    myMuscles();
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('app-connect a.primary').getAttribute('href')).toBe(
@@ -41,7 +39,6 @@ describe('DashboardPage', () => {
       working_sets: 120,
       by_week: [],
       muscles: [],
-      weightlifting: [],
       not_attributed: [],
       estimated_exercises: [],
       hevy_groups: [],
@@ -51,7 +48,6 @@ describe('DashboardPage', () => {
     TestBed.tick();
 
     TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
-    myMuscles();
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('.hero-value').textContent.trim()).toBe('30');
@@ -66,7 +62,6 @@ describe('DashboardPage', () => {
       working_sets: 120,
       by_week: [],
       muscles: [],
-      weightlifting: [],
       not_attributed: [],
       estimated_exercises: [],
       hevy_groups: [],
@@ -74,7 +69,6 @@ describe('DashboardPage', () => {
     const fixture = TestBed.createComponent(DashboardPage);
     TestBed.tick();
     TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
-    myMuscles();
     await fixture.whenStable();
 
     const element: HTMLElement = fixture.nativeElement;
@@ -108,7 +102,6 @@ describe('DashboardPage', () => {
         line('delt_rear', 2, 'shoulders'),
         line('lats', 14, 'lats'),
       ],
-      weightlifting: [],
       not_attributed: [],
       estimated_exercises: [],
       hevy_groups: [{ group: 'shoulders', sets_per_week: 15 }],
@@ -116,7 +109,6 @@ describe('DashboardPage', () => {
     const fixture = TestBed.createComponent(DashboardPage);
     TestBed.tick();
     TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
-    myMuscles();
     await fixture.whenStable();
 
     const cards = [...fixture.nativeElement.querySelectorAll('app-insight-cards .card')].map(
@@ -162,7 +154,6 @@ describe('DashboardPage', () => {
       working_sets: 120,
       by_week: [],
       muscles: [line('delt_front', 12, 'shoulders'), line('delt_rear', 2, 'shoulders')],
-      weightlifting: [],
       not_attributed: [],
       estimated_exercises: [],
       hevy_groups: [{ group: 'shoulders', sets_per_week: 6 }],
@@ -172,7 +163,6 @@ describe('DashboardPage', () => {
       const fixture = TestBed.createComponent(DashboardPage);
       TestBed.tick();
       TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
-      myMuscles();
       await fixture.whenStable();
       // No WebGL here: the flat map stands in for the 3D figure.
       await fixture.whenStable();
@@ -254,10 +244,3 @@ describe('DashboardPage', () => {
     });
   });
 });
-
-/** Answers the user's muscle list: the standard one. */
-function myMuscles(): void {
-  TestBed.inject(HttpTestingController)
-    .expectOne('api/my-muscles')
-    .flush({ base: [], catalog: [], setup: EMPTY_SETUP });
-}

@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use serde::Deserialize;
 
 use crate::hevy::ExerciseTemplate;
-use crate::{DataError, LiftFamily, MuscleId, Referential};
+use crate::{DataError, MuscleId, Referential};
 
 /// Weight of each muscle in one working set of an exercise, between 0 (excluded) and 1.
 pub type Profile = BTreeMap<MuscleId, f64>;
@@ -24,13 +24,10 @@ pub enum ExerciseKind {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExerciseMapping {
     pub kind: ExerciseKind,
-    /// Weights on the muscles of the default list.
     pub muscles: Profile,
-    /// Weights on optional muscles, and on parts where they differ from their whole muscle
-    /// (0 for a part the exercise does not work). Used only for users who have them.
-    pub details: Profile,
-    /// Set when the exercise belongs to olympic weightlifting.
-    pub weightlifting: Option<LiftFamily>,
+    /// A snatch, a clean or a jerk: it trains technique and power more than muscle size, so
+    /// its sets count for no muscle.
+    pub weightlifting: bool,
 }
 
 /// Where an exercise's muscle profile comes from, from most to least trusted.
@@ -63,8 +60,8 @@ pub enum NotAttributed {
     NoMuscleGroup,
     /// The workout references an exercise template we do not know.
     UnknownTemplate,
-    /// A weightlifting competition lift, kept out of the muscle map: see the weightlifting view.
-    CompetitionLift,
+    /// A snatch, a clean or a jerk.
+    Weightlifting,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -105,9 +102,7 @@ struct RawExercise {
     #[serde(default)]
     muscles: Profile,
     #[serde(default)]
-    details: Profile,
-    #[serde(default)]
-    weightlifting: Option<LiftFamily>,
+    weightlifting: bool,
     #[serde(default)]
     common: bool,
 }
@@ -152,25 +147,12 @@ impl Catalog {
         self.exercises.len()
     }
 
-    /// The weightlifting family of an exercise, from the user's overrides first.
-    pub fn weightlifting(&self, template_id: &str, overrides: &Overrides) -> Option<LiftFamily> {
-        self.mapping_for(template_id, overrides)
-            .and_then(|(mapping, _)| mapping.weightlifting)
-    }
-
     /// Whether a built-in exercise is a staple most lifters know.
     pub fn is_common(&self, template_id: &str) -> bool {
         self.common.contains(template_id)
     }
 
     /// The curated mapping of a built-in exercise.
-    /// What one set of `template_id` gives optional muscles and parts, beyond its profile.
-    pub fn details(&self, template_id: &str, overrides: &Overrides) -> Profile {
-        self.mapping_for(template_id, overrides)
-            .map(|(mapping, _)| mapping.details.clone())
-            .unwrap_or_default()
-    }
-
     pub fn mapping(&self, template_id: &str) -> Option<&ExerciseMapping> {
         self.exercises.get(template_id)
     }
@@ -269,11 +251,10 @@ impl Overrides {
     }
 
     /// Adds or replaces the correction of one exercise, after checking its muscles.
-    /// The muscles may be any of the user's: optional ones and parts go to the details.
     pub fn insert(
         &mut self,
         template_id: &str,
-        mut mapping: ExerciseMapping,
+        mapping: ExerciseMapping,
         referential: &Referential,
     ) -> Result<(), DataError> {
         let context = format!("correction of `{template_id}`");
@@ -285,12 +266,6 @@ impl Overrides {
             (_, false) => return Err(DataError::UnexpectedMuscles { context }),
             (_, true) => {}
         }
-        let (details, muscles) = mapping
-            .muscles
-            .into_iter()
-            .partition(|(id, _)| referential.is_detail(id));
-        mapping.muscles = muscles;
-        mapping.details.extend::<Profile>(details);
         self.corrections.insert(template_id.to_owned(), mapping);
         Ok(())
     }
@@ -317,17 +292,16 @@ pub fn exercises_to_toml<'m>(
         out.push_str(&format!("[exercise.{}]\n", toml::Value::from(id)));
         out.push_str(&format!("title = {}\n", toml::Value::from(title)));
         out.push_str(&format!("kind = \"{}\"\n", mapping.kind.as_str()));
-        if let Some(family) = mapping.weightlifting {
-            out.push_str(&format!("weightlifting = \"{}\"\n", family.as_str()));
+        if mapping.weightlifting {
+            out.push_str("weightlifting = true\n");
         }
-        for (key, profile) in [("muscles", &mapping.muscles), ("details", &mapping.details)] {
-            if !profile.is_empty() {
-                let weights: Vec<String> = profile
-                    .iter()
-                    .map(|(muscle, weight)| format!("{muscle} = {weight:?}"))
-                    .collect();
-                out.push_str(&format!("{key} = {{ {} }}\n", weights.join(", ")));
-            }
+        if !mapping.muscles.is_empty() {
+            let weights: Vec<String> = mapping
+                .muscles
+                .iter()
+                .map(|(muscle, weight)| format!("{muscle} = {weight:?}"))
+                .collect();
+            out.push_str(&format!("muscles = {{ {} }}\n", weights.join(", ")));
         }
         out.push('\n');
     }
@@ -336,6 +310,7 @@ pub fn exercises_to_toml<'m>(
 
 fn attribution_of(mapping: &ExerciseMapping, source: Source) -> Attribution {
     match mapping.kind {
+        _ if mapping.weightlifting => Attribution::NotAttributed(NotAttributed::Weightlifting),
         ExerciseKind::Strength => Attribution::Muscles {
             profile: mapping.muscles.clone(),
             source,
@@ -364,16 +339,6 @@ fn parse_exercises(source: &str, referential: &Referential) -> Result<Vec<Entry>
                 }
                 (ExerciseKind::Strength, false) => {
                     validate_profile(&context, &exercise.muscles, referential)?;
-                    validate_details(&context, &exercise.details, referential)?;
-                    if let Some(detail) = exercise.muscles.keys().find(|m| referential.is_detail(m))
-                    {
-                        return Err(DataError::UnknownMuscle {
-                            context: format!(
-                                "{context}, muscles (optional muscles and parts go under details)"
-                            ),
-                            muscle: detail.to_string(),
-                        });
-                    }
                 }
                 (_, false) => return Err(DataError::UnexpectedMuscles { context }),
                 (_, true) => {}
@@ -385,7 +350,6 @@ fn parse_exercises(source: &str, referential: &Referential) -> Result<Vec<Entry>
                 mapping: ExerciseMapping {
                     kind: exercise.kind,
                     muscles: exercise.muscles,
-                    details: exercise.details,
                     weightlifting: exercise.weightlifting,
                 },
             })
@@ -406,31 +370,6 @@ fn validate_profile(
             });
         }
         if !(value > 0.0 && value <= 1.0) {
-            return Err(DataError::InvalidCoefficient {
-                context: context.to_owned(),
-                muscle: muscle.to_string(),
-                value,
-            });
-        }
-    }
-    Ok(())
-}
-
-/// Details name optional muscles and parts only; a part may be 0: not worked.
-fn validate_details(
-    context: &str,
-    details: &Profile,
-    referential: &Referential,
-) -> Result<(), DataError> {
-    for (muscle, &value) in details {
-        let Some(found) = referential.get(muscle).filter(|m| !m.is_default()) else {
-            return Err(DataError::UnknownMuscle {
-                context: format!("{context}, details"),
-                muscle: muscle.to_string(),
-            });
-        };
-        let zero_allowed = found.part_of.is_some() && value == 0.0;
-        if !(zero_allowed || (value > 0.0 && value <= 1.0)) {
             return Err(DataError::InvalidCoefficient {
                 context: context.to_owned(),
                 muscle: muscle.to_string(),
@@ -482,13 +421,12 @@ pub(crate) mod tests {
         [exercise."LIFT_SNATCH"]
         title = "Snatch"
         kind = "strength"
-        weightlifting = "snatch"
+        weightlifting = true
         muscles = { forearm_flexors = 0.5 }
 
         [exercise."LIFT_PULL"]
         title = "Clean Pull"
         kind = "strength"
-        weightlifting = "pull"
         muscles = { forearm_flexors = 1.0 }
     "#;
 
@@ -689,8 +627,8 @@ pub(crate) mod tests {
         let overrides = Overrides::from_toml(&written, &referential()).unwrap();
 
         assert_eq!(
-            catalog.weightlifting("my-snatch", &overrides),
-            Some(LiftFamily::Snatch)
+            catalog.attribute("my-snatch", None, &overrides),
+            Attribution::NotAttributed(NotAttributed::Weightlifting)
         );
         assert_eq!(
             catalog.attribute("my-custom-id", None, &overrides),

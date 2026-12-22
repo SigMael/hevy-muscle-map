@@ -5,54 +5,36 @@ brachii, the brachialis and the brachioradialis, and "shoulders" mixes front, si
 delts. This project keeps Hevy as the place where workouts are logged, and recomputes where
 the work went with a finer muscle referential and weighted contributions per exercise.
 
-That referential is a starting point, not a rule: each user shapes their own muscle list,
-the way Hevy lets them make their own exercises, but from the body's anatomy rather than
-from scratch. Add a muscle the standard list leaves out (serratus anterior, teres major,
-infraspinatus), detail one into its anatomical parts (quadriceps into rectus femoris, outer
-quad and teardrop; mid and lower traps...), merge several into one, hide or rename any of them, and change what any
-exercise counts for, built-in ones included. Every count, the figure included, follows.
-
 ## How it would fit in Hevy
 
 Hevy's 17 muscle groups serve most lifters well, and this would not replace them. The
-proposal comes in three levels, each one opt-in, so nobody gets more than they asked for:
+proposal comes in two levels, the second one opt-in, so nobody gets more than they asked for:
 
 1. **Default: Hevy as it is.** Same groups, same charts, same exercise pages. Nothing new
    to learn, nothing in the way of logging a workout.
 2. **Detailed muscle map, a setting.** 27 muscles instead of 17 groups (the three delts,
    biceps and brachialis, upper and lower chest...), counted in fractional sets from
    research-based profiles of every built-in exercise; the 3D heatmap by volume zone;
-   what to train next and why. Hevy's own view stays one tap away ("As in Hevy").
-3. **Advanced mode: your own muscle list.** For bodybuilders and coaches: add muscles from
-   the anatomy, detail others into their anatomical parts, merge, hide, rename, and change
-   what any exercise counts for, the way custom exercises work today.
+   what to train next and why. Hevy's own view stays alongside.
 
 It asks nothing of the logging flow. The mapping is a table keyed by exercise template
 (`data/exercises.toml`); a custom exercise counts from its primary and secondary groups
 until its owner maps it, with the closest built-in exercise one tap away.
 
-This app shows the proposal, so the detailed map (level 2) is what it opens on. The
-advanced mode (level 3) is off for a new account: the "My muscles" tab and changes to
-Hevy's built-in exercises stay hidden until it is turned on from the overview, and it can
-be turned off from that tab. Turning it off hides the tools, not the list: counts stay the
-same. The demo has it on.
+The list of muscles is the same for everyone, on purpose: an earlier version let users add,
+split, merge and hide muscles, which made the app harder to read for very little.
 
 ## Layout
 
-- `data/muscles.toml`: the 27 muscles of the standard list, each tied to the Hevy group it is
-  counted under, plus the optional muscles a user can add and the anatomical parts a muscle
-  can be detailed into, with why a lifter would want them.
+- `data/muscles.toml`: the 27 muscles, each tied to the Hevy group it is counted under.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
-  (fractional sets: 1 = target muscle, 0.5 = significant synergist...), and under `details`
-  what they give optional muscles and parts, where it differs from the whole muscle.
-  Olympic weightlifting movements also carry a family (snatch, clean, jerk, pull...):
-  they get their own view, and the competition lifts stay out of the muscle map by default.
+  (fractional sets: 1 = target muscle, 0.5 = significant synergist...). Snatches, cleans and
+  jerks are marked `weightlifting`: they train technique and power more than muscle size, so
+  their sets count for no muscle.
 - `data/fallback.toml`: profile used for exercises with no mapping (custom exercises),
   derived from Hevy's primary and secondary groups and flagged as estimated.
 - `crates/muscle-engine`: the computation, as a library, and the suggestions that match
-  a custom exercise to the built-in exercise whose mapping fits best. `setup.rs` holds the
-  user's own muscle list (`MuscleSetup`): only the referential's muscles can be used; it is
-  checked, then applied to every exercise's profile before anything is counted.
+  a custom exercise to the built-in exercise whose mapping fits best.
 - `crates/muscle-cli`: runs the engine on a local export of a Hevy account.
 
 ## Run it on your own data
@@ -83,14 +65,12 @@ workouts in sync (the whole history first, page by page over several requests, t
 | `GET /auth/login`, `GET /auth/callback` | Hevy OAuth (state checked, client secret kept server side) |
 | `POST /auth/logout` | Ends the session |
 | `POST /api/sync` | Carries the first import on for a few seconds, keeping what it read: called until `done`. The routes below answer 409 `not_synced` until then |
-| `GET /api/report?weeks=12` | Muscle report, weightlifting view, Hevy's own count for comparison. A recent account is averaged since its first workout |
+| `GET /api/report?weeks=12` | Muscle report, with Hevy's own count for comparison. A recent account is averaged since its first workout |
 | `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
-| `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` (custom exercises) or `{"muscles": {...}}` (any exercise, built-in ones too) |
-| `DELETE /api/corrections/{id}` | Back to the referential's profile, or the estimate from Hevy's groups |
-| `GET /api/my-muscles` | The standard list, the muscles a user can add or detail it into (with why), and the user's own list |
-| `PUT /api/my-muscles` | Saves the user's list whole (checked first: 400 with the reason otherwise) |
-| `DELETE /api/me` | Deletes the user's tokens, data, corrections and muscle list |
+| `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}`, for a custom exercise |
+| `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
+| `DELETE /api/me` | Deletes the user's tokens, data and corrections |
 | `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
 
 Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`,
@@ -128,10 +108,7 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
 - **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
-  muscles yourself, one to four dots each. In advanced mode, built-in exercises can be
-  changed the same way.
-- **My muscles**, in advanced mode. The user's own muscle list, shaped on the figure (see
-  below).
+  muscles yourself, one to four dots each.
 - `/demo` runs on a made-up year of training, no account needed, and always shows the way to
   one's own workouts. See `web/README.md`.
 
@@ -144,28 +121,6 @@ target, arms lowered with the default rig's weights. `web/scripts/build-body.py`
 into `web/public/models/body.bin` (240 KB). Each muscle is an ellipsoid region coloured per
 pixel in the shader, with a groove where two meet. Without WebGL the page shows a flat front
 and back map instead.
-
-### My muscles
-
-In advanced mode, the "My muscles" tab shows the figure with the user's list on it and a
-list by region. The
-body does not change, so nothing is invented or placed by hand: every muscle comes from the
-referential, with its place on the figure and its exercises already set from the research
-(see `docs/revue-correspondances.md`). Pick one in the list and it lights up on the figure,
-which turns towards it, before you confirm. Every change is saved at once and can be undone
-for a few seconds.
-
-| Change | Choices | What it counts |
-|---|---|---|
-| Add | Serratus anterior, teres major, infraspinatus and teres minor: muscles a bodybuilder may follow that the figure can show | The built-in exercises that work them, as set from the research; adjustable from the muscle's page |
-| Detail | Mid and lower chest, mid back (mid traps and rhomboids, lower traps), quadriceps (rectus femoris, outer quad, teardrop), adductors (magnus, longus and brevis), gastrocnemius (inner and outer heads) | Each part like the whole muscle, unless the research says otherwise (lower traps in rows, lower chest on an incline, rectus femoris in squats...) |
-| Merge | Muscles of the standard list counted as one (for instance biceps and brachialis) | The highest of their weights, so a set is never counted twice |
-| Hide | Any muscle; hidden ones are listed apart and can be shown again | Left out everywhere |
-| Rename | Any muscle, or back to its name | Unchanged |
-
-On the figure, a detailed muscle's area is shared out between its parts, an added muscle is
-drawn over the muscles around it, merged muscles are coloured as one and hidden ones are
-left grey.
 
 ### Volume zones
 
@@ -230,7 +185,6 @@ the infrastructure on every pull request and push.
 
 The mapping is validated against the research listed in `docs/revue-correspondances.md`.
 Ready to deploy: the API works against Hevy's documented endpoints (tested with a fake Hevy),
-the front runs on demo data, and the AWS infrastructure is deployed. The demo's own list
-details the quadriceps, adds the serratus anterior and the teres major, and hides the neck.
+the front runs on demo data, and the AWS infrastructure is deployed.
 
 Independent project, not affiliated with or endorsed by Hevy.

@@ -4,7 +4,6 @@
  * add. Pure functions of the API's data.
  */
 import { GroupLine, Library, LibraryExercise, MuscleLine } from './models';
-import { isCompetitionLift } from './muscles';
 import { ACCESSORY_MUSCLES, GROWTH_FROM, SOLID_FROM, Zone, zoneOf } from './zones';
 
 /** The sets a week worth aiming for: more for the few muscles the user wants to bring up. */
@@ -96,8 +95,7 @@ export interface Imbalance {
 /** Pairs where one side gets at least twice the sets of the other, worst first. */
 export function imbalances(muscles: MuscleLine[]): Imbalance[] {
   const side = (ids: string[]): Side | undefined => {
-    // A muscle detailed into its parts counts through them.
-    const lines = muscles.filter((m) => ids.includes(m.id) || ids.includes(m.part_of ?? ''));
+    const lines = muscles.filter((m) => ids.includes(m.id));
     if (lines.length === 0) return undefined;
     const busiest = lines.reduce((a, b) => (b.sets_per_week > a.sets_per_week ? b : a));
     return { muscle: busiest, setsPerWeek: busiest.sets_per_week };
@@ -189,7 +187,7 @@ export function recommendations(
   const specificity = (e: LibraryExercise) =>
     e.muscles[muscleId] / Object.values(e.muscles).reduce((sum, w) => sum + w, 0);
   const ranked = library.exercises
-    .filter((e) => (e.muscles[muscleId] ?? 0) >= 0.75 && !isCompetitionLift(e))
+    .filter((e) => (e.muscles[muscleId] ?? 0) >= 0.75)
     .sort(
       (a, b) =>
         Number(b.working_sets > 0) - Number(a.working_sets > 0) ||

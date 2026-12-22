@@ -3,9 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { AdvancedMode } from '../../core/advanced';
 import { I18n } from '../../core/i18n';
-import { EMPTY_SETUP } from '../../core/models';
 import { Library, LibraryExercise, MuscleLine } from '../../core/models';
 import { Period } from '../../core/period';
 import { MusclePage } from './muscle-page';
@@ -51,7 +49,7 @@ const LIBRARY: Library = {
       custom: true,
       source: 'estimate',
     }),
-    exercise('Power Clean', { brachialis: 0.25 }, 10, { weightlifting: 'clean' }),
+    exercise('Power Clean', {}, 10),
   ],
 };
 
@@ -70,7 +68,6 @@ describe('MusclePage', () => {
     // Starts the request; waiting for stability would wait for its response.
     TestBed.tick();
     TestBed.inject(HttpTestingController).expectOne('api/exercises?weeks=4').flush(LIBRARY);
-    myMuscles();
     await fixture.whenStable();
     return fixture;
   }
@@ -106,7 +103,7 @@ describe('MusclePage', () => {
     localStorage.clear();
   });
 
-  it('shows where the muscle’s sets come from, competition lifts left out', async () => {
+  it('shows where the muscle’s sets come from', async () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
@@ -135,9 +132,7 @@ describe('MusclePage', () => {
       { level: 'Primary', exercises: ['Hammer Curl'] },
       { level: 'Strong', exercises: ['Preacher Curl'] },
       { level: 'Moderate', exercises: ['My cable curl'] },
-      { level: 'Light', exercises: ['Power Clean'] },
     ]);
-    expect(element.textContent).toContain('Weightlifting, counted apart');
     expect(element.textContent).toContain('Also: brachioradialis, biceps_brachii');
 
     const search = element.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -147,29 +142,16 @@ describe('MusclePage', () => {
     expect(sections()).toEqual([{ level: 'Moderate', exercises: ['My cable curl'] }]);
   });
 
-  it('opens the muscle editor on custom exercises; on built-in ones in advanced mode', async () => {
-    const simple = await render('brachialis');
-    const edits = (fixture: typeof simple) =>
-      fixture.nativeElement.querySelectorAll(
-        '.level li .link-button',
-      ) as NodeListOf<HTMLButtonElement>;
-    expect(edits(simple).length).toBe(1);
+  it('opens the muscle editor on custom exercises only', async () => {
+    const fixture = await render('brachialis');
+    const element: HTMLElement = fixture.nativeElement;
 
-    TestBed.inject(AdvancedMode).set(true);
-    simple.detectChanges();
-    expect(edits(simple).length).toBe(4);
-    edits(simple)[0].click();
-    await simple.whenStable();
-    expect(simple.nativeElement.querySelector('app-muscle-editor legend')!.textContent).toContain(
-      'Hammer Curl',
+    const edits = element.querySelectorAll<HTMLButtonElement>('.level li .link-button');
+    expect(edits.length).toBe(1);
+    edits[0].click();
+    await fixture.whenStable();
+    expect(element.querySelector('app-muscle-editor legend')!.textContent).toContain(
+      'My cable curl',
     );
-    localStorage.clear();
   });
 });
-
-/** Answers the user's muscle list: the standard one. */
-function myMuscles(): void {
-  TestBed.inject(HttpTestingController)
-    .expectOne('api/my-muscles')
-    .flush({ base: [], catalog: [], setup: EMPTY_SETUP });
-}

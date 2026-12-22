@@ -142,7 +142,7 @@ Les sources et les règles de calcul sont en fin de document.
 
 ## Jambes (validé le 20/12/2026)
 
-Depuis le 21/12/2026, le quadriceps est un seul muscle (la valeur des anciens « vastes »). Entre parenthèses, le poids de sa partie droit fémoral, qui ne compte que pour qui détaille le quadriceps.
+Depuis le 21/12/2026, le quadriceps est un seul muscle (la valeur des anciens « vastes »). Entre parenthèses, le poids de sa partie droit fémoral, que l'application ne compte plus depuis le 22/12/2026.
 
 | # | Profil | Exercices |
 |---|---|---|
@@ -207,22 +207,13 @@ Depuis le 21/12/2026, le quadriceps est un seul muscle (la valeur des anciens «
 
 ## Haltérophilie
 
-Vue à part : séries, répétitions et tonnage par famille. Les mouvements complets sortent de la carte des muscles par défaut (`--lifts-in-muscles` pour les y remettre) ; les tirages et les squats spécifiques comptent aussi dans les muscles. Leurs profils ci-dessus ne servent que si on les remet dans la carte.
+Arraché, épaulé et jeté travaillent la technique et la puissance plus que le volume musculaire : leurs séries ne comptent pour aucun muscle, et l'application le dit. Leurs profils ci-dessus sont gardés pour mémoire. Les tirages (Clean Pull, Jump Shrug, Deadlift High Pull) et l'Overhead Squat comptent comme les autres exercices.
 
-| Famille | Dans la carte des muscles | Exercices de base |
-|---|---|---|
-| Arraché | non | Snatch, Power Snatch, Hang Snatch, Press Under |
-| Épaulé | non | Clean, Power Clean, Hang Clean |
-| Jeté | non | Split Jerk |
-| Épaulé-jeté | non | Clean and Jerk |
-| Tirages | oui | Clean Pull, Jump Shrug, Deadlift High Pull |
-| Squats spécifiques | oui | Overhead Squat |
+Exercices concernés : Snatch, Power Snatch, Hang Snatch, Press Under, Clean, Power Clean, Hang Clean, Split Jerk, Clean and Jerk. Les variantes très pratiquées ailleurs comptent : Dumbbell Snatch, Kettlebell Snatch, Kettlebell Clean, Clean and Press, Push Press, Front Squat.
 
-Volontairement hors haltérophilie, car très pratiqués ailleurs : Dumbbell Snatch, Kettlebell Snatch, Kettlebell Clean, Clean and Press, Push Press, Front Squat.
+## Muscles en option et parties anatomiques (retirés le 22/12/2026)
 
-## Muscles en option et parties anatomiques (ajout du 20/12/2026)
-
-Chacun compose sa liste à partir de l'anatomie : on n'invente pas de muscle, on choisit. Les muscles en option et les parties ne comptent que pour qui les a dans sa liste. Une partie compte comme son muscle entier, sauf là où le tableau dit autrement (0 = pas travaillée).
+L'application ne les compte plus : la liste est la même pour tout le monde, 27 muscles. Cette section garde la trace des poids et des sources, au cas où. Une partie comptait comme son muscle entier, sauf là où le tableau dit autrement (0 = pas travaillée).
 
 **Muscles en option** (choisis parce qu'un culturiste peut vouloir les suivre et que la figure peut les montrer ; coiffe profonde, petit pectoral, transverse et autres muscles invisibles laissés de côté) :
 

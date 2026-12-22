@@ -1,13 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
@@ -18,7 +10,6 @@ import {
   Library,
   Suggestion,
 } from '../../core/models';
-import { MyMusclesStore } from '../../core/my-muscles';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { LoadProblem } from '../connect/load-problem';
 import { MatchCard } from './match-card';
@@ -356,15 +347,13 @@ export class ExercisesPage {
   readonly demo = input(false);
 
   private readonly api = inject(Api);
-  private readonly myMuscles = inject(MyMusclesStore);
   private readonly i18n = inject(I18n);
-  private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly exercises = httpResource<CustomExercises>(() =>
-    this.api.customExercisesUrl(this.demo(), this.myMuscles.version()),
+    this.api.customExercisesUrl(this.demo()),
   );
   /** Every exercise with what one set counts for: previews and search of built-in ones. */
   protected readonly library = httpResource<Library>(() =>
-    this.api.libraryUrl(LIBRARY_WEEKS, this.demo(), this.myMuscles.version()),
+    this.api.libraryUrl(LIBRARY_WEEKS, this.demo()),
   );
   protected readonly builtIns = computed(() =>
     this.library.hasValue() ? this.library.value().exercises.filter((e) => !e.custom) : [],

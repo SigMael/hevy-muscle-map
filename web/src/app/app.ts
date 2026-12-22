@@ -3,28 +3,24 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-import { AdvancedMode } from './core/advanced';
 import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'list' | 'dumbbell' | 'sliders';
+  icon: 'figure' | 'list' | 'dumbbell';
   exact: boolean;
-  /** Shown only in advanced mode. */
-  advanced?: boolean;
 }
 
 const TABS: Tab[] = [
   { path: '', label: 'nav.overview', icon: 'figure', exact: true },
   { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
-  { path: 'customize', label: 'nav.customize', icon: 'sliders', exact: false, advanced: true },
 ];
 
 /**
- * The shell: a top bar, and the sections as tabs (at the bottom on a phone); "My muscles"
- * only in advanced mode. The demo always shows the way to one's own workouts.
+ * The shell: a top bar, and the sections as tabs (at the bottom on a phone). The demo always
+ * shows the way to one's own workouts.
  */
 @Component({
   selector: 'app-root',
@@ -46,7 +42,7 @@ const TABS: Tab[] = [
       </button>
     </header>
     <nav [attr.aria-label]="'nav.label' | t">
-      @for (tab of tabs(); track tab.path) {
+      @for (tab of tabs; track tab.path) {
         <a
           [routerLink]="link(tab.path)"
           routerLinkActive="active"
@@ -81,14 +77,6 @@ const TABS: Tab[] = [
         <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
         <rect x="3" y="16" width="8" height="3" rx="1.5" />
       </symbol>
-      <symbol id="icon-sliders" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="18" height="2" rx="1" />
-        <rect x="3" y="11" width="18" height="2" rx="1" />
-        <rect x="3" y="17" width="18" height="2" rx="1" />
-        <circle cx="8" cy="6" r="2.6" />
-        <circle cx="15" cy="12" r="2.6" />
-        <circle cx="10" cy="18" r="2.6" />
-      </symbol>
       <symbol id="icon-dumbbell" viewBox="0 0 24 24">
         <rect x="2" y="9" width="3" height="6" rx="1" />
         <rect x="5" y="6.5" width="3" height="11" rx="1" />
@@ -102,7 +90,6 @@ const TABS: Tab[] = [
 })
 export class App {
   protected readonly i18n = inject(I18n);
-  private readonly advanced = inject(AdvancedMode);
   private readonly url = toSignal(
     inject(Router).events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -111,9 +98,7 @@ export class App {
     { initialValue: '/' },
   );
   protected readonly demo = computed(() => this.url().startsWith('/demo'));
-  protected readonly tabs = computed(() =>
-    TABS.filter((tab) => !tab.advanced || this.advanced.on(this.demo())),
-  );
+  protected readonly tabs = TABS;
 
   protected link(path: string): string {
     const base = this.demo() ? '/demo' : '';

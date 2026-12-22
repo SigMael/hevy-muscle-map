@@ -24,10 +24,6 @@ export interface Region {
   size: V;
   /** Direction of the long axis; vertical by default. */
   axis?: V;
-  /** An optional muscle: drawn only for users who added it, over the muscles around it. */
-  optional?: boolean;
-  /** The figure's turn that shows the right side best, when facing its centre does not. */
-  view?: number;
 }
 
 function along(a: V, b: V, t: number, offset: V = [0, 0, 0]): V {
@@ -163,70 +159,7 @@ export const REGIONS: Region[] = [
   },
   // Neck
   { muscle: 'neck', at: [-0.03, 1.53, 0.04], size: [0.04, 0.06, 0.05], axis: [-0.3, 1, -0.3] },
-  // Optional muscles, fitted on the skin: the serratus on the side of the ribs, the teres
-  // major along the back of the armpit, the infraspinatus over the shoulder blade.
-  {
-    muscle: 'serratus_anterior',
-    at: [-0.13, 1.2, 0.045],
-    size: [0.028, 0.07, 0.035],
-    axis: [0.1, 1, -0.35],
-    optional: true,
-    // Three quarters: from the side, the arm hides it.
-    view: 0.75,
-  },
-  {
-    muscle: 'teres_major',
-    at: [-0.135, 1.255, -0.05],
-    size: [0.022, 0.055, 0.03],
-    axis: [-0.07, 0.08, 0.05],
-    optional: true,
-  },
-  {
-    muscle: 'infraspinatus',
-    at: [-0.092, 1.318, -0.074],
-    size: [0.042, 0.052, 0.04],
-    axis: [-1, 0.25, 0.3],
-    optional: true,
-  },
 ];
-
-/**
- * Where the anatomical parts of a muscle lie (right side): its area goes, point by point,
- * to the part with the nearest of these points.
- */
-export const PART_SEEDS: Record<string, V[]> = {
-  chest_sternocostal: [
-    [-0.05, 1.33, 0.14],
-    [-0.12, 1.32, 0.115],
-  ],
-  chest_abdominal: [
-    [-0.06, 1.245, 0.13],
-    [-0.115, 1.25, 0.12],
-  ],
-  mid_traps_rhomboids: [
-    [-0.028, 1.322, -0.08],
-    [-0.096, 1.391, -0.074],
-  ],
-  lower_traps: [[-0.05, 1.2, -0.079]],
-  // The rectus femoris down the middle of the front, the vasti on either side.
-  quads_rectus_femoris: [
-    [-0.111, 0.8, 0.08],
-    [-0.113, 0.68, 0.09],
-  ],
-  vastus_lateralis: [
-    [-0.17, 0.708, 0.042],
-    [-0.158, 0.82, 0.055],
-  ],
-  vastus_medialis: [[-0.07, 0.582, 0.083]],
-  // The magnus behind and low, the longus and brevis in front, high.
-  adductor_magnus: [
-    [-0.035, 0.8, -0.045],
-    [-0.03, 0.67, -0.02],
-  ],
-  adductors_longus_brevis: [[-0.02, 0.84, 0.035]],
-  gastrocnemius_medial: [[-0.078, 0.406, -0.015]],
-  gastrocnemius_lateral: [[-0.169, 0.402, -0.036]],
-};
 
 /** Three unit vectors: local x, the axis as local y, local z (towards +z when possible). */
 export function basis(axis: V): [V, V, V] {

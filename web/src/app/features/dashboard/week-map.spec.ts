@@ -31,7 +31,6 @@ const REPORT: Report = {
     { start: '2026-12-14', workouts: 3, working_sets: 40 },
   ],
   muscles: [muscle('steady', [5, 5, 5, 5]), muscle('rising', [2, 2, 4, 6.5])],
-  weightlifting: [],
   not_attributed: [],
   estimated_exercises: [],
   hevy_groups: [],

@@ -15,8 +15,6 @@ pub enum ApiError {
     NotSynced,
     #[error("{0}")]
     BadRequest(&'static str),
-    #[error("{0}")]
-    BadSetup(#[from] muscle_engine::SetupError),
     #[error(transparent)]
     Hevy(#[from] HevyError),
     #[error(transparent)]
@@ -31,7 +29,7 @@ impl IntoResponse for ApiError {
             }
             // `POST /api/sync` until it is done.
             Self::NotSynced => (StatusCode::CONFLICT, "not_synced"),
-            Self::BadRequest(_) | Self::BadSetup(_) => (StatusCode::BAD_REQUEST, "bad_request"),
+            Self::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
             Self::Hevy(HevyError::RateLimited) => {
                 (StatusCode::SERVICE_UNAVAILABLE, "hevy_rate_limited")
             }

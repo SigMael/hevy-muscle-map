@@ -9,9 +9,6 @@ pub enum DataError {
     #[error("muscle `{0}` is defined twice")]
     DuplicateMuscle(String),
 
-    #[error("`{0}` must be a part of a muscle of the default list, in the same region")]
-    BadPart(String),
-
     #[error("{context}: unknown muscle `{muscle}`")]
     UnknownMuscle { context: String, muscle: String },
 

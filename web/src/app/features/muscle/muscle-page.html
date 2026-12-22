@@ -85,27 +85,6 @@
         </section>
       }
 
-      @if (ownMuscle(); as own) {
-        <section class="card">
-          <h2>{{ 'own.title' | t }}</h2>
-          <p class="note">{{ (own.kind === 'added' ? 'own.addedNote' : 'own.partNote') | t }}</p>
-          <app-exercise-weights
-            [exercises]="data.exercises"
-            [weights]="own.weights"
-            (weightsChange)="saveOwnWeights($event)"
-          />
-          @if (weightsFailed()) {
-            <p class="failure" role="alert">{{ 'editor.failed' | t }}</p>
-          }
-          @if (demo()) {
-            <p class="note">{{ 'editor.demo' | t }}</p>
-          }
-          <a class="more" [routerLink]="demo() ? '/demo/customize' : '/customize'"
-            >{{ 'own.manage' | t }} →</a
-          >
-        </section>
-      }
-
       <section class="card">
         <h2>{{ 'muscle.sources' | t }}</h2>
         @if (sources().length > 0) {
@@ -159,9 +138,6 @@
                       @if (row.exercise.source === 'estimate' || row.exercise.source === 'guess') {
                         <span class="tag">{{ 'badge.estimate' | t }}</span>
                       }
-                      @if (row.exercise.weightlifting && row.perWeek === 0) {
-                        <span class="tag">{{ 'badge.lifting' | t }}</span>
-                      }
                       @if (row.others) {
                         <span class="others">{{ 'muscle.also' | t: { list: row.others } }}</span>
                       }
@@ -182,7 +158,7 @@
                       (saved)="edited()"
                       (cancelled)="editing.set(null)"
                     />
-                  } @else if (row.exercise.custom || advanced.on(demo())) {
+                  } @else if (row.exercise.custom) {
                     <button
                       type="button"
                       class="link-button"

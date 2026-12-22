@@ -10,17 +10,16 @@ export class Api {
   private readonly http = inject(HttpClient);
 
   /** The demo files exist for each of `Period.options`. */
-  /** `version`: the user's muscle list version, so a new list reloads the data. */
-  reportUrl(weeks: number, demo: boolean, version = 0): string {
-    return demo ? `demo/report-${weeks}.json` : `api/report?weeks=${weeks}${v(version)}`;
+  reportUrl(weeks: number, demo: boolean): string {
+    return demo ? `demo/report-${weeks}.json` : `api/report?weeks=${weeks}`;
   }
 
-  libraryUrl(weeks: number, demo: boolean, version = 0): string {
-    return demo ? `demo/exercises-${weeks}.json` : `api/exercises?weeks=${weeks}${v(version)}`;
+  libraryUrl(weeks: number, demo: boolean): string {
+    return demo ? `demo/exercises-${weeks}.json` : `api/exercises?weeks=${weeks}`;
   }
 
-  customExercisesUrl(demo: boolean, version = 0): string {
-    return demo ? 'demo/custom-exercises.json' : `api/custom-exercises?weeks=52${v(version)}`;
+  customExercisesUrl(demo: boolean): string {
+    return demo ? 'demo/custom-exercises.json' : 'api/custom-exercises?weeks=52';
   }
 
   /** Reads some more of the user's workouts from Hevy, during the first import. */
@@ -48,8 +47,4 @@ export class Api {
   logout(): Observable<void> {
     return this.http.post<void>('auth/logout', null);
   }
-}
-
-function v(version: number): string {
-  return version ? `&v=${version}` : '';
 }

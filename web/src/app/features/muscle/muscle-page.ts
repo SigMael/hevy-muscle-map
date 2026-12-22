@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -11,7 +10,6 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { FOCUS_LIMIT, Focus } from '../../core/focus';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
@@ -22,17 +20,14 @@ import {
   Level,
   REGIONS,
   byWeight,
-  isCompetitionLift,
   levelOf,
   muscleName,
   shortName,
 } from '../../core/muscles';
-import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
 import { Zone, muscleColor, zoneOf } from '../../core/zones';
-import { ExerciseWeights } from '../../shared/exercise-weights';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -46,7 +41,7 @@ interface Row {
   level: Level;
   /** The other muscles it trains, heaviest first. */
   others: string;
-  /** Sets per week it brings to this muscle: 0 for competition lifts, kept apart. */
+  /** Sets per week it brings to this muscle. */
   perWeek: number;
 }
 
@@ -66,7 +61,6 @@ const OTHERS_SHOWN = 3;
     MuscleEditor,
     VolumeBar,
     LevelDots,
-    ExerciseWeights,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './muscle-page.html',
@@ -84,12 +78,9 @@ export class MusclePage {
   private readonly period = inject(Period);
   private readonly dark = prefersDark();
 
-  protected readonly myMuscles = inject(MyMusclesStore);
-  protected readonly advanced = inject(AdvancedMode);
   private readonly focus = inject(Focus);
-  private readonly useDemo = effect(() => this.myMuscles.use(this.demo()));
   protected readonly library = httpResource<Library>(() =>
-    this.api.libraryUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
+    this.api.libraryUrl(this.period.weeks(), this.demo()),
   );
   /** The last library received, kept on screen while the next one loads. */
   protected readonly shown = linkedSignal<Library | undefined, Library | undefined>({
@@ -101,8 +92,6 @@ export class MusclePage {
     const error = this.library.error();
     return !!error && (!this.shown() || isAccountProblem(error));
   });
-  /** The weights set by hand could not be saved. */
-  protected readonly weightsFailed = signal(false);
 
   protected readonly query = signal('');
   /** The custom exercise whose muscles are being edited. */
@@ -164,9 +153,7 @@ export class MusclePage {
           weight,
           level: levelOf(weight),
           others: names.join(', '),
-          perWeek: isCompetitionLift(exercise)
-            ? 0
-            : (exercise.working_sets * weight) / library.averaged_weeks,
+          perWeek: (exercise.working_sets * weight) / library.averaged_weeks,
         };
       });
   });
@@ -219,7 +206,6 @@ export class MusclePage {
 
   protected open(muscleId: string): void {
     this.editing.set(null);
-    this.weightsFailed.set(false);
     this.query.set('');
     this.router.navigate([this.demo() ? '/demo/muscles' : '/muscles', muscleId]);
   }
@@ -246,45 +232,6 @@ export class MusclePage {
 
   protected toggleFocus(muscle: MuscleLine): void {
     this.focus.toggle(muscle.id, this.shown()?.muscles ?? [], this.demo());
-  }
-
-  /**
-   * A muscle of the user's: which exercises work it and how much, as they set it. For an
-   * added muscle, those they picked; for a part of a split muscle, what it inherits from the
-   * original muscle unless they changed it (removing an exercise sets it to 0).
-   */
-  /** An added muscle or a part: the user can say which exercises work it, and how much. */
-  protected readonly ownMuscle = computed(() => {
-    const muscle = this.selected();
-    if (!muscle || (muscle.origin !== 'added' && muscle.origin !== 'part')) return null;
-    const weights: Record<string, number> = {};
-    for (const exercise of this.shown()?.exercises ?? []) {
-      const weight = exercise.muscles[muscle.id];
-      if (weight) weights[exercise.template_id] = weight;
-    }
-    return { kind: muscle.origin, weights };
-  });
-
-  /** Keeps what the user changed: a new weight, or 0 for an exercise taken off. */
-  protected saveOwnWeights(weights: Record<string, number>): void {
-    const muscle = this.selected();
-    const own = this.ownMuscle();
-    if (!muscle || !own) return;
-    const changes: Record<string, number> = {};
-    for (const id of Object.keys(own.weights)) {
-      if (!(id in weights)) changes[id] = 0;
-    }
-    for (const [id, weight] of Object.entries(weights)) {
-      if (own.weights[id] !== weight) changes[id] = weight;
-    }
-    const setup = this.myMuscles.setup();
-    this.weightsFailed.set(false);
-    this.myMuscles
-      .save({
-        ...setup,
-        weights: { ...setup.weights, [muscle.id]: { ...setup.weights[muscle.id], ...changes } },
-      })
-      .subscribe({ error: () => this.weightsFailed.set(true) });
   }
 
   protected edited(): void {

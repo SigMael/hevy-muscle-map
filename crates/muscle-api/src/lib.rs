@@ -16,7 +16,6 @@ mod dynamo;
 mod error;
 mod hevy;
 mod library;
-mod my_muscles;
 mod period;
 mod report;
 mod store;
@@ -41,7 +40,6 @@ pub use corrections::{CustomExercises, build as build_custom_exercises, override
 pub use dynamo::DynamoStore;
 pub use hevy::HevyClient;
 pub use library::{Library, build as build_library};
-pub use my_muscles::{MyMuscles, build as build_my_muscles};
 pub use report::{Report, build as build_report};
 pub use store::{
     Account, Correction, Import, MemoryStore, StoreError, SyncChanges, SyncState, Tokens, UserStore,
@@ -113,7 +111,6 @@ pub fn router(state: AppState) -> Router {
         .route("/api/report", get(report::report))
         .route("/api/me", delete(auth::forget_me))
         .route("/api/exercises", get(library::library))
-        .route("/api/my-muscles", get(my_muscles::get).put(my_muscles::put))
         .route("/api/custom-exercises", get(corrections::list))
         .route("/api/corrections", put(corrections::put_all))
         .route(

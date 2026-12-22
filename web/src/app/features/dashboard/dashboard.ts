@@ -4,7 +4,6 @@ import {
   Component,
   ElementRef,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -13,19 +12,16 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { AdvancedMode } from '../../core/advanced';
 import { Api } from '../../core/api';
 import { Focus } from '../../core/focus';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { Verdict, comparisons, missingSets, verdictOf } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
-import { MyMusclesStore } from '../../core/my-muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
 import { ACCESSORY_MUSCLES, ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
-import { AdvancedInvite } from '../../shared/advanced-invite';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
@@ -35,7 +31,6 @@ import { HevyComparison } from './hevy-comparison';
 import { InsightCards } from './insight-cards';
 import { MuscleList } from './muscle-list';
 import { WeekMap } from './week-map';
-import { Weightlifting } from './weightlifting';
 
 /** Hevy's paint covers half the figure at first: both can be read at once. */
 const HALF = 50;
@@ -56,11 +51,9 @@ const HALF = 50;
     HevyComparison,
     WeekMap,
     MuscleList,
-    Weightlifting,
     PeriodPicker,
     VolumeBar,
     RouterLink,
-    AdvancedInvite,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.html',
@@ -75,11 +68,9 @@ export class DashboardPage {
   protected readonly period = inject(Period);
   private readonly dark = prefersDark();
 
-  protected readonly myMuscles = inject(MyMusclesStore);
-  protected readonly advanced = inject(AdvancedMode);
   private readonly focus = inject(Focus);
   protected readonly report = httpResource<Report>(() =>
-    this.api.reportUrl(this.period.weeks(), this.demo(), this.myMuscles.version()),
+    this.api.reportUrl(this.period.weeks(), this.demo()),
   );
   /** Where a muscle's own page is. */
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
@@ -173,6 +164,10 @@ export class DashboardPage {
     const report = this.shown();
     return report ? report.working_sets / report.averaged_weeks : 0;
   });
+  /** Sets of snatches, cleans and jerks, which count for no muscle. */
+  protected readonly liftingSets = computed(
+    () => this.shown()?.not_attributed.find((l) => l.reason === 'weightlifting')?.sets ?? 0,
+  );
   /** How many muscles fall in each zone, most volume first. */
   protected readonly zones = computed(() => {
     const values = [...this.values()];
@@ -230,10 +225,6 @@ export class DashboardPage {
 
   protected verdictKey(verdict: Verdict): TranslationKey {
     return `verdict.${verdict}`;
-  }
-
-  constructor() {
-    effect(() => this.myMuscles.use(this.demo()));
   }
 
   protected zoneKey(zone: Zone): TranslationKey {

@@ -13,7 +13,6 @@ use chrono::{Duration, TimeZone, Utc};
 use muscle_api::{
     Correction, DynamoStore, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
 };
-use muscle_engine::MuscleSetup;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use serde_json::json;
 
@@ -216,23 +215,12 @@ async fn forgetting_a_user_deletes_every_item_of_theirs_only() {
             .unwrap();
     }
     store.delete_correction("u2", "missing").await.unwrap();
-    let setup = MuscleSetup {
-        hidden: ["neck".to_owned()].into(),
-        ..MuscleSetup::default()
-    };
-    assert_eq!(store.setup("u1").await.unwrap(), MuscleSetup::default());
-    for user in ["u1", "u2"] {
-        store.save_setup(user, &setup).await.unwrap();
-    }
-    assert_eq!(store.setup("u2").await.unwrap(), setup);
 
     store.delete_user("u1").await.unwrap();
 
     assert!(store.tokens("u1").await.unwrap().is_none());
     assert!(store.account("u1").await.unwrap().is_none());
     assert!(store.corrections("u1").await.unwrap().is_empty());
-    assert_eq!(store.setup("u1").await.unwrap(), MuscleSetup::default());
-    assert_eq!(store.setup("u2").await.unwrap(), setup);
     assert_eq!(
         store.account("u2").await.unwrap().unwrap().workouts.len(),
         30

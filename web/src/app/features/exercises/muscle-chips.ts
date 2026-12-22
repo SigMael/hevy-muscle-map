@@ -8,7 +8,10 @@ import { LevelDots } from '../../shared/level-dots';
 /** Beyond this many muscles, the lightest ones are only counted. */
 const SHOWN = 4;
 
-/** What one set counts for, heaviest muscle first: a chip per muscle with its dots. */
+/**
+ * What one set counts for, heaviest muscle first: a chip per muscle with its dots. None for
+ * a snatch, a clean or a jerk.
+ */
 @Component({
   selector: 'app-muscle-chips',
   imports: [TranslatePipe, LevelDots],
@@ -19,6 +22,8 @@ const SHOWN = 4;
         {{ name(muscle) }}
         <app-level-dots [weight]="weights()[muscle.id]" />
       </span>
+    } @empty {
+      <span class="more">{{ 'match.noMuscle' | t }}</span>
     }
     @if (hidden() > 0) {
       <span class="more">{{ 'match.more' | t: { n: hidden() } }}</span>

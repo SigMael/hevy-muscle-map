@@ -1,5 +1,5 @@
 import { Lang } from './i18n';
-import { LibraryExercise, MuscleInfo, MuscleWeights, Region } from './models';
+import { MuscleInfo, MuscleWeights, Region } from './models';
 
 export const REGIONS: Region[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'legs', 'neck'];
 
@@ -39,13 +39,4 @@ export function byWeight(weights: MuscleWeights, muscles: MuscleInfo[]): MuscleI
   return muscles
     .filter((m) => weights[m.id] !== undefined)
     .sort((a, b) => weights[b.id] - weights[a.id] || order.get(a.id)! - order.get(b.id)!);
-}
-
-/** Weightlifting competition lifts are tracked on their own, not on the muscle map. */
-export function isCompetitionLift(exercise: LibraryExercise): boolean {
-  return (
-    exercise.weightlifting !== undefined &&
-    exercise.weightlifting !== 'pull' &&
-    exercise.weightlifting !== 'squat'
-  );
 }
