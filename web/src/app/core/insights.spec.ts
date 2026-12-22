@@ -1,5 +1,6 @@
 import { DEFAULT_GOALS, Goals } from './goals';
 import {
+  balances,
   comparisons,
   hidesADifference,
   imbalances,
@@ -8,7 +9,7 @@ import {
   trendOf,
   verdictOf,
 } from './insights';
-import { Library, LibraryExercise, MuscleLine } from './models';
+import { LibraryExercise, MuscleLine } from './models';
 import { muscleColor, zoneOf } from './zones';
 
 function muscle(id: string, setsPerWeek: number, hevyGroup = 'shoulders'): MuscleLine {
@@ -177,51 +178,54 @@ describe('comparisons', () => {
   });
 });
 
-describe('recommendations', () => {
-  const library: Library = {
-    weeks: 4,
-    averaged_weeks: 4,
-    muscles: [muscle('delt_rear', 4)],
-    exercises: [
-      exercise('Gorilla Row', { delt_rear: 0.75, lats: 1 }),
-      exercise('Rear Delt Reverse Fly (Dumbbell)', { delt_rear: 1 }, { common: true }),
-      exercise('Rear Delt Reverse Fly (Cable)', { delt_rear: 1 }, { common: true }),
-      exercise('Face Pull', { delt_rear: 1, mid_traps: 0.5 }, { common: true, working_sets: 12 }),
-      exercise('Bent Over Row', { delt_rear: 0.5, lats: 1 }, { working_sets: 20 }),
-      exercise('Snatch', {}, { working_sets: 10 }),
-    ],
-  };
+describe('balances', () => {
+  const state = (front: number, rear: number, muscles: Goals['muscles'] = {}) =>
+    balances([muscle('delt_front', front), muscle('delt_rear', rear)], goals(muscles)).map(
+      (b) => b.state,
+    );
 
-  it('suggests more of what you do, then staples, one variant per movement', () => {
-    const result = recommendations(library, 'delt_rear', 10);
-
-    expect(result.map((r) => [r.exercise.title, r.sets, r.known])).toEqual([
-      ['Face Pull', 6, true],
-      ['Rear Delt Reverse Fly (Cable)', 6, false],
-      ['Gorilla Row', 8, false],
-    ]);
+  it('says of each pair whether it is even, leans or is uneven', () => {
+    expect(state(8, 6)).toEqual(['even']);
+    expect(state(6, 10)).toEqual(['leans']);
+    expect(state(16, 8)).toEqual(['uneven']);
+    expect(state(8, 0)).toEqual(['uneven']);
+    expect(state(3, 0)).toEqual(['light']);
+    expect(state(0, 0)).toEqual(['light']);
   });
 
-  it('among exercises you already do, puts the most targeted first', () => {
-    const arms: Library = {
-      weeks: 4,
-      averaged_weeks: 4,
-      muscles: [muscle('brachialis', 6)],
-      exercises: [
-        exercise('Bicep Curl (Dumbbell)', { brachialis: 0.75 }, { common: true, working_sets: 20 }),
-        exercise('Hammer Curl (Cable)', { brachialis: 1 }, { working_sets: 10 }),
-      ],
-    };
+  it('follows the goals', () => {
+    expect(state(16, 8, { delt_front: 'priority' })).toEqual(['wanted']);
+    expect(state(24, 8, { delt_front: 'priority' })).toEqual(['uneven']);
+    expect(state(16, 8, { delt_rear: 'ignore' })).toEqual([]);
+  });
+});
 
-    expect(recommendations(arms, 'brachialis', 10).map((r) => r.exercise.title)).toEqual([
-      'Hammer Curl (Cable)',
-      'Bicep Curl (Dumbbell)',
+describe('recommendations', () => {
+  const exercises = [
+    exercise('Gorilla Row', { delt_rear: 0.75, lats: 1 }),
+    exercise('Rear Delt Reverse Fly (Dumbbell)', { delt_rear: 1 }, { common: true }),
+    exercise('Rear Delt Reverse Fly (Cable)', { delt_rear: 1 }, { common: true }),
+    exercise('Face Pull', { delt_rear: 1, mid_traps: 0.5 }, { common: true, working_sets: 12 }),
+    exercise('Bent Over Row', { delt_rear: 0.5, lats: 1 }, { working_sets: 20 }),
+    exercise('Snatch', {}, { working_sets: 10 }),
+  ];
+  const titles = (program: string[], missing: number) =>
+    recommendations(exercises, new Set(program), 'delt_rear', missing).map((r) => [
+      r.exercise.title,
+      r.sets,
+      r.planned,
+    ]);
+
+  it('suggests more of what is planned, then of what was done, then staples', () => {
+    expect(titles(['Gorilla Row'], 6)).toEqual([
+      ['Gorilla Row', 8, true],
+      ['Face Pull', 6, false],
+      ['Rear Delt Reverse Fly (Cable)', 6, false],
     ]);
   });
 
   it('has nothing to add once the muscle reaches its target', () => {
-    expect(
-      recommendations({ ...library, muscles: [muscle('delt_rear', 12)] }, 'delt_rear', 10),
-    ).toEqual([]);
+    expect(titles([], 0)).toEqual([]);
+    expect(titles([], -2)).toEqual([]);
   });
 });

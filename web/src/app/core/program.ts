@@ -38,7 +38,7 @@ export function sessionVolume(routine: Routine): Map<string, number> {
 }
 
 /** The muscles a session is for: those it gives the most sets, the biggest first. */
-export function mainMuscles(routine: Routine, muscles: MuscleInfo[], limit = 3): MuscleInfo[] {
+export function mainMuscles(routine: Routine, muscles: MuscleInfo[], limit: number): MuscleInfo[] {
   return byWeight(Object.fromEntries(sessionVolume(routine)), muscles).slice(0, limit);
 }
 
@@ -108,4 +108,52 @@ export function usualCycle(sessions: number, workoutsPerWeek: number): number {
 /** A custom exercise the user has not matched yet. */
 export function isEstimated(exercise: RoutineExercise): boolean {
   return exercise.source === 'guess' || exercise.source === 'estimate';
+}
+
+/** An exercise of the program to confirm, and the sets a cycle has of it. */
+export interface Unconfirmed {
+  exercise: RoutineExercise;
+  sets: number;
+}
+
+/** The program's exercises whose muscles are not confirmed, the most sets first. */
+export function toConfirm(routines: Routine[]): Unconfirmed[] {
+  const byId = new Map<string, Unconfirmed>();
+  for (const exercise of routines.flatMap((r) => r.exercises)) {
+    if (!isUnconfirmed(exercise)) continue;
+    const sets = (byId.get(exercise.template_id)?.sets ?? 0) + exercise.working_sets;
+    byId.set(exercise.template_id, { exercise, sets });
+  }
+  return [...byId.values()].sort((a, b) => b.sets - a.sets);
+}
+
+/** Share of the program's sets that count with muscles sourced or confirmed, 0 to 1. */
+export function confirmedShare(routines: Routine[]): number {
+  const exercises = routines.flatMap((r) => r.exercises);
+  const sets = (list: RoutineExercise[]) => list.reduce((sum, e) => sum + e.working_sets, 0);
+  const total = sets(exercises);
+  return total > 0 ? 1 - sets(exercises.filter(isUnconfirmed)) / total : 1;
+}
+
+/** Estimated, or counted for no muscle at all. */
+export function isUnconfirmed(exercise: RoutineExercise): boolean {
+  return isEstimated(exercise) || exercise.source === 'none';
+}
+
+/** Where a muscle's sets come from in a whole program, in sets a week, biggest first. */
+export function weeklyContributions(
+  routines: Routine[],
+  muscle: string,
+  cycleDays: number,
+): (Contribution & { routine: Routine })[] {
+  const turns = DAYS_PER_WEEK / cycleDays;
+  return routines
+    .flatMap((routine) =>
+      contributions(routine, muscle).map((part) => ({
+        ...part,
+        routine,
+        sets: part.sets * turns,
+      })),
+    )
+    .sort((a, b) => b.sets - a.sets);
 }

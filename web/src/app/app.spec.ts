@@ -36,7 +36,7 @@ describe('App', () => {
     };
 
     expect(await current('/?routine=a')).toEqual(['/']);
-    expect(await current('/muscles/lats')).toEqual(['/muscles']);
+    expect(await current('/muscles/lats')).toEqual([]);
     expect(await current('/demo/sessions')).toEqual(['/demo/sessions']);
   });
 });

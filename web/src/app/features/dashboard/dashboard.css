@@ -2,6 +2,20 @@
   display: block;
 }
 
+.intro {
+  margin-bottom: 16px;
+}
+
+.intro h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 /* The figure and what it shows, side by side; stacked on a phone. */
 .hero {
   display: grid;

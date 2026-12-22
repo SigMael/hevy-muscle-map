@@ -1,11 +1,14 @@
 import { MuscleLine, Routine, RoutineExercise } from './models';
 import {
+  confirmedShare,
   contributions,
   currentFolder,
   inSession,
   mainMuscles,
   planned,
+  toConfirm,
   usualCycle,
+  weeklyContributions,
 } from './program';
 
 function muscle(id: string, setsPerWeek: number, region: MuscleLine['region'] = 'legs') {
@@ -84,7 +87,8 @@ describe('currentFolder', () => {
 
 describe('mainMuscles', () => {
   it('are those with the most sets', () => {
-    expect(mainMuscles(LEGS, TODAY).map((m) => m.id)).toEqual(['quadriceps', 'hamstrings']);
+    expect(mainMuscles(LEGS, TODAY, 1).map((m) => m.id)).toEqual(['quadriceps']);
+    expect(mainMuscles(LEGS, TODAY, 3).map((m) => m.id)).toEqual(['quadriceps', 'hamstrings']);
   });
 });
 
@@ -105,5 +109,56 @@ describe('a session', () => {
       ['Deadlift', 0.5, 1.5],
     ]);
     expect(contributions(LEGS, 'gastrocnemius')).toEqual([]);
+  });
+});
+
+describe('what is to confirm', () => {
+  const exercise = (title: string, source: RoutineExercise['source'], sets: number) => ({
+    template_id: title,
+    title,
+    working_sets: sets,
+    source,
+    muscles: {},
+  });
+  const UPPER = routine('Upper', [
+    exercise('Bench Press', 'curated', 5),
+    exercise('My machine', 'guess', 2),
+    exercise('My cable', 'correction', 3),
+  ]);
+  const LOWER = routine('Lower', [
+    exercise('My machine', 'guess', 2),
+    exercise('My stretch', 'none', 3),
+    exercise('My press', 'estimate', 5),
+  ]);
+
+  it('is each exercise guessed or not counted, once, the most sets first', () => {
+    expect(toConfirm([UPPER, LOWER]).map((u) => [u.exercise.title, u.sets])).toEqual([
+      ['My press', 5],
+      ['My machine', 4],
+      ['My stretch', 3],
+    ]);
+    expect(confirmedShare([UPPER, LOWER])).toBeCloseTo(0.4);
+    expect(confirmedShare([])).toBe(1);
+  });
+});
+
+describe('weeklyContributions', () => {
+  it('says which session and exercise a muscle’s week comes from', () => {
+    const other = routine('Other', [
+      {
+        template_id: 'x',
+        title: 'Curl',
+        working_sets: 6,
+        source: 'curated',
+        muscles: { quadriceps: 1 },
+      },
+    ]);
+    const parts = weeklyContributions([LEGS, other], 'quadriceps', 14);
+
+    expect(parts.map((p) => [p.routine.title, p.exercise.title, p.sets])).toEqual([
+      ['Other', 'Curl', 3],
+      [LEGS.title, 'Squat', 2],
+      [LEGS.title, 'Deadlift', 0.75],
+    ]);
   });
 });

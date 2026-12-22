@@ -1,9 +1,10 @@
 /**
- * What the numbers say, worked out for the user: where each muscle stands, what is moving, the imbalances worth knowing, what Hevy's coarse groups hide, and what to
- * add. Pure functions of the API's data.
+ * What the numbers say, worked out for the user: where each muscle stands, what is moving,
+ * how opposite sides compare, what Hevy's coarse groups hide, and what to add. Pure
+ * functions of the API's data.
  */
 import { Goals, inCategory, isIgnored, missingSets, targetOf } from './goals';
-import { GroupLine, Library, LibraryExercise, MuscleLine } from './models';
+import { GroupLine, LibraryExercise, MuscleLine } from './models';
 import { Zone, zoneOf } from './zones';
 
 /** What to say of a muscle: how far it is from its target, or else its zone. */
@@ -44,7 +45,6 @@ export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
 /** Opposite sides worth keeping in balance. A side counts its busiest muscle. */
 const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
   { key: 'delts', sides: [['delt_front'], ['delt_rear']] },
-  { key: 'thighs', sides: [['quadriceps'], ['hamstrings']] },
   {
     key: 'torso',
     sides: [
@@ -59,10 +59,16 @@ const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
       ['triceps_long', 'triceps_lateral_medial'],
     ],
   },
+  { key: 'thighs', sides: [['quadriceps'], ['hamstrings']] },
 ];
 
+/**
+ * Where two sides stop being even: a reading aid of ours, as no study gives a ratio of sets
+ * to respect. From half as much again the pair leans, from twice as much it is uneven.
+ */
+const LEANS_FROM = 1.5;
+const UNEVEN_FROM = 2;
 /** Below this, one side out-training the other is noise. */
-const IMBALANCE_RATIO = 2;
 const IMBALANCE_MIN_SETS = 4;
 
 export interface Side {
@@ -70,19 +76,25 @@ export interface Side {
   setsPerWeek: number;
 }
 
-export interface Imbalance {
+/**
+ * How two opposite sides compare. `wanted`: uneven, but no more than between the two goals.
+ * `light`: neither gets enough sets to tell.
+ */
+export type BalanceState = 'even' | 'leans' | 'uneven' | 'wanted' | 'light';
+
+export interface Balance {
   pair: PairKey;
+  /** In the order of the pair's name: front then rear. */
+  sides: [Side, Side];
   strong: Side;
   weak: Side;
   /** How many times more sets the strong side gets. */
   ratio: number;
+  state: BalanceState;
 }
 
-/**
- * Pairs where one side gets at least twice the sets of the other, worst first. Not those the
- * user's goals ask for: a muscle ignored, or a gap no wider than between the two targets.
- */
-export function imbalances(muscles: MuscleLine[], goals: Goals): Imbalance[] {
+/** Every pair of opposite sides, but those with a side the user ignores. */
+export function balances(muscles: MuscleLine[], goals: Goals): Balance[] {
   const side = (ids: string[]): Side | undefined => {
     const lines = muscles.filter((m) => ids.includes(m.id) && !isIgnored(goals, m.id));
     if (lines.length === 0) return undefined;
@@ -93,11 +105,31 @@ export function imbalances(muscles: MuscleLine[], goals: Goals): Imbalance[] {
     const [a, b] = sides.map(side);
     if (!a || !b) return [];
     const [strong, weak] = a.setsPerWeek >= b.setsPerWeek ? [a, b] : [b, a];
-    if (strong.setsPerWeek < IMBALANCE_MIN_SETS) return [];
-    const ratio = weak.setsPerWeek > 0 ? strong.setsPerWeek / weak.setsPerWeek : Infinity;
+    const ratio =
+      weak.setsPerWeek > 0
+        ? strong.setsPerWeek / weak.setsPerWeek
+        : strong.setsPerWeek > 0
+          ? Infinity
+          : 1;
     const wanted = targetOf(goals, strong.muscle.id) / targetOf(goals, weak.muscle.id);
-    return ratio >= IMBALANCE_RATIO && ratio > wanted ? [{ pair: key, strong, weak, ratio }] : [];
-  }).sort((x, y) => y.ratio - x.ratio);
+    return [
+      { pair: key, sides: [a, b], strong, weak, ratio, state: stateOf(strong, ratio, wanted) },
+    ];
+  });
+}
+
+function stateOf(strong: Side, ratio: number, wanted: number): BalanceState {
+  if (strong.setsPerWeek < IMBALANCE_MIN_SETS) return 'light';
+  if (ratio < LEANS_FROM) return 'even';
+  if (ratio <= wanted) return 'wanted';
+  return ratio < UNEVEN_FROM ? 'leans' : 'uneven';
+}
+
+/** The pairs where one side gets at least twice the sets of the other, worst first. */
+export function imbalances(muscles: MuscleLine[], goals: Goals): Balance[] {
+  return balances(muscles, goals)
+    .filter((balance) => balance.state === 'uneven')
+    .sort((x, y) => y.ratio - x.ratio);
 }
 
 /** One Hevy group, with its one number, and the muscles it lumps together. */
@@ -142,7 +174,7 @@ export function hidesADifference(comparison: GroupComparison): boolean {
   return (
     comparison.muscles.length > 1 &&
     busiest.sets_per_week >= IMBALANCE_MIN_SETS &&
-    spreadOf(comparison) >= IMBALANCE_RATIO
+    spreadOf(comparison) >= UNEVEN_FROM
   );
 }
 
@@ -159,31 +191,31 @@ export interface Recommendation {
   weight: number;
   /** Sets per week of this exercise alone that would reach the target. */
   sets: number;
-  /** Already done over the period: doing a bit more of it is the easy way. */
-  known: boolean;
+  /** Already in the program: a set more of it is the easy way. */
+  planned: boolean;
 }
 
 /**
- * What to add to bring a muscle to `target` sets a week: exercises where it does most of the
- * work, those the user already does first (the most targeted of them first), then staples,
- * then the most targeted; one variant per movement.
+ * What would bring a muscle the `missing` sets a week: exercises where it does most of the
+ * work, those of the program first (the most targeted of them first), then those the user has
+ * done, then staples, then the most targeted; one variant per movement.
  */
 export function recommendations(
-  library: Library,
+  exercises: LibraryExercise[],
+  program: ReadonlySet<string>,
   muscleId: string,
-  target: number,
+  missing: number,
   limit = 3,
 ): Recommendation[] {
-  const muscle = library.muscles.find((m) => m.id === muscleId);
-  if (!muscle) return [];
-  const missing = target - muscle.sets_per_week;
   if (missing <= 0) return [];
+  const isPlanned = (e: LibraryExercise) => program.has(e.template_id);
   const specificity = (e: LibraryExercise) =>
     e.muscles[muscleId] / Object.values(e.muscles).reduce((sum, w) => sum + w, 0);
-  const ranked = library.exercises
+  const ranked = exercises
     .filter((e) => (e.muscles[muscleId] ?? 0) >= 0.75)
     .sort(
       (a, b) =>
+        Number(isPlanned(b)) - Number(isPlanned(a)) ||
         Number(b.working_sets > 0) - Number(a.working_sets > 0) ||
         (a.working_sets > 0 && b.muscles[muscleId] - a.muscles[muscleId]) ||
         Number(!!b.common) - Number(!!a.common) ||
@@ -202,7 +234,7 @@ export function recommendations(
       exercise,
       weight,
       sets: Math.max(1, Math.ceil(missing / weight)),
-      known: exercise.working_sets > 0,
+      planned: isPlanned(exercise),
     });
     if (picked.length === limit) break;
   }

@@ -1,13 +1,9 @@
-@if (blocked()) {
-  <app-load-problem [error]="library.error()" (retry)="library.reload()" />
-} @else if (shown(); as data) {
-  <app-period-picker />
-  @if (library.error(); as error) {
-    <app-load-problem [error]="error" (retry)="library.reload()" />
-  }
-
+@if (program.problem(); as error) {
+  <app-load-problem [error]="error" (retry)="program.reload()" />
+} @else if (program.loaded()) {
+  <a class="back" [routerLink]="demo() ? '/demo' : '/'">← {{ 'muscle.back' | t }}</a>
   @if (selected(); as muscle) {
-    <div class="content" [class.reloading]="library.isLoading() || library.error()">
+    <div class="content">
       <section class="card status">
         <label class="visually-hidden" for="muscle-picker">{{ 'muscle.label' | t }}</label>
         <select id="muscle-picker" (change)="open($any($event.target).value)">
@@ -25,7 +21,10 @@
 
         <div class="numbers">
           <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
-          <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
+          <span class="hero-label"
+            >{{ 'unit.sets' | t }}
+            {{ (program.recent() ? 'muscle.inRecent' : 'muscle.inProgram') | t }}</span
+          >
           <span class="pill">
             <span class="swatch" [style.background]="zoneColor()"></span>
             {{ zoneKey(zone()) | t }}
@@ -60,6 +59,34 @@
         }
       </section>
 
+      <section class="card">
+        <h2>{{ 'muscle.sources' | t }}</h2>
+        @if (sources().length > 0) {
+          <p class="note">{{ 'muscle.sourcesNote' | t }}</p>
+          <ul class="sources">
+            @for (source of sources(); track $index) {
+              <li>
+                <span class="title">
+                  <span>{{ source.exercise.title }}</span>
+                  <app-level-dots [weight]="source.weight" />
+                  <a
+                    [routerLink]="demo() ? '/demo' : '/'"
+                    [queryParams]="{ routine: source.routine.id }"
+                    >{{ source.routine.title }}</a
+                  >
+                </span>
+                <span class="track" aria-hidden="true">
+                  <span class="bar" [style.width.%]="source.width"></span>
+                </span>
+                <span class="value">{{ i18n.number(source.sets) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="note">{{ 'muscle.untouched' | t }}</p>
+        }
+      </section>
+
       @if (recommended().length > 0) {
         <section class="card">
           <h2>{{ 'reco.title' | t: { target: target() } }}</h2>
@@ -71,13 +98,13 @@
                   <strong>{{ reco.exercise.title }}</strong>
                   <span class="meta">
                     <app-level-dots [weight]="reco.weight" />
-                    @if (reco.known) {
-                      <span class="tag">{{ 'reco.known' | t }}</span>
+                    @if (reco.planned) {
+                      <span class="tag">{{ 'reco.planned' | t }}</span>
                     }
                   </span>
                 </div>
                 <span class="plus">{{
-                  (reco.known ? 'reco.more' : 'reco.sets') | t: { n: reco.sets }
+                  (reco.planned ? 'reco.more' : 'reco.sets') | t: { n: reco.sets }
                 }}</span>
               </li>
             }
@@ -85,29 +112,9 @@
         </section>
       }
 
-      <section class="card">
-        <h2>{{ 'muscle.sources' | t }}</h2>
-        @if (sources().length > 0) {
-          <p class="note">{{ 'muscle.sourcesNote' | t }}</p>
-          <ul class="sources">
-            @for (source of sources(); track source.row.exercise.template_id) {
-              <li>
-                <span class="title">
-                  {{ source.row.exercise.title }}
-                  <app-level-dots [weight]="source.row.weight" />
-                </span>
-                <span class="track" aria-hidden="true">
-                  <span class="bar" [style.width.%]="source.width"></span>
-                </span>
-                <span class="value">{{ i18n.number(source.row.perWeek) }}</span>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="note">{{ 'muscle.noSets' | t }}</p>
-        }
-      </section>
-
+      @if (library.error() && !shown()) {
+        <app-load-problem [error]="library.error()" (retry)="library.reload()" />
+      }
       <details class="card explore">
         <summary>
           <h2>{{ 'muscle.exercises' | t }}</h2>
@@ -152,7 +159,7 @@
                     <app-muscle-editor
                       [templateId]="row.exercise.template_id"
                       [exerciseTitle]="row.exercise.title"
-                      [muscles]="data.muscles"
+                      [muscles]="program.referential()"
                       [initial]="row.exercise.muscles"
                       [readOnly]="demo()"
                       (saved)="edited()"

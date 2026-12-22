@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine, Routine } from '../../core/models';
 import { shortName } from '../../core/muscles';
-import { contributions, inSession, isEstimated, mainMuscles, setsOf } from '../../core/program';
+import { contributions, inSession, isUnconfirmed, mainMuscles, setsOf } from '../../core/program';
 import { prefersDark } from '../../core/theme';
 import { sessionColor } from '../../core/zones';
 import { LevelDots } from '../../shared/level-dots';
@@ -76,7 +76,7 @@ export class SessionView {
   protected readonly exercises = computed(() =>
     this.routine()
       .exercises.filter((e) => e.working_sets > 0)
-      .map((exercise) => ({ exercise, estimated: isEstimated(exercise) })),
+      .map((exercise) => ({ exercise, toConfirm: isUnconfirmed(exercise) })),
   );
 
   /** WebGL missing: the flat map instead of the 3D figure. */

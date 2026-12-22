@@ -19,8 +19,11 @@ export class Api {
     return demo ? `demo/exercises-${weeks}.json` : `api/exercises?weeks=${weeks}`;
   }
 
-  customExercisesUrl(demo: boolean): string {
-    return demo ? 'demo/custom-exercises.json' : 'api/custom-exercises?weeks=52';
+  /** Those done over the year, and those of `planned` (template ids) even if never done. */
+  customExercisesUrl(planned: string[], demo: boolean): string {
+    if (demo) return 'demo/custom-exercises.json';
+    const url = 'api/custom-exercises?weeks=52';
+    return planned.length > 0 ? `${url}&planned=${planned.map(encodeURIComponent).join()}` : url;
   }
 
   routinesUrl(demo: boolean): string {

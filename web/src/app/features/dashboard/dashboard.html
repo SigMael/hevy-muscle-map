@@ -5,6 +5,10 @@
   @if (report.error(); as error) {
     <app-load-problem [error]="error" (retry)="report.reload()" />
   }
+  <header class="intro">
+    <h1>{{ 'sessions.title' | t }}</h1>
+    <p>{{ 'sessions.intro' | t }}</p>
+  </header>
 
   <div class="content" [class.reloading]="report.isLoading() || report.error()">
     <section #hero class="hero card">
@@ -126,17 +130,11 @@
               {{ zoneKey(zoneOf(muscle)) | t }}
             </span>
           </p>
-          @if (selectedGoal(); as goal) {
-            <app-volume-bar
-              [value]="muscle.sets_per_week"
-              [mark]="goal.target"
-              [ignored]="goal.verdict === 'ignored'"
-              [scale]="true"
-            />
-            <p class="verdict">
-              {{ verdictKey(goal.verdict) | t: { n: goal.missing, target: goal.target } }}
-            </p>
-          }
+          <app-volume-bar
+            [value]="muscle.sets_per_week"
+            [ignored]="isIgnored(muscle)"
+            [scale]="true"
+          />
           <a class="action" [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.open' | t }} →</a>
         </div>
       } @else {
@@ -199,7 +197,18 @@
       />
     }
 
-    <app-insight-cards [report]="data" [goals]="goals()" [demo]="demo()" />
+    @if (estimatedPercent() >= 10 || notCountedPercent() >= 2) {
+      <section class="card">
+        <h2>{{ 'insight.estimated' | t: { pct: estimatedPercent() } }}</h2>
+        <p class="note">
+          {{ 'insight.estimatedText' | t }}
+          @if (notCountedPercent() >= 2) {
+            {{ 'insight.notCounted' | t: { pct: notCountedPercent() } }}
+          }
+        </p>
+        <a class="action" [routerLink]="exercisesPath()">{{ 'insight.estimatedLink' | t }} →</a>
+      </section>
+    }
 
     @if (data.by_week.length > 1 && data.workouts > 0) {
       <app-week-map class="card" [report]="data" [goals]="goals()" [demo]="demo()" />

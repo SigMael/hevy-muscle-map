@@ -6,8 +6,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { I18n } from '../../core/i18n';
-import { MuscleLine, Report } from '../../core/models';
-import { Period } from '../../core/period';
+import { MuscleLine, Routines } from '../../core/models';
 import { GoalsPage } from './goals-page';
 
 function muscle(id: string, setsPerWeek: number): MuscleLine {
@@ -22,17 +21,32 @@ function muscle(id: string, setsPerWeek: number): MuscleLine {
   };
 }
 
-const REPORT: Report = {
-  weeks: 12,
+/** One session a week, that brings the muscles these sets. */
+const ROUTINES: Routines = {
   averaged_weeks: 12,
-  empty_weeks: 0,
-  workouts: 30,
-  working_sets: 300,
-  by_week: [],
-  muscles: [muscle('lats', 9), muscle('rhomboids', 5), muscle('neck', 0)],
-  not_attributed: [],
-  estimated_exercises: [],
-  hevy_groups: [],
+  workouts_per_week: 1,
+  // What was really done: not what this page shows.
+  muscles: [muscle('lats', 2), muscle('rhomboids', 1), muscle('neck', 3)],
+  folders: [],
+  routines: [
+    {
+      id: 'back',
+      title: 'Back',
+      folder_id: null,
+      updated_at: null,
+      exercises: [
+        {
+          template_id: 'row',
+          title: 'Row',
+          working_sets: 10,
+          source: 'curated',
+          muscles: { lats: 0.9, rhomboids: 0.5 },
+        },
+      ],
+    },
+  ],
+  routines_allowed: true,
+  recent: [],
   goals: { targets: { priority: 12, maintain: 6, low: 2 }, muscles: { lats: 'priority' } },
 };
 
@@ -42,11 +56,10 @@ describe('GoalsPage', () => {
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     TestBed.inject(I18n).lang.set('en');
-    TestBed.inject(Period).weeks.set(12);
     const fixture = TestBed.createComponent(GoalsPage);
     TestBed.tick();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('api/report?weeks=12').flush(REPORT);
+    http.expectOne('api/routines').flush(ROUTINES);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     const sections = () =>
@@ -76,6 +89,7 @@ describe('GoalsPage', () => {
       '2',
     ]);
     expect(element.querySelector('.verdict')!.textContent).toContain('0 muscles out of 2');
+    expect(element.querySelector('[data-muscle="lats"] small')!.textContent!.trim()).toBe('9.0');
   });
 
   it('moves a muscle dropped in another section, and saves', async () => {

@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   inject,
   input,
@@ -32,14 +33,13 @@ import {
   muscleName,
   shortName,
 } from '../../core/muscles';
-import { Period } from '../../core/period';
-import { isAccountProblem } from '../../core/problem';
+import { weeklyContributions } from '../../core/program';
+import { ProgramStore } from '../../core/program-store';
 import { prefersDark } from '../../core/theme';
 import { Zone, muscleColor, zoneOf } from '../../core/zones';
 import { CategoryPicker } from '../../shared/category-picker';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
-import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
 
@@ -50,15 +50,15 @@ interface Row {
   level: Level;
   /** The other muscles it trains, heaviest first. */
   others: string;
-  /** Sets per week it brings to this muscle. */
-  perWeek: number;
 }
 
 const OTHERS_SHOWN = 3;
+/** What tells an exercise the user knows from one they never did. */
+const LIBRARY_WEEKS = 52;
 
 /**
- * One muscle: where it stands against its target, what to add to get there, the
- * exercises that feed it now, and every exercise that trains it, folded away.
+ * One muscle of the program: where it stands against its target, the planned exercises that
+ * feed it, what to add to get there, and every exercise that trains it, folded away.
  */
 @Component({
   selector: 'app-muscle-page',
@@ -66,7 +66,6 @@ const OTHERS_SHOWN = 3;
     TranslatePipe,
     RouterLink,
     LoadProblem,
-    PeriodPicker,
     MuscleEditor,
     CategoryPicker,
     VolumeBar,
@@ -76,7 +75,7 @@ const OTHERS_SHOWN = 3;
   templateUrl: './muscle-page.html',
   styleUrl: './muscle-page.css',
 })
-export class MusclePage {
+export class MusclePage implements OnInit {
   /** Set by the `/demo/...` routes: synthetic data, no account needed. */
   readonly demo = input(false);
   /** The `:muscle` route parameter; the first muscle when absent. */
@@ -85,36 +84,31 @@ export class MusclePage {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
-  private readonly period = inject(Period);
   private readonly dark = prefersDark();
 
   private readonly goalsStore = inject(GoalsStore);
+  protected readonly program = inject(ProgramStore);
+  /** Every exercise, with what one set counts for. */
   protected readonly library = httpResource<Library>(() =>
-    this.api.libraryUrl(this.period.weeks(), this.demo()),
+    this.api.libraryUrl(LIBRARY_WEEKS, this.demo()),
   );
   /** The last library received, kept on screen while the next one loads. */
   protected readonly shown = linkedSignal<Library | undefined, Library | undefined>({
     source: () => (this.library.hasValue() ? this.library.value() : undefined),
     computation: (next, previous) => next ?? previous?.value,
   });
-  /** The page cannot show anything: nothing loaded yet, or no account to load from. */
-  protected readonly blocked = computed(() => {
-    const error = this.library.error();
-    return !!error && (!this.shown() || isAccountProblem(error));
-  });
-
   protected readonly query = signal('');
   /** The custom exercise whose muscles are being edited. */
   protected readonly editing = signal<string | null>(null);
 
   protected readonly selected = computed<MuscleLine | undefined>(() => {
-    const muscles = this.shown()?.muscles ?? [];
+    const muscles = this.program.muscles();
     return muscles.find((m) => m.id === this.muscle()) ?? muscles[0];
   });
   protected readonly regions = computed(() =>
     REGIONS.map((region) => ({
       region,
-      muscles: (this.shown()?.muscles ?? []).filter((m) => m.region === region),
+      muscles: this.program.muscles().filter((m) => m.region === region),
     })).filter((group) => group.muscles.length > 0),
   );
 
@@ -124,7 +118,7 @@ export class MusclePage {
     if (!muscle) return '';
     return muscleColor(muscle.sets_per_week, isIgnored(this.goals(), muscle.id), this.dark());
   });
-  private readonly goals = computed(() => this.goalsStore.of(this.demo(), this.shown()?.goals));
+  private readonly goals = this.program.goals;
   /** How much the muscle matters to the user, and so what it aims for. */
   protected readonly category = computed(() => categoryOf(this.goals(), this.selected()?.id ?? ''));
   protected readonly target = computed(() => targetOf(this.goals(), this.selected()?.id ?? ''));
@@ -159,25 +153,28 @@ export class MusclePage {
           weight,
           level: levelOf(weight),
           others: names.join(', '),
-          perWeek: (exercise.working_sets * weight) / library.averaged_weeks,
         };
       });
   });
 
+  private readonly inProgram = computed(
+    () => new Set(this.program.sessions().flatMap((r) => r.exercises.map((e) => e.template_id))),
+  );
   /** What to add to reach the target. */
   protected readonly recommended = computed(() => {
-    const library = this.shown();
     const muscle = this.selected();
-    return library && muscle ? recommendations(library, muscle.id, this.target()) : [];
+    if (!muscle) return [];
+    const missing = this.target() - muscle.sets_per_week;
+    return recommendations(this.shown()?.exercises ?? [], this.inProgram(), muscle.id, missing);
   });
 
-  /** The exercises that brought sets to this muscle over the period, biggest first. */
+  /** The planned exercises that bring this muscle its sets, biggest first. */
   protected readonly sources = computed(() => {
-    const sources = this.rows()
-      .filter((row) => row.perWeek > 0)
-      .sort((a, b) => b.perWeek - a.perWeek);
-    const max = sources[0]?.perWeek ?? 0;
-    return sources.map((row) => ({ row, width: max > 0 ? (row.perWeek / max) * 100 : 0 }));
+    const muscle = this.selected();
+    if (!muscle) return [];
+    const parts = weeklyContributions(this.program.sessions(), muscle.id, this.program.cycleDays());
+    const max = parts[0]?.sets ?? 0;
+    return parts.map((part) => ({ ...part, width: (part.sets / max) * 100 }));
   });
 
   protected readonly total = computed(() => this.rows().length);
@@ -201,6 +198,10 @@ export class MusclePage {
         ),
     })).filter((section) => section.rows.length > 0);
   });
+
+  ngOnInit(): void {
+    this.program.open(this.demo());
+  }
 
   protected name(muscle: MuscleInfo): string {
     return muscleName(muscle, this.i18n.lang());
@@ -243,6 +244,7 @@ export class MusclePage {
   protected edited(): void {
     this.editing.set(null);
     this.library.reload();
+    this.program.reload();
   }
 }
 

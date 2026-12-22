@@ -1,174 +1,186 @@
-@if (data.error(); as error) {
-  <app-load-problem [error]="error" (retry)="data.reload()" />
-} @else if (!data.hasValue()) {
+@if (program.problem(); as error) {
+  <app-load-problem [error]="error" (retry)="program.reload()" />
+} @else if (!program.loaded()) {
   <p class="state" role="status">{{ 'loading' | t }}</p>
 } @else if (opened(); as routine) {
   <app-session-view
     [routine]="routine"
-    [siblings]="siblings()"
-    [referential]="referential()"
+    [siblings]="program.siblingsOf(routine)"
+    [referential]="program.referential()"
     [demo]="demo()"
   />
 } @else {
   <header class="intro">
-    <h1>{{ 'routines.title' | t }}</h1>
-    <p>{{ 'routines.intro' | t }}</p>
+    <h1>
+      {{ (program.recent() && cards().length > 0 ? 'routines.recentTitle' : 'routines.title') | t }}
+    </h1>
+    @if (program.recent()) {
+      <div class="callout">
+        @if (!program.allowed()) {
+          @if (cards().length > 0) {
+            {{ 'routines.recentInstead' | t }}
+          }
+          {{ 'routines.notAllowed' | t }}
+          <a href="auth/login">{{ 'routines.allow' | t }} →</a>
+        } @else if (cards().length > 0) {
+          {{ 'routines.recentWhy' | t }}
+        } @else {
+          {{ 'routines.nothing' | t }}
+          <a routerLink="/demo">{{ 'routines.seeDemo' | t }} →</a>
+        }
+      </div>
+    } @else {
+      <div class="settings">
+        @if (program.folders().length > 1) {
+          <label>
+            <span class="visually-hidden">{{ 'routines.folder' | t }}</span>
+            <select (change)="pickFolder($any($event.target).selectedIndex)">
+              @for (option of program.folders(); track option.id) {
+                <option [selected]="option.id === program.folder()">{{ option.title }}</option>
+              }
+            </select>
+          </label>
+        }
+        <div class="cycle">
+          <span id="cycle-label">{{ 'routines.cycle' | t }}</span>
+          <div class="stepper" role="group" aria-labelledby="cycle-label">
+            <button
+              type="button"
+              [attr.aria-label]="'routines.less' | t"
+              [disabled]="program.cycleDays() <= 1"
+              (click)="lengthen(-1)"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{
+              'routines.days' | t: { n: program.cycleDays() }
+            }}</output>
+            <button
+              type="button"
+              [attr.aria-label]="'routines.more' | t"
+              [disabled]="program.cycleDays() >= longestCycle"
+              (click)="lengthen(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+      <details class="how">
+        <summary>{{ 'routines.how' | t }}</summary>
+        <p>
+          {{
+            'routines.turns'
+              | t
+                : {
+                    n: program.sessions().length,
+                    days: program.cycleDays(),
+                    perWeek: i18n.number(sessionsPerWeek()),
+                  }
+          }}
+          @if (program.pace() > 0) {
+            {{
+              'routines.pace'
+                | t
+                  : {
+                      n: i18n.number(program.pace()),
+                      weeks: program.paceWeeks(),
+                      days: program.usualDays(),
+                    }
+            }}
+          }
+          {{ 'routines.perWeek' | t }}
+        </p>
+      </details>
+    }
   </header>
 
-  @if (inFolder().length === 0) {
-    <p class="card">
-      {{ 'routines.none' | t }}
-      <a [routerLink]="sessionsPath()">{{ 'routines.sessionsInstead' | t }}</a>
-    </p>
-  } @else {
+  @if (cards().length > 0) {
     <div class="content">
-      <section class="card">
-        <div class="head">
-          <h2>{{ 'routines.sessions' | t }}</h2>
-          @if (folders().length > 1) {
-            <label class="folder">
-              <span class="visually-hidden">{{ 'routines.folder' | t }}</span>
-              <select (change)="pickFolder($any($event.target).selectedIndex)">
-                @for (option of folders(); track option.id) {
-                  <option [selected]="option.id === folder()">{{ option.title }}</option>
-                }
-              </select>
-            </label>
-          }
-        </div>
+      <section class="card strip">
+        <h2>{{ 'routines.sessions' | t }}</h2>
         <ul class="cards">
-          @for (session of sessions(); track session.routine.id) {
-            <li>
-              <a [routerLink]="[]" [queryParams]="{ routine: session.routine.id }">
-                <strong>{{ session.routine.title }}</strong>
-                <app-body-map [muscles]="referential()" [fills]="session.fills" [still]="true" />
-                <span class="mainly">{{ session.mainly }}</span>
-                <small>{{ 'routines.sets' | t: { n: session.sets } }}</small>
+          @for (card of cards(); track card.routine.id) {
+            <li [class.out]="!card.in">
+              <a [routerLink]="[]" [queryParams]="{ routine: card.routine.id }">
+                <strong>{{ card.routine.title }}</strong>
+                <app-body-map
+                  [muscles]="program.referential()"
+                  [fills]="card.fills"
+                  [still]="true"
+                />
+                <span class="mainly">{{ card.mainly }}</span>
+                <small>{{ 'routines.sets' | t: { n: card.sets } }}</small>
               </a>
+              @if (cards().length > 1 && !program.recent()) {
+                <label>
+                  <input
+                    type="checkbox"
+                    [checked]="card.in"
+                    (change)="program.toggle(card.routine)"
+                  />
+                  {{ 'routines.inCycle' | t }}
+                  <span class="visually-hidden">: {{ card.routine.title }}</span>
+                </label>
+              }
             </li>
           }
         </ul>
         <app-sets-scale per="session" />
       </section>
 
-      <section class="card">
-        <h2>{{ 'routines.program' | t }}</h2>
-        <div class="settings">
-          <div class="setting" role="group" aria-labelledby="in-cycle">
-            <span id="in-cycle">{{ 'routines.inCycle' | t }}</span>
-            <div class="chips">
-              @for (session of sessions(); track session.routine.id) {
-                <button
-                  type="button"
-                  class="segment"
-                  [class.selected]="session.in"
-                  [attr.aria-pressed]="session.in"
-                  (click)="toggle(session.routine.id)"
-                >
-                  @if (session.in) {
-                    <span aria-hidden="true">✓</span>
-                  }
-                  {{ session.routine.title }}
-                </button>
-              }
-            </div>
-          </div>
-          <div class="setting">
-            <span id="cycle-label">{{ 'routines.cycle' | t }}</span>
-            <div class="stepper" role="group" aria-labelledby="cycle-label">
-              <button
-                type="button"
-                [attr.aria-label]="'routines.less' | t"
-                [disabled]="cycleDays() <= 1"
-                (click)="lengthen(-1)"
-              >
-                −
-              </button>
-              <output aria-live="polite">{{ 'routines.days' | t: { n: cycleDays() } }}</output>
-              <button
-                type="button"
-                [attr.aria-label]="'routines.more' | t"
-                [disabled]="cycleDays() >= longestCycle"
-                (click)="lengthen(1)"
-              >
-                +
-              </button>
-            </div>
-          </div>
-        </div>
-        @if (program().length === 0) {
-          <p class="callout">{{ 'routines.pickOne' | t }}</p>
-        } @else {
-          <p class="source">
-            {{
-              'routines.turns'
-                | t
-                  : {
-                      n: program().length,
-                      days: cycleDays(),
-                      perWeek: i18n.number(sessionsPerWeek()),
-                    }
-            }}
-            @if (data.value().workouts_per_week > 0) {
-              {{
-                'routines.average'
-                  | t
-                    : {
-                        n: i18n.number(data.value().workouts_per_week),
-                        weeks: data.value().averaged_weeks,
-                        days: usualDays(),
-                      }
-              }}
+      @if (program.sessions().length === 0) {
+        <p class="callout">{{ 'routines.pickOne' | t }}</p>
+      } @else {
+        <section class="card hero">
+          <div class="figure">
+            @if (flat()) {
+              <app-body-map
+                [muscles]="program.muscles()"
+                [fills]="fills()"
+                (picked)="selected.set($event)"
+              />
+            } @else {
+              <app-body-3d
+                [muscles]="program.muscles()"
+                [fills]="fills()"
+                [(selected)]="selected"
+                [detailsBase]="musclesPath()"
+                (unsupported)="flat.set(true)"
+              />
             }
-            {{ 'routines.perWeek' | t }}
-          </p>
-
-          <div class="hero">
-            <div class="figure">
-              @if (flat()) {
-                <app-body-map
-                  [muscles]="lines()"
-                  [fills]="fills()"
-                  (picked)="selected.set($event)"
-                />
-              } @else {
-                <app-body-3d
-                  [muscles]="lines()"
-                  [fills]="fills()"
-                  [(selected)]="selected"
-                  [detailsBase]="musclesPath()"
-                  (unsupported)="flat.set(true)"
-                />
-              }
-              <app-sets-scale per="week" />
-            </div>
-            <div>
-              <app-goals-card [muscles]="lines()" [goals]="goals()" [demo]="demo()" />
-              @if (high(); as list) {
-                <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
-              }
-              @if (estimatedPercent() > 0) {
-                <p class="source">
-                  {{ 'routines.estimated' | t: { pct: estimatedPercent() } }}
-                  <a [routerLink]="exercisesPath()">{{ 'routines.estimatedLink' | t }}</a>
-                </p>
-              }
-              @if (uncounted(); as list) {
-                <p class="source">{{ 'routines.uncounted' | t: { list } }}</p>
-              }
-            </div>
+            <app-sets-scale per="week" />
           </div>
-        }
-      </section>
+          <div class="reading">
+            @if (program.toConfirm().length; as n) {
+              <p class="to-confirm">
+                {{ 'routines.toConfirm' | t: { n } }}
+                <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t }} →</a>
+              </p>
+            }
+            <app-goals-card
+              [muscles]="program.muscles()"
+              [goals]="program.goals()"
+              [demo]="demo()"
+            />
+            <app-balance-card
+              [muscles]="program.muscles()"
+              [goals]="program.goals()"
+              [demo]="demo()"
+            />
+            @if (high(); as list) {
+              <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
+            }
+          </div>
+        </section>
 
-      @if (program().length > 0) {
         <section class="card">
           <h2>{{ 'table.title' | t }}</h2>
           <p class="note">{{ 'table.note' | t }}</p>
           <app-program-table
-            [routines]="program()"
-            [muscles]="lines()"
-            [goals]="goals()"
+            [routines]="program.sessions()"
+            [muscles]="program.muscles()"
+            [goals]="program.goals()"
             [demo]="demo()"
           />
         </section>

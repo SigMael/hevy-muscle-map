@@ -1,5 +1,13 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
@@ -10,6 +18,8 @@ import {
   Library,
   Suggestion,
 } from '../../core/models';
+import { confirmedShare } from '../../core/program';
+import { ProgramStore } from '../../core/program-store';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { LoadProblem } from '../connect/load-problem';
 import { MatchCard } from './match-card';
@@ -23,9 +33,9 @@ const LIBRARY_WEEKS = 52;
 type Tab = 'toMatch' | 'matched';
 
 /**
- * The user's custom exercises, from the most sets to the fewest: how far the map is
- * confirmed, every safe match to review and accept in one go, then one card per exercise
- * still to match, most done first, and the matched ones, compact, to change or undo.
+ * The user's custom exercises: how much of the program is confirmed, every safe match to
+ * review and accept in one go, then one card per exercise still to check, those of the
+ * program first, and the confirmed ones, compact, to change or undo.
  */
 @Component({
   selector: 'app-exercises',
@@ -41,7 +51,7 @@ type Tab = 'toMatch' | 'matched';
       </header>
       @if (exercises.hasValue()) {
         @let referential = exercises.value().muscles;
-        @if (all().length > 0) {
+        @if (program.sessions().length > 0) {
           <section class="card progress" aria-live="polite">
             <p class="headline">
               <strong>{{ 'match.progress' | t: { pct: confirmedPercent() } }}</strong>
@@ -56,9 +66,7 @@ type Tab = 'toMatch' | 'matched';
               <span [style.width.%]="confirmedPercent()"></span>
             </div>
             <p class="detail">
-              {{
-                'match.progressDetail' | t: { matched: matched().length, left: toMatch().length }
-              }}
+              {{ 'match.progressDetail' | t }}
             </p>
           </section>
         }
@@ -66,7 +74,7 @@ type Tab = 'toMatch' | 'matched';
         @if (safe().length > 0) {
           <section class="card bulk">
             <h2 class="bulk-title">{{ 'exercises.bulkTitle' | t: { n: safe().length } }}</h2>
-            <p class="lead">{{ 'exercises.bulkText' | t: { sets: safeSets() } }}</p>
+            <p class="lead">{{ 'exercises.bulkText' | t }}</p>
             @if (reviewing()) {
               <ul class="review">
                 @for (exercise of safe(); track exercise.template_id) {
@@ -132,19 +140,24 @@ type Tab = 'toMatch' | 'matched';
         }
 
         @if (tab() === 'toMatch') {
-          @for (exercise of toMatch(); track exercise.template_id) {
-            <app-match-card
-              class="card"
-              [exercise]="exercise"
-              [referential]="referential"
-              [builtIns]="builtIns()"
-              [demo]="demo()"
-              (changed)="exercises.reload()"
-            />
-          } @empty {
-            @if (all().length > 0) {
-              <p class="none">{{ 'match.allDone' | t }}</p>
+          @for (group of groups(); track group.title) {
+            @if (group.exercises.length > 0) {
+              <h2 class="group">{{ group.title | t }}</h2>
             }
+            @for (exercise of group.exercises; track exercise.template_id) {
+              <app-match-card
+                class="card"
+                [exercise]="exercise"
+                [plannedSets]="plannedSets().get(exercise.template_id) ?? 0"
+                [referential]="referential"
+                [builtIns]="builtIns()"
+                [demo]="demo()"
+                (changed)="reload()"
+              />
+            }
+          }
+          @if (all().length > 0 && toMatch().length === 0) {
+            <p class="none">{{ 'match.allDone' | t }}</p>
           }
         } @else {
           <ul class="card matched">
@@ -228,6 +241,9 @@ type Tab = 'toMatch' | 'matched';
       margin: 0;
       color: var(--text-secondary);
       font-size: 13px;
+    }
+    .group {
+      margin: 8px 0 0;
     }
     .progress {
       display: grid;
@@ -343,14 +359,34 @@ type Tab = 'toMatch' | 'matched';
     }
   `,
 })
-export class ExercisesPage {
+export class ExercisesPage implements OnInit {
   readonly demo = input(false);
+  /** The template id of an exercise to show first, from the address. */
+  readonly exercise = input<string>();
 
+  protected readonly program = inject(ProgramStore);
   private readonly api = inject(Api);
   private readonly i18n = inject(I18n);
+  /** The ids asked for once: a match changes how they count, not which they are. */
+  private readonly plannedIds = computed(() => [...this.plannedSets().keys()].sort(), {
+    equal: (a, b) => a.join() === b.join(),
+  });
   protected readonly exercises = httpResource<CustomExercises>(() =>
-    this.api.customExercisesUrl(this.demo()),
+    // Without the program, those done over the year can still be matched.
+    this.program.loaded() || this.program.problem()
+      ? this.api.customExercisesUrl(this.plannedIds(), this.demo())
+      : undefined,
   );
+  /** The sets of the program by exercise, those whose muscles are Hevy's own aside. */
+  protected readonly plannedSets = computed(() => {
+    const sets = new Map<string, number>();
+    for (const exercise of this.program.sessions().flatMap((r) => r.exercises)) {
+      if (exercise.source === 'curated') continue;
+      const id = exercise.template_id;
+      sets.set(id, (sets.get(id) ?? 0) + exercise.working_sets);
+    }
+    return sets;
+  });
   /** Every exercise with what one set counts for: previews and search of built-in ones. */
   protected readonly library = httpResource<Library>(() =>
     this.api.libraryUrl(LIBRARY_WEEKS, this.demo()),
@@ -366,22 +402,32 @@ export class ExercisesPage {
   protected readonly all = computed(() =>
     this.exercises.hasValue() ? this.exercises.value().exercises : [],
   );
-  /** The most done first, as the API lists them: they change the map the most. */
-  protected readonly toMatch = computed(() => this.all().filter((e) => !e.correction));
-  protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
-  /** Share of the custom exercises' sets that count with muscles the user confirmed. */
-  protected readonly confirmedPercent = computed(() => {
-    const sets = (list: CustomExercise[]) => list.reduce((sum, e) => sum + e.working_sets, 0);
-    const total = sets(this.all());
-    return total > 0 ? Math.round((sets(this.matched()) / total) * 100) : 0;
+  /** The one asked for, those of the program by sets, then the others, most done first. */
+  protected readonly toMatch = computed(() => {
+    const rank = (e: CustomExercise) =>
+      e.template_id === this.exercise() ? Infinity : (this.plannedSets().get(e.template_id) ?? 0);
+    return this.all()
+      .filter((e) => !e.correction)
+      .sort((a, b) => (rank(a) === rank(b) ? 0 : rank(b) - rank(a)));
   });
+  protected readonly groups = computed<{ title: TranslationKey; exercises: CustomExercise[] }[]>(
+    () => {
+      const isPlanned = (e: CustomExercise) => this.plannedSets().has(e.template_id);
+      return [
+        { title: 'exercises.inProgram', exercises: this.toMatch().filter(isPlanned) },
+        { title: 'exercises.others', exercises: this.toMatch().filter((e) => !isPlanned(e)) },
+      ];
+    },
+  );
+  protected readonly matched = computed(() => this.all().filter((e) => !!e.correction));
+  /** Rounded down: 100 % means that none is left. */
+  protected readonly confirmedPercent = computed(() =>
+    Math.floor(confirmedShare(this.program.sessions()) * 100),
+  );
 
   /** Exercises to match whose first suggestion is safe enough to accept in one go. */
   protected readonly safe = computed(() =>
     this.toMatch().filter((e) => SAFE_CONFIDENCES.has(e.suggestions[0]?.confidence)),
-  );
-  protected readonly safeSets = computed(() =>
-    this.safe().reduce((sum, e) => sum + e.working_sets, 0),
   );
   protected readonly reviewing = signal(false);
   /** Safe matches the user rejected while reviewing them. */
@@ -392,6 +438,10 @@ export class ExercisesPage {
   protected readonly saving = signal(false);
   /** What could not be saved last: the reviewed matches, or an exercise's undo (its id). */
   protected readonly failed = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.program.open(this.demo());
+  }
 
   protected tabKey(tab: Tab): TranslationKey {
     return `match.tab.${tab}`;
@@ -415,7 +465,7 @@ export class ExercisesPage {
       next: () => {
         this.reviewing.set(false);
         this.unticked.set(new Set());
-        this.exercises.reload();
+        this.reload();
       },
       complete: () => this.saving.set(false),
       error: () => {
@@ -437,13 +487,19 @@ export class ExercisesPage {
   protected undo(exercise: CustomExercise): void {
     this.failed.set(null);
     this.api.deleteCorrection(exercise.template_id).subscribe({
-      next: () => this.exercises.reload(),
+      next: () => this.reload(),
       error: () => this.failed.set(exercise.template_id),
     });
   }
 
   protected edited(): void {
     this.editing.set(null);
+    this.reload();
+  }
+
+  /** A match changes the program's numbers too. */
+  protected reload(): void {
     this.exercises.reload();
+    this.program.reload();
   }
 }

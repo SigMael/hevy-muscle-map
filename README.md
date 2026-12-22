@@ -68,8 +68,8 @@ workouts in sync (the whole history first, page by page over several requests, t
 | `POST /api/sync` | Carries the first import on for a few seconds, keeping what it read: called until `done`. The routes below answer 409 `not_synced` until then |
 | `GET /api/report?weeks=12` | Muscle report, with Hevy's own count for comparison. A recent account is averaged since its first workout |
 | `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
-| `GET /api/routines` | The user's saved routines and folders, with what each exercise counts for, next to the last 12 weeks. Read from Hevy each time, never stored; 403 `routines_not_allowed` without the `read-routine` scope |
-| `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
+| `GET /api/routines` | The user's saved routines and folders, with what each exercise counts for, next to the last 12 weeks. Read from Hevy each time, never stored; `routines_allowed` is false without the `read-routine` scope. With no routine to read, `recent` holds the sessions of the last seven days of training |
+| `GET /api/custom-exercises?weeks=52&planned=id,id` | The custom exercises used over the period, most used first, and those `planned` even if never done, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}`, for a custom exercise |
 | `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
 | `PUT /api/goals` | `{"targets": {"priority": 10, "maintain": 4, "low": 2}, "muscles": {"lats": "priority", ...}}`, whole. The report, the exercises and the routines come with them as `goals`, null until set |
@@ -91,21 +91,27 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 
 `web/` is the Angular app, in English and French, light and dark, built for the phone first.
 
-- **Your routines, first.** The app opens on a folder of routines saved in Hevy, each with its
+- **Your program, first.** The app opens on a folder of routines saved in Hevy, each with its
   own small figure: what a session targets shows before doing it. Open one for the muscles it
   trains, in sets, with the exercises behind each number, and each exercise with its muscles.
 - **The whole cycle.** Each session once, in as many days as you like (a cycle is not always a
-  week): the sets it brings each muscle per 7 days on the 3D figure, how many muscles meet your
-  goals, and a table of muscles by sessions that shows which day trains what, what is missing
-  and what is doubled. It only reads: nothing is written to Hevy.
+  week): the sets it brings each muscle per 7 days on the 3D figure (three.js, drag to turn,
+  tap a muscle), how many muscles meet your goals, and a table of muscles by sessions that
+  shows which day trains what, what is missing and what is doubled. It only reads: nothing is
+  written to Hevy.
+- **Balance.** Opposite sides against each other: front and rear delts, chest and upper back,
+  biceps and triceps, quads and hamstrings. Twice as many sets on one side is called an
+  imbalance, unless your goals ask for it. That mark is a reading aid of ours, not a norm.
+- **One number per muscle.** The goals and the page of each muscle speak of the program, like
+  the first page. Only *Workouts done* speaks of the past.
+- **No routine saved yet?** The sessions of your last seven days of training stand in for the
+  program, on the same pages.
 - **Your goals.** Nobody brings up everything at once: drag each muscle to *priorities*, *to
   maintain*, *low priority* or *ignored* (or tap it), and set how many sets a week each of
   them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
-  page. They are saved with the account. A card says how many muscles meet them and what the
-  others lack; in *My workouts*, another names the biggest imbalance (front and rear delts,
-  quads and hamstrings, chest and upper back, biceps and triceps).
-- **My workouts.** What was really done, in its own tab: a 3D figure (three.js, drag to
-  turn, tap a muscle) coloured by volume zone, the muscles counted per zone.
+  page. They are saved with the account.
+- **Workouts done.** What was really done, in its own tab: the 3D figure coloured by volume
+  zone, the muscles counted per zone.
 - **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per
   group on the left, muscle by muscle on the right, with a handle to slide to either one; a
   tap reads the muscle as its side does. Below, every group on one
@@ -116,11 +122,12 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   of the week above and whether each muscle went up or down over the period. Priorities and
   what moved the most come first. Weeks are seven days ending today, as in the averages, so
   the last one is never half empty. Every muscle follows as a list of bullet bars.
-- **A page per muscle.** Where it stands against its target, what would bring it there
-  (more of an exercise you already do first, then staples, one variant per movement), the
-  exercises that feed it now, and every exercise that trains it, folded away.
-- **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
-  muscles yourself, one to four dots each.
+- **A page per muscle.** Where it stands against its target, the planned exercises that feed it,
+  session by session, what would bring it there (more of an exercise of the program first, then
+  staples, one variant per movement), and every exercise that trains it, folded away.
+- **Custom exercises.** The program says how many of its exercises have guessed muscles, and
+  they come first in the list to check. The closest built-in exercise is one tap away;
+  otherwise choose the muscles yourself, one to four dots each.
 - `/demo` runs on a made-up year of training, no account needed, and always shows the way to
   one's own account. See `web/README.md`.
 

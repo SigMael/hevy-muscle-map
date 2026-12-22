@@ -4,8 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { I18n } from '../../core/i18n';
-import { Library, LibraryExercise, MuscleLine } from '../../core/models';
-import { Period } from '../../core/period';
+import { Library, LibraryExercise, MuscleLine, RoutineExercise, Routines } from '../../core/models';
 import { MusclePage } from './muscle-page';
 
 function muscle(id: string, setsPerWeek: number): MuscleLine {
@@ -37,10 +36,10 @@ function exercise(
   };
 }
 
-/** Four weeks: 8 hammer curls and 8 cable curls, plus an untouched preacher curl. */
+/** Hammer and cable curls were done, more than is planned; never a preacher curl. */
 const LIBRARY: Library = {
-  weeks: 4,
-  averaged_weeks: 4,
+  weeks: 52,
+  averaged_weeks: 52,
   muscles: [muscle('biceps_brachii', 5), muscle('brachialis', 3), muscle('brachioradialis', 2)],
   exercises: [
     exercise('Hammer Curl', { brachialis: 1, brachioradialis: 0.75, biceps_brachii: 0.5 }, 8),
@@ -53,13 +52,49 @@ const LIBRARY: Library = {
   ],
 };
 
+const planned = (
+  title: string,
+  sets: number,
+  muscles: Record<string, number>,
+): RoutineExercise => ({
+  template_id: title,
+  title,
+  working_sets: sets,
+  source: 'curated',
+  muscles,
+});
+/** A week with two sets of hammer curls, then two of cable curls. */
+const ROUTINES: Routines = {
+  averaged_weeks: 12,
+  workouts_per_week: 2,
+  muscles: LIBRARY.muscles,
+  folders: [],
+  routines: [
+    {
+      id: 'a',
+      title: 'Day A',
+      folder_id: null,
+      updated_at: null,
+      exercises: [planned('Hammer Curl', 2, { brachialis: 1 })],
+    },
+    {
+      id: 'b',
+      title: 'Day B',
+      folder_id: null,
+      updated_at: null,
+      exercises: [planned('My cable curl', 2, { brachialis: 0.5, biceps_brachii: 1 })],
+    },
+  ],
+  routines_allowed: true,
+  recent: [],
+};
+
 describe('MusclePage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     TestBed.inject(I18n).lang.set('en');
-    TestBed.inject(Period).weeks.set(4);
   });
 
   async function render(muscleId: string) {
@@ -67,7 +102,9 @@ describe('MusclePage', () => {
     fixture.componentRef.setInput('muscle', muscleId);
     // Starts the request; waiting for stability would wait for its response.
     TestBed.tick();
-    TestBed.inject(HttpTestingController).expectOne('api/exercises?weeks=4').flush(LIBRARY);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('api/routines').flush(ROUTINES);
+    http.expectOne('api/exercises?weeks=52').flush(LIBRARY);
     await fixture.whenStable();
     return fixture;
   }
@@ -84,7 +121,7 @@ describe('MusclePage', () => {
         li.querySelector('strong')!.textContent!.trim(),
         li.querySelector('.plus')!.textContent!.trim(),
       ]);
-    // More of what is already done first; the competition lift is never suggested.
+    // More of what is planned first; the competition lift is never suggested.
     expect(recos()).toEqual([
       ['Hammer Curl', '+1 set/week'],
       ['Preacher Curl', '2 sets/week'],
@@ -108,13 +145,15 @@ describe('MusclePage', () => {
     const element: HTMLElement = fixture.nativeElement;
 
     const sources = [...element.querySelectorAll('.sources li')].map((li) => [
-      li.querySelector('.title')!.textContent!.trim(),
+      [...li.querySelectorAll('.title span:first-child, .title a')]
+        .map((e) => e.textContent!.trim())
+        .filter(Boolean)
+        .join(' · '),
       li.querySelector('.value')!.textContent!.trim(),
     ]);
-    // 8 sets × 1 / 4 weeks, then 8 sets × 0.5 / 4 weeks.
     expect(sources).toEqual([
-      ['Hammer Curl', '2.0'],
-      ['My cable curl', '1.0'],
+      ['Hammer Curl · Day A', '2.0'],
+      ['My cable curl · Day B', '1.0'],
     ]);
   });
 

@@ -1,7 +1,5 @@
 :host {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  display: block;
 }
 
 /* A long program scrolls sideways; the muscles stay in sight. */

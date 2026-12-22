@@ -13,15 +13,15 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
-import { isIgnored, missingSets, targetOf } from '../../core/goals';
+import { isIgnored, targetOf } from '../../core/goals';
 import { GoalsStore } from '../../core/goals-store';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Verdict, comparisons, verdictOf } from '../../core/insights';
+import { comparisons } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
-import { ProgramChoices } from '../../core/program-choices';
+import { ProgramStore } from '../../core/program-store';
 import { prefersDark } from '../../core/theme';
 import { ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -30,7 +30,6 @@ import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from './body-3d';
 import { BodyMap } from './body-map';
 import { HevyComparison } from './hevy-comparison';
-import { InsightCards } from './insight-cards';
 import { MuscleList } from './muscle-list';
 import { WeekMap } from './week-map';
 
@@ -39,8 +38,8 @@ const HALF = 50;
 
 /**
  * The workouts done: the figure coloured by volume zone, half of it as Hevy would;
- * Hevy's numbers against the muscles they stand for; what it means in a few cards; how it
- * moves week after week; then every muscle as a list.
+ * Hevy's numbers against the muscles they stand for; how it moves week after week; then
+ * every muscle as a list. What is enough, and what is even, is said of the program only.
  */
 @Component({
   selector: 'app-dashboard',
@@ -49,7 +48,6 @@ const HALF = 50;
     LoadProblem,
     Body3d,
     BodyMap,
-    InsightCards,
     HevyComparison,
     WeekMap,
     MuscleList,
@@ -71,7 +69,7 @@ export class DashboardPage {
   private readonly dark = prefersDark();
 
   private readonly goalsStore = inject(GoalsStore);
-  private readonly choices = inject(ProgramChoices);
+  private readonly program = inject(ProgramStore);
   protected readonly report = httpResource<Report>(() =>
     this.api.reportUrl(this.period.weeks(), this.demo()),
   );
@@ -159,17 +157,24 @@ export class DashboardPage {
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
   );
-  /** The selected muscle against its target. */
-  protected readonly selectedGoal = computed(() => {
-    const muscle = this.selectedLine();
-    if (!muscle) return undefined;
-    const goals = this.goals();
-    return {
-      verdict: verdictOf(goals, muscle),
-      target: targetOf(goals, muscle.id),
-      missing: missingSets(goals, muscle),
-    };
+  protected readonly estimatedPercent = computed(() => {
+    const muscles = this.shown()?.muscles ?? [];
+    const total = muscles.reduce((sum, m) => sum + m.sets_per_week, 0);
+    const estimated = muscles.reduce((sum, m) => sum + m.sets_per_week * m.estimated_share, 0);
+    return total > 0 ? Math.round((estimated / total) * 100) : 0;
   });
+  /** Sets left out of the map because Hevy's group says nothing about muscles. */
+  protected readonly notCountedPercent = computed(() => {
+    const report = this.shown();
+    if (!report || report.working_sets === 0) return 0;
+    const sets = report.not_attributed
+      .filter((line) => line.reason === 'no_muscle_group')
+      .reduce((sum, line) => sum + line.sets, 0);
+    return Math.round((sets / report.working_sets) * 100);
+  });
+  protected readonly exercisesPath = computed(() =>
+    this.demo() ? '/demo/exercises' : '/exercises',
+  );
   /** The target of each muscle that has one, by id. */
   protected readonly targets = computed(() => {
     const goals = this.goals();
@@ -239,8 +244,8 @@ export class DashboardPage {
     return this.colorOf(muscle.id, muscle.sets_per_week);
   }
 
-  protected verdictKey(verdict: Verdict): TranslationKey {
-    return `verdict.${verdict}`;
+  protected isIgnored(muscle: MuscleLine): boolean {
+    return isIgnored(this.goals(), muscle.id);
   }
 
   protected zoneKey(zone: Zone): TranslationKey {
@@ -261,7 +266,7 @@ export class DashboardPage {
     this.api.forgetMe().subscribe({
       next: () => {
         this.goalsStore.forget();
-        this.choices.forget();
+        this.program.forget();
         this.report.reload();
       },
       error: () => this.forgetFailed.set(true),

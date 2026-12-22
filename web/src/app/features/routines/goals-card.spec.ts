@@ -33,24 +33,22 @@ describe('GoalsCard', () => {
       );
   }
 
-  it('says how many muscles meet their goal, then where the others stand', async () => {
+  it('says how many muscles meet their goal, then which fall short', async () => {
     const text = await render(
       [muscle('a', 6.4), muscle('b', 12), muscle('c', 1), muscle('d', 1), muscle('e', 0)],
       { ...DEFAULT_GOALS, muscles: { a: 'priority', b: 'priority', d: 'low', e: 'ignore' } },
     );
 
     expect(text('h2')).toEqual(['1 muscle out of 4 meets your goals']);
-    expect(text('.detail')).toEqual([
-      'About 4 more sets a week to reach 10',
-      'Goal of 10 sets a week reached',
-    ]);
-    expect(text('.rest')).toEqual(['Short of their goal too, in sets a week: c (+3), d (+1).']);
+    // The priorities first, then the furthest from its goal.
+    expect(text('p')).toEqual(['Short of their goal, in sets a week: a +4, c +3, d +1.']);
+    expect(text('.priority')).toEqual(['a']);
   });
 
   it('asks for priorities when there are none', async () => {
     const text = await render([muscle('a', 5)], DEFAULT_GOALS);
 
-    expect(text('.lead')[0]).toContain('No priority yet');
-    expect(text('.rest')).toEqual([]);
+    expect(text('p').length).toBe(1);
+    expect(text('p')[0]).toContain('No priority yet');
   });
 });

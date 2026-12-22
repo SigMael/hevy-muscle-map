@@ -7,30 +7,24 @@
 }
 
 .intro h1 {
-  margin: 0 0 4px;
+  margin: 0 0 10px;
   font-size: 22px;
 }
 
-.intro p {
-  max-width: 62ch;
+.intro .callout {
+  max-width: 72ch;
   margin: 0;
-  color: var(--text-secondary);
 }
 
-.head {
+/* Which program, and how long a round of it takes. */
+.settings {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 12px;
+  gap: 8px 24px;
 }
 
-.head h2 {
-  margin: 0;
-}
-
-.folder {
+.settings label {
   min-width: 0;
 }
 
@@ -45,29 +39,88 @@ select {
   font: inherit;
   /* Under 16px, a phone zooms in on a focused field. */
   font-size: 16px;
+  font-weight: 600;
 }
 
-/* The sessions, each with its own figure. */
+.cycle,
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.cycle {
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.stepper button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.stepper output {
+  min-width: 80px;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.how {
+  max-width: 72ch;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.how summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.how p {
+  margin: 6px 0 0;
+}
+
+/* The sessions, each with its own figure; one row that scrolls on a phone. */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
 }
 
-.cards a {
+.cards li {
+  /* Holds the text only read out: it must scroll with its card. */
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  height: 100%;
-  padding: 12px;
+  min-width: 0;
   border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cards li.out a {
+  opacity: 0.45;
+}
+
+.cards a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 8px;
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  box-sizing: border-box;
 }
 
 .cards a:hover {
@@ -81,9 +134,9 @@ select {
 }
 
 .cards app-body-map {
-  margin: 0 auto;
   width: 100%;
   max-width: 170px;
+  margin: 0 auto;
 }
 
 .mainly {
@@ -95,77 +148,31 @@ select {
   color: var(--text-secondary);
 }
 
-/* The program: which sessions, how often. */
-.settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-}
-
-.setting {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chips .segment {
-  min-height: 36px;
-}
-
-.chips .segment:not(.selected) {
-  color: var(--text-secondary);
-}
-
-.stepper {
+.cards label {
   display: flex;
   align-items: center;
-}
-
-.stepper button {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 20px;
-  line-height: 1;
-}
-
-.stepper output {
-  min-width: 112px;
-  color: var(--text-primary);
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  text-align: center;
-}
-
-.source {
-  margin: 12px 0 0;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-top: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 13px;
+  cursor: pointer;
 }
 
-.source a,
-p.card a {
-  color: var(--link);
+.cards input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
-/* The figure and the goals, side by side; stacked on a phone. */
+/* The figure and what to read of it, side by side; stacked on a phone. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 24px;
-  margin-top: 16px;
 }
 
 .figure app-sets-scale {
@@ -173,9 +180,69 @@ p.card a {
   margin-top: 8px;
 }
 
+.reading {
+  display: grid;
+  gap: 24px;
+}
+
+.to-confirm {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+.to-confirm a {
+  color: var(--link);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.source {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 @media (max-width: 720px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 20px;
+  }
+
+  .strip {
+    padding: 16px 0 14px;
+  }
+
+  .strip h2,
+  .strip app-sets-scale {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .cards {
+    display: flex;
+    padding: 0 16px;
+    overflow-x: auto;
+    scroll-padding: 0 16px;
+    scroll-snap-type: x proximity;
+  }
+
+  .cards li {
+    flex: 0 0 142px;
+    scroll-snap-align: start;
+  }
+
+  .cards a {
+    padding: 10px 10px 6px;
+  }
+
+  .cards app-body-map {
+    max-width: 112px;
+  }
+
+  .cards label {
+    padding: 0 10px;
   }
 }

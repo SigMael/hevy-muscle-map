@@ -8,7 +8,6 @@ import { REGIONS, shortName } from '../../core/muscles';
 import { sessionVolume } from '../../core/program';
 import { prefersDark } from '../../core/theme';
 import { sessionColor, sessionInk } from '../../core/zones';
-import { SetsScale } from './sets-scale';
 
 /**
  * Which session trains what: every muscle by region, the sets each session brings it, then
@@ -16,7 +15,7 @@ import { SetsScale } from './sets-scale';
  */
 @Component({
   selector: 'app-program-table',
-  imports: [TranslatePipe, RouterLink, SetsScale],
+  imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './program-table.html',
   styleUrl: './program-table.css',

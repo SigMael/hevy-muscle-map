@@ -16,15 +16,15 @@ import { Updates } from './core/updates';
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'list' | 'target' | 'plan' | 'dumbbell';
+  icon: 'figure' | 'target' | 'plan' | 'dumbbell';
 }
 
+/** The program, what is wanted of it, what its numbers rest on; then the past. */
 const TABS: Tab[] = [
   { path: '', label: 'nav.routines', icon: 'plan' },
   { path: 'goals', label: 'nav.goals', icon: 'target' },
-  { path: 'sessions', label: 'nav.sessions', icon: 'figure' },
-  { path: 'muscles', label: 'nav.byMuscle', icon: 'list' },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell' },
+  { path: 'sessions', label: 'nav.sessions', icon: 'figure' },
 ];
 
 /**
@@ -80,11 +80,6 @@ const TABS: Tab[] = [
       <symbol id="icon-figure" viewBox="0 0 24 24">
         <circle cx="12" cy="4.5" r="2.5" />
         <path d="M6 8.5h12l-2.5 1.5-1 5.5 1.5 7h-2.5L12 16l-1.5 6.5H8L9.5 15.5l-1-5.5z" />
-      </symbol>
-      <symbol id="icon-list" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="13" height="3" rx="1.5" />
-        <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
-        <rect x="3" y="16" width="8" height="3" rx="1.5" />
       </symbol>
       <symbol id="icon-target" viewBox="0 0 24 24">
         <path

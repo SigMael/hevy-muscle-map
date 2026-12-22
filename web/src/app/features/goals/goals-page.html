@@ -1,16 +1,12 @@
-@if (blocked()) {
-  <app-load-problem [error]="report.error()" (retry)="report.reload()" />
-} @else if (shown()) {
-  <app-period-picker />
-  @if (report.error(); as error) {
-    <app-load-problem [error]="error" (retry)="report.reload()" />
-  }
+@if (program.problem(); as error) {
+  <app-load-problem [error]="error" (retry)="program.reload()" />
+} @else if (program.loaded()) {
   <header class="intro">
     <h1>{{ 'goals.title' | t }}</h1>
     <p>{{ 'goals.intro' | t }}</p>
   </header>
 
-  <div class="content" [class.reloading]="report.isLoading() || report.error()">
+  <div class="content">
     <div class="sections" cdkDropListGroup>
       @for (section of sections(); track section.category) {
         <section

@@ -454,10 +454,10 @@
           }
         },
         {
-          "template_id": "C7973E0E",
-          "title": "Leg Press (Machine)",
+          "template_id": "demo-3",
+          "title": "Old school hack squat",
           "working_sets": 3,
-          "source": "curated",
+          "source": "guess",
           "muscles": {
             "adductors": 0.5,
             "glute_max": 0.5,

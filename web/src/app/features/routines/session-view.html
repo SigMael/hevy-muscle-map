@@ -98,8 +98,13 @@
         <li>
           <span class="title">
             <strong>{{ line.exercise.title }}</strong>
-            @if (line.estimated) {
-              <a class="badge" [routerLink]="exercisesPath()">{{ 'badge.estimate' | t }}</a>
+            @if (line.toConfirm) {
+              <a
+                class="badge"
+                [routerLink]="exercisesPath()"
+                [queryParams]="{ exercise: line.exercise.template_id }"
+                >{{ 'badge.estimate' | t }}</a
+              >
             }
           </span>
           <span class="number">{{ 'routines.sets' | t: { n: line.exercise.working_sets } }}</span>

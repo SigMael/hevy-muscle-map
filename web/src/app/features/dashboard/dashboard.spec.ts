@@ -79,7 +79,7 @@ describe('DashboardPage', () => {
     ]);
   });
 
-  it('sets Hevy’s number against its muscles, then points out the imbalance', async () => {
+  it('sets Hevy’s number against its muscles', async () => {
     const line = (id: string, sets: number, hevyGroup: string): MuscleLine => ({
       id,
       name: id,
@@ -111,16 +111,6 @@ describe('DashboardPage', () => {
     TestBed.inject(HttpTestingController).expectOne('api/report?weeks=12').flush(report);
     await fixture.whenStable();
 
-    const cards = [...fixture.nativeElement.querySelectorAll('app-insight-cards .card')].map(
-      (card: Element) => ({
-        title: card.querySelector('h2')!.textContent!.trim(),
-        muscles: [...card.querySelectorAll('.name')].map((n) => n.textContent!.trim()),
-      }),
-    );
-    expect(cards).toEqual([
-      { title: '3 muscles out of 4 meet your goals', muscles: [] },
-      { title: 'Front and rear delts', muscles: ['delt_front', 'delt_rear'] },
-    ]);
     const versus = fixture.nativeElement.querySelector('app-hevy-comparison') as HTMLElement;
     expect(versus.querySelector('h2')!.textContent).toContain('a 6.0× gap');
     expect(
@@ -185,7 +175,6 @@ describe('DashboardPage', () => {
       await fixture.whenStable();
 
       expect(element.querySelector('.panel .muscle-name')!.textContent!.trim()).toBe('delt_rear');
-      expect(element.querySelector('.panel .verdict')!.textContent).toContain('About 2 more sets');
       expect(element.querySelector('.panel a.action')!.getAttribute('href')).toBe(
         '/muscles/delt_rear',
       );

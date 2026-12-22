@@ -36,7 +36,11 @@ interface Option {
   template: `
     <header>
       <h3>{{ exercise().title }}</h3>
-      <span class="sets">{{ 'match.sets' | t: { n: exercise().working_sets } }}</span>
+      <span class="sets">{{
+        plannedSets() > 0
+          ? ('match.planned' | t: { n: plannedSets() })
+          : ('match.sets' | t: { n: exercise().working_sets })
+      }}</span>
     </header>
 
     <p class="today" [class.not-counted]="exercise().source === 'none'">
@@ -259,6 +263,8 @@ interface Option {
 })
 export class MatchCard {
   readonly exercise = input.required<CustomExercise>();
+  /** Its sets in the program; 0 when it is not part of it. */
+  readonly plannedSets = input(0);
   readonly referential = input.required<MuscleInfo[]>();
   /** Hevy's built-in exercises with what one set counts for, to preview and search. */
   readonly builtIns = input.required<LibraryExercise[]>();

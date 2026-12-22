@@ -128,7 +128,7 @@ const NEXT_BLOCK: [(&str, &[Slot]); 4] = [
         "Lower A",
         &[
             slot("Squat (Barbell)", 4, 6, 110.0),
-            slot("Leg Press (Machine)", 3, 10, 190.0),
+            slot("demo-3", 3, 10, 130.0),
             slot("Leg Extension (Machine)", 3, 12, 55.0),
             slot("Seated Leg Curl (Machine)", 2, 12, 45.0),
             slot("Hanging Leg Raise", 3, 12, 0.0),

@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
 import { TranslatePipe } from '../../core/i18n';
 import { problemKey, problemOf } from '../../core/problem';
 import { ConnectPanel } from './connect';
@@ -12,7 +10,7 @@ import { FirstImport } from './first-import';
  */
 @Component({
   selector: 'app-load-problem',
-  imports: [TranslatePipe, RouterLink, ConnectPanel, FirstImport],
+  imports: [TranslatePipe, ConnectPanel, FirstImport],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (problem()) {
@@ -21,13 +19,6 @@ import { FirstImport } from './first-import';
       }
       @case ('notSynced') {
         <app-first-import (done)="retry.emit()" />
-      }
-      @case ('routinesNotAllowed') {
-        <div class="card message">
-          <p>{{ message() | t }}</p>
-          <a class="allow" href="auth/login">{{ 'connect.button' | t }}</a>
-          <a class="instead" routerLink="/sessions">{{ 'routines.sessionsInstead' | t }}</a>
-        </div>
       }
       @default {
         <div class="card message" role="alert">
@@ -49,17 +40,6 @@ import { FirstImport } from './first-import';
       gap: 12px;
       margin-bottom: 16px;
       box-shadow: inset 3px 0 0 var(--focus);
-    }
-    .allow {
-      padding: 9px 16px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .instead {
-      color: var(--link);
     }
     p {
       flex: 1 1 220px;

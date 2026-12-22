@@ -53,6 +53,8 @@ const ROUTINES: Routines = {
     routine('Squats', 2, '2026-12-01T00:00:00Z', 'Squat', 5, { quadriceps: 1 }),
     routine('Curls', 2, '2026-12-02T00:00:00Z', 'Leg Curl', 2, { hamstrings: 1 }),
   ],
+  routines_allowed: true,
+  recent: [],
 };
 
 describe('RoutinesPage', () => {
@@ -66,11 +68,11 @@ describe('RoutinesPage', () => {
 
   afterEach(() => localStorage.clear());
 
-  async function render(routine?: string) {
+  async function render(routine?: string, data = ROUTINES) {
     const fixture = TestBed.createComponent(RoutinesPage);
     fixture.componentRef.setInput('routine', routine);
     TestBed.tick();
-    TestBed.inject(HttpTestingController).expectOne('api/routines').flush(ROUTINES);
+    TestBed.inject(HttpTestingController).expectOne('api/routines').flush(data);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     const text = (selector: string) =>
@@ -143,11 +145,11 @@ describe('RoutinesPage', () => {
     for (let day = 7; day > 3; day--) await press('.stepper button');
     expect(text('app-goals-card h2')).toEqual(['2 muscles out of 2 meet your goals']);
 
-    await press('.chips button');
+    await press('.cards li:first-child input');
     expect(text('app-goals-card h2')).toEqual(['1 muscle out of 2 meets your goals']);
-    await press('.chips button:last-child');
+    await press('.cards li:last-child input');
     expect(element.textContent).toContain('Keep at least one session in the cycle.');
-    await press('.chips button:last-child');
+    await press('.cards li:last-child input');
 
     await pick(0);
     expect(text('.cards strong')).toEqual(['Heavy']);
@@ -158,6 +160,75 @@ describe('RoutinesPage', () => {
       folder: 1,
       cycles: { 1: 4, 2: 3 },
       left: ['Squats'],
+    });
+  });
+
+  it('compares opposite sides, and names those that are even', async () => {
+    const { text, press } = await render();
+
+    // 5 sets of quads for 2 of hamstrings.
+    expect(text('app-balance-card h2')).toEqual(['1 imbalance between opposite sides']);
+    expect(text('app-balance-card li')).toEqual([
+      'Thighs 2.5× more for the front Front 5.0 Rear 2.0',
+    ]);
+
+    await press('.cards li:first-child input');
+    expect(text('app-balance-card .verdict')).toEqual(['Nothing for the front']);
+  });
+
+  it('says how many exercises of the program are to check', async () => {
+    const curls = ROUTINES.routines[2];
+    const guessed = {
+      ...curls,
+      exercises: curls.exercises.map((e) => ({ ...e, source: 'guess' as const })),
+    };
+    const { element, text } = await render(undefined, {
+      ...ROUTINES,
+      routines: [ROUTINES.routines[1], guessed],
+    });
+
+    expect(text('.to-confirm')).toEqual([
+      '1 exercise to check: its muscles are guessed. Check them →',
+    ]);
+    expect(element.querySelector('.to-confirm a')!.getAttribute('href')).toBe('/exercises');
+  });
+
+  describe('without a routine', () => {
+    const recent = [
+      { ...ROUTINES.routines[1], title: '', folder_id: null, updated_at: '2026-12-14T12:00:00Z' },
+      { ...ROUTINES.routines[2], title: '', folder_id: null, updated_at: '2026-12-16T12:00:00Z' },
+    ];
+
+    it('shows the last week of training the same way, and why', async () => {
+      const { element, text } = await render(undefined, { ...ROUTINES, routines: [], recent });
+
+      expect(text('h1')).toEqual(['What do your last workouts target?']);
+      expect(text('.intro .callout')[0]).toContain('no routine saved in Hevy yet');
+      expect(text('.cards strong')).toEqual(['Mon, Dec 14', 'Wed, Dec 16']);
+      expect(text('app-program-table tbody tr')[1]).toBe('quadriceps 5 5.0 / 4 ✓');
+      // Seven days are seven days: there is nothing to set.
+      expect(element.querySelector('.stepper, .cards input')).toBeNull();
+    });
+
+    it('offers to give the permission to read them', async () => {
+      const { element, text } = await render(undefined, {
+        ...ROUTINES,
+        routines: [],
+        routines_allowed: false,
+        recent,
+      });
+
+      expect(text('.intro .callout')[0]).toContain('one more permission from Hevy');
+      expect(element.querySelector('.intro .callout a')!.getAttribute('href')).toBe('auth/login');
+      expect(text('.cards strong').length).toBe(2);
+    });
+
+    it('sends a new user to the example', async () => {
+      const { element, text } = await render(undefined, { ...ROUTINES, routines: [] });
+
+      expect(text('.intro .callout')[0]).toContain('Nothing to analyse yet');
+      expect(element.querySelector('.intro .callout a')!.getAttribute('href')).toBe('/demo');
+      expect(element.querySelector('.card')).toBeNull();
     });
   });
 });

@@ -135,6 +135,10 @@ export interface Routines extends WithGoals {
   /** In the user's order. */
   folders: RoutineFolder[];
   routines: Routine[];
+  /** False when the app may not read them: connecting again gives the permission. */
+  routines_allowed: boolean;
+  /** Without routines: the sessions last done, untitled, their start as `updated_at`. */
+  recent: Routine[];
 }
 
 export interface RoutineFolder {

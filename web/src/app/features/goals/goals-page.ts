@@ -1,10 +1,10 @@
 import { CdkDrag, CdkDragMove, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
+  OnInit,
   afterNextRender,
   computed,
   inject,
@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Api } from '../../core/api';
 import {
   CATEGORIES,
   Category,
@@ -32,13 +31,11 @@ import {
 } from '../../core/goals';
 import { GoalsStore } from '../../core/goals-store';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { MuscleLine, Report } from '../../core/models';
+import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
-import { Period } from '../../core/period';
-import { isAccountProblem } from '../../core/problem';
+import { ProgramStore } from '../../core/program-store';
 import { onPhone, prefersDark } from '../../core/theme';
 import { CategoryPicker } from '../../shared/category-picker';
-import { PeriodPicker } from '../../shared/period-picker';
 import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from '../dashboard/body-3d';
 import { BodyMap } from '../dashboard/body-map';
@@ -62,7 +59,6 @@ const DRAG_DELAY = { touch: 180, mouse: 0 };
     CdkDropListGroup,
     CategoryPicker,
     LoadProblem,
-    PeriodPicker,
     Body3d,
     BodyMap,
   ],
@@ -71,13 +67,11 @@ const DRAG_DELAY = { touch: 180, mouse: 0 };
   styleUrl: './goals-page.css',
   host: { '(document:keydown.escape)': 'close()' },
 })
-export class GoalsPage {
+export class GoalsPage implements OnInit {
   /** Set by the `/demo/goals` route: synthetic data, nothing saved. */
   readonly demo = input(false);
 
   protected readonly i18n = inject(I18n);
-  private readonly api = inject(Api);
-  private readonly period = inject(Period);
   private readonly store = inject(GoalsStore);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -85,21 +79,10 @@ export class GoalsPage {
   protected readonly phone = onPhone();
   protected readonly dragDelay = DRAG_DELAY;
 
-  protected readonly report = httpResource<Report>(() =>
-    this.api.reportUrl(this.period.weeks(), this.demo()),
-  );
-  /** The last report received, kept on screen while the next one loads. */
-  protected readonly shown = linkedSignal<Report | undefined, Report | undefined>({
-    source: () => (this.report.hasValue() ? this.report.value() : undefined),
-    computation: (next, previous) => next ?? previous?.value,
-  });
-  /** The page cannot show anything: nothing loaded yet, or no account to load from. */
-  protected readonly blocked = computed(() => {
-    const error = this.report.error();
-    return !!error && (!this.shown() || isAccountProblem(error));
-  });
-  protected readonly muscles = computed(() => this.shown()?.muscles ?? []);
-  protected readonly goals = computed(() => this.store.of(this.demo(), this.shown()?.goals));
+  /** The sets next to each muscle are those of the program, as everywhere. */
+  protected readonly program = inject(ProgramStore);
+  protected readonly muscles = this.program.muscles;
+  protected readonly goals = this.program.goals;
   protected readonly saving = this.store.state;
   protected readonly coverage = computed(() => coverageOf(this.muscles(), this.goals()));
 
@@ -157,6 +140,10 @@ export class GoalsPage {
     value: muscle.sets_per_week,
   }));
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
+
+  ngOnInit(): void {
+    this.program.open(this.demo());
+  }
 
   protected category(muscle: MuscleLine): Category {
     return categoryOf(this.goals(), muscle.id);

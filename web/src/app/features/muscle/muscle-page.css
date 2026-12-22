@@ -2,6 +2,13 @@
   display: block;
 }
 
+.back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--link);
+  font-size: 14px;
+}
+
 /* Where the muscle stands. */
 .status select {
   max-width: 100%;
@@ -154,6 +161,12 @@
   align-items: center;
   gap: 2px 8px;
   font-size: 14px;
+}
+
+.sources a {
+  width: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
 }
 
 .track {

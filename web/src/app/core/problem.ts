@@ -8,8 +8,6 @@ export type Problem =
   | 'notConnected'
   /** The first import of the workouts is not finished. */
   | 'notSynced'
-  /** Connected without the permission to read routines: connect again to give it. */
-  | 'routinesNotAllowed'
   | 'offline'
   | 'hevyBusy'
   | 'hevyDown'
@@ -26,8 +24,6 @@ export function problemOf(error: unknown): Problem {
       return 'notSynced';
   }
   switch (error.error?.error) {
-    case 'routines_not_allowed':
-      return 'routinesNotAllowed';
     case 'hevy_rate_limited':
       return 'hevyBusy';
     case 'hevy_unavailable':
