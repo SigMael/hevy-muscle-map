@@ -104,7 +104,7 @@ describe('RoutinesPage', () => {
     expect(text('.cards strong')).toEqual(['Squats', 'Curls']);
     expect(text('.mainly')).toEqual(['quadriceps', 'hamstrings']);
     expect(text('.stepper output')).toEqual(['7 days']);
-    expect(text('app-goals-card h2')).toEqual(['1 muscle out of 2 meets your goals']);
+    expect(text('app-goals-card h2')).toEqual(['1 of 2 muscles at their goal']);
   });
 
   it('shows which session trains what, and the total against the goal', async () => {
@@ -143,10 +143,10 @@ describe('RoutinesPage', () => {
     const { element, text, press, pick } = await render();
 
     for (let day = 7; day > 3; day--) await press('.stepper button');
-    expect(text('app-goals-card h2')).toEqual(['2 muscles out of 2 meet your goals']);
+    expect(text('app-goals-card h2')).toEqual(['2 of 2 muscles at their goal']);
 
     await press('.cards li:first-child input');
-    expect(text('app-goals-card h2')).toEqual(['1 muscle out of 2 meets your goals']);
+    expect(text('app-goals-card h2')).toEqual(['1 of 2 muscles at their goal']);
     await press('.cards li:last-child input');
     expect(element.textContent).toContain('Keep at least one session in the cycle.');
     await press('.cards li:last-child input');
@@ -218,7 +218,7 @@ describe('RoutinesPage', () => {
         recent,
       });
 
-      expect(text('.intro .callout')[0]).toContain('one more permission from Hevy');
+      expect(text('.intro .callout')[0]).toContain('one more permission in Hevy');
       expect(element.querySelector('.intro .callout a')!.getAttribute('href')).toBe('auth/login');
       expect(text('.cards strong').length).toBe(2);
     });

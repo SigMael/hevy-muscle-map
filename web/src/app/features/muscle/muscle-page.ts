@@ -42,6 +42,8 @@ import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
+import { BodyMap } from '../dashboard/body-map';
+import { Icon } from '../../shared/icon';
 
 /** An exercise as seen from the selected muscle. */
 interface Row {
@@ -63,6 +65,8 @@ const LIBRARY_WEEKS = 52;
 @Component({
   selector: 'app-muscle-page',
   imports: [
+    BodyMap,
+    Icon,
     TranslatePipe,
     RouterLink,
     LoadProblem,
@@ -117,6 +121,15 @@ export class MusclePage implements OnInit {
     const muscle = this.selected();
     if (!muscle) return '';
     return muscleColor(muscle.sets_per_week, isIgnored(this.goals(), muscle.id), this.dark());
+  });
+  /** That muscle alone, to see where it is. */
+  protected readonly where = computed(() => {
+    const muscle = this.selected();
+    return new Map(
+      this.program
+        .referential()
+        .map(({ id }) => [id, id === muscle?.id ? this.zoneColor() : 'var(--untrained)']),
+    );
   });
   private readonly goals = this.program.goals;
   /** How much the muscle matters to the user, and so what it aims for. */

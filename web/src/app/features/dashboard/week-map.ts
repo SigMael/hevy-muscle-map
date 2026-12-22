@@ -16,6 +16,7 @@ import { MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
 import { ZONES, zoneColor, zoneOf } from '../../core/zones';
+import { Icon } from '../../shared/icon';
 
 /** Below this many sets a week, a muscle's volume did not really move. */
 const STEADY = 0.5;
@@ -32,7 +33,7 @@ interface Cell {
  */
 @Component({
   selector: 'app-week-map',
-  imports: [TranslatePipe, RouterLink],
+  imports: [Icon, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week-map.html',
   styleUrl: './week-map.css',

@@ -17,6 +17,12 @@
             </optgroup>
           }
         </select>
+        <app-body-map
+          class="where"
+          [muscles]="program.referential()"
+          [fills]="where()"
+          [still]="true"
+        />
         <p class="hevy">{{ 'map.hevyGroup' | t: { group: i18n.hevyGroup(muscle.hevy_group) } }}</p>
 
         <div class="numbers">
@@ -60,7 +66,7 @@
       </section>
 
       <section class="card">
-        <h2>{{ 'muscle.sources' | t }}</h2>
+        <h2><app-icon name="plan" />{{ 'muscle.sources' | t }}</h2>
         @if (sources().length > 0) {
           <p class="note">{{ 'muscle.sourcesNote' | t }}</p>
           <ul class="sources">
@@ -89,7 +95,7 @@
 
       @if (recommended().length > 0) {
         <section class="card">
-          <h2>{{ 'reco.title' | t: { target: target() } }}</h2>
+          <h2><app-icon name="plus" />{{ 'reco.title' | t: { target: target() } }}</h2>
           <p class="note">{{ 'reco.note' | t }}</p>
           <ul class="recos">
             @for (reco of recommended(); track reco.exercise.template_id) {
@@ -120,7 +126,7 @@
       }
       <details class="card explore">
         <summary>
-          <h2>{{ 'muscle.exercises' | t }}</h2>
+          <h2><app-icon name="dumbbell" />{{ 'muscle.exercises' | t }}</h2>
           <span class="count">{{ total() }}</span>
         </summary>
         <input

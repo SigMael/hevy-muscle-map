@@ -219,6 +219,35 @@ h2 {
   font-weight: 600;
 }
 
+h1 > app-icon,
+h2 > app-icon,
+app-icon.title-icon {
+  margin-right: 0.45em;
+  color: var(--text-secondary);
+}
+
+/* How something is counted or chosen: there for who asks. */
+.fold {
+  max-width: 72ch;
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.fold summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.fold summary app-icon {
+  margin-right: 6px;
+}
+
+.fold p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
 /* A muscle below its goal, filled up to where it is: `--share` of the way. */
 .below-goal,
 .below-goal:hover:not(:disabled) {
@@ -235,9 +264,16 @@ h2 {
   font-weight: 600;
 }
 
+/* Without an account, every section leads to the same page: the tabs would go nowhere. */
+:root:has(app-connect) app-root nav {
+  display: none;
+}
+
 /* The next step of a page, as a link. */
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   justify-self: start;
   padding: 10px 16px;
   border-radius: 8px;

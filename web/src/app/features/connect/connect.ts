@@ -1,76 +1,75 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { TranslatePipe } from '../../core/i18n';
+import { Api } from '../../core/api';
+import { I18n, TranslatePipe } from '../../core/i18n';
+import { Routines } from '../../core/models';
+import { shortName } from '../../core/muscles';
+import { currentFolder, inSession, mainMuscles, routinesIn } from '../../core/program';
+import { prefersDark } from '../../core/theme';
+import { sessionColor } from '../../core/zones';
+import { Body3d } from '../dashboard/body-3d';
+import { BodyMap } from '../dashboard/body-map';
+import { Icon } from '../../shared/icon';
 
-/** Shown to visitors without a connected Hevy account. */
+const MUSCLES_NAMED = 3;
+
+/**
+ * Shown to visitors without a connected Hevy account: what the app does, seen on the demo's
+ * sessions before anything is asked of them.
+ */
 @Component({
   selector: 'app-connect',
-  imports: [TranslatePipe, RouterLink],
+  imports: [Icon, TranslatePipe, RouterLink, Body3d, BodyMap],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="intro">
-      <h1>{{ 'connect.title' | t }}</h1>
-      <p class="pitch">{{ 'connect.pitch' | t }}</p>
-      <div class="actions">
-        <a class="primary" href="auth/login">{{ 'connect.button' | t }}</a>
-        <a routerLink="/demo">{{ 'connect.demo' | t }}</a>
-      </div>
-    </section>
-    <section class="privacy">
-      <h2>{{ 'connect.privacy.title' | t }}</h2>
-      <ul>
-        <li>{{ 'connect.privacy.read' | t }}</li>
-        <li>{{ 'connect.privacy.keep' | t }}</li>
-        <li>{{ 'connect.privacy.delete' | t }}</li>
-      </ul>
-    </section>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      gap: 32px;
-      max-width: 680px;
-      margin: 24px auto;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 32px;
-      line-height: 1.2;
-    }
-    .pitch {
-      color: var(--text-secondary);
-      font-size: 17px;
-      line-height: 1.5;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 20px;
-      margin-top: 20px;
-    }
-    .actions a {
-      color: var(--link);
-      font-weight: 600;
-    }
-    .actions .primary {
-      padding: 12px 20px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--on-accent);
-      text-decoration: none;
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 15px;
-    }
-    ul {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-  `,
+  templateUrl: './connect.html',
+  styleUrl: './connect.css',
 })
-export class ConnectPanel {}
+export class ConnectPanel {
+  protected readonly i18n = inject(I18n);
+  private readonly dark = prefersDark();
+
+  private readonly api = inject(Api);
+  private readonly demo = httpResource<Routines>(() => this.api.routinesUrl(true));
+  /** The page says enough without its example. */
+  protected readonly failed = computed(() => !!this.demo.error());
+  protected readonly sessions = computed(() => {
+    const routines = this.demo.hasValue() ? this.demo.value().routines : [];
+    return routinesIn(routines, currentFolder(routines));
+  });
+  private readonly picked = signal(0);
+  protected readonly session = computed(() => this.sessions()[this.picked()]);
+
+  protected readonly muscles = computed(() => {
+    const session = this.session();
+    return session && this.demo.hasValue() ? inSession(this.demo.value().muscles, session) : [];
+  });
+  protected readonly fills = computed(
+    () => new Map(this.muscles().map((m) => [m.id, sessionColor(m.sets_per_week, this.dark())])),
+  );
+  /** What the session is for: its first muscles, as the figure paints them. */
+  protected readonly targets = computed(() => {
+    const session = this.session();
+    if (!session) return [];
+    const byId = new Map(this.muscles().map((m) => [m.id, m]));
+    return mainMuscles(session, this.muscles(), MUSCLES_NAMED).map(({ id }) => {
+      const muscle = byId.get(id)!;
+      return {
+        id,
+        name: shortName(muscle, this.i18n.lang()),
+        sets: this.i18n.sets(muscle.sets_per_week),
+        color: this.fills().get(id),
+      };
+    });
+  });
+
+  /** WebGL missing: the flat map instead of the 3D figure. */
+  protected readonly flat = signal(false);
+  protected readonly selected = signal<string | null>(null);
+
+  protected pick(index: number): void {
+    this.selected.set(null);
+    this.picked.set(index);
+  }
+}

@@ -16,6 +16,7 @@
         >
           <div class="head">
             <h2 [id]="'section-' + section.category">
+              <app-category-sign [category]="section.category" />
               {{ titleKey(section.category) | t }}
               <span class="count">{{ section.muscles.length }}</span>
             </h2>
@@ -99,6 +100,7 @@
     <aside>
       <div class="card summary">
         <p class="verdict" aria-live="polite">
+          <app-icon class="title-icon" name="target" />
           {{ 'goals.covered' | t: { covered: coverage().covered, total: coverage().total } }}
         </p>
         <div class="meter" aria-hidden="true">
@@ -107,9 +109,9 @@
         @if (coverage().short.length; as n) {
           <p class="below">{{ 'goals.belowAll' | t: { n } }}</p>
           @if (program.improvable()) {
-            <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'">{{
-              'changes.link' | t
-            }}</a>
+            <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'"
+              ><app-icon name="swap" />{{ 'changes.link' | t }}</a
+            >
           }
         }
       </div>
@@ -126,7 +128,10 @@
             (unsupported)="flat.set(true)"
           />
         }
-        <p class="source">{{ 'goals.source' | t }}</p>
+        <details class="fold">
+          <summary><app-icon name="info" />{{ 'goals.how' | t }}</summary>
+          <p>{{ 'goals.source' | t }}</p>
+        </details>
         <p class="saving">
           @if (demo()) {
             {{ 'editor.demo' | t }}

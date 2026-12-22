@@ -42,6 +42,8 @@ import { CategoryPicker } from '../../shared/category-picker';
 import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from '../dashboard/body-3d';
 import { BodyMap } from '../dashboard/body-map';
+import { CategorySign } from '../../shared/category-sign';
+import { Icon } from '../../shared/icon';
 
 /** A finger may be about to scroll: it drags a muscle only once held for a moment. */
 const DRAG_DELAY = { touch: 180, mouse: 0 };
@@ -55,6 +57,8 @@ const DRAG_DELAY = { touch: 180, mouse: 0 };
 @Component({
   selector: 'app-goals-page',
   imports: [
+    CategorySign,
+    Icon,
     TranslatePipe,
     RouterLink,
     CdkDrag,

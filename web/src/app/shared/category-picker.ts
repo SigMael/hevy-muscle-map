@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import { CATEGORIES, Category, categoryColor } from '../core/goals';
+import { CATEGORIES, Category } from '../core/goals';
 import { TranslatePipe, TranslationKey } from '../core/i18n';
-import { prefersDark } from '../core/theme';
+import { CategorySign } from './category-sign';
 
 /** The four categories a muscle can be in, as buttons; the one it is in stands out. */
 @Component({
   selector: 'app-category-picker',
-  imports: [TranslatePipe],
+  imports: [CategorySign, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (category of categories; track category) {
@@ -18,7 +18,7 @@ import { prefersDark } from '../core/theme';
         [class.over]="category === over()"
         (click)="picked.emit(category)"
       >
-        <span class="swatch" [style.background]="color(category)" aria-hidden="true"></span>
+        <app-category-sign [category]="category" />
         {{ key(category) | t }}
       </button>
     }
@@ -44,12 +44,6 @@ import { prefersDark } from '../core/theme';
       background: var(--accent);
       color: var(--on-accent);
     }
-    .swatch {
-      flex: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-    }
   `,
 })
 export class CategoryPicker {
@@ -59,11 +53,6 @@ export class CategoryPicker {
   readonly picked = output<Category>();
 
   protected readonly categories = CATEGORIES;
-  private readonly dark = prefersDark();
-
-  protected color(category: Category): string {
-    return categoryColor(category, this.dark());
-  }
 
   protected key(category: Category): TranslationKey {
     return `category.${category}`;

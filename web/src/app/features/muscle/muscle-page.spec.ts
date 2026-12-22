@@ -115,7 +115,7 @@ describe('MusclePage', () => {
 
     expect(element.querySelector('.hero-value')!.textContent!.trim()).toBe('3.0');
     expect(element.querySelector('.pill')!.textContent!.trim()).toBe('Light');
-    expect(element.querySelector('.verdict')!.textContent).toContain('About 1 more set a week');
+    expect(element.querySelector('.verdict')!.textContent).toContain('About 1 more set per week');
     const recos = () =>
       [...element.querySelectorAll('.recos li')].map((li) => [
         li.querySelector('strong')!.textContent!.trim(),
@@ -132,7 +132,7 @@ describe('MusclePage', () => {
     TestBed.inject(HttpTestingController).expectOne('api/goals').flush(null);
     await fixture.whenStable();
     expect(element.querySelector('.verdict')!.textContent).toContain(
-      'About 7 more sets a week to reach your goal of 10',
+      'About 7 more sets per week to reach your goal of 10',
     );
     expect(recos()).toEqual([
       ['Hammer Curl', '+7 sets/week'],

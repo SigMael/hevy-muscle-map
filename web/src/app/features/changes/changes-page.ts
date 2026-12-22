@@ -20,6 +20,7 @@ import { shortName } from '../../core/muscles';
 import { planned, setsOf } from '../../core/program';
 import { ProgramStore } from '../../core/program-store';
 import { LoadProblem } from '../connect/load-problem';
+import { Icon } from '../../shared/icon';
 
 /** What tells an exercise the user knows from one they never did. */
 const LIBRARY_WEEKS = 52;
@@ -32,7 +33,7 @@ const ALSO_FROM = 0.5;
  */
 @Component({
   selector: 'app-changes-page',
-  imports: [TranslatePipe, RouterLink, LoadProblem],
+  imports: [Icon, TranslatePipe, RouterLink, LoadProblem],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './changes-page.html',
   styleUrl: './changes-page.css',

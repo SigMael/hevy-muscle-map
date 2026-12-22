@@ -23,9 +23,14 @@ describe('DashboardPage', () => {
     TestBed.inject(HttpTestingController)
       .expectOne('api/report?weeks=12')
       .flush({ error: 'not_connected' }, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((resolve) => setTimeout(resolve));
+    // The example of the page, which does without it.
+    TestBed.inject(HttpTestingController)
+      .expectOne('demo/routines.json')
+      .flush('', { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector('app-connect a.primary').getAttribute('href')).toBe(
+    expect(fixture.nativeElement.querySelector('app-connect a.button').getAttribute('href')).toBe(
       'auth/login',
     );
   });

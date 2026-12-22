@@ -5,6 +5,7 @@ import { Goals, categoryOf, coverageOf, goalShare, targetOf } from '../../core/g
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
+import { Icon } from '../../shared/icon';
 
 /** The most muscles named: the page of the goals has them all. */
 const MOST_NAMED = 6;
@@ -15,12 +16,18 @@ const MOST_NAMED = 6;
  */
 @Component({
   selector: 'app-goals-card',
-  imports: [TranslatePipe, RouterLink],
+  imports: [Icon, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="head">
-      <h2>{{ 'goals.covered' | t: { covered: coverage().covered, total: coverage().total } }}</h2>
-      <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
+      <h2>
+        <app-icon name="target" />{{
+          'goals.covered' | t: { covered: coverage().covered, total: coverage().total }
+        }}
+      </h2>
+      <a [routerLink]="goalsPath()" [attr.aria-label]="'goals.change' | t">{{
+        'goals.edit' | t
+      }}</a>
     </div>
     <div class="meter" aria-hidden="true">
       <span [style.width.%]="(100 * coverage().covered) / (coverage().total || 1)"></span>
@@ -61,15 +68,20 @@ const MOST_NAMED = 6;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
     .head a {
       flex: none;
-      font-size: 14px;
+      font-size: 13px;
     }
     h2 {
       margin: 0;
       font-size: 17px;
+    }
+    @media (max-width: 720px) {
+      h2 {
+        font-size: 16px;
+      }
     }
     a {
       color: var(--link);

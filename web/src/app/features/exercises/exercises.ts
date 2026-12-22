@@ -24,6 +24,7 @@ import { MuscleEditor } from '../../shared/muscle-editor';
 import { LoadProblem } from '../connect/load-problem';
 import { MatchCard } from './match-card';
 import { MuscleChips } from './muscle-chips';
+import { Icon } from '../../shared/icon';
 
 /** Suggestions accepted in one go: same words, or a close match on every count. */
 const SAFE_CONFIDENCES = new Set<string | undefined>(['exact', 'high']);
@@ -39,7 +40,7 @@ type Tab = 'toMatch' | 'matched';
  */
 @Component({
   selector: 'app-exercises',
-  imports: [TranslatePipe, LoadProblem, MatchCard, MuscleChips, MuscleEditor],
+  imports: [Icon, TranslatePipe, LoadProblem, MatchCard, MuscleChips, MuscleEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (exercises.error(); as error) {
@@ -54,7 +55,11 @@ type Tab = 'toMatch' | 'matched';
         @if (program.sessions().length > 0) {
           <section class="card progress" aria-live="polite">
             <p class="headline">
-              <strong>{{ 'match.progress' | t: { pct: confirmedPercent() } }}</strong>
+              <strong
+                ><app-icon class="title-icon" name="shield" />{{
+                  'match.progress' | t: { pct: confirmedPercent() }
+                }}</strong
+              >
             </p>
             <div
               class="meter"

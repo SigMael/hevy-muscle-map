@@ -135,6 +135,8 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 - **Custom exercises.** The program says how many of its exercises have guessed muscles, and
   they come first in the list to check. The closest built-in exercise is one tap away;
   otherwise choose the muscles yourself, one to four dots each.
+- **The first page.** Without an account, the 3D figure comes first: the sessions of the demo, one
+  tap apart, with what each targets. Connecting and the demo stay at hand under it.
 - `/demo` runs on a made-up year of training, no account needed, and always shows the way to
   one's own account. See `web/README.md`.
 

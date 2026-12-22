@@ -6,6 +6,7 @@ import { Goals } from '../../core/goals';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { Balance, PairKey, balances } from '../../core/insights';
 import { MuscleLine } from '../../core/models';
+import { Icon } from '../../shared/icon';
 
 /** What each side of a pair is called, in the order of `Balance.sides`. */
 const SIDES: Record<PairKey, [SideName, SideName]> = {
@@ -23,10 +24,10 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
  */
 @Component({
   selector: 'app-balance-card',
-  imports: [NgTemplateOutlet, TranslatePipe, RouterLink],
+  imports: [Icon, NgTemplateOutlet, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2>{{ title() | t: { n: uneven() } }}</h2>
+    <h2><app-icon name="balance" />{{ title() | t: { n: uneven() } }}</h2>
     @if (toSay().length > 0) {
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: toSay() }" />
     }

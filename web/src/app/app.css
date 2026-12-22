@@ -26,12 +26,6 @@ header {
   text-decoration: none;
 }
 
-.brand svg {
-  width: 22px;
-  height: 22px;
-  fill: var(--series-1);
-}
-
 .language {
   margin-left: auto;
   padding: 4px 10px;
@@ -90,10 +84,9 @@ nav a.active {
   font-weight: 600;
 }
 
-nav svg {
+nav app-icon {
   width: 18px;
   height: 18px;
-  fill: currentColor;
 }
 
 main {
@@ -110,10 +103,6 @@ footer {
   color: var(--text-secondary);
   font-size: 12px;
   text-align: center;
-}
-
-.sprites {
-  display: none;
 }
 
 @media (max-width: 720px) {
@@ -151,7 +140,7 @@ footer {
     color: var(--series-1);
   }
 
-  nav svg {
+  nav app-icon {
     width: 22px;
     height: 22px;
   }

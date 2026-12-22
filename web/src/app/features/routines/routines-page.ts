@@ -25,6 +25,7 @@ import { GoalsCard } from './goals-card';
 import { ProgramTable } from './program-table';
 import { SessionView } from './session-view';
 import { SetsScale } from './sets-scale';
+import { Icon } from '../../shared/icon';
 
 /**
  * Where the app starts: the sessions of the program and what each targets, then what they
@@ -34,6 +35,7 @@ import { SetsScale } from './sets-scale';
 @Component({
   selector: 'app-routines-page',
   imports: [
+    Icon,
     TranslatePipe,
     RouterLink,
     LoadProblem,

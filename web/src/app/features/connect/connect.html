@@ -1,0 +1,84 @@
+<div class="opening">
+  <header>
+    <h1>{{ 'connect.title' | t }}</h1>
+    <p>{{ 'connect.pitch' | t }}</p>
+  </header>
+
+  @if (!failed()) {
+    <section class="example" [attr.aria-label]="'connect.example' | t">
+      <div class="figure">
+        @if (session()) {
+          @if (flat()) {
+            <app-body-map [muscles]="muscles()" [fills]="fills()" unit="unit.setsPerSession" />
+            <p class="caption">{{ 'connect.example' | t }}</p>
+          } @else {
+            <app-body-3d
+              [muscles]="muscles()"
+              [fills]="fills()"
+              [(selected)]="selected"
+              unit="unit.setsPerSession"
+              hint="connect.hint"
+              (unsupported)="flat.set(true)"
+            />
+          }
+        }
+      </div>
+      <div class="sessions" role="group" [attr.aria-label]="'connect.pick' | t">
+        @for (routine of sessions(); track routine.id; let i = $index) {
+          <button
+            type="button"
+            class="segment"
+            [class.selected]="routine === session()"
+            [attr.aria-pressed]="routine === session()"
+            (click)="pick(i)"
+          >
+            {{ routine.title }}
+          </button>
+        }
+      </div>
+      <ul class="targets" aria-live="polite">
+        @for (target of targets(); track target.id) {
+          <li>
+            <span class="swatch" [style.background]="target.color"></span>
+            {{ target.name }} <strong>{{ target.sets }}</strong>
+          </li>
+        }
+        @if (targets().length > 0) {
+          <li class="unit">{{ 'unit.setsPerSession' | t }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="actions">
+    <a class="button" href="auth/login">{{ 'connect.button' | t }}</a>
+    <a routerLink="/demo">{{ 'connect.demo' | t }}</a>
+  </div>
+
+  <ul class="points">
+    <li>
+      <app-icon name="body" />
+      <h2>{{ 'connect.see.title' | t }}</h2>
+      <p>{{ 'connect.see.text' | t }}</p>
+    </li>
+    <li>
+      <app-icon name="target" />
+      <h2>{{ 'connect.goals.title' | t }}</h2>
+      <p>{{ 'connect.goals.text' | t }}</p>
+    </li>
+    <li>
+      <app-icon name="swap" />
+      <h2>{{ 'connect.change.title' | t }}</h2>
+      <p>{{ 'connect.change.text' | t }}</p>
+    </li>
+  </ul>
+</div>
+
+<section class="privacy">
+  <h2>{{ 'connect.privacy.title' | t }}</h2>
+  <ul>
+    <li><app-icon name="lock" />{{ 'connect.privacy.read' | t }}</li>
+    <li><app-icon name="shield" />{{ 'connect.privacy.keep' | t }}</li>
+    <li><app-icon name="trash" />{{ 'connect.privacy.delete' | t }}</li>
+  </ul>
+</section>

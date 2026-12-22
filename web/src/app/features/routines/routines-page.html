@@ -66,8 +66,8 @@
           </div>
         </div>
       </div>
-      <details class="how">
-        <summary>{{ 'routines.how' | t }}</summary>
+      <details class="fold">
+        <summary><app-icon name="info" />{{ 'routines.how' | t }}</summary>
         <p>
           {{
             'routines.turns'
@@ -98,7 +98,7 @@
   @if (cards().length > 0) {
     <div class="content">
       <section class="card strip">
-        <h2>{{ 'routines.sessions' | t }}</h2>
+        <h2><app-icon name="plan" />{{ 'routines.sessions' | t }}</h2>
         <ul class="cards">
           @for (card of cards(); track card.routine.id) {
             <li [class.out]="!card.in">
@@ -154,7 +154,7 @@
           <div class="reading">
             @if (program.toConfirm().length; as n) {
               <p class="to-confirm">
-                {{ 'routines.toConfirm' | t: { n } }}
+                <app-icon name="help" /> {{ 'routines.toConfirm' | t: { n } }}
                 <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
               </p>
             }
@@ -169,9 +169,9 @@
               [demo]="demo()"
             />
             @if (program.improvable()) {
-              <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'">{{
-                'changes.link' | t
-              }}</a>
+              <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'"
+                ><app-icon name="swap" />{{ 'changes.link' | t }}</a
+              >
             }
             @if (high(); as list) {
               <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
@@ -180,7 +180,7 @@
         </section>
 
         <section class="card">
-          <h2>{{ 'table.title' | t }}</h2>
+          <h2><app-icon name="table" />{{ 'table.title' | t }}</h2>
           <p class="note">{{ 'table.note' | t }}</p>
           <app-program-table
             [routines]="program.sessions()"

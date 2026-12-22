@@ -12,11 +12,12 @@ import { filter, map } from 'rxjs';
 
 import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 import { Updates } from './core/updates';
+import { Icon, IconName } from './shared/icon';
 
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'target' | 'plan' | 'dumbbell';
+  icon: IconName;
 }
 
 /** The program, what is wanted of it, what its numbers rest on; then the past. */
@@ -24,7 +25,7 @@ const TABS: Tab[] = [
   { path: '', label: 'nav.routines', icon: 'plan' },
   { path: 'goals', label: 'nav.goals', icon: 'target' },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell' },
-  { path: 'sessions', label: 'nav.sessions', icon: 'figure' },
+  { path: 'sessions', label: 'nav.sessions', icon: 'history' },
 ];
 
 /**
@@ -33,12 +34,12 @@ const TABS: Tab[] = [
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [Icon, RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
       <a class="brand" [routerLink]="link('')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-figure" /></svg>
+        <img src="logo.svg" alt="" width="26" height="26" />
         {{ 'app.short' | t }}
       </a>
       <button
@@ -58,9 +59,7 @@ const TABS: Tab[] = [
           [routerLinkActiveOptions]="tab.path ? under : onlyThis"
           ariaCurrentWhenActive="page"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <use [attr.href]="'#icon-' + tab.icon" />
-          </svg>
+          <app-icon [name]="tab.icon" />
           <span>{{ tab.label | t }}</span>
         </a>
       }
@@ -75,32 +74,6 @@ const TABS: Tab[] = [
       <router-outlet />
     </main>
     <footer>{{ 'app.independent' | t }}</footer>
-
-    <svg class="sprites" aria-hidden="true">
-      <symbol id="icon-figure" viewBox="0 0 24 24">
-        <circle cx="12" cy="4.5" r="2.5" />
-        <path d="M6 8.5h12l-2.5 1.5-1 5.5 1.5 7h-2.5L12 16l-1.5 6.5H8L9.5 15.5l-1-5.5z" />
-      </symbol>
-      <symbol id="icon-target" viewBox="0 0 24 24">
-        <path
-          fill-rule="evenodd"
-          d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 2.2a7.3 7.3 0 1 0 0 14.6 7.3 7.3 0 0 0 0-14.6zm0 2.8a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"
-        />
-      </symbol>
-      <symbol id="icon-plan" viewBox="0 0 24 24">
-        <path
-          fill-rule="evenodd"
-          d="M7 3h2v2h6V3h2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2zM5 10v9h14v-9zm5.6 7.6-3-3L9 13.2l1.6 1.6 4.2-4.2 1.4 1.4z"
-        />
-      </symbol>
-      <symbol id="icon-dumbbell" viewBox="0 0 24 24">
-        <rect x="2" y="9" width="3" height="6" rx="1" />
-        <rect x="5" y="6.5" width="3" height="11" rx="1" />
-        <rect x="8" y="11" width="8" height="2" />
-        <rect x="16" y="6.5" width="3" height="11" rx="1" />
-        <rect x="19" y="9" width="3" height="6" rx="1" />
-      </symbol>
-    </svg>
   `,
   styleUrl: './app.css',
 })

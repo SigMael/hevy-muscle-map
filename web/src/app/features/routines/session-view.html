@@ -69,7 +69,7 @@
       <p class="note">
         {{ 'session.summary' | t: { sets: sets(), n: trained().length } }}
       </p>
-      <h2>{{ 'session.muscles' | t }}</h2>
+      <h2><app-icon name="body" />{{ 'session.muscles' | t }}</h2>
       <p class="note">{{ 'session.musclesNote' | t }}</p>
       <ul class="trained">
         @for (line of trained(); track line.muscle.id) {
@@ -91,7 +91,7 @@
   </section>
 
   <section class="card">
-    <h2>{{ 'session.exercises' | t }}</h2>
+    <h2><app-icon name="dumbbell" />{{ 'session.exercises' | t }}</h2>
     <p class="note">{{ 'session.exercisesNote' | t }}</p>
     <ul class="exercises">
       @for (line of exercises(); track $index) {

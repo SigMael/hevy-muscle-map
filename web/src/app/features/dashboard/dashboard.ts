@@ -32,6 +32,7 @@ import { BodyMap } from './body-map';
 import { HevyComparison } from './hevy-comparison';
 import { MuscleList } from './muscle-list';
 import { WeekMap } from './week-map';
+import { Icon } from '../../shared/icon';
 
 /** Hevy's paint covers half the figure at first: both can be read at once. */
 const HALF = 50;
@@ -44,6 +45,7 @@ const HALF = 50;
 @Component({
   selector: 'app-dashboard',
   imports: [
+    Icon,
     TranslatePipe,
     LoadProblem,
     Body3d,

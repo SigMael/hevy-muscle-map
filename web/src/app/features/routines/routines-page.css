@@ -72,22 +72,6 @@ select {
   text-align: center;
 }
 
-.how {
-  max-width: 72ch;
-  margin-top: 8px;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.how summary {
-  width: fit-content;
-  cursor: pointer;
-}
-
-.how p {
-  margin: 6px 0 0;
-}
-
 /* The sessions, each with its own figure; one row that scrolls on a phone. */
 .cards {
   display: grid;

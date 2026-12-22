@@ -5,30 +5,40 @@ export type Lang = 'en' | 'fr';
 const EN = {
   'app.name': 'Muscle Map for Hevy',
   'app.independent': 'Independent companion app, not affiliated with or endorsed by Hevy.',
-  'nav.exercises': 'My exercises',
+  'nav.exercises': 'Custom exercises',
   'nav.demo': 'Demo data',
   'nav.mine': 'Use my Hevy account',
   'nav.language': 'Français',
 
   'connect.title': 'See which muscles your routines really target',
   'connect.pitch':
-    'Muscle Map reads the routines you saved in Hevy and shows what each one targets, before you even train: 31 muscles instead of broad groups (“Shoulders” lumps the front, side and rear delts together), with research-based weights for every exercise, against your own goals. The workouts you have done are there too.',
+    'Muscle Map reads your saved Hevy routines and maps them on 31 muscles, before you even train.',
+  'connect.example': 'Demo sessions',
+  'connect.hint': 'Demo · drag to turn, tap a muscle',
+  'connect.pick': 'Session to show',
+  'connect.see.title': 'What each session targets',
+  'connect.see.text':
+    'Hevy says “Shoulders”. Here, the front, the side and the rear each have their number.',
+  'connect.goals.title': 'What your goals still lack',
+  'connect.goals.text': 'Say which muscles matter most: those left short stand out in orange.',
+  'connect.change.title': 'What to change',
+  'connect.change.text':
+    'A few sets to move or to add, session by session. The choice stays yours.',
   'connect.button': 'Connect with Hevy',
-  'connect.demo': 'Try the demo first',
-  'connect.privacy.title': 'What happens with your data',
-  'connect.privacy.read':
-    'Read-only access to your workouts, routines and exercises. Nothing is written to your Hevy account.',
+  'connect.demo': 'See the demo',
+  'connect.privacy.title': 'Your data stays yours',
+  'connect.privacy.read': 'Read-only access: nothing is written to your Hevy account.',
   'connect.privacy.keep':
-    'We keep only what the report needs: exercises, sets, reps and weights. No AI, no sharing, no ads.',
+    'We keep only what the numbers need: exercises, sets, reps, weights and your choices here. No AI, no sharing, no ads.',
   'connect.privacy.delete':
-    'Delete everything from this app at any time; revoke access in Hevy under Profile › Settings › Apps and AI plugins.',
+    'Delete everything at any time. To revoke access, in Hevy: Profile › Settings › Apps and AI plugins.',
 
   'period.label': 'Period',
   'hero.sets': 'working sets per week',
   'hero.workouts': '{n} {n|workout|workouts} over {weeks} {weeks|week|weeks}',
   'map.front': 'Front',
   'map.back': 'Back',
-  'map.estimated': '{pct}% estimated',
+  'map.estimated': '{pct}% guessed',
   'map.hevyGroup': 'In Hevy: {group}',
   'unit.setsPerWeek': 'sets/week',
   'muscles.title': 'All muscles',
@@ -44,11 +54,11 @@ const EN = {
 
   'exercises.title': 'My custom exercises',
   'exercises.intro':
-    'Hevy only files a custom exercise under a broad group. Until you say which Hevy exercise each one is, its muscles are guessed.',
+    'Hevy files a custom exercise under one broad group, so its muscles are guessed here. Say which Hevy exercise it is to get them right.',
   'exercises.ownMuscles': 'Counted with your own muscles',
   'exercises.undo': 'Undo',
   'exercises.empty':
-    'No custom exercise in your program or in the last year: everything is counted precisely.',
+    'No custom exercise in your program or in the last year: no muscle is guessed.',
   'exercises.demoReadOnly': 'Demo data: choices are not saved.',
   'confidence.exact': 'equivalent',
   'confidence.high': 'close match',
@@ -59,7 +69,7 @@ const EN = {
   'settings.forgetConfirm':
     'Delete everything this app holds about you? Revoke access in Hevy too, under Apps and AI plugins.',
   'error.retry': 'Try again',
-  loading: 'Loading your workouts…',
+  loading: 'Loading…',
   'hevy.shoulders': 'Shoulders',
   'hevy.chest': 'Chest',
   'hevy.biceps': 'Biceps',
@@ -82,12 +92,10 @@ const EN = {
   'hevy.other': 'Other',
   'nav.sessions': 'Workouts done',
   'muscle.label': 'Muscle',
-  'muscle.estimated':
-    '{pct}% of these sets are to check: they come from custom exercises whose muscles you have not confirmed.',
+  'muscle.estimated': '{pct}% of these sets come from custom exercises whose muscles are guessed.',
   'muscle.estimatedLink': 'Check them',
   'muscle.sources': 'Where these sets come from',
-  'muscle.sourcesNote':
-    'Session by session, brought to 7 days: planned sets, times the weight of the exercise on this muscle.',
+  'muscle.sourcesNote': 'Planned sets × share of this muscle in the exercise, brought to 7 days.',
   'muscle.exercises': 'Every exercise that trains it',
   'muscle.search': 'Filter by name',
   'muscle.none': 'No exercise matches.',
@@ -102,7 +110,7 @@ const EN = {
   'level.minor': 'Light',
   'editor.title': 'Muscles of “{title}”',
   'editor.hint': 'For one set of this exercise, how much does each muscle count?',
-  'editor.weightOf': 'Weight of {name}',
+  'editor.weightOf': 'Share of {name}',
   'editor.remove': 'Remove {name}',
   'editor.add': 'Add a muscle',
   'editor.choose': 'Choose…',
@@ -134,23 +142,23 @@ const EN = {
   'zones.title': 'Your muscles by zone',
   'zones.muscles': '{n}',
   'zones.source':
-    'Sets per week, each set counted for the exercise’s weight on the muscle. Marks after Pelland et al. (67 studies): from 4 sets the gain can be measured, 5 to 10 bring the most per set, then each set brings a little less.',
+    'Sets per week, each counted for the muscle’s share in the exercise. After Pelland et al. (67 studies): from 4 sets the gain can be measured, 5 to 10 bring the most per set, then each set brings a little less.',
   'zoneRange.none': '0',
   'zoneRange.low': 'under 4',
   'zoneRange.growth': '4 to 10',
   'zoneRange.solid': '10 to 20',
   'zoneRange.high': 'over 20',
-  'insight.estimated': '{pct}% of your sets are estimated',
-  'insight.estimatedText':
-    'They come from custom exercises whose muscles you have not confirmed. Say what they are and the map gets sharper.',
+  'insight.estimated': '{pct}% of your sets have guessed muscles',
+  'insight.estimatedText': 'They come from custom exercises you have not checked yet.',
   'insight.estimatedLink': 'Check my exercises',
   'versus.kicker': 'Hevy next to Muscle Map',
   'versus.headline': 'One number for “{group}” in Hevy, a {ratio} gap in your training',
   'versus.note':
     'Sets per week. Hevy counts 1 set for an exercise’s primary group and 0.5 for each secondary one, warm-ups included. Muscle Map leaves warm-ups out and counts each set from 0.25 to 1 for every muscle it works.',
+  'versus.how': 'How each one counts',
   'versus.explore': 'Compare on the figure',
   'insight.notCounted':
-    '{pct}% of your sets are not counted at all: Hevy files their exercises under “Other” or “Full body”.',
+    '{pct}% are not counted at all: Hevy files their exercises under “Other” or “Full body”.',
   'versus.title': 'Hevy’s number for each group, and the muscles behind it',
   'versus.legendHevy': 'Hevy’s number for the group',
   'versus.legendYou': 'Your muscles',
@@ -181,11 +189,11 @@ const EN = {
   'exercises.undoFailed': 'Could not undo. Try again.',
   'app.short': 'Muscle Map',
   'verdict.solid':
-    '10 to 20 sets a week: more growth than at a lower volume, each added set bringing a little less.',
-  'verdict.high': 'Over 20 sets a week: more volume still helps some, with smaller returns.',
+    '10 to 20 sets per week: more growth than at a lower volume, each added set bringing a little less.',
+  'verdict.high': 'Over 20 sets per week: more volume still helps some, with smaller returns.',
   'changes.title': 'What to change?',
   'changes.intro':
-    'As few changes as possible to bring your program closer to your goals. Untick what does not suit you.',
+    'As few changes as possible to get closer to your goals. Untick what does not suit you.',
   'changes.nothing':
     'Your program meets every one of your goals, and opposite sides are balanced: nothing to change.',
   'changes.none':
@@ -193,48 +201,48 @@ const EN = {
   'changes.noRoutine':
     'Save your program as routines in Hevy first: there is nothing to change in workouts already done.',
   'changes.reached': 'muscles at their goal, out of {total}',
-  'changes.sets': 'sets a cycle',
+  'changes.sets': 'sets per cycle',
   'changes.gap.delts': 'front to rear delts',
   'changes.gap.torso': 'chest to back',
   'changes.gap.arms': 'biceps to triceps',
   'changes.gap.thighs': 'front to rear thighs',
   'changes.toConfirm':
-    '{n} {n|exercise|exercises} of your program {n|has|have} guessed muscles: checking {n|it|them} first may change these proposals.',
+    '{n} {n|exercise|exercises} of your program {n|has|have} guessed muscles. Once checked, these changes may differ.',
   'changes.sameLength': 'same length',
-  'changes.cost': '+{n} {n|set|sets} a cycle',
+  'changes.cost': '+{n} {n|set|sets} per cycle',
   'changes.new': 'new',
   'changes.spared':
-    '{name}: {before}, then {after} sets a week, still well above the goal of {target}.',
+    '{name}: {before}, then {after} sets per week, still well above the goal of {target}.',
   'changes.edits': 'To edit in Hevy',
   'changes.editsNote':
-    'Muscle Map writes nothing to your account. Once your routines are edited in Hevy, come back: your program is read again.',
+    'Muscle Map writes nothing to your account. Edit your routines in Hevy, then come back: your program is read again.',
   'changes.untouched': 'No change: {list}.',
   'changes.keepOne': 'Keep at least one change to see what to edit.',
   'changes.left': 'Still below their goal',
   'changes.leftNote':
-    'More sets are not always the answer: a goal lowered for a muscle that matters less costs nothing.',
+    'More sets are not always the answer: you can also lower the goal of a muscle that matters less.',
+  'changes.howTitle': 'How they are chosen',
   'changes.how':
-    'How they are chosen: your priorities first, then your other goals, then the balance of opposite sides; a set is taken from the same session only where a muscle is well above its goal, one per exercise; at most 3 sets more for an exercise and 4 for a session, a new exercise aside. These limits are ours, not a scientific norm.',
+    'Your priorities first, then your other goals, then the balance of opposite sides. A set is taken from the same session only where a muscle is well above its goal, one per exercise. At most 3 sets more for an exercise and 4 for a session, a new exercise aside. These limits are ours, not a scientific norm.',
   'changes.link': 'See what to change',
   'changes.linkAll': 'See what to change in the whole program',
-  'reco.moreCycle': '+{n} {n|set|sets} a cycle',
-  'reco.setsCycle': '{n} {n|set|sets} a cycle',
-  'reco.title': 'To reach {target} sets a week',
-  'reco.note':
-    'To choose from: any one of these is enough. Exercises already in your program come first.',
+  'reco.moreCycle': '+{n} {n|set|sets} per cycle',
+  'reco.setsCycle': '{n} {n|set|sets} per cycle',
+  'reco.title': 'To reach {target} sets per week',
+  'reco.note': 'Any one of these is enough. Exercises already in your program come first.',
   'reco.more': '+{n} {n|set|sets}/week',
   'reco.sets': '{n} {n|set|sets}/week',
   'exercises.bulkTitle': '{n} {n|exercise has|exercises have} a safe match',
   'exercises.bulkText':
-    'Equivalent or close match. Look them over, untick any that is wrong, and confirm the others in one go.',
+    'Look them over, untick any that is wrong, and confirm the others in one go.',
   'exercises.bulkReview': 'Review them',
   'exercises.bulkApply': 'Confirm {n} {n|exercise|exercises}',
   'exercises.bulkClose': 'Close',
-  'match.progress': '{pct}% of your program is confirmed',
+  'match.progress': '{pct}% of your program is checked',
   'match.progressDetail':
-    'Share of its sets whose muscles are known for sure: Hevy’s own exercises, and yours once matched. ',
+    'Share of its sets whose muscles are known for sure: Hevy’s own exercises, and yours once checked.',
   'match.tab.toMatch': 'To check ({n})',
-  'match.tab.matched': 'Confirmed ({n})',
+  'match.tab.matched': 'Checked ({n})',
   'match.sets': '{n} {n|set|sets} a year',
   'match.todayGuess': 'Counts for now as {title}:',
   'match.todayGroups': 'Counts for now from Hevy’s groups:',
@@ -249,8 +257,8 @@ const EN = {
   'match.confirm': 'Confirm',
   'match.own': 'None of these: choose the muscles',
   'match.more': '+{n} light',
-  'match.allDone': 'Every custom exercise is confirmed.',
-  'match.noneMatched': 'No exercise confirmed yet.',
+  'match.allDone': 'All your custom exercises are checked.',
+  'match.noneMatched': 'No exercise checked yet.',
   'editor.scale': 'One dot: the muscle helps a little. Four: it does most of the work.',
   'panel.close': 'Close',
   'panel.open': 'In my program',
@@ -258,6 +266,7 @@ const EN = {
   'view.muscles': 'Muscle Map',
   'view.hevy': 'As in Hevy',
   'zones.hint': 'Tap a zone to show only its muscles.',
+  'zones.how': 'What the zones mean',
   'panel.details': 'Details',
   'panel.hevyKicker': 'In Hevy, a single group',
   'panel.hevySplit': 'Muscle Map splits it into {n} muscles:',
@@ -286,13 +295,13 @@ const EN = {
   'routines.less': 'One day less',
   'routines.more': 'One day more',
   'routines.turns':
-    'A cycle is each session once: {n} {n|session|sessions} in {days} {days|day|days}, or {perWeek} a week.',
+    'Your program is the Hevy routines ticked below. A cycle is each of them once: {n} {n|session|sessions} in {days} {days|day|days}, or {perWeek} a week.',
   'routines.days': '{n} {n|day|days}',
   'routines.perWeek':
-    'Sets are then counted per 7 days, as the studies do, to compare them with your goals.',
+    'Sets are then brought to 7 days, as in the studies, to compare them with your goals.',
   'routines.sets': '{n} {n|set|sets}',
   'routines.pickOne': 'Keep at least one session in the cycle.',
-  'routines.high': 'Over {n} sets a week, where more brings the least: {list}.',
+  'routines.high': 'Over {n} sets per week, where more brings the least: {list}.',
   'nav.goals': 'Goals',
   'category.priority': 'Priority',
   'category.maintain': 'Maintain',
@@ -300,28 +309,28 @@ const EN = {
   'category.ignore': 'Ignored',
   'goals.title': 'What do you want for each muscle?',
   'goals.intro':
-    'Drag a muscle to another section, or tap it. The numbers are the sets your program brings it in a week.',
+    'Drag a muscle to another section, or tap it. Its number: the sets your program brings it per week.',
   'goals.section.priority': 'Priorities',
   'goals.section.maintain': 'To maintain',
   'goals.section.low': 'Low priority',
   'goals.section.ignore': 'Ignored',
-  'goals.about.priority': 'The ones you want to bring up.',
-  'goals.about.maintain': 'Enough not to lose anything, and to grow a little more.',
-  'goals.about.low': 'Enough to keep the muscle you built, no more.',
-  'goals.about.ignore': 'Never pointed out, and left out of your goals.',
-  'goals.sets': 'Sets a week for this section',
+  'goals.about.priority': 'To bring up.',
+  'goals.about.maintain': 'Enough to keep what you have, and grow a little.',
+  'goals.about.low': 'Just enough to keep what you have.',
+  'goals.about.ignore': 'Never flagged, and not counted in your goals.',
+  'goals.sets': 'Sets per week for this section',
   'goals.less': 'One set less',
   'goals.more': 'One set more',
   'goals.reached': 'goal reached',
   'goals.empty': 'Drag a muscle here.',
   'goals.many':
     '{n} priorities is a lot: the sets add up, and it gets hard to bring them all up at once.',
-  'goals.covered':
-    '{covered} {covered|muscle|muscles} out of {total} {covered|meets|meet} your goals',
+  'goals.covered': '{covered} of {total} muscles at their goal',
   'goals.below': '{n} below the goal.',
   'goals.belowAll': '{n} below, in orange.',
   'goals.figureHint':
     'In orange, the muscles below their goal; the others in the colour of their section. Tap one to move it.',
+  'goals.how': 'Where these numbers come from',
   'goals.source':
     'Defaults: 10 and 4 sets after Pelland et al. (67 studies), 4 being the least with a measurable gain. 2 is our choice: in young adults, a third of the usual sets, and even a ninth, kept the muscle (Bickel et al. 2011).',
   'goals.saving': 'Saving…',
@@ -332,16 +341,17 @@ const EN = {
   'goals.moveTo': 'Put this muscle in',
   'goals.moved': '{name}: {section}',
   'goals.change': 'Change my goals',
+  'goals.edit': 'Change',
   'goals.all': 'All my goals',
   'goals.forMuscle': 'What you want for this muscle',
   'goals.noPriority': 'No priority yet: say which muscles you want to bring up.',
-  'verdict.none': 'No sets for this muscle. You aim for {target} a week.',
-  'verdict.short': 'About {n} more {n|set|sets} a week to reach your goal of {target}.',
+  'verdict.none': 'No sets for this muscle. Your goal is {target} per week.',
+  'verdict.short': 'About {n} more {n|set|sets} per week to reach your goal of {target}.',
   'verdict.kept':
-    'Goal reached. Under 4 sets a week, expect to keep this muscle rather than to grow it.',
+    'Goal reached. Under 4 sets per week, expect to keep this muscle rather than to grow it.',
   'verdict.growth': 'Goal reached: enough to grow, and where each set brings the most.',
-  'verdict.ignored': 'You ignore this muscle: it is never pointed out as lacking.',
-  'zones.ignored': '{n} {n|muscle|muscles} you ignore, left untrained, {n|stays|stay} grey.',
+  'verdict.ignored': 'You ignore this muscle: it is never flagged.',
+  'zones.ignored': '{n} {n|muscle|muscles} you ignore and do not train {n|stays|stay} grey.',
   'muscles.note':
     'Sets per week for each muscle. The line is your goal; the shaded part of each bar is 4 to 20 sets, where muscles grow.',
   'unit.setsPerSession': 'sets/session',
@@ -361,19 +371,19 @@ const EN = {
   'session.exercisesNote': 'The more dots, the more a set counts for the muscle.',
   'table.title': 'Which session trains what',
   'table.note':
-    'Sets per session, then per week against your goal: ✓ when it is reached, +2 when about two sets are missing.',
+    'Sets per session, then per week against your goal. ✓ reached · +2 about two sets missing.',
   'table.muscle': 'Muscle',
   'table.week': 'Per week',
   'table.missing': '{n} {n|set|sets} short',
   'table.reached': 'goal reached',
   'scale.week': 'Sets per week:',
   'match.others': '+{n} {n|other|others}',
-  'goals.short': 'Below their goal, in sets a week:',
+  'goals.short': 'Below their goal, in sets per week:',
   'unit.sets': 'sets',
   'insight.mostlyEstimated': 'Mostly guessed: check your custom exercises to be sure.',
   'reco.planned': 'In your program',
   'muscle.untouched': 'No session of your program trains this muscle.',
-  'muscle.inProgram': 'a week in your program',
+  'muscle.inProgram': 'per week in your program',
   'muscle.inRecent': 'in your last 7 days of training',
   'muscle.back': 'My program',
   'balance.even': 'Opposite sides are balanced',
@@ -390,7 +400,7 @@ const EN = {
   'balance.more': '{ratio}× more for {side}',
   'balance.nothing': 'Nothing for {side}',
   'balance.note':
-    'Sets a week of the busiest muscle of each side. An imbalance is twice as much or more: our reading aid, not a scientific norm.',
+    'Sets per week of the most trained muscle of each side. We call it an imbalance from twice as much: a mark of ours, not a norm.',
   'side.front': 'Front',
   'side.rear': 'Rear',
   'side.chest': 'Chest',
@@ -407,9 +417,9 @@ const EN = {
   'routines.toConfirmLink': 'Check {n|it|them}',
   'routines.recentTitle': 'What do your last workouts target?',
   'routines.recentWhy':
-    'You have no routine saved in Hevy yet. Here are your last 7 days of training instead. Save a program as routines in Hevy, and you will see what it targets before doing it.',
+    'You have no routine saved in Hevy yet, so here are your last 7 days of training. Save your program as routines in Hevy to see what it targets before you do it.',
   'routines.notAllowed':
-    'To analyse your saved routines, Muscle Map needs one more permission from Hevy: your matches are kept.',
+    'To read your saved routines, Muscle Map needs one more permission in Hevy. Your choices here are kept.',
   'routines.recentInstead': 'Here are your last 7 days of training instead.',
   'routines.allow': 'Connect again',
   'routines.nothing':
@@ -423,8 +433,7 @@ const EN = {
   'exercises.others': 'Done this year, outside the program',
   'match.planned': '{n} {n|set|sets} in your program',
   'sessions.title': 'What you have really done',
-  'sessions.intro':
-    'Your past workouts, averaged by week. The rest of the app speaks of your program.',
+  'sessions.intro': 'Your past workouts, averaged per week. Not your program.',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -433,30 +442,41 @@ const FR: Record<TranslationKey, string> = {
   'app.name': 'Muscle Map pour Hevy',
   'app.independent':
     'Application compagnon indépendante, ni affiliée à Hevy ni approuvée par Hevy.',
-  'nav.exercises': 'Mes exercices',
+  'nav.exercises': 'Exercices perso',
   'nav.demo': 'Données de démo',
   'nav.mine': 'Utiliser mon compte Hevy',
   'nav.language': 'English',
 
   'connect.title': 'Voyez quels muscles vos routines ciblent vraiment',
   'connect.pitch':
-    'Muscle Map lit les routines enregistrées dans Hevy et montre ce que chacune cible, avant même la séance : 31 muscles au lieu de grands groupes (« Épaules » mélange l’avant, le côté et l’arrière), des coefficients tirés de la recherche pour chaque exercice, face à vos propres objectifs. Vos séances déjà faites y sont aussi.',
+    'Muscle Map lit vos routines Hevy et les détaille sur 31 muscles, avant même la séance.',
+  'connect.example': 'Séances de démo',
+  'connect.hint': 'Démo · glissez pour tourner, touchez un muscle',
+  'connect.pick': 'Séance à montrer',
+  'connect.see.title': 'Ce que cible chaque séance',
+  'connect.see.text':
+    'Hevy dit « Épaules ». Ici, l’avant, le côté et l’arrière ont chacun leur chiffre.',
+  'connect.goals.title': 'Ce qui manque à vos objectifs',
+  'connect.goals.text':
+    'Dites quels muscles comptent le plus : ceux qui restent en dessous ressortent en orange.',
+  'connect.change.title': 'Quoi changer',
+  'connect.change.text':
+    'Quelques séries à déplacer ou à ajouter, séance par séance. Vous gardez la main.',
   'connect.button': 'Se connecter avec Hevy',
-  'connect.demo': 'Voir la démo d’abord',
-  'connect.privacy.title': 'Ce que deviennent vos données',
-  'connect.privacy.read':
-    'Accès en lecture seule à vos séances, routines et exercices. Rien n’est écrit dans votre compte Hevy.',
+  'connect.demo': 'Voir la démo',
+  'connect.privacy.title': 'Vos données restent à vous',
+  'connect.privacy.read': 'Accès en lecture seule : rien n’est écrit dans votre compte Hevy.',
   'connect.privacy.keep':
-    'Seul ce dont le rapport a besoin est conservé : exercices, séries, répétitions et charges. Pas d’IA, pas de partage, pas de publicité.',
+    'Seul ce qui sert aux calculs est conservé : exercices, séries, répétitions, charges et vos choix ici. Ni IA, ni partage, ni publicité.',
   'connect.privacy.delete':
-    'Supprimez tout depuis l’application quand vous voulez ; retirez l’accès dans Hevy sous Profil › Réglages › Apps et plugins IA.',
+    'Supprimez tout quand vous voulez. Pour retirer l’accès, dans Hevy : Profil › Réglages › Apps et plugins IA.',
 
   'period.label': 'Période',
   'hero.sets': 'séries de travail par semaine',
   'hero.workouts': '{n} {n|séance|séances} sur {weeks} {weeks|semaine|semaines}',
   'map.front': 'Face',
   'map.back': 'Dos',
-  'map.estimated': '{pct} % estimé',
+  'map.estimated': '{pct} % deviné',
   'map.hevyGroup': 'Dans Hevy : {group}',
   'unit.setsPerWeek': 'séries/sem.',
   'muscles.title': 'Tous les muscles',
@@ -472,11 +492,11 @@ const FR: Record<TranslationKey, string> = {
 
   'exercises.title': 'Mes exercices perso',
   'exercises.intro':
-    'Hevy ne range un exercice perso que dans un grand groupe. Tant que vous n’avez pas dit à quel exercice Hevy il correspond, ses muscles sont devinés.',
+    'Hevy range un exercice perso dans un seul grand groupe : ici, ses muscles sont donc devinés. Dites à quel exercice Hevy il correspond pour ne plus deviner.',
   'exercises.ownMuscles': 'Compté avec vos propres muscles',
   'exercises.undo': 'Annuler',
   'exercises.empty':
-    'Aucun exercice perso dans votre programme ni sur la dernière année : tout est compté précisément.',
+    'Aucun exercice perso dans votre programme ni sur la dernière année : aucun muscle n’est deviné.',
   'exercises.demoReadOnly': 'Données de démo : les choix ne sont pas enregistrés.',
   'confidence.exact': 'équivalent',
   'confidence.high': 'très proche',
@@ -487,7 +507,7 @@ const FR: Record<TranslationKey, string> = {
   'settings.forgetConfirm':
     'Supprimer tout ce que l’application conserve sur vous ? Retirez aussi l’accès dans Hevy, sous Apps et plugins IA.',
   'error.retry': 'Réessayer',
-  loading: 'Chargement de vos séances…',
+  loading: 'Chargement…',
   'hevy.shoulders': 'Épaules',
   'hevy.chest': 'Pectoraux',
   'hevy.biceps': 'Biceps',
@@ -510,12 +530,10 @@ const FR: Record<TranslationKey, string> = {
   'hevy.other': 'Autre',
   'nav.sessions': 'Séances faites',
   'muscle.label': 'Muscle',
-  'muscle.estimated':
-    '{pct} % de ces séries sont à vérifier : elles viennent d’exercices perso dont vous n’avez pas confirmé les muscles.',
+  'muscle.estimated': '{pct} % de ces séries viennent d’exercices perso aux muscles devinés.',
   'muscle.estimatedLink': 'Les vérifier',
   'muscle.sources': 'D’où viennent ces séries',
-  'muscle.sourcesNote':
-    'Séance par séance, ramenées à 7 jours : les séries prévues, multipliées par la part de ce muscle dans l’exercice.',
+  'muscle.sourcesNote': 'Séries prévues × part de ce muscle dans l’exercice, ramenées à 7 jours.',
   'muscle.exercises': 'Tous les exercices qui le travaillent',
   'muscle.search': 'Filtrer par nom',
   'muscle.none': 'Aucun exercice ne correspond.',
@@ -562,24 +580,24 @@ const FR: Record<TranslationKey, string> = {
   'zones.title': 'Vos muscles par zone',
   'zones.muscles': '{n}',
   'zones.source':
-    'Séries par semaine, chaque série comptée selon la part du muscle dans l’exercice. Repères d’après Pelland et al. (67 études) : dès 4 séries le gain se mesure, de 5 à 10 chaque série rapporte le plus, puis un peu moins.',
+    'Séries par semaine, chacune comptée selon la part du muscle dans l’exercice. D’après Pelland et al. (67 études) : dès 4 séries le gain se mesure, de 5 à 10 chaque série rapporte le plus, puis un peu moins.',
   'zoneRange.none': '0',
   'zoneRange.low': 'moins de 4',
   'zoneRange.growth': '4 à 10',
   'zoneRange.solid': '10 à 20',
   'zoneRange.high': 'plus de 20',
-  'insight.estimated': '{pct} % de vos séries sont estimées',
-  'insight.estimatedText':
-    'Elles viennent d’exercices perso dont vous n’avez pas confirmé les muscles. Dites à quoi ils correspondent et la carte devient plus précise.',
+  'insight.estimated': '{pct} % de vos séries ont des muscles devinés',
+  'insight.estimatedText': 'Elles viennent d’exercices perso que vous n’avez pas encore vérifiés.',
   'insight.estimatedLink': 'Vérifier mes exercices',
   'versus.kicker': 'Hevy et Muscle Map',
   'versus.headline':
     'Un seul chiffre pour «\u00a0{group}\u00a0» dans Hevy, un écart de\u00a0{ratio} chez vous',
   'versus.note':
     'Séries par semaine. Hevy compte 1 série pour le groupe principal de l’exercice et 0,5 pour chaque groupe secondaire, échauffements compris. Muscle Map laisse les échauffements de côté et compte chaque série de 0,25 à 1 pour chaque muscle travaillé.',
+  'versus.how': 'Comment chacun compte',
   'versus.explore': 'Comparer sur la figure',
   'insight.notCounted':
-    '{pct} % de vos séries ne sont pas comptées du tout : Hevy range leurs exercices dans « Autre » ou « Corps entier ».',
+    '{pct} % ne sont pas comptées du tout : Hevy range leurs exercices dans « Autre » ou « Corps entier ».',
   'versus.title': 'Le chiffre de Hevy pour chaque groupe, et les muscles derrière',
   'versus.legendHevy': 'Chiffre de Hevy pour le groupe',
   'versus.legendYou': 'Vos muscles',
@@ -618,7 +636,7 @@ const FR: Record<TranslationKey, string> = {
     'Plus de 20 séries par semaine : le volume en plus aide encore, avec des gains plus faibles.',
   'changes.title': 'Quoi changer ?',
   'changes.intro':
-    'Le moins de changements possible pour rapprocher votre programme de vos objectifs. Décochez ce qui ne vous va pas.',
+    'Le moins de changements possible pour approcher vos objectifs. Décochez ce qui ne vous va pas.',
   'changes.nothing':
     'Votre programme atteint tous vos objectifs, et les côtés opposés s’équilibrent : rien à changer.',
   'changes.none':
@@ -632,7 +650,7 @@ const FR: Record<TranslationKey, string> = {
   'changes.gap.arms': 'biceps / triceps',
   'changes.gap.thighs': 'avant / arrière de cuisse',
   'changes.toConfirm':
-    '{n} {n|exercice|exercices} de votre programme {n|a|ont} des muscles devinés : {n|le|les} vérifier d’abord peut changer ces propositions.',
+    '{n} {n|exercice|exercices} de votre programme {n|a|ont} des muscles devinés. Une fois {n|vérifié|vérifiés}, ces changements peuvent différer.',
   'changes.sameLength': 'même durée',
   'changes.cost': '+{n} {n|série|séries} par cycle',
   'changes.new': 'nouveau',
@@ -640,34 +658,35 @@ const FR: Record<TranslationKey, string> = {
     '{name} : {before} puis {after} séries par semaine, encore nettement au-dessus de l’objectif de {target}.',
   'changes.edits': 'À reporter dans Hevy',
   'changes.editsNote':
-    'Muscle Map n’écrit rien dans votre compte. Une fois vos routines modifiées dans Hevy, revenez ici : votre programme est relu.',
+    'Muscle Map n’écrit rien dans votre compte. Modifiez vos routines dans Hevy, puis revenez : votre programme est relu.',
   'changes.untouched': 'Sans changement : {list}.',
   'changes.keepOne': 'Gardez au moins un changement pour voir quoi modifier.',
   'changes.left': 'Encore sous leur objectif',
   'changes.leftNote':
-    'Ajouter des séries n’est pas toujours la réponse : baisser l’objectif d’un muscle qui compte moins ne coûte rien.',
+    'Ajouter des séries n’est pas toujours la réponse : vous pouvez aussi baisser l’objectif d’un muscle qui compte moins.',
+  'changes.howTitle': 'Comment ils sont choisis',
   'changes.how':
-    'Comment ils sont choisis : vos priorités d’abord, puis vos autres objectifs, puis l’équilibre des côtés opposés ; une série n’est prise dans la même séance que si un muscle est nettement au-dessus de son objectif, une seule par exercice ; 3 séries de plus au maximum par exercice, 4 par séance, sans compter un éventuel nouvel exercice. Ces limites sont les nôtres, pas une norme scientifique.',
+    'Vos priorités d’abord, puis vos autres objectifs, puis l’équilibre des côtés opposés. Une série n’est retirée dans la même séance que si un muscle est nettement au-dessus de son objectif, une seule par exercice. Au plus 3 séries ajoutées par exercice et 4 par séance, sans compter un éventuel nouvel exercice. Ces limites sont les nôtres, pas une norme scientifique.',
   'changes.link': 'Voir quoi changer',
   'changes.linkAll': 'Voir quoi changer dans tout le programme',
   'reco.moreCycle': '+{n} {n|série|séries} par cycle',
   'reco.setsCycle': '{n} {n|série|séries} par cycle',
   'reco.title': 'Pour atteindre {target} séries par semaine',
   'reco.note':
-    'Au choix : une seule de ces options suffit. Les exercices déjà dans votre programme passent en premier.',
+    'Une seule de ces options suffit. Les exercices déjà dans votre programme passent en premier.',
   'reco.more': '+{n} {n|série|séries}/sem.',
   'reco.sets': '{n} {n|série|séries}/sem.',
   'exercises.bulkTitle': '{n} {n|exercice a|exercices ont} une correspondance sûre',
   'exercises.bulkText':
-    'Équivalent ou très proche. Relisez, décochez ceux qui ne vont pas, et confirmez les autres en une fois.',
+    'Relisez-les, décochez ceux qui ne vont pas, et confirmez les autres en une fois.',
   'exercises.bulkReview': 'Les relire',
   'exercises.bulkApply': 'Confirmer {n} {n|exercice|exercices}',
   'exercises.bulkClose': 'Fermer',
-  'match.progress': 'Votre programme est confirmé à {pct} %',
+  'match.progress': 'Votre programme est vérifié à {pct} %',
   'match.progressDetail':
-    'Part de ses séries dont les muscles sont sûrs : les exercices de Hevy, et les vôtres une fois associés.',
+    'Part de ses séries aux muscles sûrs : les exercices de Hevy, et les vôtres une fois vérifiés.',
   'match.tab.toMatch': 'À vérifier ({n})',
-  'match.tab.matched': 'Confirmés ({n})',
+  'match.tab.matched': 'Vérifiés ({n})',
   'match.sets': '{n} {n|série|séries} par an',
   'match.todayGuess': 'Compte pour l’instant comme {title} :',
   'match.todayGroups': 'Compte pour l’instant d’après les groupes Hevy :',
@@ -682,8 +701,8 @@ const FR: Record<TranslationKey, string> = {
   'match.confirm': 'Confirmer',
   'match.own': 'Aucun : choisir les muscles',
   'match.more': '+{n} {n|léger|légers}',
-  'match.allDone': 'Tous vos exercices perso sont confirmés.',
-  'match.noneMatched': 'Aucun exercice confirmé pour l’instant.',
+  'match.allDone': 'Tous vos exercices perso sont vérifiés.',
+  'match.noneMatched': 'Aucun exercice vérifié pour l’instant.',
   'editor.scale': 'Un point : le muscle aide un peu. Quatre : il fait l’essentiel du travail.',
   'panel.close': 'Fermer',
   'panel.open': 'Dans mon programme',
@@ -691,6 +710,7 @@ const FR: Record<TranslationKey, string> = {
   'view.muscles': 'Muscle Map',
   'view.hevy': 'Comme Hevy',
   'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
+  'zones.how': 'Ce que veulent dire les zones',
   'panel.details': 'Détails',
   'panel.hevyKicker': 'Dans Hevy, un seul groupe',
   'panel.hevySplit': 'Muscle Map le découpe en {n} muscles :',
@@ -719,10 +739,10 @@ const FR: Record<TranslationKey, string> = {
   'routines.less': 'Un jour de moins',
   'routines.more': 'Un jour de plus',
   'routines.turns':
-    'Un cycle, c’est chaque séance une fois : {n} {n|séance|séances} en {days} {days|jour|jours}, soit {perWeek} par semaine.',
+    'Votre programme, ce sont les routines Hevy cochées plus bas. Un cycle, c’est chacune une fois : {n} {n|séance|séances} en {days} {days|jour|jours}, soit {perWeek} par semaine.',
   'routines.days': '{n} {n|jour|jours}',
   'routines.perWeek':
-    'Les séries sont ensuite ramenées à 7 jours, l’unité des études, pour les comparer à vos objectifs.',
+    'Les séries sont ensuite ramenées à 7 jours, comme dans les études, pour les comparer à vos objectifs.',
   'routines.sets': '{n} {n|série|séries}',
   'routines.pickOne': 'Gardez au moins une séance dans le cycle.',
   'routines.high': 'Plus de {n} séries par semaine, là où en ajouter rapporte le moins : {list}.',
@@ -733,15 +753,15 @@ const FR: Record<TranslationKey, string> = {
   'category.ignore': 'Ignoré',
   'goals.title': 'Que voulez-vous pour chaque muscle ?',
   'goals.intro':
-    'Glissez un muscle vers une autre section, ou touchez-le. Les chiffres sont les séries que votre programme lui apporte par semaine.',
+    'Glissez un muscle vers une autre section, ou touchez-le. Son chiffre : les séries que votre programme lui apporte par semaine.',
   'goals.section.priority': 'Prioritaires',
   'goals.section.maintain': 'À maintenir',
   'goals.section.low': 'Moins prioritaires',
   'goals.section.ignore': 'Ignorés',
-  'goals.about.priority': 'Ceux que vous voulez faire progresser.',
-  'goals.about.maintain': 'Assez pour ne rien perdre, et progresser encore un peu.',
-  'goals.about.low': 'De quoi garder le muscle construit, sans plus.',
-  'goals.about.ignore': 'Jamais signalés, et absents de vos objectifs.',
+  'goals.about.priority': 'À faire progresser.',
+  'goals.about.maintain': 'De quoi garder l’acquis et progresser un peu.',
+  'goals.about.low': 'Juste de quoi garder l’acquis.',
+  'goals.about.ignore': 'Jamais signalés, pas comptés dans vos objectifs.',
   'goals.sets': 'Séries par semaine pour cette section',
   'goals.less': 'Une série de moins',
   'goals.more': 'Une série de plus',
@@ -749,12 +769,12 @@ const FR: Record<TranslationKey, string> = {
   'goals.empty': 'Glissez un muscle ici.',
   'goals.many':
     '{n} priorités, c’est beaucoup : les séries s’additionnent, et il devient difficile de tout faire progresser à la fois.',
-  'goals.covered':
-    '{covered} {covered|muscle|muscles} sur {total} {covered|atteint|atteignent} vos objectifs',
+  'goals.covered': '{covered} {covered|muscle|muscles} sur {total} à l’objectif',
   'goals.below': '{n} sous l’objectif.',
   'goals.belowAll': '{n} en dessous, en orange.',
   'goals.figureHint':
     'En orange, les muscles sous leur objectif ; les autres ont la couleur de leur section. Touchez-en un pour le déplacer.',
+  'goals.how': 'D’où viennent ces nombres',
   'goals.source':
     'Par défaut : 10 et 4 séries d’après Pelland et al. (67 études), 4 étant le minimum pour un gain mesurable. 2 est notre choix : chez de jeunes adultes, un tiers des séries habituelles, et même un neuvième, suffisait à garder le muscle (Bickel et al. 2011).',
   'goals.saving': 'Enregistrement…',
@@ -766,6 +786,7 @@ const FR: Record<TranslationKey, string> = {
   'goals.moveTo': 'Placer ce muscle dans',
   'goals.moved': '{name} : {section}',
   'goals.change': 'Modifier mes objectifs',
+  'goals.edit': 'Modifier',
   'goals.all': 'Tous mes objectifs',
   'goals.forMuscle': 'Ce que vous voulez pour ce muscle',
   'goals.noPriority': 'Pas encore de priorité : dites quels muscles vous voulez faire progresser.',
@@ -775,10 +796,10 @@ const FR: Record<TranslationKey, string> = {
   'verdict.kept':
     'Objectif atteint. Sous 4 séries par semaine, attendez-vous à garder ce muscle plutôt qu’à le développer.',
   'verdict.growth':
-    'Objectif atteint : assez pour progresser, et là où chaque série rapporte le plus.',
-  'verdict.ignored': 'Vous ignorez ce muscle : il n’est jamais signalé comme en retard.',
+    'Objectif atteint : assez pour progresser, là où chaque série rapporte le plus.',
+  'verdict.ignored': 'Vous ignorez ce muscle : il n’est jamais signalé.',
   'zones.ignored':
-    '{n} {n|muscle ignoré|muscles ignorés}, non {n|travaillé|travaillés}, {n|reste|restent} en gris.',
+    '{n} {n|muscle ignoré et non travaillé reste|muscles ignorés et non travaillés restent} en gris.',
   'muscles.note':
     'Séries par semaine pour chaque muscle. Le trait est votre objectif ; la partie grisée de chaque barre va de 4 à 20 séries, là où un muscle progresse.',
   'unit.setsPerSession': 'séries/séance',
@@ -800,7 +821,7 @@ const FR: Record<TranslationKey, string> = {
   'session.exercisesNote': 'Plus il y a de points, plus une série compte pour le muscle.',
   'table.title': 'Quelle séance travaille quoi',
   'table.note':
-    'Les séries par séance, puis par semaine face à votre objectif : ✓ quand il est atteint, +2 quand il manque environ deux séries.',
+    'Séries par séance, puis par semaine face à votre objectif. ✓ atteint · +2 environ deux séries manquent.',
   'table.muscle': 'Muscle',
   'table.week': 'Par semaine',
   'table.missing': 'Il manque {n} {n|série|séries}',
@@ -829,7 +850,7 @@ const FR: Record<TranslationKey, string> = {
   'balance.more': '{ratio}× plus pour {side}',
   'balance.nothing': 'Rien pour {side}',
   'balance.note':
-    'Séries par semaine du muscle le plus travaillé de chaque côté. Un déséquilibre, c’est au moins le double : notre repère de lecture, pas une norme scientifique.',
+    'Séries par semaine du muscle le plus travaillé de chaque côté. Déséquilibre à partir du double : un repère à nous, pas une norme.',
   'side.front': 'Avant',
   'side.rear': 'Arrière',
   'side.chest': 'Pectoraux',
@@ -847,9 +868,9 @@ const FR: Record<TranslationKey, string> = {
   'routines.toConfirmLink': '{n|Le|Les} vérifier',
   'routines.recentTitle': 'Que ciblent vos dernières séances ?',
   'routines.recentWhy':
-    'Vous n’avez pas encore de routine enregistrée dans Hevy. Voici à la place vos 7 derniers jours d’entraînement. Enregistrez un programme comme routines dans Hevy, et vous verrez ce qu’il cible avant de le faire.',
+    'Vous n’avez pas encore de routine dans Hevy : voici donc vos 7 derniers jours d’entraînement. Enregistrez votre programme comme routines dans Hevy pour voir ce qu’il cible avant de le faire.',
   'routines.notAllowed':
-    'Pour analyser vos routines enregistrées, Muscle Map a besoin d’une autorisation de plus dans Hevy : vos associations sont conservées.',
+    'Pour lire vos routines, Muscle Map a besoin d’une autorisation de plus dans Hevy. Vos choix ici sont conservés.',
   'routines.recentInstead': 'Voici en attendant vos 7 derniers jours d’entraînement.',
   'routines.allow': 'Se reconnecter',
   'routines.nothing':
@@ -863,8 +884,7 @@ const FR: Record<TranslationKey, string> = {
   'exercises.others': 'Faits cette année, hors du programme',
   'match.planned': '{n} {n|série|séries} dans votre programme',
   'sessions.title': 'Ce que vous avez vraiment fait',
-  'sessions.intro':
-    'Vos séances passées, en moyenne par semaine. Le reste de l’application parle de votre programme.',
+  'sessions.intro': 'Vos séances passées, en moyenne par semaine. Ce n’est pas votre programme.',
 };
 
 /** French punctuation never starts a line: the space before it does not break. */

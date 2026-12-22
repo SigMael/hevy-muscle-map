@@ -80,7 +80,7 @@ describe('ExercisesPage', () => {
   it('starts with the exercises of the program, even never done', async () => {
     const text = await render();
 
-    expect(text('.headline')).toEqual(['50% of your program is confirmed']);
+    expect(text('.headline')).toEqual(['50% of your program is checked']);
     expect(text('h2')).toEqual(['In your program', 'Done this year, outside the program']);
     expect(text('h3')).toEqual(['My row', 'My press', 'My curl']);
     expect(text('.sets')).toEqual([

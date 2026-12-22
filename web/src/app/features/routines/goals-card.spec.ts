@@ -39,9 +39,9 @@ describe('GoalsCard', () => {
       { ...DEFAULT_GOALS, muscles: { a: 'priority', b: 'priority', d: 'low', e: 'ignore' } },
     );
 
-    expect(text('h2')).toEqual(['1 muscle out of 4 meets your goals']);
+    expect(text('h2')).toEqual(['1 of 4 muscles at their goal']);
     // The priorities first, then the furthest from its goal.
-    expect(text('p')).toEqual(['Below their goal, in sets a week:']);
+    expect(text('p')).toEqual(['Below their goal, in sets per week:']);
     expect(text('li')).toEqual(['a 6.4 / 10', 'c 1.0 / 4', 'd 1.0 / 2']);
     expect(text('.priority')).toEqual(['a 6.4 / 10']);
   });

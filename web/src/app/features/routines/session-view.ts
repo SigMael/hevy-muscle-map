@@ -21,6 +21,7 @@ import { Body3d } from '../dashboard/body-3d';
 import { BodyMap } from '../dashboard/body-map';
 import { MuscleChips } from '../exercises/muscle-chips';
 import { SetsScale } from './sets-scale';
+import { Icon } from '../../shared/icon';
 
 /**
  * What one saved routine targets: the figure coloured by the sets of the session, every
@@ -29,6 +30,7 @@ import { SetsScale } from './sets-scale';
 @Component({
   selector: 'app-session-view',
   imports: [
+    Icon,
     TranslatePipe,
     NgTemplateOutlet,
     RouterLink,

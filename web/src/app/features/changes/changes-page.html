@@ -3,7 +3,7 @@
 } @else if (ready()) {
   <a class="back" [routerLink]="homePath()">← {{ 'muscle.back' | t }}</a>
   <header class="intro">
-    <h1>{{ 'changes.title' | t }}</h1>
+    <h1><app-icon name="swap" />{{ 'changes.title' | t }}</h1>
     @if (program.recent()) {
       <p>{{ 'changes.noRoutine' | t }}</p>
     } @else if (!program.improvable()) {
@@ -36,7 +36,7 @@
 
     @if (program.toConfirm().length; as n) {
       <p class="callout to-confirm">
-        {{ 'changes.toConfirm' | t: { n } }}
+        <app-icon name="help" /> {{ 'changes.toConfirm' | t: { n } }}
         <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
       </p>
     }
@@ -128,7 +128,7 @@
 
       <div class="aside">
         <section class="card edits">
-          <h2>{{ 'changes.edits' | t }}</h2>
+          <h2><app-icon name="pencil" />{{ 'changes.edits' | t }}</h2>
           @if (edits().length > 0) {
             <p class="note">{{ 'changes.editsNote' | t }}</p>
             @for (session of edits(); track session.routine.id) {
@@ -157,7 +157,7 @@
 
         @if (left().length > 0) {
           <section class="card">
-            <h2>{{ 'changes.left' | t }}</h2>
+            <h2><app-icon name="target" />{{ 'changes.left' | t }}</h2>
             <p class="note">{{ 'changes.leftNote' | t }}</p>
             <ul class="pills">
               @for (line of left(); track line.id) {
@@ -176,7 +176,10 @@
             <a class="goals" [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
           </section>
         }
-        <p class="how">{{ 'changes.how' | t }}</p>
+        <details class="fold">
+          <summary><app-icon name="info" />{{ 'changes.howTitle' | t }}</summary>
+          <p>{{ 'changes.how' | t }}</p>
+        </details>
       </div>
     </div>
   }

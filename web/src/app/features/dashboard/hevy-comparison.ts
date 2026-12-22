@@ -18,6 +18,7 @@ import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
 import { GROWTH_FROM, HIGH_ABOVE, muscleColor } from '../../core/zones';
 import { VolumeBar } from '../../shared/volume-bar';
+import { Icon } from '../../shared/icon';
 
 const GROUPS_SHOWN = 4;
 /** Dots closer than this share of the scale would hide each other: they are stacked. */
@@ -40,11 +41,11 @@ interface Dot {
  */
 @Component({
   selector: 'app-hevy-comparison',
-  imports: [TranslatePipe, RouterLink, VolumeBar],
+  imports: [Icon, TranslatePipe, RouterLink, VolumeBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="kicker">{{ 'versus.kicker' | t }}</p>
-    <h2>{{ headline() }}</h2>
+    <h2><app-icon name="compare" />{{ headline() }}</h2>
     <ul class="legend">
       <li><span class="hevy-key"></span>{{ 'versus.legendHevy' | t }}</li>
       <li>
@@ -136,15 +137,18 @@ interface Dot {
         {{ (all() ? 'versus.fewer' : 'versus.all') | t: { n: groups().length } }}
       </button>
     }
-    <p class="note">
-      {{ 'versus.note' | t }}
-      <a
-        href="https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work"
-        target="_blank"
-        rel="noopener"
-        >{{ 'versus.source' | t }}</a
-      >
-    </p>
+    <details class="fold">
+      <summary><app-icon name="info" />{{ 'versus.how' | t }}</summary>
+      <p>
+        {{ 'versus.note' | t }}
+        <a
+          href="https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work"
+          target="_blank"
+          rel="noopener"
+          >{{ 'versus.source' | t }}</a
+        >
+      </p>
+    </details>
   `,
   styleUrl: './hevy-comparison.css',
 })

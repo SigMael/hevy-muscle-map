@@ -182,7 +182,11 @@
               <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
             </p>
           }
-          <p class="source">{{ 'zones.hint' | t }} {{ 'zones.source' | t }}</p>
+          <p class="source">{{ 'zones.hint' | t }}</p>
+          <details class="fold">
+            <summary><app-icon name="info" />{{ 'zones.how' | t }}</summary>
+            <p>{{ 'zones.source' | t }}</p>
+          </details>
         </div>
       }
     </section>
@@ -199,7 +203,7 @@
 
     @if (estimatedPercent() >= 10 || notCountedPercent() >= 2) {
       <section class="card">
-        <h2>{{ 'insight.estimated' | t: { pct: estimatedPercent() } }}</h2>
+        <h2><app-icon name="help" />{{ 'insight.estimated' | t: { pct: estimatedPercent() } }}</h2>
         <p class="note">
           {{ 'insight.estimatedText' | t }}
           @if (notCountedPercent() >= 2) {
@@ -215,7 +219,7 @@
     }
 
     <section class="card">
-      <h2>{{ 'muscles.title' | t }}</h2>
+      <h2><app-icon name="list" />{{ 'muscles.title' | t }}</h2>
       <p class="note">{{ 'muscles.note' | t }}</p>
       <app-muscle-list
         [muscles]="data.muscles"

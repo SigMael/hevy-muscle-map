@@ -133,13 +133,14 @@ const CURTAIN_GRIP = 20;
     }
     .stage {
       position: relative;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: var(--stage-ratio, 3 / 4);
       max-height: 70vh;
       margin: 0 auto;
     }
     @media (max-width: 720px) {
       .stage {
-        max-height: 58vh;
+        height: var(--stage-height, auto);
+        max-height: var(--stage-height, 58vh);
       }
     }
     canvas {

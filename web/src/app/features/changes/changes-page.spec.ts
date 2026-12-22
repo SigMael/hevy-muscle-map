@@ -81,7 +81,7 @@ describe('ChangesPage', () => {
 
     // A new exercise is proposed, not taken for granted.
     expect(text('.change label strong')).toEqual(['hamstrings', 'glute_med']);
-    expect(text('.cost')).toEqual(['same length', '+4 sets a cycle']);
+    expect(text('.cost')).toEqual(['same length', '+4 sets per cycle']);
     expect(text('.change.left-out label strong')).toEqual(['glute_med']);
     expect(text('.change:first-child .moves li')).toEqual([
       '+2 Leg Curl',
@@ -89,7 +89,7 @@ describe('ChangesPage', () => {
       '−1 Leg Extension',
     ]);
     expect(text('.spared')).toEqual([
-      'quadriceps: 9.0, then 7.0 sets a week, still well above the goal of 4.',
+      'quadriceps: 9.0, then 7.0 sets per week, still well above the goal of 4.',
     ]);
     // The thighs were 4.5 times more trained in front.
     expect(text('.summary dd')).toEqual(['1 → 2', '11 → 11', '4.5 → 1.8×']);

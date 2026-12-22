@@ -88,7 +88,7 @@ describe('GoalsPage', () => {
       '6',
       '2',
     ]);
-    expect(element.querySelector('.verdict')!.textContent).toContain('0 muscles out of 2');
+    expect(element.querySelector('.verdict')!.textContent).toContain('0 of 2 muscles');
     expect(element.querySelector('[data-muscle="lats"] small')!.textContent).toMatch(
       /9\.0\s+\/ 12/,
     );
@@ -147,7 +147,7 @@ describe('GoalsPage', () => {
     await press('.section:nth-child(2) .stepper button');
 
     expect((await saved()).targets).toEqual({ priority: 12, maintain: 5, low: 2 });
-    expect(element.querySelector('.verdict')!.textContent).toContain('1 muscle out of 2');
+    expect(element.querySelector('.verdict')!.textContent).toContain('1 of 2 muscles');
     expect(element.querySelector('.saving')!.textContent).toContain('Saved with your account.');
   });
 });

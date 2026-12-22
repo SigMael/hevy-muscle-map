@@ -37,11 +37,13 @@ h1 {
 }
 
 h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
 }
 
 .count {
-  margin-left: 4px;
   color: var(--text-secondary);
   font-weight: 400;
 }
@@ -286,6 +288,24 @@ aside {
 
   .section {
     padding: 14px 12px 14px 14px;
+  }
+
+  /* The name of a section and its number of sets on one line. */
+  .head {
+    gap: 8px;
+  }
+
+  h2 {
+    gap: 6px;
+  }
+
+  .stepper {
+    gap: 4px;
+  }
+
+  .stepper output {
+    min-width: 0;
+    font-size: 12px;
   }
 
   .muscles {
