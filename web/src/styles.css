@@ -235,6 +235,19 @@ h2 {
   font-weight: 600;
 }
 
+/* The next step of a page, as a link. */
+.button {
+  display: inline-block;
+  justify-self: start;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* Something could not be saved: said where the user asked for it. */
 .failure {
   margin: 0;

@@ -103,12 +103,15 @@
                     }
                   </span>
                 </div>
-                <span class="plus">{{
-                  (reco.planned ? 'reco.more' : 'reco.sets') | t: { n: reco.sets }
-                }}</span>
+                <span class="plus">{{ plusKey(reco.planned) | t: { n: reco.sets } }}</span>
               </li>
             }
           </ul>
+          @if (program.improvable()) {
+            <a class="whole" [routerLink]="demo() ? '/demo/changes' : '/changes'"
+              >{{ 'changes.linkAll' | t }} →</a
+            >
+          }
         </section>
       }
 

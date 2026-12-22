@@ -102,6 +102,12 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 - **Balance.** Opposite sides against each other: front and rear delts, chest and upper back,
   biceps and triceps, quads and hamstrings. Twice as many sets on one side is called an
   imbalance, unless your goals ask for it. That mark is a reading aid of ours, not a norm.
+- **What to change.** Up to five changes, each to keep or to leave, that bring the program
+  closest to your goals, then even out two opposite sides: sets moved inside a session from a
+  muscle well above its goal, sets added to an exercise already there, and a new exercise only
+  when none does the job. What they do together and what they cost stay in sight, then come the
+  sets to edit in Hevy, session by session. The limits (3 sets more for an exercise, 4 for a
+  session) are ours, not a norm.
 - **One number per muscle.** The goals and the page of each muscle speak of the program, like
   the first page. Only *Workouts done* speaks of the past.
 - **No routine saved yet?** The sessions of your last seven days of training stand in for the

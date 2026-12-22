@@ -183,6 +183,42 @@ const EN = {
   'verdict.solid':
     '10 to 20 sets a week: more growth than at a lower volume, each added set bringing a little less.',
   'verdict.high': 'Over 20 sets a week: more volume still helps some, with smaller returns.',
+  'changes.title': 'What to change?',
+  'changes.intro':
+    'As few changes as possible to bring your program closer to your goals. Untick what does not suit you.',
+  'changes.nothing':
+    'Your program meets every one of your goals, and opposite sides are balanced: nothing to change.',
+  'changes.none':
+    'No small change would bring your program to your goals. Lower one, or rethink a session.',
+  'changes.noRoutine':
+    'Save your program as routines in Hevy first: there is nothing to change in workouts already done.',
+  'changes.reached': 'muscles at their goal, out of {total}',
+  'changes.sets': 'sets a cycle',
+  'changes.gap.delts': 'front to rear delts',
+  'changes.gap.torso': 'chest to back',
+  'changes.gap.arms': 'biceps to triceps',
+  'changes.gap.thighs': 'front to rear thighs',
+  'changes.toConfirm':
+    '{n} {n|exercise|exercises} of your program {n|has|have} guessed muscles: checking {n|it|them} first may change these proposals.',
+  'changes.sameLength': 'same length',
+  'changes.cost': '+{n} {n|set|sets} a cycle',
+  'changes.new': 'new',
+  'changes.spared':
+    '{name}: {before}, then {after} sets a week, still well above the goal of {target}.',
+  'changes.edits': 'To edit in Hevy',
+  'changes.editsNote':
+    'Muscle Map writes nothing to your account. Once your routines are edited in Hevy, come back: your program is read again.',
+  'changes.untouched': 'No change: {list}.',
+  'changes.keepOne': 'Keep at least one change to see what to edit.',
+  'changes.left': 'Still below their goal',
+  'changes.leftNote':
+    'More sets are not always the answer: a goal lowered for a muscle that matters less costs nothing.',
+  'changes.how':
+    'How they are chosen: your priorities first, then your other goals, then the balance of opposite sides; a set is taken from the same session only where a muscle is well above its goal, one per exercise; at most 3 sets more for an exercise and 4 for a session, a new exercise aside. These limits are ours, not a scientific norm.',
+  'changes.link': 'See what to change',
+  'changes.linkAll': 'See what to change in the whole program',
+  'reco.moreCycle': '+{n} {n|set|sets} a cycle',
+  'reco.setsCycle': '{n} {n|set|sets} a cycle',
   'reco.title': 'To reach {target} sets a week',
   'reco.note':
     'To choose from: any one of these is enough. Exercises already in your program come first.',
@@ -368,7 +404,7 @@ const EN = {
   'towards.biceps': 'the biceps',
   'towards.triceps': 'the triceps',
   'routines.toConfirm': '{n} {n|exercise|exercises} to check: {n|its|their} muscles are guessed.',
-  'routines.toConfirmLink': 'Check them',
+  'routines.toConfirmLink': 'Check {n|it|them}',
   'routines.recentTitle': 'What do your last workouts target?',
   'routines.recentWhy':
     'You have no routine saved in Hevy yet. Here are your last 7 days of training instead. Save a program as routines in Hevy, and you will see what it targets before doing it.',
@@ -580,6 +616,42 @@ const FR: Record<TranslationKey, string> = {
     'De 10 à 20 séries par semaine : plus de progrès qu’à faible volume, chaque série ajoutée rapportant un peu moins.',
   'verdict.high':
     'Plus de 20 séries par semaine : le volume en plus aide encore, avec des gains plus faibles.',
+  'changes.title': 'Quoi changer ?',
+  'changes.intro':
+    'Le moins de changements possible pour rapprocher votre programme de vos objectifs. Décochez ce qui ne vous va pas.',
+  'changes.nothing':
+    'Votre programme atteint tous vos objectifs, et les côtés opposés s’équilibrent : rien à changer.',
+  'changes.none':
+    'Aucun petit changement ne suffirait. Baissez un objectif, ou repensez une séance.',
+  'changes.noRoutine':
+    'Enregistrez d’abord votre programme comme routines dans Hevy : on ne change pas des séances déjà faites.',
+  'changes.reached': 'muscles à l’objectif, sur {total}',
+  'changes.sets': 'séries par cycle',
+  'changes.gap.delts': 'avant / arrière d’épaule',
+  'changes.gap.torso': 'pectoraux / dos',
+  'changes.gap.arms': 'biceps / triceps',
+  'changes.gap.thighs': 'avant / arrière de cuisse',
+  'changes.toConfirm':
+    '{n} {n|exercice|exercices} de votre programme {n|a|ont} des muscles devinés : {n|le|les} vérifier d’abord peut changer ces propositions.',
+  'changes.sameLength': 'même durée',
+  'changes.cost': '+{n} {n|série|séries} par cycle',
+  'changes.new': 'nouveau',
+  'changes.spared':
+    '{name} : {before} puis {after} séries par semaine, encore nettement au-dessus de l’objectif de {target}.',
+  'changes.edits': 'À reporter dans Hevy',
+  'changes.editsNote':
+    'Muscle Map n’écrit rien dans votre compte. Une fois vos routines modifiées dans Hevy, revenez ici : votre programme est relu.',
+  'changes.untouched': 'Sans changement : {list}.',
+  'changes.keepOne': 'Gardez au moins un changement pour voir quoi modifier.',
+  'changes.left': 'Encore sous leur objectif',
+  'changes.leftNote':
+    'Ajouter des séries n’est pas toujours la réponse : baisser l’objectif d’un muscle qui compte moins ne coûte rien.',
+  'changes.how':
+    'Comment ils sont choisis : vos priorités d’abord, puis vos autres objectifs, puis l’équilibre des côtés opposés ; une série n’est prise dans la même séance que si un muscle est nettement au-dessus de son objectif, une seule par exercice ; 3 séries de plus au maximum par exercice, 4 par séance, sans compter un éventuel nouvel exercice. Ces limites sont les nôtres, pas une norme scientifique.',
+  'changes.link': 'Voir quoi changer',
+  'changes.linkAll': 'Voir quoi changer dans tout le programme',
+  'reco.moreCycle': '+{n} {n|série|séries} par cycle',
+  'reco.setsCycle': '{n} {n|série|séries} par cycle',
   'reco.title': 'Pour atteindre {target} séries par semaine',
   'reco.note':
     'Au choix : une seule de ces options suffit. Les exercices déjà dans votre programme passent en premier.',
@@ -772,7 +844,7 @@ const FR: Record<TranslationKey, string> = {
   'towards.triceps': 'les triceps',
   'routines.toConfirm':
     '{n} {n|exercice|exercices} à vérifier : {n|ses|leurs} muscles sont devinés.',
-  'routines.toConfirmLink': 'Les vérifier',
+  'routines.toConfirmLink': '{n|Le|Les} vérifier',
   'routines.recentTitle': 'Que ciblent vos dernières séances ?',
   'routines.recentWhy':
     'Vous n’avez pas encore de routine enregistrée dans Hevy. Voici à la place vos 7 derniers jours d’entraînement. Enregistrez un programme comme routines dans Hevy, et vous verrez ce qu’il cible avant de le faire.',

@@ -188,7 +188,7 @@ describe('RoutinesPage', () => {
     });
 
     expect(text('.to-confirm')).toEqual([
-      '1 exercise to check: its muscles are guessed. Check them →',
+      '1 exercise to check: its muscles are guessed. Check it →',
     ]);
     expect(element.querySelector('.to-confirm a')!.getAttribute('href')).toBe('/exercises');
   });

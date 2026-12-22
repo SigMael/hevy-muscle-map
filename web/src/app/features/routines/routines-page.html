@@ -155,7 +155,7 @@
             @if (program.toConfirm().length; as n) {
               <p class="to-confirm">
                 {{ 'routines.toConfirm' | t: { n } }}
-                <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t }} →</a>
+                <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
               </p>
             }
             <app-goals-card
@@ -168,6 +168,11 @@
               [goals]="program.goals()"
               [demo]="demo()"
             />
+            @if (program.improvable()) {
+              <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'">{{
+                'changes.link' | t
+              }}</a>
+            }
             @if (high(); as list) {
               <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
             }

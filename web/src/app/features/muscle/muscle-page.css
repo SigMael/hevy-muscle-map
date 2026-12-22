@@ -115,6 +115,13 @@
   background: var(--surface-2);
 }
 
+.whole {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--link);
+  font-size: 14px;
+}
+
 .recos .what {
   display: grid;
   gap: 4px;

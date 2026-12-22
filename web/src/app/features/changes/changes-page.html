@@ -1,0 +1,185 @@
+@if (program.problem(); as error) {
+  <app-load-problem [error]="error" (retry)="program.reload()" />
+} @else if (ready()) {
+  <a class="back" [routerLink]="homePath()">← {{ 'muscle.back' | t }}</a>
+  <header class="intro">
+    <h1>{{ 'changes.title' | t }}</h1>
+    @if (program.recent()) {
+      <p>{{ 'changes.noRoutine' | t }}</p>
+    } @else if (!program.improvable()) {
+      <p>{{ 'changes.nothing' | t }}</p>
+    } @else if (cards().length === 0) {
+      <p>{{ 'changes.none' | t }}</p>
+      <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
+    } @else {
+      <p>{{ 'changes.intro' | t }}</p>
+    }
+  </header>
+
+  @if (cards().length > 0) {
+    <dl class="summary" aria-live="polite">
+      <div>
+        <dt>{{ 'changes.reached' | t: { total: summary().total } }}</dt>
+        <dd>{{ summary().reached.before }} → {{ summary().reached.after }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'changes.sets' | t }}</dt>
+        <dd>{{ summary().sets.before }} → {{ summary().sets.after }}</dd>
+      </div>
+      @if (summary().gap; as gap) {
+        <div>
+          <dt>{{ gap.pair | t }}</dt>
+          <dd>{{ i18n.number(gap.before) }} → {{ i18n.number(gap.after) }}×</dd>
+        </div>
+      }
+    </dl>
+
+    @if (program.toConfirm().length; as n) {
+      <p class="callout to-confirm">
+        {{ 'changes.toConfirm' | t: { n } }}
+        <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
+      </p>
+    }
+
+    <div class="content">
+      <ul class="changes">
+        @for (card of cards(); track card.id) {
+          <li class="card change" [class.left-out]="!card.kept">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="card.kept"
+                (change)="toggle(card.id, $any($event.target).checked)"
+              />
+              <strong>{{ card.name }}</strong>
+              <span class="cost">{{
+                (card.cost === 0 ? 'changes.sameLength' : 'changes.cost') | t: { n: card.cost }
+              }}</span>
+            </label>
+            @for (gain of card.gains; track gain.id; let first = $first) {
+              <div class="gain">
+                <span class="what">{{ first ? ('unit.setsPerWeek' | t) : gain.name }}</span>
+                <span class="value">
+                  {{ i18n.number(gain.sets) }} → <strong>{{ i18n.number(gain.after) }}</strong> /
+                  {{ gain.target }}
+                  @if (gain.reached) {
+                    <span aria-hidden="true">✓</span>
+                    <span class="visually-hidden">{{ 'goals.reached' | t }}</span>
+                  }
+                </span>
+                <span class="track" aria-hidden="true">
+                  <span class="now" [style.width.%]="gain.from"></span>
+                  <span
+                    class="more"
+                    [style.left.%]="gain.from"
+                    [style.width.%]="gain.to - gain.from"
+                  ></span>
+                  <span class="mark" [style.left.%]="gain.mark"></span>
+                </span>
+              </div>
+            }
+            @if (card.balance; as balance) {
+              <div class="gain">
+                <span class="what">{{ 'unit.setsPerWeek' | t }}</span>
+                <span class="value">
+                  {{ i18n.number(balance.before.sets) }} →
+                  <strong>{{ i18n.number(balance.after.sets) }}</strong>
+                </span>
+                <span class="what">{{ balance.label | t }}</span>
+                <span class="value">
+                  {{ i18n.number(balance.before.ratio) }} →
+                  <strong>{{ i18n.number(balance.after.ratio) }}×</strong>
+                </span>
+              </div>
+            }
+            @for (session of card.sessions; track session.routine.id) {
+              <p class="session">{{ session.routine.title }}</p>
+              <ul class="moves">
+                @for (move of session.moves; track $index) {
+                  <li>
+                    <strong [class.fewer]="move.sets < 0">{{ signed(move.sets) }}</strong>
+                    <span>
+                      {{ move.exercise.title }}
+                      @if (card.isNew) {
+                        <span class="tag">{{ 'changes.new' | t }}</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+            @if (card.spared; as spared) {
+              <p class="spared">
+                {{
+                  'changes.spared'
+                    | t
+                      : {
+                          name: spared.name,
+                          before: i18n.number(spared.sets),
+                          after: i18n.number(spared.keeps),
+                          target: spared.target,
+                        }
+                }}
+              </p>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="aside">
+        <section class="card edits">
+          <h2>{{ 'changes.edits' | t }}</h2>
+          @if (edits().length > 0) {
+            <p class="note">{{ 'changes.editsNote' | t }}</p>
+            @for (session of edits(); track session.routine.id) {
+              <h3>
+                {{ session.routine.title }}
+                <small>{{ session.before }} → {{ session.after }} {{ 'unit.sets' | t }}</small>
+              </h3>
+              <ul>
+                @for (edit of session.edits; track $index) {
+                  <li>
+                    <span>{{ edit.title }}</span>
+                    <span class="value">
+                      {{ edit.before || ('changes.new' | t) }} → <strong>{{ edit.after }}</strong>
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+            @if (untouched(); as list) {
+              <p class="note">{{ 'changes.untouched' | t: { list } }}</p>
+            }
+          } @else {
+            <p class="note">{{ 'changes.keepOne' | t }}</p>
+          }
+        </section>
+
+        @if (left().length > 0) {
+          <section class="card">
+            <h2>{{ 'changes.left' | t }}</h2>
+            <p class="note">{{ 'changes.leftNote' | t }}</p>
+            <ul class="pills">
+              @for (line of left(); track line.id) {
+                <li>
+                  <a
+                    class="below-goal"
+                    [style.--share.%]="line.share"
+                    [routerLink]="[musclesPath(), line.id]"
+                  >
+                    {{ line.name }}
+                    <small>{{ i18n.number(line.sets) }} / {{ line.target }}</small>
+                  </a>
+                </li>
+              }
+            </ul>
+            <a class="goals" [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
+          </section>
+        }
+        <p class="how">{{ 'changes.how' | t }}</p>
+      </div>
+    </div>
+  }
+} @else {
+  <p class="state" role="status">{{ 'loading' | t }}</p>
+}

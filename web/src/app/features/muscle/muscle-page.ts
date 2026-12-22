@@ -33,7 +33,7 @@ import {
   muscleName,
   shortName,
 } from '../../core/muscles';
-import { weeklyContributions } from '../../core/program';
+import { DAYS_PER_WEEK, weeklyContributions } from '../../core/program';
 import { ProgramStore } from '../../core/program-store';
 import { prefersDark } from '../../core/theme';
 import { Zone, muscleColor, zoneOf } from '../../core/zones';
@@ -160,11 +160,12 @@ export class MusclePage implements OnInit {
   private readonly inProgram = computed(
     () => new Set(this.program.sessions().flatMap((r) => r.exercises.map((e) => e.template_id))),
   );
-  /** What to add to reach the target. */
+  /** What to add to reach the target, in sets of one cycle: what is planned in Hevy. */
   protected readonly recommended = computed(() => {
     const muscle = this.selected();
     if (!muscle) return [];
-    const missing = this.target() - muscle.sets_per_week;
+    const turns = DAYS_PER_WEEK / this.program.cycleDays();
+    const missing = (this.target() - muscle.sets_per_week) / turns;
     return recommendations(this.shown()?.exercises ?? [], this.inProgram(), muscle.id, missing);
   });
 
@@ -205,6 +206,13 @@ export class MusclePage implements OnInit {
 
   protected name(muscle: MuscleInfo): string {
     return muscleName(muscle, this.i18n.lang());
+  }
+
+  /** Sets a cycle, said a week when it is one. */
+  protected plusKey(planned: boolean): TranslationKey {
+    const aWeek = this.program.cycleDays() === DAYS_PER_WEEK;
+    if (planned) return aWeek ? 'reco.more' : 'reco.moreCycle';
+    return aWeek ? 'reco.sets' : 'reco.setsCycle';
   }
 
   protected short(muscle: MuscleInfo): string {

@@ -66,7 +66,7 @@ const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
  * Where two sides stop being even: a reading aid of ours, as no study gives a ratio of sets
  * to respect. From half as much again the pair leans, from twice as much it is uneven.
  */
-const LEANS_FROM = 1.5;
+export const LEANS_FROM = 1.5;
 const UNEVEN_FROM = 2;
 /** Below this, one side out-training the other is noise. */
 const IMBALANCE_MIN_SETS = 4;
@@ -189,14 +189,14 @@ export function spreadOf(comparison: GroupComparison): number {
 export interface Recommendation {
   exercise: LibraryExercise;
   weight: number;
-  /** Sets per week of this exercise alone that would reach the target. */
+  /** Sets of this exercise alone that would be enough, in the unit of what is missing. */
   sets: number;
   /** Already in the program: a set more of it is the easy way. */
   planned: boolean;
 }
 
 /**
- * What would bring a muscle the `missing` sets a week: exercises where it does most of the
+ * What would bring a muscle the `missing` sets: exercises where it does most of the
  * work, those of the program first (the most targeted of them first), then those the user has
  * done, then staples, then the most targeted; one variant per movement.
  */

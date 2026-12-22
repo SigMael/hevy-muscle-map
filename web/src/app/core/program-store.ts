@@ -2,8 +2,10 @@ import { httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 
 import { Api } from './api';
+import { coverageOf } from './goals';
 import { GoalsStore } from './goals-store';
 import { I18n } from './i18n';
+import { imbalances } from './insights';
 import { Routine, Routines } from './models';
 import { isAccountProblem } from './problem';
 import {
@@ -115,6 +117,16 @@ export class ProgramStore {
   /** Every muscle with what the program brings it in a week. */
   readonly muscles = computed(() => planned(this.referential(), this.sessions(), this.cycleDays()));
   readonly goals = computed(() => this.goalsStore.of(this.demo(), this.value()?.goals));
+  /**
+   * Something could be changed for the better: a goal is not met, or one side is far behind
+   * the other. Workouts already done cannot be.
+   */
+  readonly improvable = computed(
+    () =>
+      !this.recent() &&
+      (coverageOf(this.muscles(), this.goals()).short.length > 0 ||
+        imbalances(this.muscles(), this.goals()).length > 0),
+  );
   /** The exercises of the program whose muscles the user has not confirmed. */
   readonly toConfirm = computed(() => toConfirm(this.sessions()));
 
