@@ -109,7 +109,8 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 - **Your goals.** Nobody brings up everything at once: drag each muscle to *priorities*, *to
   maintain*, *low priority* or *ignored* (or tap it), and set how many sets a week each of
   them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
-  page. They are saved with the account.
+  page. The muscles below their goal come first, in orange, each filled up to where it is.
+  Goals are saved with the account.
 - **Workouts done.** What was really done, in its own tab: the 3D figure coloured by volume
   zone, the muscles counted per zone.
 - **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per

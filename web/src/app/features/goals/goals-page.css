@@ -110,13 +110,19 @@ h2 {
 }
 
 .muscle small {
-  color: var(--text-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
+.muscle:not(.below-goal) small {
+  color: var(--text-secondary);
+}
+
 .muscle.picked {
   border-color: var(--text-primary);
+}
+
+.muscle.picked:not(.below-goal) {
   background: var(--surface-2);
 }
 
@@ -148,9 +154,16 @@ h2 {
   font-size: 12px;
 }
 
-.figure {
+.below {
+  color: var(--below-ink);
+  font-weight: 600;
+}
+
+aside {
   position: sticky;
   top: 72px;
+  display: grid;
+  gap: 12px;
 }
 
 .verdict {
@@ -161,7 +174,6 @@ h2 {
 
 .meter {
   height: 8px;
-  margin-bottom: 12px;
   border-radius: 4px;
   background: var(--surface-2);
   overflow: hidden;
@@ -173,6 +185,11 @@ h2 {
   border-radius: 4px;
   background: var(--accent);
   transition: width 300ms;
+}
+
+.summary .below {
+  margin: 10px 0 0;
+  font-size: 14px;
 }
 
 .saving {
@@ -229,7 +246,12 @@ h2 {
   font-size: 14px;
 }
 
-.bar-head span {
+.bar-head span,
+.bar-head a {
+  white-space: nowrap;
+}
+
+.bar-head span:not(.below) {
   color: var(--text-secondary);
 }
 
@@ -249,8 +271,13 @@ h2 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .figure {
-    position: static;
+  /* The summary before the sections, the figure after them. */
+  aside {
+    display: contents;
+  }
+
+  .summary {
+    order: -1;
   }
 
   .section {

@@ -116,7 +116,7 @@ a:hover {
 }
 
 strong.mark {
-  color: var(--text-primary);
+  color: var(--below-ink);
 }
 
 .ignored a,

@@ -41,8 +41,19 @@ describe('GoalsCard', () => {
 
     expect(text('h2')).toEqual(['1 muscle out of 4 meets your goals']);
     // The priorities first, then the furthest from its goal.
-    expect(text('p')).toEqual(['Short of their goal, in sets a week: a +4, c +3, d +1.']);
-    expect(text('.priority')).toEqual(['a']);
+    expect(text('p')).toEqual(['Below their goal, in sets a week:']);
+    expect(text('li')).toEqual(['a 6.4 / 10', 'c 1.0 / 4', 'd 1.0 / 2']);
+    expect(text('.priority')).toEqual(['a 6.4 / 10']);
+  });
+
+  it('names the first ones only when many fall short', async () => {
+    const text = await render(
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => muscle(id, 1)),
+      DEFAULT_GOALS,
+    );
+
+    expect(text('li').length).toBe(7);
+    expect(text('.others')).toEqual(['+2 others']);
   });
 
   it('asks for priorities when there are none', async () => {

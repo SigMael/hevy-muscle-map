@@ -16,6 +16,11 @@
   --focus: #f47230;
   /* The useful range, 4 to 20 sets, on volume bars. */
   --band: #dcdcdc;
+  /* Below what the user aims for; `belowColor` in goals.ts paints the figure. */
+  --below: #d97706;
+  --below-ink: #8a4700;
+  --below-fill: #ffd9a0;
+  --below-rest: #fff5e6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,6 +40,10 @@
     --link: #84b9f3;
     --focus: #e76624;
     --band: #3d3d3d;
+    --below: #f0a03c;
+    --below-ink: #ffc985;
+    --below-fill: #69440f;
+    --below-rest: #2b2013;
   }
 }
 
@@ -207,6 +216,22 @@ h2 {
   display: inline-block;
   margin-top: 4px;
   color: var(--link);
+  font-weight: 600;
+}
+
+/* A muscle below its goal, filled up to where it is: `--share` of the way. */
+.below-goal,
+.below-goal:hover:not(:disabled) {
+  border: 1px solid var(--below);
+  background: linear-gradient(
+    to right,
+    var(--below-fill) var(--share),
+    var(--below-rest) var(--share)
+  );
+}
+
+.below-goal small {
+  color: var(--below-ink);
   font-weight: 600;
 }
 

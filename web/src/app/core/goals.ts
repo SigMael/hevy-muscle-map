@@ -62,6 +62,12 @@ export function missingSets(goals: Goals, muscle: MuscleLine): number {
   return Math.max(0, Math.ceil(targetOf(goals, muscle.id) - muscle.sets_per_week - 0.05));
 }
 
+/** How far a muscle is on the way to its target, in percent. */
+export function goalShare(goals: Goals, muscle: MuscleLine): number {
+  const target = targetOf(goals, muscle.id);
+  return target > 0 ? Math.min(100, (100 * muscle.sets_per_week) / target) : 100;
+}
+
 export function inCategory<T extends { id: string }>(
   goals: Goals,
   muscles: T[],
@@ -113,7 +119,7 @@ export function coverageOf(muscles: MuscleLine[], goals: Goals): Coverage {
   const rank = (m: MuscleLine) => CATEGORIES.indexOf(categoryOf(goals, m.id));
   const short = counted
     .filter((m) => missingSets(goals, m) > 0)
-    .sort((a, b) => rank(a) - rank(b) || missingSets(goals, b) - missingSets(goals, a));
+    .sort((a, b) => rank(a) - rank(b) || goalShare(goals, a) - goalShare(goals, b));
   return { covered: counted.length - short.length, total: counted.length, short };
 }
 
@@ -131,6 +137,11 @@ const DARK: Record<TargetedCategory, string> = {
   maintain: '#9887ef',
   low: '#c9c0f8',
 };
+
+/** On the figure, a muscle below its goal: orange, the one colour far from every violet. */
+export function belowColor(dark: boolean): string {
+  return dark ? '#f0a03c' : '#e8890c';
+}
 
 export function categoryColor(category: Category, dark: boolean): string {
   if (category === 'ignore') return dark ? '#b4b4b4' : '#d9d9d9';

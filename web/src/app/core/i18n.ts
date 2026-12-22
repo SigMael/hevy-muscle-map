@@ -282,7 +282,10 @@ const EN = {
     '{n} priorities is a lot: the sets add up, and it gets hard to bring them all up at once.',
   'goals.covered':
     '{covered} {covered|muscle|muscles} out of {total} {covered|meets|meet} your goals',
-  'goals.figureHint': 'Each muscle in the colour of its section. Tap one to move it.',
+  'goals.below': '{n} below the goal.',
+  'goals.belowAll': '{n} below, in orange.',
+  'goals.figureHint':
+    'In orange, the muscles below their goal; the others in the colour of their section. Tap one to move it.',
   'goals.source':
     'Defaults: 10 and 4 sets after Pelland et al. (67 studies), 4 being the least with a measurable gain. 2 is our choice: in young adults, a third of the usual sets, and even a ninth, kept the muscle (Bickel et al. 2011).',
   'goals.saving': 'Saving…',
@@ -329,7 +332,7 @@ const EN = {
   'table.reached': 'goal reached',
   'scale.week': 'Sets per week:',
   'match.others': '+{n} {n|other|others}',
-  'goals.short': 'Short of their goal, in sets a week:',
+  'goals.short': 'Below their goal, in sets a week:',
   'unit.sets': 'sets',
   'insight.mostlyEstimated': 'Mostly guessed: check your custom exercises to be sure.',
   'reco.planned': 'In your program',
@@ -676,7 +679,10 @@ const FR: Record<TranslationKey, string> = {
     '{n} priorités, c’est beaucoup : les séries s’additionnent, et il devient difficile de tout faire progresser à la fois.',
   'goals.covered':
     '{covered} {covered|muscle|muscles} sur {total} {covered|atteint|atteignent} vos objectifs',
-  'goals.figureHint': 'Chaque muscle a la couleur de sa section. Touchez-en un pour le déplacer.',
+  'goals.below': '{n} sous l’objectif.',
+  'goals.belowAll': '{n} en dessous, en orange.',
+  'goals.figureHint':
+    'En orange, les muscles sous leur objectif ; les autres ont la couleur de leur section. Touchez-en un pour le déplacer.',
   'goals.source':
     'Par défaut : 10 et 4 séries d’après Pelland et al. (67 études), 4 étant le minimum pour un gain mesurable. 2 est notre choix : chez de jeunes adultes, un tiers des séries habituelles, et même un neuvième, suffisait à garder le muscle (Bickel et al. 2011).',
   'goals.saving': 'Enregistrement…',

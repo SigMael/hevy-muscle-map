@@ -89,7 +89,31 @@ describe('GoalsPage', () => {
       '2',
     ]);
     expect(element.querySelector('.verdict')!.textContent).toContain('0 muscles out of 2');
-    expect(element.querySelector('[data-muscle="lats"] small')!.textContent!.trim()).toBe('9.0');
+    expect(element.querySelector('[data-muscle="lats"] small')!.textContent).toMatch(
+      /9\.0\s+\/ 12/,
+    );
+  });
+
+  it('points out the muscles below their goal, the furthest first', async () => {
+    const { element, press } = await render();
+    const below = () =>
+      [...element.querySelectorAll<HTMLElement>('.below-goal')].map((m) => [
+        m.dataset['muscle'],
+        Math.round(parseFloat(m.style.getPropertyValue('--share'))),
+      ]);
+
+    // The neck is ignored: 0 sets, and nothing to say.
+    expect(below()).toEqual([
+      ['lats', 75],
+      ['rhomboids', 83],
+    ]);
+    expect(element.querySelector('.section .below')!.textContent).toContain('1 below the goal.');
+    expect(element.querySelector('.summary .below')!.textContent).toContain('2 below, in orange.');
+
+    await press('.section:nth-child(2) .stepper button');
+
+    expect(below()).toEqual([['lats', 75]]);
+    expect(element.querySelector('[data-muscle="rhomboids"]')!.textContent).toContain('✓');
   });
 
   it('moves a muscle dropped in another section, and saves', async () => {
@@ -111,7 +135,8 @@ describe('GoalsPage', () => {
     expect(element.querySelector('.bar [aria-pressed="true"]')!.textContent).toContain('Ignored');
     await press('.bar [data-category="priority"]');
 
-    expect(sections()[0]).toEqual(['lats', 'neck']);
+    // 3 sets out of 12: further from the goal than the lats.
+    expect(sections()[0]).toEqual(['neck', 'lats']);
     expect(element.querySelector('.bar.open')).toBeNull();
     expect((await saved()).muscles['neck']).toBe('priority');
   });

@@ -20,11 +20,14 @@ import {
   DEFAULT_GOALS,
   MANY_PRIORITIES,
   TargetedCategory,
+  belowColor,
   categoryColor,
   categoryOf,
   coverageOf,
+  goalShare,
   inCategory,
   missingSets,
+  targetOf,
   targetRange,
   withCategory,
   withTarget,
@@ -88,18 +91,25 @@ export class GoalsPage implements OnInit {
 
   protected readonly sections = computed(() => {
     const goals = this.goals();
-    return CATEGORIES.map((category) => ({
-      category,
-      color: categoryColor(category, this.dark()),
-      setting:
-        category === 'ignore'
-          ? undefined
-          : { category, sets: goals.targets[category], ...targetRange(goals, category) },
-      muscles: inCategory(goals, this.muscles(), category).map((muscle) => ({
-        muscle,
-        reached: missingSets(goals, muscle) === 0,
-      })),
-    }));
+    const { short } = this.coverage();
+    return CATEGORIES.map((category) => {
+      const below = inCategory(goals, short, category);
+      const reached = inCategory(goals, this.muscles(), category).filter((m) => !this.isBelow(m));
+      return {
+        category,
+        color: categoryColor(category, this.dark()),
+        setting:
+          category === 'ignore'
+            ? undefined
+            : { category, sets: goals.targets[category], ...targetRange(goals, category) },
+        below: below.length,
+        // Those below their goal first, the furthest from it leading.
+        muscles: [
+          ...below.map((muscle) => ({ muscle, share: goalShare(goals, muscle) })),
+          ...reached.map((muscle) => ({ muscle, share: undefined })),
+        ],
+      };
+    });
   });
   /** Too many priorities for one of them to mean much; 0 when it is fine. */
   protected readonly tooMany = computed(() => {
@@ -131,7 +141,7 @@ export class GoalsPage implements OnInit {
       new Map(
         this.muscles().map((m) => [
           m.id,
-          categoryColor(categoryOf(this.goals(), m.id), this.dark()),
+          this.isBelow(m) ? belowColor(this.dark()) : categoryColor(this.category(m), this.dark()),
         ]),
       ),
   );
@@ -147,6 +157,14 @@ export class GoalsPage implements OnInit {
 
   protected category(muscle: MuscleLine): Category {
     return categoryOf(this.goals(), muscle.id);
+  }
+
+  protected isBelow(muscle: MuscleLine): boolean {
+    return missingSets(this.goals(), muscle) > 0;
+  }
+
+  protected target(muscle: MuscleLine): number {
+    return targetOf(this.goals(), muscle.id);
   }
 
   protected pick(muscle: MuscleLine): void {
