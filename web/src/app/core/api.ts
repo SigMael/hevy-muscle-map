@@ -22,6 +22,10 @@ export class Api {
     return demo ? 'demo/custom-exercises.json' : 'api/custom-exercises?weeks=52';
   }
 
+  routinesUrl(demo: boolean): string {
+    return demo ? 'demo/routines.json' : 'api/routines';
+  }
+
   /** Reads some more of the user's workouts from Hevy, during the first import. */
   carryOnImport(): Observable<ImportProgress> {
     return this.http.post<ImportProgress>('api/sync', null);

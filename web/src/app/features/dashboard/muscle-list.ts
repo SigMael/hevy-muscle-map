@@ -20,7 +20,7 @@ import { VolumeBar } from '../../shared/volume-bar';
             <li>
               <a [routerLink]="[linkBase(), muscle.id]">
                 <span class="name">{{ name(muscle) }}</span>
-                <app-volume-bar [value]="muscle.sets_per_week" />
+                <app-volume-bar [value]="muscle.sets_per_week" [mark]="marks()?.get(muscle.id)" />
                 <span class="value">{{ i18n.number(muscle.sets_per_week) }}</span>
               </a>
             </li>
@@ -82,6 +82,8 @@ import { VolumeBar } from '../../shared/volume-bar';
 })
 export class MuscleList {
   readonly muscles = input.required<MuscleLine[]>();
+  /** Another number to set each muscle against, by id: a line across its bar. */
+  readonly marks = input<ReadonlyMap<string, number>>();
   /** Each muscle links to `linkBase/<muscle id>`. */
   readonly linkBase = input.required<string>();
 

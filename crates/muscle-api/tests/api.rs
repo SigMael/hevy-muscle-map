@@ -699,6 +699,100 @@ async fn a_correction_that_no_longer_resolves_is_to_make_again() {
 }
 
 #[tokio::test]
+async fn routines_come_with_what_each_exercise_counts_for() {
+    let mut test = TestApp::start().await;
+    connect_with_a_custom_curl(&mut test).await;
+    let sets = |kinds: &[&str]| -> Vec<Value> {
+        kinds
+            .iter()
+            .map(|kind| json!({ "type": kind, "reps": null, "rep_range": { "start": 8, "end": 12 } }))
+            .collect()
+    };
+    let page = json!({ "page": 1, "page_count": 1, "routines": [
+        { "id": "r1", "title": "Arms", "folder_id": 7, "updated_at": "2026-12-15T20:40:55.071Z", "exercises": [
+            { "exercise_template_id": "ADA8623C", "title": "Bicep Curl (Cable)", "sets": sets(&["warmup", "normal", "dropset"]) },
+            { "exercise_template_id": "custom-new", "title": "Curl poulie lent", "sets": sets(&["normal"]) }
+        ]},
+        { "id": "r2", "title": "Notes only", "folder_id": null, "exercises": [] }
+    ]});
+    Mock::given(method("GET"))
+        .and(path("/v1/routines"))
+        .and(header_is("authorization", "Bearer access-1"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(page))
+        .mount(&test.hevy)
+        .await;
+    let folders = json!({ "page": 1, "page_count": 1, "routine_folders": [
+        { "id": 8, "index": 1, "title": "Old" }, { "id": 7, "index": 0, "title": "Now" }
+    ]});
+    Mock::given(method("GET"))
+        .and(path("/v1/routine_folders"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(folders))
+        .mount(&test.hevy)
+        .await;
+    // Created since the last sync: the templates are read again.
+    Mock::given(method("GET"))
+        .and(path("/v1/exercise_templates"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            json!({ "page": 1, "page_count": 1, "exercise_templates": [
+                { "id": "ADA8623C", "title": "Bicep Curl (Cable)", "primary_muscle_group": "biceps",
+                  "secondary_muscle_groups": [], "equipment": "machine", "is_custom": false },
+                { "id": "custom-1", "title": "Curl poulie avec cuff", "primary_muscle_group": "biceps",
+              "secondary_muscle_groups": [], "equipment": "machine", "is_custom": true },
+            { "id": "custom-new", "title": "Curl poulie lent", "primary_muscle_group": "biceps",
+                  "secondary_muscle_groups": [], "equipment": "machine", "is_custom": true }
+            ]}),
+        ))
+        .with_priority(1)
+        .expect(1)
+        .mount(&test.hevy)
+        .await;
+
+    let first = json_body(test.get("/api/routines").await).await;
+    let second = json_body(test.get("/api/routines").await).await;
+
+    assert_eq!(first, second, "the new template was kept");
+    let titles: Vec<_> = first["folders"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(titles, ["Now", "Old"]);
+    assert_eq!(first["routines"].as_array().unwrap().len(), 1);
+    let arms = &first["routines"][0];
+    assert_eq!(arms["folder_id"], 7);
+    assert_eq!(arms["exercises"][0]["working_sets"], 2, "warm-ups left out");
+    assert_eq!(arms["exercises"][0]["muscles"]["biceps_brachii"], 1.0);
+    assert_eq!(arms["exercises"][1]["source"], "guess");
+    assert_eq!(arms["exercises"][1]["muscles"]["brachialis"], 0.75);
+    // 3 sets over the 4 weeks since the first workout.
+    assert_eq!(first["averaged_weeks"], 4);
+    assert_eq!(muscle(&first, "biceps_brachii"), 0.75);
+}
+
+#[tokio::test]
+async fn routines_without_the_permission_ask_to_connect_again_and_the_rest_still_works() {
+    let mut test = TestApp::start().await;
+    connect_with_a_custom_curl(&mut test).await;
+    for route in ["/v1/routines", "/v1/routine_folders"] {
+        Mock::given(method("GET"))
+            .and(path(route))
+            .respond_with(ResponseTemplate::new(403))
+            .mount(&test.hevy)
+            .await;
+    }
+
+    let refused = test.get("/api/routines").await;
+    let status = refused.status();
+    let body = json_body(refused).await;
+    let report = test.get("/api/report").await;
+
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(body["error"], "routines_not_allowed");
+    assert_eq!(report.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 async fn on_aws_only_requests_through_cloudfront_are_served() {
     let config = Config {
         client_id: "client-id".to_owned(),

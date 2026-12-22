@@ -16,7 +16,7 @@ import {
 
 import { RouterLink } from '@angular/router';
 
-import { I18n, TranslatePipe } from '../../core/i18n';
+import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
@@ -105,7 +105,7 @@ const CURTAIN_GRIP = 20;
           class="curtain"
           min="0"
           max="100"
-          [attr.aria-label]="'map3d.curtain' | t"
+          [attr.aria-label]="'map3d.curtain' | t: { side: sides()[0] }"
           [value]="curtain()"
           (input)="slide($any($event.target).valueAsNumber)"
         />
@@ -119,7 +119,7 @@ const CURTAIN_GRIP = 20;
         </button>
       </div>
     </div>
-    <p class="hint">{{ (comparing() ? 'map3d.compareHint' : 'map3d.hint') | t }}</p>
+    <p class="hint">{{ hint() | t }}</p>
   `,
   styles: `
     :host {
@@ -354,6 +354,8 @@ export class Body3d {
   readonly comparing = input(false);
   /** What to call each side while comparing. */
   readonly sides = input<[string, string]>(['', '']);
+  /** What to do with the figure, under it. */
+  readonly hint = input<TranslationKey>('map3d.hint');
   /** What the tooltip and the selection strip say about a muscle, in either paint. */
   readonly describe = input<(muscle: MuscleLine, second: boolean) => Description>((muscle) => ({
     name: shortName(muscle, this.i18n.lang()),

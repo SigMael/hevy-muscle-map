@@ -120,6 +120,40 @@ export interface LibraryExercise {
   working_sets: number;
 }
 
+/** The user's saved routines, next to the volume of their last weeks. */
+export interface Routines {
+  /** The weeks `muscles` and `workouts_per_week` are averaged over. */
+  averaged_weeks: number;
+  workouts_per_week: number;
+  muscles: MuscleLine[];
+  /** In the user's order. */
+  folders: RoutineFolder[];
+  routines: Routine[];
+}
+
+export interface RoutineFolder {
+  id: number;
+  title: string;
+}
+
+export interface Routine {
+  id: string;
+  title: string;
+  /** Null in Hevy's default folder. */
+  folder_id: number | null;
+  updated_at: string | null;
+  exercises: RoutineExercise[];
+}
+
+export interface RoutineExercise {
+  template_id: string;
+  title: string;
+  working_sets: number;
+  /** As in the library, or `none`: it counts for no muscle. */
+  source: LibraryExercise['source'] | 'none';
+  muscles: MuscleWeights;
+}
+
 export interface Suggestion {
   template_id: string;
   title: string;

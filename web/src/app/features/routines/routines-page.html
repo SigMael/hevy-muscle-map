@@ -1,0 +1,272 @@
+@if (data.error(); as error) {
+  <app-load-problem [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  <header class="intro">
+    <h1>{{ 'routines.title' | t }}</h1>
+    <p>{{ 'routines.intro' | t }}</p>
+  </header>
+
+  @if (inFolder().length === 0) {
+    <p class="card">{{ 'routines.none' | t }}</p>
+  } @else {
+    <div class="content">
+      <section class="card program">
+        <h2>{{ 'routines.program' | t }}</h2>
+        <div class="settings">
+          @if (folders().length > 1) {
+            <label class="setting">
+              <span>{{ 'routines.folder' | t }}</span>
+              <select (change)="pickFolder($any($event.target).selectedIndex)">
+                @for (option of folders(); track option.id) {
+                  <option [selected]="option.id === folder()">{{ option.title }}</option>
+                }
+              </select>
+            </label>
+          }
+          <div class="setting">
+            <span id="sessions-label">{{ 'routines.sessions' | t }}</span>
+            <div class="stepper" role="group" aria-labelledby="sessions-label">
+              <button
+                type="button"
+                [attr.aria-label]="'routines.less' | t"
+                [disabled]="sessions() <= 1"
+                (click)="train(-1)"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ sessions() }}</output>
+              <button
+                type="button"
+                [attr.aria-label]="'routines.more' | t"
+                [disabled]="sessions() >= mostSessions"
+                (click)="train(1)"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+        <ul class="routines">
+          @for (routine of inFolder(); track routine.id) {
+            <li>
+              <label [class.off]="!isIn(routine)">
+                <input type="checkbox" [checked]="isIn(routine)" (change)="toggle(routine)" />
+                <span class="routine">
+                  <strong>{{ routine.title }}</strong>
+                  <small>{{ mainly(routine) }}</small>
+                </span>
+                <span class="sets">{{ 'routines.sets' | t: { n: setsIn(routine) } }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+        @if (program().length > 0) {
+          <p class="source">
+            {{ 'routines.turns' | t: { n: program().length, days: everyDays() } }}
+            @if (data.value().workouts_per_week > 0) {
+              {{
+                'routines.average'
+                  | t
+                    : {
+                        n: i18n.number(data.value().workouts_per_week),
+                        weeks: data.value().averaged_weeks,
+                      }
+              }}
+            }
+          </p>
+        }
+      </section>
+
+      @if (program().length === 0) {
+        <p class="card">{{ 'routines.pickOne' | t }}</p>
+      } @else {
+        <section class="hero card">
+          <div class="figure">
+            @if (flat()) {
+              <app-body-map [muscles]="lines()" [fills]="fills()" (picked)="selected.set($event)" />
+            } @else {
+              <app-body-3d
+                [muscles]="lines()"
+                [fills]="fills()"
+                [second]="todayPaint()"
+                [(selected)]="selected"
+                [(selectedInSecond)]="inToday"
+                [(curtain)]="curtain"
+                [comparing]="true"
+                hint="routines.hint"
+                [sides]="[i18n.t('routines.today'), i18n.t('routines.planned')]"
+                [describe]="describe()"
+                [detailsBase]="musclesPath()"
+                (unsupported)="flat.set(true)"
+              />
+            }
+          </div>
+
+          <div class="summary">
+            <div aria-live="polite">
+              @if (coverage().short.length === 0) {
+                <p class="verdict">{{ 'routines.allCovered' | t }}</p>
+              } @else {
+                <p class="verdict">
+                  {{
+                    'routines.covered' | t: { covered: coverage().covered, total: coverage().total }
+                  }}
+                </p>
+              }
+              <div class="meter" aria-hidden="true">
+                <span [style.width.%]="(100 * coverage().covered) / coverage().total"></span>
+              </div>
+            </div>
+
+            @if (priorities().length > 0) {
+              <p class="need">
+                {{
+                  'routines.need'
+                    | t: { minimum: minimum, target: target, list: names(priorities()) }
+                }}
+                <a [routerLink]="overviewPath()">{{ 'routines.changeFocus' | t }}</a>
+              </p>
+              <ul class="priorities">
+                @for (muscle of priorities(); track muscle.id) {
+                  <li>
+                    <span class="name">{{ name(muscle) }}</span>
+                    <app-volume-bar
+                      [value]="muscle.sets_per_week"
+                      [mark]="todaySets().get(muscle.id)"
+                    />
+                    <span class="value">{{ i18n.number(muscle.sets_per_week) }}</span>
+                  </li>
+                }
+              </ul>
+              <p class="source">
+                {{ 'routines.listNote' | t: { weeks: data.value().averaged_weeks } }}
+              </p>
+            } @else {
+              <p class="need">
+                {{ 'routines.needNone' | t: { minimum: minimum, target: target } }}
+                <a [routerLink]="overviewPath()">{{ 'routines.pickFocus' | t }}</a>
+              </p>
+            }
+
+            @if (selectedLine(); as muscle) {
+              <p class="callout picked" aria-live="polite">
+                <strong>{{ name(muscle) }}</strong>
+                {{
+                  'routines.panel'
+                    | t
+                      : {
+                          today: i18n.number(todaySets().get(muscle.id) ?? 0),
+                          planned: i18n.number(muscle.sets_per_week),
+                        }
+                }}
+              </p>
+            }
+            @if (coverage().high.length > 0) {
+              <p class="source">
+                {{ 'routines.high' | t: { n: highAbove, list: names(coverage().high) } }}
+              </p>
+            }
+            @if (estimatedPercent() > 0) {
+              <p class="source">
+                {{ 'routines.estimated' | t: { pct: estimatedPercent() } }}
+                <a [routerLink]="exercisesPath()">{{ 'routines.estimatedLink' | t }}</a>
+              </p>
+            }
+            @if (uncounted(); as list) {
+              <p class="source">{{ 'routines.uncounted' | t: { list } }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>{{ 'routines.shortTitle' | t }}</h2>
+          @if (short().length === 0) {
+            <p class="note">{{ 'routines.nothingToAdd' | t }}</p>
+          } @else {
+            <p class="note">{{ 'routines.shortNote' | t }}</p>
+            <ul class="fixes">
+              @for (line of short(); track line.muscle.id) {
+                <li>
+                  <div class="lack">
+                    <a [routerLink]="[musclesPath(), line.muscle.id]">{{ name(line.muscle) }}</a>
+                    @if (line.focused) {
+                      <span class="badge">{{ 'focus.badge' | t }}</span>
+                    }
+                    <span class="missing">
+                      {{
+                        'routines.missing'
+                          | t
+                            : {
+                                sets: i18n.number(line.muscle.sets_per_week),
+                                target: line.target,
+                              }
+                      }}
+                    </span>
+                  </div>
+                  @if (line.fix; as fix) {
+                    <p>
+                      {{
+                        (fix.added ? 'routines.fixAdd' : 'routines.fixMore')
+                          | t
+                            : {
+                                n: fix.sets,
+                                exercise: fix.exercise.title,
+                                routine: fix.routine.title,
+                              }
+                      }}
+                    </p>
+                    <button type="button" class="try" (click)="try(fix)">
+                      {{ 'routines.try' | t }}
+                    </button>
+                  } @else {
+                    <p>{{ 'routines.noFix' | t }}</p>
+                  }
+                </li>
+              }
+            </ul>
+            @if (!allShort() && coverage().short.length > shortShown) {
+              <button type="button" class="link-button" (click)="allShort.set(true)">
+                {{ 'routines.allShort' | t: { n: coverage().short.length } }}
+              </button>
+            }
+          }
+          @if (tried().length > 0) {
+            <div class="callout tried">
+              <h3>{{ 'routines.triedTitle' | t }}</h3>
+              <ul>
+                @for (fix of tried(); track fix.routine.id + fix.exercise.template_id) {
+                  <li>
+                    <span>
+                      {{
+                        (fix.added ? 'routines.fixAdd' : 'routines.fixMore')
+                          | t
+                            : {
+                                n: fix.sets,
+                                exercise: fix.exercise.title,
+                                routine: fix.routine.title,
+                              }
+                      }}
+                    </span>
+                    <button type="button" class="link-button" (click)="undo(fix)">
+                      {{ 'routines.undo' | t }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+
+        <section class="card">
+          <h2>{{ 'routines.listTitle' | t }}</h2>
+          <p class="note">
+            {{ 'routines.listNote' | t: { weeks: data.value().averaged_weeks } }}
+          </p>
+          <app-muscle-list [muscles]="lines()" [marks]="todaySets()" [linkBase]="musclesPath()" />
+        </section>
+      }
+    </div>
+  }
+} @else {
+  <p class="state" role="status">{{ 'loading' | t }}</p>
+}

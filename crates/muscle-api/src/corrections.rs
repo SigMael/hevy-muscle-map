@@ -230,6 +230,16 @@ pub fn overrides_of(
     account: &Account,
     corrections: &BTreeMap<String, Correction>,
 ) -> Overrides {
+    overrides_with_planned(engine, account, corrections, &HashSet::new())
+}
+
+/// The same, with a guess for the custom exercises the user only plans to do too.
+pub fn overrides_with_planned(
+    engine: &Engine,
+    account: &Account,
+    corrections: &BTreeMap<String, Correction>,
+    planned: &HashSet<&str>,
+) -> Overrides {
     let mut overrides = Overrides::default();
     for (template_id, correction) in corrections {
         if engine.catalog.mapping(template_id).is_some() {
@@ -239,12 +249,13 @@ pub fn overrides_of(
             let _ = overrides.insert(template_id, mapping, &engine.referential);
         }
     }
-    // Only exercises that appear in a workout can change a count.
+    // No other exercise can change a count.
     let used: HashSet<&str> = account
         .workouts
         .values()
         .flat_map(|w| &w.exercises)
         .map(|e| e.exercise_template_id.as_str())
+        .chain(planned.iter().copied())
         .collect();
     let suggester = Suggester::new(&engine.catalog, &account.templates);
     let guesses: Vec<_> = account

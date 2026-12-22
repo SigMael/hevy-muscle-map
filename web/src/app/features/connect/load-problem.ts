@@ -21,6 +21,12 @@ import { FirstImport } from './first-import';
       @case ('notSynced') {
         <app-first-import (done)="retry.emit()" />
       }
+      @case ('routinesNotAllowed') {
+        <div class="card message">
+          <p>{{ message() | t }}</p>
+          <a class="allow" href="auth/login">{{ 'connect.button' | t }}</a>
+        </div>
+      }
       @default {
         <div class="card message" role="alert">
           <p>{{ message() | t }}</p>
@@ -41,6 +47,14 @@ import { FirstImport } from './first-import';
       gap: 12px;
       margin-bottom: 16px;
       box-shadow: inset 3px 0 0 var(--focus);
+    }
+    .allow {
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+      text-decoration: none;
     }
     p {
       flex: 1 1 220px;

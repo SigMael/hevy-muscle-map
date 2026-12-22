@@ -1,0 +1,710 @@
+{
+  "averaged_weeks": 12,
+  "workouts_per_week": 3.67,
+  "muscles": [
+    {
+      "id": "chest_clavicular",
+      "name": "Upper chest (clavicular head)",
+      "name_fr": "Haut des pectoraux (faisceau claviculaire)",
+      "short": "Upper chest",
+      "short_fr": "Haut des pectoraux",
+      "region": "chest",
+      "hevy_group": "chest",
+      "sets_per_week": 5.75,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "chest_sternal",
+      "name": "Mid & lower chest (sternal head)",
+      "name_fr": "Milieu et bas des pectoraux (faisceau sterno-costal)",
+      "short": "Mid & lower chest",
+      "short_fr": "Milieu et bas des pectoraux",
+      "region": "chest",
+      "hevy_group": "chest",
+      "sets_per_week": 6.5,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "delt_front",
+      "name": "Front delts",
+      "name_fr": "Deltoïde antérieur",
+      "short": "Front delts",
+      "short_fr": "Deltoïde antérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 9.29,
+      "estimated_share": 0.14
+    },
+    {
+      "id": "delt_side",
+      "name": "Side delts",
+      "name_fr": "Deltoïde latéral",
+      "short": "Side delts",
+      "short_fr": "Deltoïde latéral",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 7.5,
+      "estimated_share": 0.18
+    },
+    {
+      "id": "delt_rear",
+      "name": "Rear delts",
+      "name_fr": "Deltoïde postérieur",
+      "short": "Rear delts",
+      "short_fr": "Deltoïde postérieur",
+      "region": "shoulders",
+      "hevy_group": "shoulders",
+      "sets_per_week": 6.79,
+      "estimated_share": 0.1
+    },
+    {
+      "id": "biceps_brachii",
+      "name": "Biceps brachii",
+      "name_fr": "Biceps brachial",
+      "short": "Biceps brachii",
+      "short_fr": "Biceps brachial",
+      "region": "arms",
+      "hevy_group": "biceps",
+      "sets_per_week": 7.75,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "brachialis",
+      "name": "Brachialis",
+      "name_fr": "Brachial",
+      "short": "Brachialis",
+      "short_fr": "Brachial",
+      "region": "arms",
+      "hevy_group": "biceps",
+      "sets_per_week": 9.75,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "brachioradialis",
+      "name": "Brachioradialis",
+      "name_fr": "Brachio-radial",
+      "short": "Brachioradialis",
+      "short_fr": "Brachio-radial",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 6.21,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "triceps_long",
+      "name": "Triceps long head",
+      "name_fr": "Triceps, chef long",
+      "short": "Triceps, long head",
+      "short_fr": "Triceps, chef long",
+      "region": "arms",
+      "hevy_group": "triceps",
+      "sets_per_week": 7.71,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "triceps_lateral_medial",
+      "name": "Triceps lateral & medial heads",
+      "name_fr": "Triceps, chefs latéral et médial",
+      "short": "Triceps, outer heads",
+      "short_fr": "Triceps, autres chefs",
+      "region": "arms",
+      "hevy_group": "triceps",
+      "sets_per_week": 10.08,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "forearm_flexors",
+      "name": "Forearm flexors (grip)",
+      "name_fr": "Fléchisseurs de l'avant-bras (préhension)",
+      "short": "Forearm flexors",
+      "short_fr": "Fléchisseurs avant-bras",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 2.67,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "forearm_extensors",
+      "name": "Forearm extensors",
+      "name_fr": "Extenseurs de l'avant-bras",
+      "short": "Forearm extensors",
+      "short_fr": "Extenseurs avant-bras",
+      "region": "arms",
+      "hevy_group": "forearms",
+      "sets_per_week": 0.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "lats",
+      "name": "Lats",
+      "name_fr": "Grand dorsal",
+      "short": "Lats",
+      "short_fr": "Grand dorsal",
+      "region": "back",
+      "hevy_group": "lats",
+      "sets_per_week": 9.29,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "traps_upper",
+      "name": "Upper traps",
+      "name_fr": "Trapèze supérieur",
+      "short": "Upper traps",
+      "short_fr": "Trapèze supérieur",
+      "region": "back",
+      "hevy_group": "traps",
+      "sets_per_week": 3.71,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "mid_back",
+      "name": "Mid & lower traps, rhomboids",
+      "name_fr": "Trapèze moyen et inférieur, rhomboïdes",
+      "short": "Mid back",
+      "short_fr": "Milieu du dos",
+      "region": "back",
+      "hevy_group": "upper_back",
+      "sets_per_week": 10.17,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "lower_back",
+      "name": "Lower back (erectors)",
+      "name_fr": "Lombaires (érecteurs du rachis)",
+      "short": "Lower back",
+      "short_fr": "Lombaires",
+      "region": "back",
+      "hevy_group": "lower_back",
+      "sets_per_week": 8.17,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "rectus_abdominis",
+      "name": "Abs (rectus abdominis)",
+      "name_fr": "Grand droit de l'abdomen",
+      "short": "Abs",
+      "short_fr": "Abdominaux",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 3.33,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "obliques",
+      "name": "Obliques",
+      "name_fr": "Obliques",
+      "short": "Obliques",
+      "short_fr": "Obliques",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 1.33,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "hip_flexors",
+      "name": "Hip flexors",
+      "name_fr": "Fléchisseurs de hanche",
+      "short": "Hip flexors",
+      "short_fr": "Fléchisseurs hanche",
+      "region": "core",
+      "hevy_group": "abdominals",
+      "sets_per_week": 2.67,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "quadriceps",
+      "name": "Quadriceps",
+      "name_fr": "Quadriceps",
+      "short": "Quads",
+      "short_fr": "Quadriceps",
+      "region": "legs",
+      "hevy_group": "quadriceps",
+      "sets_per_week": 10.83,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "hamstrings",
+      "name": "Hamstrings",
+      "name_fr": "Ischio-jambiers",
+      "short": "Hamstrings",
+      "short_fr": "Ischio-jambiers",
+      "region": "legs",
+      "hevy_group": "hamstrings",
+      "sets_per_week": 10.67,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "glute_max",
+      "name": "Gluteus maximus",
+      "name_fr": "Grand fessier",
+      "short": "Glute max",
+      "short_fr": "Grand fessier",
+      "region": "legs",
+      "hevy_group": "glutes",
+      "sets_per_week": 13.96,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "glute_med",
+      "name": "Gluteus medius & minimus",
+      "name_fr": "Moyen et petit fessier",
+      "short": "Glute med",
+      "short_fr": "Moyen fessier",
+      "region": "legs",
+      "hevy_group": "abductors",
+      "sets_per_week": 0.67,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "adductors",
+      "name": "Adductors",
+      "name_fr": "Adducteurs",
+      "short": "Adductors",
+      "short_fr": "Adducteurs",
+      "region": "legs",
+      "hevy_group": "adductors",
+      "sets_per_week": 8.63,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "gastrocnemius",
+      "name": "Gastrocnemius",
+      "name_fr": "Gastrocnémiens (jumeaux)",
+      "short": "Gastrocnemius",
+      "short_fr": "Jumeaux",
+      "region": "legs",
+      "hevy_group": "calves",
+      "sets_per_week": 4.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "soleus",
+      "name": "Soleus",
+      "name_fr": "Soléaire",
+      "short": "Soleus",
+      "short_fr": "Soléaire",
+      "region": "legs",
+      "hevy_group": "calves",
+      "sets_per_week": 2.0,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "neck",
+      "name": "Neck",
+      "name_fr": "Cou",
+      "short": "Neck",
+      "short_fr": "Cou",
+      "region": "neck",
+      "hevy_group": "neck",
+      "sets_per_week": 0.0,
+      "estimated_share": 0.0
+    }
+  ],
+  "folders": [
+    {
+      "id": 1,
+      "title": "Upper / Lower, next block"
+    },
+    {
+      "id": 2,
+      "title": "Full body, busy weeks"
+    }
+  ],
+  "routines": [
+    {
+      "id": "demo-Upper A",
+      "title": "Upper A",
+      "folder_id": 1,
+      "updated_at": "2026-12-17T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "07B38369",
+          "title": "Incline Bench Press (Dumbbell)",
+          "working_sets": 5,
+          "source": "curated",
+          "muscles": {
+            "chest_clavicular": 1.0,
+            "chest_sternal": 0.5,
+            "delt_front": 0.75,
+            "triceps_lateral_medial": 0.5,
+            "triceps_long": 0.25
+          }
+        },
+        {
+          "template_id": "55E6546F",
+          "title": "Bent Over Row (Barbell)",
+          "working_sets": 4,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.5,
+            "brachialis": 0.5,
+            "brachioradialis": 0.25,
+            "delt_rear": 0.5,
+            "lats": 0.75,
+            "lower_back": 0.5,
+            "mid_back": 1.0
+          }
+        },
+        {
+          "template_id": "demo-2",
+          "title": "Lateral raise machine (single arm)",
+          "working_sets": 4,
+          "source": "correction",
+          "muscles": {
+            "delt_front": 0.25,
+            "delt_rear": 0.25,
+            "delt_side": 1.0,
+            "traps_upper": 0.25
+          }
+        },
+        {
+          "template_id": "29083183",
+          "title": "Chin Up",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.75,
+            "brachialis": 0.5,
+            "brachioradialis": 0.25,
+            "chest_sternal": 0.25,
+            "lats": 1.0,
+            "mid_back": 0.5
+          }
+        },
+        {
+          "template_id": "B5EFBF9C",
+          "title": "Overhead Triceps Extension (Cable)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "triceps_lateral_medial": 1.0,
+            "triceps_long": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-Lower A",
+      "title": "Lower A",
+      "folder_id": 1,
+      "updated_at": "2026-12-17T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "D04AC939",
+          "title": "Squat (Barbell)",
+          "working_sets": 4,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.75,
+            "glute_max": 0.75,
+            "lower_back": 0.5,
+            "quadriceps": 1.0
+          }
+        },
+        {
+          "template_id": "C7973E0E",
+          "title": "Leg Press (Machine)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.5,
+            "glute_max": 0.5,
+            "quadriceps": 1.0
+          }
+        },
+        {
+          "template_id": "75A4F6C4",
+          "title": "Leg Extension (Machine)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "quadriceps": 1.0
+          }
+        },
+        {
+          "template_id": "11A123F3",
+          "title": "Seated Leg Curl (Machine)",
+          "working_sets": 2,
+          "source": "curated",
+          "muscles": {
+            "gastrocnemius": 0.25,
+            "hamstrings": 1.0
+          }
+        },
+        {
+          "template_id": "F8356514",
+          "title": "Hanging Leg Raise",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "forearm_flexors": 0.25,
+            "hip_flexors": 1.0,
+            "lats": 0.25,
+            "obliques": 0.5,
+            "rectus_abdominis": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-Upper B",
+      "title": "Upper B",
+      "folder_id": 1,
+      "updated_at": "2026-12-17T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "79D0BB3A",
+          "title": "Bench Press (Barbell)",
+          "working_sets": 4,
+          "source": "curated",
+          "muscles": {
+            "chest_clavicular": 0.5,
+            "chest_sternal": 1.0,
+            "delt_front": 0.5,
+            "triceps_lateral_medial": 0.5,
+            "triceps_long": 0.25
+          }
+        },
+        {
+          "template_id": "6A6C31A5",
+          "title": "Lat Pulldown (Cable)",
+          "working_sets": 4,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.5,
+            "brachialis": 0.5,
+            "brachioradialis": 0.25,
+            "chest_sternal": 0.25,
+            "delt_rear": 0.25,
+            "lats": 1.0,
+            "mid_back": 0.5
+          }
+        },
+        {
+          "template_id": "293483AD",
+          "title": "Low Cable Fly Crossovers",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "chest_clavicular": 1.0,
+            "chest_sternal": 0.5,
+            "delt_front": 0.5
+          }
+        },
+        {
+          "template_id": "demo-2",
+          "title": "Lateral raise machine (single arm)",
+          "working_sets": 4,
+          "source": "correction",
+          "muscles": {
+            "delt_front": 0.25,
+            "delt_rear": 0.25,
+            "delt_side": 1.0,
+            "traps_upper": 0.25
+          }
+        },
+        {
+          "template_id": "BE640BA0",
+          "title": "Face Pull",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "delt_rear": 1.0,
+            "mid_back": 0.75,
+            "traps_upper": 0.25
+          }
+        },
+        {
+          "template_id": "7E3BC8B6",
+          "title": "Hammer Curl (Dumbbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.5,
+            "brachialis": 1.0,
+            "brachioradialis": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-Lower B",
+      "title": "Lower B",
+      "folder_id": 1,
+      "updated_at": "2026-12-17T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "2B4B7310",
+          "title": "Romanian Deadlift (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.5,
+            "forearm_flexors": 0.25,
+            "glute_max": 0.75,
+            "hamstrings": 1.0,
+            "lower_back": 0.75,
+            "mid_back": 0.25
+          }
+        },
+        {
+          "template_id": "D57C2EC7",
+          "title": "Hip Thrust (Barbell)",
+          "working_sets": 4,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.25,
+            "glute_max": 1.0,
+            "hamstrings": 0.25,
+            "quadriceps": 0.25
+          }
+        },
+        {
+          "template_id": "B5D3A742",
+          "title": "Bulgarian Split Squat (Dumbbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.5,
+            "glute_max": 1.0,
+            "glute_med": 0.25,
+            "quadriceps": 1.0
+          }
+        },
+        {
+          "template_id": "E05C2C38",
+          "title": "Standing Calf Raise (Machine)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "gastrocnemius": 1.0,
+            "soleus": 0.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-Full body A",
+      "title": "Full body A",
+      "folder_id": 2,
+      "updated_at": "2026-09-20T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "D04AC939",
+          "title": "Squat (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.75,
+            "glute_max": 0.75,
+            "lower_back": 0.5,
+            "quadriceps": 1.0
+          }
+        },
+        {
+          "template_id": "79D0BB3A",
+          "title": "Bench Press (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "chest_clavicular": 0.5,
+            "chest_sternal": 1.0,
+            "delt_front": 0.5,
+            "triceps_lateral_medial": 0.5,
+            "triceps_long": 0.25
+          }
+        },
+        {
+          "template_id": "55E6546F",
+          "title": "Bent Over Row (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.5,
+            "brachialis": 0.5,
+            "brachioradialis": 0.25,
+            "delt_rear": 0.5,
+            "lats": 0.75,
+            "lower_back": 0.5,
+            "mid_back": 1.0
+          }
+        },
+        {
+          "template_id": "demo-2",
+          "title": "Lateral raise machine (single arm)",
+          "working_sets": 3,
+          "source": "correction",
+          "muscles": {
+            "delt_front": 0.25,
+            "delt_rear": 0.25,
+            "delt_side": 1.0,
+            "traps_upper": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-Full body B",
+      "title": "Full body B",
+      "folder_id": 2,
+      "updated_at": "2026-09-20T12:00:00Z",
+      "exercises": [
+        {
+          "template_id": "2B4B7310",
+          "title": "Romanian Deadlift (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "adductors": 0.5,
+            "forearm_flexors": 0.25,
+            "glute_max": 0.75,
+            "hamstrings": 1.0,
+            "lower_back": 0.75,
+            "mid_back": 0.25
+          }
+        },
+        {
+          "template_id": "7B8D84E8",
+          "title": "Overhead Press (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "chest_clavicular": 0.25,
+            "delt_front": 1.0,
+            "delt_side": 0.75,
+            "rectus_abdominis": 0.25,
+            "traps_upper": 0.25,
+            "triceps_lateral_medial": 0.5,
+            "triceps_long": 0.25
+          }
+        },
+        {
+          "template_id": "6A6C31A5",
+          "title": "Lat Pulldown (Cable)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 0.5,
+            "brachialis": 0.5,
+            "brachioradialis": 0.25,
+            "chest_sternal": 0.25,
+            "delt_rear": 0.25,
+            "lats": 1.0,
+            "mid_back": 0.5
+          }
+        },
+        {
+          "template_id": "A5AC6449",
+          "title": "Bicep Curl (Barbell)",
+          "working_sets": 3,
+          "source": "curated",
+          "muscles": {
+            "biceps_brachii": 1.0,
+            "brachialis": 0.75,
+            "brachioradialis": 0.25
+          }
+        }
+      ]
+    }
+  ]
+}

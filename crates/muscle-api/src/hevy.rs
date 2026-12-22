@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use futures_util::future::try_join_all;
-use muscle_engine::hevy::{ExerciseTemplate, Workout};
+use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise};
 use reqwest::{Response, StatusCode, Url, header};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -13,6 +13,7 @@ use thiserror::Error;
 /// Largest page sizes the API accepts.
 const TEMPLATES_PAGE_SIZE: u32 = 100;
 const WORKOUTS_PAGE_SIZE: u32 = 10;
+const ROUTINES_PAGE_SIZE: u32 = 10;
 /// Pages asked for at the same time: quick enough for a long history, easy on Hevy.
 pub const PAGES_AT_ONCE: u32 = 4;
 /// Without an answer after this long, a request has failed.
@@ -62,6 +63,28 @@ pub enum WorkoutEvent {
     },
     #[serde(other)]
     Unknown,
+}
+
+/// A workout the user planned: its exercises have the shape of a workout's.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Routine {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub folder_id: Option<i64>,
+    #[serde(default)]
+    pub updated_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    pub exercises: Vec<WorkoutExercise>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RoutineFolder {
+    pub id: i64,
+    /// Its place among the folders.
+    #[serde(default)]
+    pub index: i64,
+    pub title: String,
 }
 
 /// One page of a list, and how many there are.
@@ -174,6 +197,35 @@ impl HevyClient {
                 field: "events",
                 page_size: WORKOUTS_PAGE_SIZE,
                 query: &[("since", &since.to_rfc3339())],
+            },
+        )
+        .await
+    }
+
+    pub async fn routines(&self, access_token: &str) -> Result<Vec<Routine>, HevyError> {
+        self.all_pages(
+            access_token,
+            &Listing {
+                path: "/v1/routines",
+                field: "routines",
+                page_size: ROUTINES_PAGE_SIZE,
+                query: &[],
+            },
+        )
+        .await
+    }
+
+    pub async fn routine_folders(
+        &self,
+        access_token: &str,
+    ) -> Result<Vec<RoutineFolder>, HevyError> {
+        self.all_pages(
+            access_token,
+            &Listing {
+                path: "/v1/routine_folders",
+                field: "routine_folders",
+                page_size: ROUTINES_PAGE_SIZE,
+                query: &[],
             },
         )
         .await

@@ -13,6 +13,8 @@ pub enum ApiError {
     NotConnected,
     #[error("the first import of the user's workouts is not finished")]
     NotSynced,
+    #[error("Hevy did not let the app read the user's routines")]
+    RoutinesNotAllowed,
     #[error("{0}")]
     BadRequest(&'static str),
     #[error(transparent)]
@@ -29,6 +31,8 @@ impl IntoResponse for ApiError {
             }
             // `POST /api/sync` until it is done.
             Self::NotSynced => (StatusCode::CONFLICT, "not_synced"),
+            // To connect again: the permission was not asked for the first time.
+            Self::RoutinesNotAllowed => (StatusCode::FORBIDDEN, "routines_not_allowed"),
             Self::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
             Self::Hevy(HevyError::RateLimited) => {
                 (StatusCode::SERVICE_UNAVAILABLE, "hevy_rate_limited")

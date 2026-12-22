@@ -1,5 +1,6 @@
 //! Keeps tokens fresh and the user's copy of their Hevy data up to date.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use axum::Json;
@@ -246,6 +247,36 @@ pub async fn synced_account(state: &AppState, user_id: &str) -> Result<Account, 
     Ok(account)
 }
 
+/// Fetches the templates again when one of these exercises is not among them.
+pub async fn know_templates<'e>(
+    state: &AppState,
+    user_id: &str,
+    account: &mut Account,
+    mut exercises: impl Iterator<Item = &'e str>,
+) -> Result<(), ApiError> {
+    let unknown = {
+        let known = known_templates(account);
+        exercises.any(|id| !known.contains(id) && state.engine.catalog.mapping(id).is_none())
+    };
+    let (true, Some(synced_at)) = (unknown, account.synced_at) else {
+        return Ok(());
+    };
+    let token = access_token(state, user_id).await?;
+    let changes = SyncChanges {
+        synced_at,
+        templates: Some(state.hevy.templates(&token).await?),
+        templates_synced_at: Some(Utc::now()),
+        stale: account.stale,
+        ..SyncChanges::default()
+    };
+    account.apply(&changes);
+    Ok(state.store.save_sync(user_id, changes).await?)
+}
+
+fn known_templates(account: &Account) -> HashSet<&str> {
+    account.templates.iter().map(|t| t.id.as_str()).collect()
+}
+
 fn expires_soon(tokens: &Tokens) -> bool {
     tokens.expires_at - REFRESH_MARGIN <= Utc::now()
 }
@@ -255,8 +286,7 @@ fn templates_outdated(account: &Account, now: DateTime<Utc>) -> bool {
     let old = account
         .templates_synced_at
         .is_none_or(|at| now - at > TEMPLATES_MAX_AGE);
-    let known: std::collections::HashSet<&str> =
-        account.templates.iter().map(|t| t.id.as_str()).collect();
+    let known = known_templates(account);
     let unknown = account
         .workouts
         .values()

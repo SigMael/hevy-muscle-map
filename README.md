@@ -67,6 +67,7 @@ workouts in sync (the whole history first, page by page over several requests, t
 | `POST /api/sync` | Carries the first import on for a few seconds, keeping what it read: called until `done`. The routes below answer 409 `not_synced` until then |
 | `GET /api/report?weeks=12` | Muscle report, with Hevy's own count for comparison. A recent account is averaged since its first workout |
 | `GET /api/exercises?weeks=12` | Every exercise that trains a muscle, with its weights and the user's sets over the period |
+| `GET /api/routines` | The user's saved routines and folders, with what each exercise counts for, next to the last 12 weeks. Read from Hevy each time, never stored; 403 `routines_not_allowed` without the `read-routine` scope |
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}`, for a custom exercise |
 | `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
@@ -104,6 +105,10 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   of the week above and whether each muscle went up or down over the period. Priorities and
   what moved the most come first. Weeks are seven days ending today, as in the averages, so
   the last one is never half empty. Every muscle follows as a list of bullet bars.
+- **Your program, before doing it.** A folder of saved routines and a number of sessions a
+  week: the sets it would bring each muscle, next to today's on the figure, how many muscles
+  get enough, and one change to make for each that does not. A change can be tried on the
+  spot; nothing is written to Hevy.
 - **A page per muscle.** Where it stands against its target, what would bring it there
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
@@ -167,7 +172,9 @@ browser ─▶ CloudFront ─┬─▶ S3 (private): the Angular front
 
 First deployment, once:
 
-1. On developers.hevy.com, the OAuth app needs the scopes `read-workout` and `read-exercise`.
+1. On developers.hevy.com, the OAuth app needs the scopes `read-workout`,
+   `read-exercise` and `read-routine`. A connection made before a scope was added has to be
+   made again.
 2. From the repository root, `infra/scripts/bootstrap-ci.sh`, with the AWS CLI logged in
    (`aws sso login --profile jardin`), or in AWS CloudShell, which works from a phone: it
    deploys the deploy role, asks for the OAuth client id and secret (stored in SSM), and

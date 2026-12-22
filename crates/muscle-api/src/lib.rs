@@ -6,6 +6,7 @@
 //! - `GET  /api/report?weeks=12`: the report, as JSON.
 //! - `GET /api/custom-exercises`, `PUT /api/corrections`, `PUT|DELETE /api/corrections/{id}`:
 //!   the user's custom exercises, suggested matches and the corrections they choose.
+//! - `GET /api/routines`: the user's saved routines, with what each exercise counts for.
 //! - `DELETE /api/me`: forgets the user (tokens, data and corrections).
 //! - `POST /webhooks/hevy`: Hevy's notification of a new workout.
 
@@ -18,6 +19,7 @@ mod hevy;
 mod library;
 mod period;
 mod report;
+mod routines;
 mod store;
 mod sync;
 mod webhook;
@@ -38,9 +40,10 @@ use tokio::sync::Mutex;
 pub use config::{Config, ConfigError, PARAMETER_NAMES, from_ssm};
 pub use corrections::{CustomExercises, build as build_custom_exercises, overrides_of};
 pub use dynamo::DynamoStore;
-pub use hevy::HevyClient;
+pub use hevy::{HevyClient, Routine, RoutineFolder};
 pub use library::{Library, build as build_library};
 pub use report::{Report, build as build_report};
+pub use routines::{Routines, build as build_routines};
 pub use store::{
     Account, Correction, Import, MemoryStore, StoreError, SyncChanges, SyncState, Tokens, UserStore,
 };
@@ -111,6 +114,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/report", get(report::report))
         .route("/api/me", delete(auth::forget_me))
         .route("/api/exercises", get(library::library))
+        .route("/api/routines", get(routines::routines))
         .route("/api/custom-exercises", get(corrections::list))
         .route("/api/corrections", put(corrections::put_all))
         .route(

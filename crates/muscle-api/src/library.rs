@@ -9,6 +9,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
 use chrono::{DateTime, Utc};
+use muscle_engine::hevy::ExerciseTemplate;
 use muscle_engine::{Attribution, NotAttributed, Overrides, Source, VolumeCalculator};
 use serde::{Deserialize, Serialize};
 
@@ -108,15 +109,7 @@ pub fn build(
         .into_iter()
         .filter_map(|id| {
             let template = templates.get(id).copied();
-            let (profile, source) = match engine.catalog.attribute(id, template, overrides) {
-                Attribution::Muscles { profile, source } => (profile, source),
-                Attribution::NotAttributed(NotAttributed::Weightlifting)
-                    if engine.catalog.mapping(id).is_some() =>
-                {
-                    (BTreeMap::new(), Source::Curated)
-                }
-                Attribution::NotAttributed(_) => return None,
-            };
+            let (muscles, source) = weights_of(engine, id, template, overrides)?;
             Some(LibraryExercise {
                 template_id: id.to_owned(),
                 title: template
@@ -129,11 +122,8 @@ pub fn build(
                     .filter(|e| e != "none"),
                 custom: template.is_some_and(|t| t.is_custom),
                 common: engine.catalog.is_common(id),
-                source: source_code(source),
-                muscles: profile
-                    .into_iter()
-                    .map(|(muscle, weight)| (muscle.to_string(), weight))
-                    .collect(),
+                source,
+                muscles,
                 working_sets: sets.get(id).copied().unwrap_or_default(),
             })
         })
@@ -151,6 +141,31 @@ pub fn build(
         averaged_weeks,
         muscles: muscle_lines(engine, &volume, averaged_weeks),
         exercises,
+    }
+}
+
+/// What one working set of an exercise counts for, and where that comes from. None when it
+/// trains no muscle we know of; a snatch, a clean or a jerk has no muscles.
+pub fn weights_of(
+    engine: &Engine,
+    template_id: &str,
+    template: Option<&ExerciseTemplate>,
+    overrides: &Overrides,
+) -> Option<(BTreeMap<String, f64>, &'static str)> {
+    match engine.catalog.attribute(template_id, template, overrides) {
+        Attribution::Muscles { profile, source } => {
+            let weights = profile
+                .into_iter()
+                .map(|(muscle, weight)| (muscle.to_string(), weight))
+                .collect();
+            Some((weights, source_code(source)))
+        }
+        Attribution::NotAttributed(NotAttributed::Weightlifting)
+            if engine.catalog.mapping(template_id).is_some() =>
+        {
+            Some((BTreeMap::new(), source_code(Source::Curated)))
+        }
+        Attribution::NotAttributed(_) => None,
     }
 }
 

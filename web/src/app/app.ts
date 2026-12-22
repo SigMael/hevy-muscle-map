@@ -8,13 +8,14 @@ import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'list' | 'dumbbell';
+  icon: 'figure' | 'list' | 'plan' | 'dumbbell';
   exact: boolean;
 }
 
 const TABS: Tab[] = [
   { path: '', label: 'nav.overview', icon: 'figure', exact: true },
   { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
+  { path: 'routines', label: 'nav.routines', icon: 'plan', exact: false },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
 ];
 
@@ -76,6 +77,12 @@ const TABS: Tab[] = [
         <rect x="3" y="5" width="13" height="3" rx="1.5" />
         <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
         <rect x="3" y="16" width="8" height="3" rx="1.5" />
+      </symbol>
+      <symbol id="icon-plan" viewBox="0 0 24 24">
+        <path
+          fill-rule="evenodd"
+          d="M7 3h2v2h6V3h2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2zM5 10v9h14v-9zm5.6 7.6-3-3L9 13.2l1.6 1.6 4.2-4.2 1.4 1.4z"
+        />
       </symbol>
       <symbol id="icon-dumbbell" viewBox="0 0 24 24">
         <rect x="2" y="9" width="3" height="6" rx="1" />

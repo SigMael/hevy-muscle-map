@@ -10,7 +10,8 @@ use std::{env, fs};
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use muscle_api::{
-    Account, Correction, Engine, build_custom_exercises, build_library, build_report, overrides_of,
+    Account, Correction, Engine, Routine, RoutineFolder, build_custom_exercises, build_library,
+    build_report, build_routines, overrides_of,
 };
 use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise, WorkoutSet};
 use serde::Serialize;
@@ -110,6 +111,73 @@ const SECOND_HALF: [&[Slot]; 4] = [
 const PUSHED: [&str; 2] = ["demo-2", "Incline Bench Press (Dumbbell)"];
 const PUSHED_WEEKS: usize = 5;
 
+/// The program planned next, by routine: more side delts and upper chest, but the hamstrings
+/// and the calves are short.
+const NEXT_BLOCK: [(&str, &[Slot]); 4] = [
+    (
+        "Upper A",
+        &[
+            slot("Incline Bench Press (Dumbbell)", 5, 8, 30.0),
+            slot("Bent Over Row (Barbell)", 4, 8, 75.0),
+            slot("demo-2", 4, 12, 30.0),
+            slot("Chin Up", 3, 8, 0.0),
+            slot("Overhead Triceps Extension (Cable)", 3, 12, 25.0),
+        ],
+    ),
+    (
+        "Lower A",
+        &[
+            slot("Squat (Barbell)", 4, 6, 110.0),
+            slot("Leg Press (Machine)", 3, 10, 190.0),
+            slot("Leg Extension (Machine)", 3, 12, 55.0),
+            slot("Seated Leg Curl (Machine)", 2, 12, 45.0),
+            slot("Hanging Leg Raise", 3, 12, 0.0),
+        ],
+    ),
+    (
+        "Upper B",
+        &[
+            slot("Bench Press (Barbell)", 4, 6, 85.0),
+            slot("Lat Pulldown (Cable)", 4, 10, 65.0),
+            slot("Low Cable Fly Crossovers", 3, 12, 15.0),
+            slot("demo-2", 4, 15, 28.0),
+            slot("Face Pull", 3, 15, 20.0),
+            slot("Hammer Curl (Dumbbell)", 3, 10, 16.0),
+        ],
+    ),
+    (
+        "Lower B",
+        &[
+            slot("Romanian Deadlift (Barbell)", 3, 8, 105.0),
+            slot("Hip Thrust (Barbell)", 4, 10, 115.0),
+            slot("Bulgarian Split Squat (Dumbbell)", 3, 10, 18.0),
+            slot("Standing Calf Raise (Machine)", 3, 12, 85.0),
+        ],
+    ),
+];
+
+/// A shorter one, for busy weeks.
+const FULL_BODY: [(&str, &[Slot]); 2] = [
+    (
+        "Full body A",
+        &[
+            slot("Squat (Barbell)", 3, 6, 105.0),
+            slot("Bench Press (Barbell)", 3, 8, 80.0),
+            slot("Bent Over Row (Barbell)", 3, 8, 75.0),
+            slot("demo-2", 3, 15, 28.0),
+        ],
+    ),
+    (
+        "Full body B",
+        &[
+            slot("Romanian Deadlift (Barbell)", 3, 8, 100.0),
+            slot("Overhead Press (Barbell)", 3, 8, 45.0),
+            slot("Lat Pulldown (Cable)", 3, 10, 65.0),
+            slot("Bicep Curl (Barbell)", 3, 10, 30.0),
+        ],
+    ),
+];
+
 /// The user's own exercises: made-up names, like a real user's.
 const CUSTOM: [(&str, &str, &str); 6] = [
     ("demo-1", "Cable curl with cuff", "biceps"),
@@ -151,6 +219,28 @@ fn the_demo_data_is_up_to_date() {
             now,
         )),
     )];
+    files.push((
+        "routines.json".to_owned(),
+        pretty(&build_routines(
+            &engine,
+            &account,
+            &corrections,
+            &routines(now),
+            vec![
+                RoutineFolder {
+                    id: 1,
+                    index: 0,
+                    title: "Upper / Lower, next block".to_owned(),
+                },
+                RoutineFolder {
+                    id: 2,
+                    index: 1,
+                    title: "Full body, busy weeks".to_owned(),
+                },
+            ],
+            now,
+        )),
+    ));
     for weeks in PERIODS {
         files.push((
             format!("report-{weeks}.json"),
@@ -247,9 +337,13 @@ fn workout(id: String, start: DateTime<Utc>, session: &[Slot], week: usize) -> W
                     reps: Some(slot.reps),
                     weight_kg: Some(slot.weight_kg),
                 };
+                let title = CUSTOM
+                    .iter()
+                    .find(|(id, ..)| *id == slot.exercise)
+                    .map_or(slot.exercise, |(_, title, _)| title);
                 WorkoutExercise {
                     exercise_template_id: template_id,
-                    title: slot.exercise.to_owned(),
+                    title: title.to_owned(),
                     sets: std::iter::once(warm_up)
                         .chain(std::iter::repeat_n(working, sets_done(slot, week)))
                         .collect(),
@@ -257,6 +351,24 @@ fn workout(id: String, start: DateTime<Utc>, session: &[Slot], week: usize) -> W
             })
             .collect(),
     }
+}
+
+fn routines(now: DateTime<Utc>) -> Vec<Routine> {
+    let folder = |id: i64, age: i64, program: &'static [(&str, &[Slot])]| {
+        program.iter().map(move |(title, slots)| {
+            let plan = workout(String::new(), now, slots, PUSHED_WEEKS);
+            Routine {
+                id: format!("demo-{title}"),
+                title: (*title).to_owned(),
+                folder_id: Some(id),
+                updated_at: Some(now - Duration::days(age)),
+                exercises: plan.exercises,
+            }
+        })
+    };
+    folder(1, 2, &NEXT_BLOCK)
+        .chain(folder(2, 90, &FULL_BODY))
+        .collect()
 }
 
 /// Hevy's own templates of the built-in exercises, as an account receives them: the
