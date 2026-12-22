@@ -9,22 +9,22 @@
   <div class="content" [class.reloading]="report.isLoading() || report.error()">
     <section #hero class="hero card">
       <div class="figure">
-        <div class="views" role="group" [attr.aria-label]="'view.label' | t">
-          @for (option of views(); track option) {
-            <button
-              type="button"
-              [class.selected]="view() === option"
-              [attr.aria-pressed]="view() === option"
-              (click)="setView(option)"
-            >
-              {{ viewKey(option) | t }}
-            </button>
-          }
-        </div>
         @if (flat()) {
+          <div class="views" role="group" [attr.aria-label]="'view.label' | t">
+            @for (hevy of [false, true]; track hevy) {
+              <button
+                type="button"
+                [class.selected]="inHevy() === hevy"
+                [attr.aria-pressed]="inHevy() === hevy"
+                (click)="showFlat(hevy)"
+              >
+                {{ (hevy ? 'view.hevy' : 'view.muscles') | t }}
+              </button>
+            }
+          </div>
           <app-body-map
             [muscles]="data.muscles"
-            [fills]="view() === 'hevy' ? hevyPaint().fills : fills()"
+            [fills]="inHevy() ? hevyPaint().fills : fills()"
             (picked)="selected.set($event)"
           />
         } @else {
@@ -33,14 +33,15 @@
             [fills]="fills()"
             [shown]="highlighted()"
             [(selected)]="selected"
+            [(selectedInSecond)]="inHevy"
             [second]="hevyPaint()"
             [(curtain)]="curtain"
-            [comparing]="view() === 'compare'"
+            [comparing]="true"
             [sides]="['Hevy', i18n.t('app.short')]"
             [layout]="myMuscles.layout()"
             [describe]="describe()"
             [detailsBase]="musclesPath()"
-            (unsupported)="flat.set(true)"
+            (unsupported)="showFlat()"
           />
         }
         <div class="zone-strip" role="group" [attr.aria-label]="'zones.title' | t">
@@ -95,9 +96,11 @@
             }
           </ul>
           <p class="source">{{ 'panel.hevyHow' | t }}</p>
-          <button type="button" class="link-button" (click)="setView('muscles')">
-            {{ 'panel.backToMuscles' | t }}
-          </button>
+          @if (!flat() && selectedLine(); as muscle) {
+            <button type="button" class="link-button" (click)="inHevy.set(false)">
+              {{ 'panel.seeMuscle' | t: { name: short(muscle) } }}
+            </button>
+          }
         </div>
       } @else if (selectedLine(); as muscle) {
         <div class="summary panel" aria-live="polite">

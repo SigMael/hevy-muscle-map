@@ -37,14 +37,11 @@ import { MuscleList } from './muscle-list';
 import { WeekMap } from './week-map';
 import { Weightlifting } from './weightlifting';
 
-/** Which numbers colour the figure: one per muscle, one per Hevy group, or half and half. */
-type View = 'muscles' | 'compare' | 'hevy';
-
-/** How much of the figure each view paints as Hevy would, in percent from the left. */
-const CURTAINS: Record<View, number> = { muscles: 0, compare: 50, hevy: 100 };
+/** Hevy's paint covers half the figure at first: both can be read at once. */
+const HALF = 50;
 
 /**
- * The overview: the figure coloured by volume zone, next to Hevy's view of it on demand;
+ * The overview: the figure coloured by volume zone, half of it as Hevy would;
  * Hevy's numbers against the muscles they stand for; what it means in a few cards; how it
  * moves week after week; then every muscle as a list.
  */
@@ -102,13 +99,11 @@ export class DashboardPage {
   protected readonly selected = signal<string | null>(null);
   /** A zone picked in the legend: only its muscles keep their colour. */
   protected readonly zoneFilter = signal<Zone | null>(null);
-  protected readonly view = signal<View>('muscles');
-  /** The flat map has one paint: no half and half. */
-  protected readonly views = computed<View[]>(() =>
-    this.flat() ? ['muscles', 'hevy'] : ['muscles', 'compare', 'hevy'],
-  );
-  /** Follows the view, then the handle while comparing. */
-  protected readonly curtain = linkedSignal(() => CURTAINS[this.view()]);
+  /** How much of the figure is painted as Hevy would, in percent from the left. */
+  protected readonly curtain = signal(HALF);
+  /** Whether the muscle was picked on Hevy's side: its panel is then the group's. */
+  protected readonly inHevy = signal(false);
+  private readonly hevyOnly = computed(() => this.curtain() === 100);
 
   /** Sets per week by muscle, as Muscle Map counts them. */
   private readonly ownValues = computed(
@@ -124,9 +119,9 @@ export class DashboardPage {
         (this.shown()?.muscles ?? []).map((m) => [m.id, this.hevyNumbers().get(m.hevy_group) ?? 0]),
       ),
   );
-  /** What the zones count: the muscles, or Hevy's groups in its own view. */
+  /** What the zones count: the muscles, or Hevy's groups once they cover the figure. */
   private readonly values = computed(() =>
-    this.view() === 'hevy' ? this.hevyValues() : this.ownValues(),
+    this.hevyOnly() ? this.hevyValues() : this.ownValues(),
   );
   protected readonly fills = computed(() => this.fillsOf(this.ownValues()));
   protected readonly highlighted = computed(() => this.inPickedZone(this.ownValues()));
@@ -150,7 +145,7 @@ export class DashboardPage {
   /** The selected muscle's Hevy group: its one number, and what it is made of. */
   protected readonly selectedGroup = computed(() => {
     const muscle = this.selectedLine();
-    if (this.view() === 'muscles' || !muscle) return undefined;
+    if (!this.inHevy() || !muscle) return undefined;
     return {
       key: muscle.hevy_group,
       hevy: this.hevyNumbers().get(muscle.hevy_group) ?? 0,
@@ -200,19 +195,19 @@ export class DashboardPage {
     this.zoneFilter.update((current) => (current === zone ? null : zone));
   }
 
-  protected setView(view: View): void {
-    this.view.set(view);
-    this.curtain.set(CURTAINS[view]);
+  /** Without WebGL: the flat map wears one paint at a time. */
+  protected showFlat(hevy = false): void {
+    this.flat.set(true);
+    this.curtain.set(hevy ? 100 : 0);
+    this.inHevy.set(hevy);
     this.zoneFilter.set(null);
-  }
-
-  protected viewKey(view: View): TranslationKey {
-    return `view.${view}`;
   }
 
   /** Both paints, with a muscle of the group picked: its panel shows what the group hides. */
   protected showOnFigure(muscleId: string): void {
-    this.setView(this.flat() ? 'hevy' : 'compare');
+    if (this.flat()) this.showFlat(true);
+    else this.curtain.set(HALF);
+    this.inHevy.set(true);
     this.selected.set(muscleId);
     this.hero()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

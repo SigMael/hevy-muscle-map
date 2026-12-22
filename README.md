@@ -110,8 +110,9 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 
 - **Overview.** A 3D figure (three.js, drag to turn, tap a muscle) coloured by volume zone,
   the muscles counted per zone.
-- **Hevy next to Muscle Map.** On the figure, a curtain slides over the body: Hevy's one
-  number per group on the left, muscle by muscle on the right. Below, every group on one
+- **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per
+  group on the left, muscle by muscle on the right, with a handle to slide to either one; a
+  tap reads the muscle as its side does. Below, every group on one
   scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
   (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
   a dot for each muscle it stands for.
@@ -131,7 +132,8 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   changed the same way.
 - **My muscles**, in advanced mode. The user's own muscle list, shaped on the figure (see
   below).
-- `/demo` runs on a made-up year of training, no account needed. See `web/README.md`.
+- `/demo` runs on a made-up year of training, no account needed, and always shows the way to
+  one's own workouts. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
 and the others fade, with its numbers alongside. Tap a zone to light up only its muscles.

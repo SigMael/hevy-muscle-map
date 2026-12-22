@@ -7,6 +7,7 @@ const EN = {
   'app.independent': 'Independent companion app, not affiliated with or endorsed by Hevy.',
   'nav.exercises': 'My exercises',
   'nav.demo': 'Demo data',
+  'nav.mine': 'Use my Hevy workouts',
   'nav.language': 'Français',
 
   'connect.title': 'See which muscles your workouts really train',
@@ -178,9 +179,9 @@ const EN = {
   'versus.all': 'See all {n} groups',
   'versus.fewer': 'See fewer',
   'versus.source': 'How Hevy counts',
-  'view.compare': 'Compare',
   'map3d.curtain': 'Share of the figure coloured as in Hevy',
-  'map3d.compareHint': 'Left, Hevy: one number per group. Right, muscle by muscle.',
+  'map3d.compareHint':
+    'Left, Hevy: one number per group. Right, muscle by muscle. Slide the handle to see only one, tap a muscle for its numbers.',
   'hero.recent': 'Averages start at your first workout: {n} {n|week|weeks}, not the whole period.',
   'hero.emptyWeeks': '{n} {n|week|weeks} without a workout {n|counts|count} in the averages.',
   'import.title': 'Reading your Hevy workouts',
@@ -252,7 +253,7 @@ const EN = {
   'panel.hevySplit': 'Muscle Map splits it into {n} muscles:',
   'panel.hevyHow':
     'The line is Hevy’s number: 1 set for an exercise’s primary group, 0.5 for each secondary one, warm-ups included.',
-  'panel.backToMuscles': 'Back to the detailed view',
+  'panel.seeMuscle': 'See {name} on its own',
   'nav.customize': 'My muscles',
   'weights.none': 'No exercise yet.',
   'weights.search': 'Add an exercise…',
@@ -382,6 +383,7 @@ const FR: Record<TranslationKey, string> = {
     'Application compagnon indépendante, ni affiliée à Hevy ni approuvée par Hevy.',
   'nav.exercises': 'Mes exercices',
   'nav.demo': 'Données de démo',
+  'nav.mine': 'Utiliser mes séances Hevy',
   'nav.language': 'English',
 
   'connect.title': 'Voyez quels muscles vos séances travaillent vraiment',
@@ -556,9 +558,9 @@ const FR: Record<TranslationKey, string> = {
   'versus.all': 'Voir les {n} groupes',
   'versus.fewer': 'Réduire',
   'versus.source': 'Comment Hevy compte',
-  'view.compare': 'Comparer',
   'map3d.curtain': 'Part de la figure colorée comme dans Hevy',
-  'map3d.compareHint': 'À gauche, Hevy : un chiffre par groupe. À droite, muscle par muscle.',
+  'map3d.compareHint':
+    'À gauche, Hevy : un chiffre par groupe. À droite, muscle par muscle. Glissez le curseur pour n’en voir qu’un, touchez un muscle pour ses chiffres.',
   'hero.recent':
     'Les moyennes partent de votre première séance : {n} {n|semaine|semaines}, pas toute la période.',
   'hero.emptyWeeks':
@@ -637,7 +639,7 @@ const FR: Record<TranslationKey, string> = {
   'panel.hevySplit': 'Muscle Map le découpe en {n} muscles :',
   'panel.hevyHow':
     'Le trait est le chiffre de Hevy : 1 série pour le groupe principal de l’exercice, 0,5 pour chaque groupe secondaire, échauffements compris.',
-  'panel.backToMuscles': 'Revenir à la vue détaillée',
+  'panel.seeMuscle': 'Voir seulement : {name}',
   'nav.customize': 'Mes muscles',
   'weights.none': 'Aucun exercice pour l’instant.',
   'weights.search': 'Ajouter un exercice…',

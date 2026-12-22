@@ -24,7 +24,7 @@ const TABS: Tab[] = [
 
 /**
  * The shell: a top bar, and the sections as tabs (at the bottom on a phone); "My muscles"
- * only in advanced mode.
+ * only in advanced mode. The demo always shows the way to one's own workouts.
  */
 @Component({
   selector: 'app-root',
@@ -36,9 +36,6 @@ const TABS: Tab[] = [
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-figure" /></svg>
         {{ 'app.short' | t }}
       </a>
-      @if (demo()) {
-        <span class="demo">{{ 'nav.demo' | t }}</span>
-      }
       <button
         type="button"
         class="language"
@@ -63,6 +60,12 @@ const TABS: Tab[] = [
         </a>
       }
     </nav>
+    @if (demo()) {
+      <p class="demo">
+        {{ 'nav.demo' | t }}
+        <a routerLink="/">{{ 'nav.mine' | t }} →</a>
+      </p>
+    }
     <main>
       <router-outlet />
     </main>

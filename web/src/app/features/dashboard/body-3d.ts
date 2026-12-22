@@ -80,9 +80,12 @@ const CURTAIN_GRIP = 20;
       }
       @if (chip() && selectedLine(); as muscle) {
         <div class="chip-bar" [class.raised]="comparing()">
-          <span class="dot" [style.background]="fills().get(muscle.id)"></span>
+          <span
+            class="dot"
+            [style.background]="(selectedInSecond() ? second()?.fills : fills())?.get(muscle.id)"
+          ></span>
           <span class="chip-text">
-            @let picked = describe()(muscle, curtain() === 100);
+            @let picked = describe()(muscle, selectedInSecond());
             <strong>{{ picked.name }}</strong>
             <span>{{ i18n.number(picked.value) }} {{ 'unit.setsPerWeek' | t }}</span>
           </span>
@@ -165,6 +168,7 @@ const CURTAIN_GRIP = 20;
     }
     .tooltip {
       position: absolute;
+      z-index: 2;
       display: grid;
       gap: 2px;
       padding: 7px 10px;
@@ -360,6 +364,8 @@ export class Body3d {
   }));
   /** The selected muscle, also set from outside (a list, a card). */
   readonly selected = model<string | null>(null);
+  /** Whether it was picked in the second paint: Hevy's group rather than the muscle. */
+  readonly selectedInSecond = model(false);
   /** Whether the other muscles fade while one is selected. */
   readonly dimOthers = input(true);
   /** Whether a phone shows the selected muscle in a strip over the figure. */
@@ -440,11 +446,10 @@ export class Body3d {
       // Turn the selected muscle towards the viewer, whoever selected it.
       const scene = this.scene();
       const selected = this.selected();
-      const comparing = this.comparing();
-      if (!scene || (!selected && !comparing)) return;
-      const angle = selected ? scene.angleFacing(selected) : scene.rotation;
+      if (!scene || !selected) return;
+      const angle = scene.angleFacing(selected);
       // Comparing works on a figure seen straight on: each half mirrors the other.
-      this.turnTo(comparing ? Math.round(angle / Math.PI) * Math.PI : angle, true);
+      this.turnTo(this.comparing() ? Math.round(angle / Math.PI) * Math.PI : angle, true);
     });
     inject(DestroyRef).onDestroy(() => {
       this.observer?.disconnect();
@@ -505,8 +510,12 @@ export class Body3d {
     this.press = null;
     if (!press || press.moved) return;
     const muscle = this.muscleAt(event);
-    // A tap on the selected muscle, or beside the figure, lets go.
-    this.selected.set(muscle && muscle.id !== this.selected() ? muscle.id : null);
+    const inSecond = this.percentAt(event) < this.curtain();
+    // A tap on the selected muscle, or beside the figure, lets go; on the other side of the
+    // curtain it shows the same muscle in the other paint.
+    const again = muscle?.id === this.selected() && inSecond === this.selectedInSecond();
+    this.selected.set(muscle && !again ? muscle.id : null);
+    this.selectedInSecond.set(inSecond);
   }
 
   protected cancel(): void {
@@ -522,7 +531,10 @@ export class Body3d {
   /** Moves the curtain with the hand: at once, where a change of view slides it. */
   protected slide(percent: number): void {
     this.held = true;
-    this.curtain.set(Math.min(100, Math.max(0, percent)));
+    const curtain = Math.min(100, Math.max(0, percent));
+    this.curtain.set(curtain);
+    // Only one paint left: what is selected reads in that one.
+    if (curtain === 0 || curtain === 100) this.selectedInSecond.set(curtain === 100);
   }
 
   private percentAt(event: PointerEvent): number {
