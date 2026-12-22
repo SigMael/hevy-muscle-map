@@ -20,8 +20,32 @@ const EQUIPMENT_PENALTY: f64 = 0.25;
 /// Lowest confidence at which a suggestion counts a custom exercise the user has not
 /// associated yet. Below it, Hevy's groups say more than the title does.
 const GUESS_CONFIDENCE: Confidence = Confidence::Medium;
+/// The same when Hevy's group says nothing: without a guess the sets would count for no
+/// muscle at all, so a weaker match, shown to the user as one to confirm, is still better.
+const GUESS_SCORE_WITHOUT_GROUP: f64 = 0.35;
 /// Hevy groups that say nothing about the exercise.
-const UNKNOWN_GROUPS: &[&str] = &["other"];
+const UNKNOWN_GROUPS: &[&str] = &["other", "full_body"];
+/// Groups people take for one another: an abductor machine is often filed under glutes, a
+/// row under lats.
+const NEIGHBOURS: &[(&str, &str)] = &[
+    ("glutes", "abductors"),
+    ("glutes", "hamstrings"),
+    ("glutes", "lower_back"),
+    ("lats", "upper_back"),
+    ("upper_back", "traps"),
+    ("upper_back", "shoulders"),
+    ("biceps", "forearms"),
+];
+/// On the chest, the angle of the bench decides which part works: a flat fly says little of
+/// an incline one, whatever else the titles share.
+const ANGLES: &[&str] = &["incline", "decline"];
+const OTHER_ANGLE_FACTOR: f64 = 0.7;
+/// What a title that only names a muscle leaves unsaid: a "seated calf" is a calf raise.
+const IMPLIED: &[(&str, &[&str])] = &[
+    ("calf", &["raise"]),
+    ("biceps", &["curl"]),
+    ("hamstring", &["leg", "curl"]),
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Confidence {
@@ -89,6 +113,11 @@ impl Features {
                 &mut features.movement
             };
             class.insert(token);
+        }
+        if features.movement.is_empty()
+            && let Some((_, implied)) = IMPLIED.iter().find(|(m, _)| features.muscles.contains(*m))
+        {
+            features.movement = implied.iter().map(|word| (*word).to_owned()).collect();
         }
         if let Some(equipment) = hevy_equipment(template) {
             features.equipment.insert(equipment.to_owned());
@@ -191,7 +220,11 @@ impl<'a> Suggester<'a> {
         self.suggest(custom, 1)
             .into_iter()
             .next()
-            .filter(|suggestion| suggestion.confidence >= GUESS_CONFIDENCE)
+            .filter(|suggestion| {
+                suggestion.confidence >= GUESS_CONFIDENCE
+                    || (UNKNOWN_GROUPS.contains(&custom.primary_muscle_group.as_str())
+                        && suggestion.score >= GUESS_SCORE_WITHOUT_GROUP)
+            })
     }
 
     fn score(
@@ -211,7 +244,8 @@ impl<'a> Suggester<'a> {
         } else {
             EQUIPMENT_BONUS * jaccard(mine, theirs)
         };
-        Some((words + equipment) * group_factor(custom, candidate))
+        let angle = angle_factor(custom, features, candidate_features);
+        Some((words + equipment) * angle * group_factor(custom, candidate))
     }
 
     /// Weighted share of words in common, movement words counting more than modifiers and
@@ -254,17 +288,31 @@ fn jaccard(a: &BTreeSet<String>, b: &BTreeSet<String>) -> f64 {
     }
 }
 
+fn angle_factor(custom: &ExerciseTemplate, mine: &Features, theirs: &Features) -> f64 {
+    let same = ANGLES
+        .iter()
+        .all(|angle| mine.movement.contains(*angle) == theirs.movement.contains(*angle));
+    if same || custom.primary_muscle_group != "chest" {
+        1.0
+    } else {
+        OTHER_ANGLE_FACTOR
+    }
+}
+
 /// How much Hevy's own classification of both exercises agrees.
 fn group_factor(custom: &ExerciseTemplate, candidate: &ExerciseTemplate) -> f64 {
     let (mine, theirs) = (
         &custom.primary_muscle_group,
         &candidate.primary_muscle_group,
     );
-    if UNKNOWN_GROUPS.contains(&mine.as_str()) {
-        0.85
-    } else if mine == theirs {
+    let neighbours =
+        |(a, b): &(&str, &str)| (a == mine && b == theirs) || (a == theirs && b == mine);
+    if mine == theirs {
         1.0
-    } else if candidate.secondary_muscle_groups.contains(mine)
+    } else if UNKNOWN_GROUPS.contains(&mine.as_str()) {
+        0.85
+    } else if NEIGHBOURS.iter().any(neighbours)
+        || candidate.secondary_muscle_groups.contains(mine)
         || custom.secondary_muscle_groups.contains(theirs)
     {
         0.8
@@ -320,7 +368,38 @@ mod tests {
                 "triceps",
                 "machine",
             ),
+            built_in("SEATED_CALF", "Seated Calf Raise", "calves", "machine"),
+            built_in(
+                "STANDING_CALF",
+                "Standing Calf Raise (Machine)",
+                "calves",
+                "machine",
+            ),
+            built_in(
+                "ABDUCTION",
+                "Hip Abduction (Machine)",
+                "abductors",
+                "machine",
+            ),
+            built_in("FLY", "Chest Fly (Dumbbell)", "chest", "dumbbell"),
+            built_in(
+                "INCLINE_FLY",
+                "Incline Chest Fly (Dumbbell)",
+                "chest",
+                "dumbbell",
+            ),
+            built_in("CABLE_FLY", "Seated Chest Flys (Cable)", "chest", "machine"),
+            built_in("KNEELING_PUSHUP", "Kneeling Push Up", "chest", "none"),
+            built_in("OBLIQUE", "Oblique Crunch", "abdominals", "none"),
         ]
+    }
+
+    fn guessed(title: &str, group: &str, equipment: &str) -> Option<String> {
+        let templates = built_ins();
+        let catalog = catalog_of(&templates);
+        Suggester::new(&catalog, &templates)
+            .guess(&custom(title, group, equipment))
+            .map(|suggestion| suggestion.template_id)
     }
 
     fn catalog_of(templates: &[ExerciseTemplate]) -> Catalog {
@@ -389,6 +468,48 @@ mod tests {
 
         assert_eq!(close.map(|s| s.template_id), Some("CABLE_CURL".to_owned()));
         assert_eq!(unrelated, None);
+    }
+
+    #[test]
+    fn a_title_that_only_names_the_muscle_is_its_usual_movement() {
+        assert_eq!(
+            guessed("Seated Calf", "calves", "machine").as_deref(),
+            Some("SEATED_CALF")
+        );
+        assert_eq!(
+            guessed("Mollets debout machine", "calves", "machine").as_deref(),
+            Some("STANDING_CALF")
+        );
+    }
+
+    #[test]
+    fn a_group_often_taken_for_another_does_not_hide_a_clear_title() {
+        assert_eq!(
+            guessed("Machine à abducteurs", "glutes", "machine").as_deref(),
+            Some("ABDUCTION")
+        );
+    }
+
+    #[test]
+    fn the_angle_of_a_chest_exercise_matters_more_than_its_equipment() {
+        assert_eq!(
+            guessed("Incline Cable Fly", "chest", "machine").as_deref(),
+            Some("INCLINE_FLY")
+        );
+    }
+
+    #[test]
+    fn a_weak_match_only_counts_when_hevy_has_no_group_to_offer() {
+        assert_eq!(
+            guessed("Obliques", "other", "none").as_deref(),
+            Some("OBLIQUE")
+        );
+        assert_eq!(guessed("Obliques", "lower_back", "none"), None);
+    }
+
+    #[test]
+    fn a_shared_posture_is_not_a_shared_movement() {
+        assert_eq!(guessed("Kneeling Glute Machine", "glutes", "machine"), None);
     }
 
     #[test]

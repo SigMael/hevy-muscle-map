@@ -810,10 +810,36 @@ async fn routines_come_with_what_each_exercise_counts_for() {
     // 3 sets over the 4 weeks since the first workout.
     assert_eq!(first["averaged_weeks"], 4);
     assert_eq!(muscle(&first, "biceps_brachii"), 0.75);
+    assert_eq!(first["recent"], json!([]), "only without routines");
+
+    // Planned but never done: listed when asked for, to be matched before the session.
+    let titles = |customs: &Value| -> Vec<(String, u64)> {
+        customs["exercises"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                let title = e["title"].as_str().unwrap().to_owned();
+                (title, e["working_sets"].as_u64().unwrap())
+            })
+            .collect()
+    };
+    let done = json_body(test.get("/api/custom-exercises").await).await;
+    let planned = test.get("/api/custom-exercises?planned=custom-new,ADA8623C");
+    let planned = json_body(planned.await).await;
+    assert_eq!(titles(&done), [("Curl poulie avec cuff".to_owned(), 3)]);
+    assert_eq!(
+        titles(&planned),
+        [
+            ("Curl poulie avec cuff".to_owned(), 3),
+            ("Curl poulie lent".to_owned(), 0)
+        ]
+    );
+    assert_eq!(planned["exercises"][1]["source"], "guess");
 }
 
 #[tokio::test]
-async fn routines_without_the_permission_ask_to_connect_again_and_the_rest_still_works() {
+async fn without_the_permission_or_any_routine_the_last_sessions_stand_in() {
     let mut test = TestApp::start().await;
     connect_with_a_custom_curl(&mut test).await;
     for route in ["/v1/routines", "/v1/routine_folders"] {
@@ -824,14 +850,15 @@ async fn routines_without_the_permission_ask_to_connect_again_and_the_rest_still
             .await;
     }
 
-    let refused = test.get("/api/routines").await;
-    let status = refused.status();
-    let body = json_body(refused).await;
-    let report = test.get("/api/report").await;
+    let body = json_body(test.get("/api/routines").await).await;
 
-    assert_eq!(status, StatusCode::FORBIDDEN);
-    assert_eq!(body["error"], "routines_not_allowed");
-    assert_eq!(report.status(), StatusCode::OK);
+    assert_eq!(body["routines_allowed"], false);
+    assert_eq!(body["routines"], json!([]));
+    let session = &body["recent"][0];
+    assert_eq!(body["recent"].as_array().unwrap().len(), 1);
+    assert_eq!(session["title"], "");
+    assert_eq!(session["exercises"][0]["working_sets"], 3);
+    assert_eq!(session["exercises"][0]["source"], "guess");
 }
 
 #[tokio::test]

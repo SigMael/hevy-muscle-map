@@ -1,7 +1,7 @@
 //! The user's custom exercises: suggestions, and the corrections they choose.
 //!
-//! - `GET /api/custom-exercises?weeks=52`: custom exercises used over the period, most used
-//!   first, with their current correction, the muscles they count for and the best built-in
+//! - `GET /api/custom-exercises?weeks=52&planned=<id>,<id>`: custom exercises used over the
+//!   period, most used first, and those the user plans to do, used or not, with their current correction, the muscles they count for and the best built-in
 //!   matches. The muscles of the referential come along, for the muscle editor.
 //! - `PUT /api/corrections/{template_id}`: `{"same_as": "<built-in id>"}` or
 //!   `{"muscles": {"brachialis": 1.0, ...}}`. Custom exercises only: a built-in one counts
@@ -37,6 +37,10 @@ const MAX_CORRECTIONS_AT_ONCE: usize = 500;
 #[derive(Deserialize)]
 pub struct ListParams {
     weeks: Option<u32>,
+    /// Template ids separated by commas, such as those of the user's program. Those that are
+    /// not their custom exercises are ignored.
+    #[serde(default)]
+    planned: String,
 }
 
 #[derive(Serialize)]
@@ -78,32 +82,36 @@ pub async fn list(
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
+    let planned = params.planned.split(',').collect();
     Ok(Json(build(
         &state.engine,
         &account,
         &corrections,
+        &planned,
         weeks,
         Utc::now(),
     )))
 }
 
-/// The custom exercises used in the `weeks` weeks before `now`.
+/// The custom exercises used in the `weeks` weeks before `now`, or `planned`.
 pub fn build(
     engine: &Engine,
     account: &Account,
     corrections: &BTreeMap<String, Correction>,
+    planned: &HashSet<&str>,
     weeks: u32,
     now: DateTime<Utc>,
 ) -> CustomExercises {
     let workouts = period::workouts(account, weeks, now);
     let sets = period::working_sets(&workouts);
-    let overrides = overrides_of(engine, account, corrections);
+    let overrides = overrides_with_planned(engine, account, corrections, planned);
+    let sets_of = |id: &str| sets.get(id).copied().unwrap_or(0);
     let suggester = Suggester::new(&engine.catalog, &account.templates);
 
     let mut exercises: Vec<_> = account
         .templates
         .iter()
-        .filter(|t| t.is_custom && sets.contains_key(t.id.as_str()))
+        .filter(|t| t.is_custom && (sets_of(&t.id) > 0 || planned.contains(t.id.as_str())))
         .map(|template| {
             let attribution = engine
                 .catalog
@@ -124,7 +132,7 @@ pub fn build(
             CustomExercise {
                 template_id: template.id.clone(),
                 title: template.title.clone(),
-                working_sets: sets[template.id.as_str()],
+                working_sets: sets_of(&template.id),
                 correction: corrections
                     .get(&template.id)
                     .filter(|_| overrides.is_corrected(&template.id))

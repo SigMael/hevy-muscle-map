@@ -47,6 +47,8 @@ const PHRASES: &[(&str, &str)] = &[
     ("life fitness", ""),
     ("v bar", ""),
     ("v grip", ""),
+    // The 45° bench, whatever it is named after.
+    ("45 hip extension", "hyperextension"),
     ("banc a lombaires", "back extension"),
     ("extension dos", "back extension"),
     ("poids du corps", "bodyweight"),
@@ -65,6 +67,7 @@ const PHRASES: &[(&str, &str)] = &[
     ("vis a vis", "cable crossover"),
     ("iso lateral", "isolateral"),
     ("pull down", "pulldown"),
+    ("lat pull", "lat pulldown"),
     ("push down", "pushdown"),
     ("press down", "pushdown"),
     ("pull up", "pullup"),
@@ -110,6 +113,7 @@ const WORDS: &[(&str, &str)] = &[
     ("tricep", "triceps"),
     ("bicep", "biceps"),
     ("shoulders", "shoulder"),
+    ("obliques", "oblique"),
     ("legs", "leg"),
     ("arms", "arm"),
     ("hips", "hip"),
@@ -293,6 +297,7 @@ pub(crate) const MODIFIERS: &[&str] = &[
     "assisted",
     "close",
     "horizontal",
+    "kneeling",
     "lying",
     "neutral",
     "seated",
@@ -305,8 +310,15 @@ pub(crate) const MODIFIERS: &[&str] = &[
 ];
 
 /// Muscle names: they repeat what the Hevy group already says, so they weigh less.
-pub(crate) const MUSCLE_WORDS: &[&str] =
-    &["biceps", "calf", "delt", "glute", "hamstring", "triceps"];
+pub(crate) const MUSCLE_WORDS: &[&str] = &[
+    "biceps",
+    "calf",
+    "chest",
+    "delt",
+    "glute",
+    "hamstring",
+    "triceps",
+];
 
 /// Canonical tokens of a title, in order, without duplicates.
 pub(crate) fn tokens(title: &str) -> Vec<String> {

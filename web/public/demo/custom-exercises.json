@@ -395,8 +395,10 @@
       "title": "Gym 80 neck harness",
       "working_sets": 45,
       "correction": null,
-      "source": "none",
-      "muscles": {},
+      "source": "guess",
+      "muscles": {
+        "neck": 1.0
+      },
       "suggestions": [
         {
           "template_id": "22FEDCA4",

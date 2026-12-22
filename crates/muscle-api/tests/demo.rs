@@ -209,12 +209,20 @@ fn the_demo_data_is_up_to_date() {
     ]);
     let overrides = overrides_of(&engine, &account, &corrections);
 
+    let routines = routines(now);
+    let planned = routines
+        .iter()
+        .flat_map(|r| &r.exercises)
+        .map(|e| e.exercise_template_id.as_str())
+        .collect();
+
     let mut files = vec![(
         "custom-exercises.json".to_owned(),
         pretty(&build_custom_exercises(
             &engine,
             &account,
             &corrections,
+            &planned,
             52,
             now,
         )),
@@ -225,7 +233,7 @@ fn the_demo_data_is_up_to_date() {
             &engine,
             &account,
             &corrections,
-            &routines(now),
+            Some(&routines),
             vec![
                 RoutineFolder {
                     id: 1,
