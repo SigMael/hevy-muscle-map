@@ -56,12 +56,16 @@ export const BACK: FigureGeometry = {
   head: { cx: 100, cy: 32, r: 19 },
   shapes: [
     { muscle: 'traps_upper', points: '92,52 100,52 100,80 80,74 62,72 88,62' },
-    { muscle: 'mid_back', points: '80,76 100,82 100,138 88,116 80,96' },
+    { muscle: 'mid_traps', points: '80,76 100,82 100,95 82,87' },
+    { muscle: 'rhomboids', points: '89,91 100,96 100,115 91,109' },
+    { muscle: 'lower_traps', points: '91,110 100,116 100,140 93,124' },
+    { muscle: 'infraspinatus', points: '80,87 88,91 90,107 78,99' },
+    { muscle: 'teres_major', points: '77,100 90,108 91,113 75,109' },
     { muscle: 'delt_rear', points: '62,72 80,76 78,88 70,100 58,96 56,82' },
     { muscle: 'delt_side', points: '56,76 50,80 46,92 47,104 58,96 56,82' },
     {
       muscle: 'lats',
-      points: '78,90 80,96 88,116 100,140 96,150 84,164 76,160 74,134 72,110 74,100',
+      points: '74,110 91,114 93,125 100,141 96,150 84,164 76,160 74,134 72,110',
     },
     { muscle: 'lower_back', points: '90,152 100,146 100,178 90,176 86,164' },
     { muscle: 'triceps_long', points: '58,100 66,104 64,138 60,148 56,128' },

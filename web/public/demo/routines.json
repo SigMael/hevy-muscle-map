@@ -157,14 +157,58 @@
       "estimated_share": 0.0
     },
     {
-      "id": "mid_back",
-      "name": "Mid & lower traps, rhomboids",
-      "name_fr": "Trapèze moyen et inférieur, rhomboïdes",
-      "short": "Mid back",
-      "short_fr": "Milieu du dos",
+      "id": "mid_traps",
+      "name": "Mid traps",
+      "name_fr": "Trapèze moyen",
+      "short": "Mid traps",
+      "short_fr": "Trapèze moyen",
       "region": "back",
       "hevy_group": "upper_back",
       "sets_per_week": 10.17,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "lower_traps",
+      "name": "Lower traps",
+      "name_fr": "Trapèze inférieur",
+      "short": "Lower traps",
+      "short_fr": "Trapèze inférieur",
+      "region": "back",
+      "hevy_group": "upper_back",
+      "sets_per_week": 8.42,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "rhomboids",
+      "name": "Rhomboids",
+      "name_fr": "Rhomboïdes",
+      "short": "Rhomboids",
+      "short_fr": "Rhomboïdes",
+      "region": "back",
+      "hevy_group": "upper_back",
+      "sets_per_week": 10.17,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "teres_major",
+      "name": "Teres major",
+      "name_fr": "Grand rond",
+      "short": "Teres major",
+      "short_fr": "Grand rond",
+      "region": "back",
+      "hevy_group": "lats",
+      "sets_per_week": 3.54,
+      "estimated_share": 0.0
+    },
+    {
+      "id": "infraspinatus",
+      "name": "Infraspinatus & teres minor",
+      "name_fr": "Infra-épineux et petit rond",
+      "short": "Teres minor & infraspinatus",
+      "short_fr": "Petit rond, infra-épineux",
+      "region": "back",
+      "hevy_group": "shoulders",
+      "sets_per_week": 5.75,
       "estimated_share": 0.0
     },
     {
@@ -340,9 +384,13 @@
             "brachialis": 0.5,
             "brachioradialis": 0.25,
             "delt_rear": 0.5,
+            "infraspinatus": 0.5,
             "lats": 0.75,
             "lower_back": 0.5,
-            "mid_back": 1.0
+            "lower_traps": 0.5,
+            "mid_traps": 1.0,
+            "rhomboids": 1.0,
+            "teres_major": 0.25
           }
         },
         {
@@ -367,8 +415,12 @@
             "brachialis": 0.5,
             "brachioradialis": 0.25,
             "chest_sternal": 0.25,
+            "infraspinatus": 0.5,
             "lats": 1.0,
-            "mid_back": 0.5
+            "lower_traps": 0.5,
+            "mid_traps": 0.5,
+            "rhomboids": 0.5,
+            "teres_major": 0.5
           }
         },
         {
@@ -476,8 +528,12 @@
             "brachioradialis": 0.25,
             "chest_sternal": 0.25,
             "delt_rear": 0.25,
+            "infraspinatus": 0.25,
             "lats": 1.0,
-            "mid_back": 0.5
+            "lower_traps": 0.5,
+            "mid_traps": 0.5,
+            "rhomboids": 0.5,
+            "teres_major": 0.5
           }
         },
         {
@@ -510,7 +566,10 @@
           "source": "curated",
           "muscles": {
             "delt_rear": 1.0,
-            "mid_back": 0.75,
+            "infraspinatus": 0.75,
+            "lower_traps": 0.75,
+            "mid_traps": 0.75,
+            "rhomboids": 0.75,
             "traps_upper": 0.25
           }
         },
@@ -544,7 +603,9 @@
             "glute_max": 0.75,
             "hamstrings": 1.0,
             "lower_back": 0.75,
-            "mid_back": 0.25
+            "lower_traps": 0.25,
+            "mid_traps": 0.25,
+            "rhomboids": 0.25
           }
         },
         {
@@ -624,9 +685,13 @@
             "brachialis": 0.5,
             "brachioradialis": 0.25,
             "delt_rear": 0.5,
+            "infraspinatus": 0.5,
             "lats": 0.75,
             "lower_back": 0.5,
-            "mid_back": 1.0
+            "lower_traps": 0.5,
+            "mid_traps": 1.0,
+            "rhomboids": 1.0,
+            "teres_major": 0.25
           }
         },
         {
@@ -660,7 +725,9 @@
             "glute_max": 0.75,
             "hamstrings": 1.0,
             "lower_back": 0.75,
-            "mid_back": 0.25
+            "lower_traps": 0.25,
+            "mid_traps": 0.25,
+            "rhomboids": 0.25
           }
         },
         {
@@ -689,8 +756,12 @@
             "brachioradialis": 0.25,
             "chest_sternal": 0.25,
             "delt_rear": 0.25,
+            "infraspinatus": 0.25,
             "lats": 1.0,
-            "mid_back": 0.5
+            "lower_traps": 0.5,
+            "mid_traps": 0.5,
+            "rhomboids": 0.5,
+            "teres_major": 0.5
           }
         },
         {

@@ -503,7 +503,7 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         .await;
     let corrected = json_body(test.get("/api/report?weeks=4").await).await;
 
-    assert_eq!(customs["muscles"].as_array().unwrap().len(), 27);
+    assert_eq!(customs["muscles"].as_array().unwrap().len(), 31);
     let custom = &customs["exercises"][0];
     assert_eq!(custom["template_id"], "custom-1");
     assert_eq!(custom["working_sets"], 3);
@@ -592,7 +592,7 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
     let customs = json_body(test.get("/api/custom-exercises").await).await;
 
     assert_eq!(before["weeks"], 4);
-    assert_eq!(before["muscles"].as_array().unwrap().len(), 27);
+    assert_eq!(before["muscles"].as_array().unwrap().len(), 31);
     assert_eq!(
         muscle(&before, "biceps_brachii"),
         0.75,

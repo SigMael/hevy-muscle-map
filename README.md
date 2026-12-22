@@ -12,7 +12,7 @@ proposal comes in two levels, the second one opt-in, so nobody gets more than th
 
 1. **Default: Hevy as it is.** Same groups, same charts, same exercise pages. Nothing new
    to learn, nothing in the way of logging a workout.
-2. **Detailed muscle map, a setting.** 27 muscles instead of 17 groups (the three delts,
+2. **Detailed muscle map, a setting.** 31 muscles instead of 17 groups (the three delts,
    biceps and brachialis, upper and lower chest...), counted in fractional sets from
    research-based profiles of every built-in exercise; the 3D heatmap by volume zone;
    what to train next and why. Hevy's own view stays alongside.
@@ -26,7 +26,7 @@ split, merge and hide muscles, which made the app harder to read for very little
 
 ## Layout
 
-- `data/muscles.toml`: the 27 muscles, each tied to the Hevy group it is counted under.
+- `data/muscles.toml`: the 31 muscles, each tied to the Hevy group it is counted under.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
   (fractional sets: 1 = target muscle, 0.5 = significant synergist...). Snatches, cleans and
   jerks are marked `weightlifting`: they train technique and power more than muscle size, so

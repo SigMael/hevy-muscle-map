@@ -63,7 +63,7 @@ const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
     key: 'torso',
     sides: [
       ['chest_sternal', 'chest_clavicular'],
-      ['mid_back', 'lats'],
+      ['mid_traps', 'rhomboids', 'lats'],
     ],
   },
   {

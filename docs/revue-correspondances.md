@@ -23,7 +23,7 @@ Les sources et les règles de calcul sont en fin de document.
 | 13 | pec. milieu/bas 0,75 · pec. haut 0,5 · delt. ant. 0,5 · grand dorsal 0,5 | Around The World |
 | 14 | pec. milieu/bas 1 · pec. haut 0,5 · delt. ant. 0,5 · triceps lat./méd. 0,25 | Bench Press - Wide Grip (Barbell) |
 | 15 | pec. milieu/bas 1 · triceps lat./méd. 0,5 · pec. haut 0,25 · delt. ant. 0,25 · grand droit 0,25 | Incline Push Ups |
-| 16 | pec. milieu/bas 1 · grand dorsal 0,75 · triceps long 0,5 | Pullover (Dumbbell) |
+| 16 | pec. milieu/bas 1 · grand dorsal 0,75 · triceps long 0,5 · grand rond 0,5 | Pullover (Dumbbell) |
 
 ## Épaules (validé le 20/12/2026)
 
@@ -40,16 +40,16 @@ Les sources et les règles de calcul sont en fin de document.
 | 25 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,5 · triceps long 0,25 | Arnold Press (Dumbbell) |
 | 26 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,75 · trapèze sup. 0,5 · pec. haut 0,25 · triceps long 0,25 | Handstand Push Up |
 | 27 | delt. ant. 0,5 · delt. lat. 0,5 · delt. post. 0,5 · obliques 0,5 · pec. milieu/bas 0,25 · grand droit 0,25 | Kettlebell Around the World |
-| 28 | delt. ant. 0,5 · delt. lat. 0,5 · delt. post. 0,5 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,25 | Kettlebell Halo |
+| 28 | delt. ant. 0,5 · delt. lat. 0,5 · delt. post. 0,5 · trapèze sup. 0,5 · trapèze moy. 0,25 · rhomboïdes 0,25 · trapèze inf. 0,25 | Kettlebell Halo |
 | 29 | delt. ant. 1 · delt. lat. 0,5 · trapèze sup. 0,5 | Overhead Plate Raise |
 | 30 | delt. ant. 1 · triceps lat./méd. 0,75 · pec. haut 0,5 · triceps long 0,25 | Pike Pushup |
 | 31 | delt. ant. 1 · delt. lat. 0,75 · triceps lat./méd. 0,75 · quadriceps 0,5 (droit fémoral 0) · triceps long 0,25 · grand fessier 0,25 | Push Press |
 | 32 | delt. ant. 1 · pec. haut 0,75 · triceps lat./méd. 0,5 · obliques 0,25 | Single Arm Landmine Press (Barbell) |
 | 33 | delt. lat. 1 · delt. ant. 0,25 · delt. post. 0,25 · trapèze sup. 0,25 | Lateral Raise (Band), Lateral Raise (Cable), Lateral Raise (Dumbbell), Lateral Raise (Machine), Seated Lateral Raise (Dumbbell), Single Arm Lateral Raise (Cable) |
 | 34 | delt. lat. 1 · trapèze sup. 0,75 · delt. ant. 0,5 · biceps 0,25 · brachial 0,25 | Upright Row (Barbell), Upright Row (Cable), Upright Row (Dumbbell) |
-| 35 | delt. post. 1 · trapèze moy./rhomboïdes 0,5 · delt. lat. 0,25 | Chest Supported Reverse Fly (Dumbbell), Rear Delt Reverse Fly (Cable), Rear Delt Reverse Fly (Dumbbell), Rear Delt Reverse Fly (Machine), Reverse Fly Single Arm (Cable) |
-| 36 | delt. post. 1 · trapèze moy./rhomboïdes 0,75 | Band Pullaparts |
-| 37 | delt. post. 1 · trapèze moy./rhomboïdes 0,75 · trapèze sup. 0,25 | Face Pull |
+| 35 | delt. post. 1 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · delt. lat. 0,25 | Chest Supported Reverse Fly (Dumbbell), Rear Delt Reverse Fly (Cable), Rear Delt Reverse Fly (Dumbbell), Rear Delt Reverse Fly (Machine), Reverse Fly Single Arm (Cable) |
+| 36 | delt. post. 1 · trapèze moy. 0,75 · rhomboïdes 0,75 · trapèze inf. 0,75 · infra-épineux/petit rond 0,5 | Band Pullaparts |
+| 37 | delt. post. 1 · trapèze moy. 0,75 · rhomboïdes 0,75 · trapèze inf. 0,75 · infra-épineux/petit rond 0,75 · trapèze sup. 0,25 | Face Pull |
 
 ## Bras (validé le 20/12/2026)
 
@@ -79,37 +79,40 @@ Les sources et les règles de calcul sont en fin de document.
 
 | # | Profil | Exercices |
 |---|---|---|
-| 57 | grand dorsal 1 · biceps 0,5 · brachial 0,5 · trapèze moy./rhomboïdes 0,5 · pec. milieu/bas 0,25 · delt. post. 0,25 · brachio-radial 0,25 | Kneeling Pulldown (band), Lat Pulldown (Band), Lat Pulldown (Cable), Lat Pulldown (Machine), Negative Pull Up, Pull Up, Pull Up (Assisted), Pull Up (Band), Pull Up (Weighted), Ring Pull Up, Single Arm Lat Pulldown, Vertical Traction (Machine), Wide Pull Up |
-| 58 | grand dorsal 1 · biceps 0,75 · brachial 0,5 · trapèze moy./rhomboïdes 0,5 · pec. milieu/bas 0,25 · brachio-radial 0,25 | Chin Up, Chin Up (Assisted), Chin Up (Weighted), Lat Pulldown - Close Grip (Cable), Reverse Grip Lat Pulldown (Cable) |
-| 59 | grand dorsal 1 · trapèze moy./rhomboïdes 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · brachio-radial 0,25 | Dumbbell Row, Meadows Rows (Barbell), Single Arm Cable Row |
-| 60 | grand dorsal 1 · grand droit 1 · trapèze moy./rhomboïdes 0,5 · delt. post. 0,25 · triceps long 0,25 | Front Lever Hold, Front Lever Raise |
-| 61 | grand dorsal 1 · delt. post. 0,25 · triceps long 0,25 | Rope Straight Arm Pulldown, Straight Arm Lat Pulldown (Cable) |
-| 62 | grand dorsal 1 · trapèze moy./rhomboïdes 0,75 · biceps 0,5 · brachial 0,5 · delt. post. 0,25 · brachio-radial 0,25 | Iso-Lateral Low Row, Seated Cable Row - V Grip (Cable) |
-| 63 | grand dorsal 1 · triceps lat./méd. 0,75 · pec. milieu/bas 0,5 · biceps 0,5 · trapèze moy./rhomboïdes 0,5 · delt. ant. 0,25 · brachial 0,25 | Muscle Up |
-| 64 | grand dorsal 1 · trapèze moy./rhomboïdes 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 | Iso-Lateral High Row (Machine) |
-| 65 | grand dorsal 1 · biceps 0,5 · trapèze moy./rhomboïdes 0,5 · brachial 0,25 · grand droit 0,25 · fléch. hanche 0,25 | Kipping Pull Up |
-| 66 | grand dorsal 1 · pec. milieu/bas 0,5 · triceps long 0,5 | Pullover (Machine) |
-| 67 | grand dorsal 1 · trapèze moy./rhomboïdes 1 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 | Sternum Pull up (Gironda) |
+| 57 | grand dorsal 1 · biceps 0,5 · brachial 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · pec. milieu/bas 0,25 · delt. post. 0,25 · brachio-radial 0,25 · infra-épineux/petit rond 0,25 | Kneeling Pulldown (band), Lat Pulldown (Band), Lat Pulldown (Cable), Lat Pulldown (Machine), Single Arm Lat Pulldown, Vertical Traction (Machine) |
+| 57 bis | grand dorsal 1 · biceps 0,5 · brachial 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · infra-épineux/petit rond 0,5 · pec. milieu/bas 0,25 · delt. post. 0,25 · brachio-radial 0,25 | Negative Pull Up, Pull Up, Pull Up (Assisted), Pull Up (Band), Pull Up (Weighted), Ring Pull Up, Wide Pull Up |
+| 58 | grand dorsal 1 · biceps 0,75 · brachial 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · infra-épineux/petit rond 0,5 · pec. milieu/bas 0,25 · brachio-radial 0,25 | Chin Up, Chin Up (Assisted), Chin Up (Weighted) |
+| 58 bis | grand dorsal 1 · biceps 0,75 · brachial 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · pec. milieu/bas 0,25 · brachio-radial 0,25 · infra-épineux/petit rond 0,25 | Lat Pulldown - Close Grip (Cable), Reverse Grip Lat Pulldown (Cable) |
+| 59 | grand dorsal 1 · trapèze moy. 0,75 · rhomboïdes 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · brachio-radial 0,25 · grand rond 0,25 | Dumbbell Row, Meadows Rows (Barbell), Single Arm Cable Row |
+| 60 | grand dorsal 1 · grand droit 1 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · delt. post. 0,25 · triceps long 0,25 | Front Lever Hold, Front Lever Raise |
+| 61 | grand dorsal 1 · grand rond 0,5 · delt. post. 0,25 · triceps long 0,25 | Rope Straight Arm Pulldown, Straight Arm Lat Pulldown (Cable) |
+| 62 | grand dorsal 1 · trapèze moy. 0,75 · rhomboïdes 0,75 · biceps 0,5 · brachial 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · delt. post. 0,25 · brachio-radial 0,25 · grand rond 0,25 | Iso-Lateral Low Row, Seated Cable Row - V Grip (Cable) |
+| 63 | grand dorsal 1 · triceps lat./méd. 0,75 · pec. milieu/bas 0,5 · biceps 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · delt. ant. 0,25 · brachial 0,25 | Muscle Up |
+| 64 | grand dorsal 1 · trapèze moy. 0,75 · rhomboïdes 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · grand rond 0,25 | Iso-Lateral High Row (Machine) |
+| 65 | grand dorsal 1 · biceps 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand rond 0,5 · infra-épineux/petit rond 0,5 · brachial 0,25 · grand droit 0,25 · fléch. hanche 0,25 | Kipping Pull Up |
+| 66 | grand dorsal 1 · pec. milieu/bas 0,5 · triceps long 0,5 · grand rond 0,5 | Pullover (Machine) |
+| 67 | grand dorsal 1 · trapèze moy. 1 · rhomboïdes 1 · trapèze inf. 1 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · grand rond 0,5 · infra-épineux/petit rond 0,5 | Sternum Pull up (Gironda) |
 | 68 | trapèze sup. 1 · fléch. avant-bras 0,25 | Shrug (Barbell), Shrug (Cable), Shrug (Dumbbell), Shrug (Machine), Shrug (Smith Machine) |
-| 69 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) · fléch. avant-bras 0,25 | Clean Pull, Jump Shrug |
-| 70 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · delt. lat. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) | Deadlift High Pull |
-| 71 | trapèze sup. 1 · grand fessier 0,75 · delt. lat. 0,5 · trapèze moy./rhomboïdes 0,5 · ischios 0,5 | Kettlebell High Pull |
-| 72 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · brachio-radial 0,25 | Bent Over Row (Band), Chest Supported Incline Row (Dumbbell), Chest Supported T Bar Row, Iso-Lateral Row (Machine), Seal Row (Barbell), Seal Row (Dumbbell), Seated Cable Row - Bar Grip, Seated Row (Machine) |
-| 73 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · lombaires 0,5 · brachio-radial 0,25 | Bent Over Row (Barbell), Bent Over Row (Dumbbell), Bent Over Row (Smith Machine), Gorilla Row (Kettlebell), Landmine Row, Pendlay Row (Barbell), T Bar Row |
-| 74 | trapèze moy./rhomboïdes 1 · delt. lat. 0,5 · delt. post. 0,5 | Chest Supported Y Raise (Dumbbell), Standing Y Raise (Cable) |
-| 75 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · grand droit 0,25 | Inverted Row, Low Row (Suspension) |
-| 76 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · quadriceps 0,75 (droit fémoral 0) · biceps 0,5 · grand fessier 0,5 · brachial 0,25 | Squat Row |
-| 77 | trapèze moy./rhomboïdes 1 · grand dorsal 0,75 · grand droit 0,5 · obliques 0,5 · pec. milieu/bas 0,25 · delt. ant. 0,25 · biceps 0,25 | Renegade Row (Dumbbell) |
-| 78 | trapèze moy./rhomboïdes 1 · grand dorsal 0,5 · fléch. avant-bras 0,25 | Scapular Pull Ups |
-| 79 | trapèze moy./rhomboïdes 1 · delt. post. 0,75 · brachial 0,5 · grand dorsal 0,5 · biceps 0,25 · trapèze sup. 0,25 | Seated Cable Row - Bar Wide Grip |
-| 80 | lombaires 1 · grand fessier 1 · ischios 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · quadriceps 0,5 (droit fémoral 0) · adducteurs 0,5 · grand dorsal 0,25 | Deadlift (Band), Deadlift (Barbell), Deadlift (Dumbbell), Deadlift (Smith Machine) |
+| 69 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · fléch. avant-bras 0,25 | Clean Pull |
+| 69 bis | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) · trapèze moy. 0,5 · rhomboïdes 0,5 · fléch. avant-bras 0,25 | Jump Shrug |
+| 70 | trapèze sup. 1 · grand fessier 1 · ischios 0,75 · delt. lat. 0,5 · lombaires 0,5 · quadriceps 0,5 (droit fémoral 0) · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 | Deadlift High Pull |
+| 71 | trapèze sup. 1 · grand fessier 0,75 · delt. lat. 0,5 · ischios 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 | Kettlebell High Pull |
+| 72 | trapèze moy. 1 · rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · brachio-radial 0,25 · grand rond 0,25 | Bent Over Row (Band), Chest Supported Incline Row (Dumbbell), Chest Supported T Bar Row, Iso-Lateral Row (Machine), Seal Row (Barbell), Seal Row (Dumbbell), Seated Cable Row - Bar Grip, Seated Row (Machine) |
+| 73 | trapèze moy. 1 · rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · lombaires 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · brachio-radial 0,25 · grand rond 0,25 | Bent Over Row (Barbell), Bent Over Row (Dumbbell), Bent Over Row (Smith Machine), Gorilla Row (Kettlebell), Landmine Row, Pendlay Row (Barbell), T Bar Row |
+| 74 | trapèze moy. 1 · trapèze inf. 1 · delt. lat. 0,5 · delt. post. 0,5 · rhomboïdes 0,5 | Chest Supported Y Raise (Dumbbell), Standing Y Raise (Cable) |
+| 75 | trapèze moy. 1 · rhomboïdes 1 · grand dorsal 0,75 · delt. post. 0,5 · biceps 0,5 · brachial 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · grand droit 0,25 · grand rond 0,25 | Inverted Row, Low Row (Suspension) |
+| 76 | trapèze moy. 1 · rhomboïdes 1 · grand dorsal 0,75 · quadriceps 0,75 (droit fémoral 0) · biceps 0,5 · grand fessier 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · brachial 0,25 · grand rond 0,25 | Squat Row |
+| 77 | trapèze moy. 1 · rhomboïdes 1 · grand dorsal 0,75 · grand droit 0,5 · obliques 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · pec. milieu/bas 0,25 · delt. ant. 0,25 · biceps 0,25 · grand rond 0,25 | Renegade Row (Dumbbell) |
+| 78 | trapèze inf. 1 · grand dorsal 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · fléch. avant-bras 0,25 | Scapular Pull Ups |
+| 79 | trapèze moy. 1 · rhomboïdes 1 · delt. post. 0,75 · brachial 0,5 · grand dorsal 0,5 · trapèze inf. 0,5 · infra-épineux/petit rond 0,5 · biceps 0,25 · trapèze sup. 0,25 · grand rond 0,25 | Seated Cable Row - Bar Wide Grip |
+| 80 | lombaires 1 · grand fessier 1 · ischios 0,75 · fléch. avant-bras 0,5 · trapèze sup. 0,5 · quadriceps 0,5 (droit fémoral 0) · adducteurs 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand dorsal 0,25 | Deadlift (Band), Deadlift (Barbell), Deadlift (Dumbbell), Deadlift (Smith Machine) |
 | 81 | lombaires 1 · ischios 0,75 · grand fessier 0,75 | Back Extension (Hyperextension), Back Extension (Weighted Hyperextension) |
 | 82 | lombaires 0,5 · ischios 0,5 · grand fessier 0,5 · triceps lat./méd. 0,25 · grand droit 0,25 | Reverse Plank |
 | 83 | lombaires 1 · grand fessier 0,5 · grand droit 0,25 | Bird Dog |
 | 84 | lombaires 1 · ischios 1 · grand fessier 0,75 · adducteurs 0,5 | Good Morning (Barbell) |
 | 85 | lombaires 1 · grand fessier 0,25 | Back Extension (Machine) |
 | 86 | lombaires 1 · grand fessier 0,5 | Superman |
-| 87 | lombaires 1 · grand fessier 1 · trapèze sup. 0,75 · fléch. avant-bras 0,5 · trapèze moy./rhomboïdes 0,5 · ischios 0,5 · grand dorsal 0,25 | Rack Pull |
+| 87 | lombaires 1 · grand fessier 1 · trapèze sup. 0,75 · fléch. avant-bras 0,5 · ischios 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand dorsal 0,25 | Rack Pull |
 
 ## Abdos et gainage (validé le 20/12/2026)
 
@@ -150,40 +153,40 @@ Depuis le 21/12/2026, le quadriceps est un seul muscle (la valeur des anciens «
 | 113 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · adducteurs 0,5 · moyen fessier 0,25 | Bulgarian Split Squat (Barbell), Bulgarian Split Squat (Dumbbell), Lunge, Lunge (Barbell), Lunge (Dumbbell), Reverse Lunge, Reverse Lunge (Barbell), Reverse Lunge (Dumbbell), Split Squat (Dumbbell), Walking Lunge, Walking Lunge (Dumbbell), Walking Lunge (Sandbag) |
 | 114 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,5 · adducteurs 0,5 | Hack Squat (Machine), Leg Press (Machine), Leg Press Horizontal (Machine), Pendulum Squat (Machine), Single Leg Press (Machine), Squat (Machine), Squat (Smith Machine) |
 | 115 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 | Belt Squat (Machine), Squat (Band), Squat (Bodyweight), Squat (Dumbbell), Squat (Suspension) |
-| 116 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · trapèze sup. 0,75 · ischios 0,75 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · gastrocnémiens 0,25 | Clean (haltérophilie, hors carte), Hang Clean (haltérophilie, hors carte), Kettlebell Clean, Power Clean (haltérophilie, hors carte) |
+| 116 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · trapèze sup. 0,75 · ischios 0,75 · lombaires 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · gastrocnémiens 0,25 | Clean (haltérophilie, hors carte), Hang Clean (haltérophilie, hors carte), Kettlebell Clean, Power Clean (haltérophilie, hors carte) |
 | 117 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · gastrocnémiens 0,5 · ischios 0,25 · soléaire 0,25 | Box Jump, Frog Jumps, Jump Squat |
 | 118 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · lombaires 0,5 | Full Squat, Pause Squat (Barbell), Squat (Barbell) |
 | 119 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · moyen fessier 0,25 · adducteurs 0,25 | Dumbbell Step Up, Step Up |
 | 120 | quadriceps 1 (droit fémoral 0,25) · adducteurs 0,75 · grand fessier 0,5 · grand droit 0,25 | Goblet Squat, Kettlebell Goblet Squat |
-| 121 | quadriceps 1 (droit fémoral 0) · grand fessier 1 · delt. ant. 0,75 · trapèze sup. 0,75 · ischios 0,75 · triceps lat./méd. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 | Clean and Jerk (haltérophilie, hors carte) |
+| 121 | quadriceps 1 (droit fémoral 0) · grand fessier 1 · delt. ant. 0,75 · trapèze sup. 0,75 · ischios 0,75 · triceps lat./méd. 0,5 · lombaires 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · delt. lat. 0,25 | Clean and Jerk (haltérophilie, hors carte) |
 | 122 | quadriceps 1 (droit fémoral 0) · delt. ant. 0,75 · grand fessier 0,75 · pec. haut 0,5 · triceps lat./méd. 0,5 | Landmine Squat and Press |
-| 123 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · trapèze sup. 0,5 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · delt. ant. 0,25 | Overhead Squat |
+| 123 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · trapèze sup. 0,5 · grand droit 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · delt. ant. 0,25 | Overhead Squat |
 | 124 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · gastrocnémiens 0,5 · delt. ant. 0,25 · triceps lat./méd. 0,25 | Sled Push |
 | 125 | quadriceps 1 (droit fémoral 0,25) · delt. ant. 0,75 · grand fessier 0,5 · triceps lat./méd. 0,25 | Wall Ball |
 | 126 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · moyen fessier 0,25 | Assisted Pistol Squats |
-| 127 | quadriceps 1 (droit fémoral 0,25) · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand fessier 0,5 · grand droit 0,25 | Front Squat |
+| 127 | quadriceps 1 (droit fémoral 0,25) · adducteurs 0,75 · grand fessier 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · grand droit 0,25 | Front Squat |
 | 128 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,5 · fléch. avant-bras 0,25 · trapèze sup. 0,25 · adducteurs 0,25 | Hack Squat |
 | 129 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · gastrocnémiens 0,5 · soléaire 0,25 | Jumping Lunge |
 | 130 | quadriceps 1 (droit fémoral 0) · grand fessier 0,75 · moyen fessier 0,5 · gastrocnémiens 0,5 · soléaire 0,25 | Lateral Box Jump |
 | 131 | quadriceps 1 (droit fémoral 0,25) · grand fessier 1 · adducteurs 0,5 · delt. ant. 0,25 · trapèze sup. 0,25 · grand droit 0,25 | Overhead Dumbbell Lunge |
 | 132 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · moyen fessier 0,5 · fléch. hanche 0,25 | Pistol Squat |
 | 133 | quadriceps 1 (droit fémoral 0,25) | Wall Sit |
-| 134 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · trapèze moy./rhomboïdes 0,5 · grand droit 0,5 · biceps 0,25 | Zercher Squat |
+| 134 | quadriceps 1 (droit fémoral 0,25) · grand fessier 0,75 · adducteurs 0,75 · grand droit 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · biceps 0,25 | Zercher Squat |
 | 135 | ischios 1 · gastrocnémiens 0,25 | Lying Leg Curl (Machine), Nordic Hamstrings Curls, Seated Leg Curl (Machine), Standing Leg Curls |
-| 136 | ischios 1 · lombaires 0,75 · grand fessier 0,75 · adducteurs 0,5 · fléch. avant-bras 0,25 · trapèze moy./rhomboïdes 0,25 | Romanian Deadlift (Barbell), Romanian Deadlift (Dumbbell), Romanian Deadlift (Smith Machine), Straight Leg Deadlift |
+| 136 | ischios 1 · lombaires 0,75 · grand fessier 0,75 · adducteurs 0,5 · fléch. avant-bras 0,25 · trapèze moy. 0,25 · rhomboïdes 0,25 · trapèze inf. 0,25 | Romanian Deadlift (Barbell), Romanian Deadlift (Dumbbell), Romanian Deadlift (Smith Machine), Straight Leg Deadlift |
 | 137 | ischios 1 · grand fessier 1 · lombaires 0,5 · moyen fessier 0,5 · adducteurs 0,25 | Single Leg Romanian Deadlift (Barbell), Single Leg Romanian Deadlift (Dumbbell) |
-| 138 | ischios 0,75 · grand fessier 0,75 · fléch. avant-bras 0,5 · grand dorsal 0,5 · trapèze moy./rhomboïdes 0,5 · quadriceps 0,5 (droit fémoral 0) | Sled Pull |
+| 138 | ischios 0,75 · grand fessier 0,75 · fléch. avant-bras 0,5 · grand dorsal 0,5 · quadriceps 0,5 (droit fémoral 0) · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 | Sled Pull |
 | 139 | ischios 1 · grand fessier 0,5 · gastrocnémiens 0,25 | Glute Ham Raise |
 | 140 | grand fessier 1 · quadriceps 0,25 (droit fémoral 0) · ischios 0,25 · adducteurs 0,25 | Glute Bridge, Glute Bridge (Barbell), Hip Thrust, Hip Thrust (Barbell), Hip Thrust (Dumbbell), Hip Thrust (Machine), Hip Thrust (Smith Machine), Partial Glute Bridge (Barbell), Single Leg Glute Bridge, Single Leg Hip Thrust, Single Leg Hip Thrust (Dumbbell) |
-| 141 | grand fessier 1 · trapèze sup. 0,75 · quadriceps 0,75 (droit fémoral 0) · ischios 0,75 · delt. ant. 0,5 · trapèze moy./rhomboïdes 0,5 · lombaires 0,5 · delt. lat. 0,25 · triceps lat./méd. 0,25 · gastrocnémiens 0,25 | Dumbbell Snatch, Hang Snatch (haltérophilie, hors carte), Kettlebell Snatch, Power Snatch (haltérophilie, hors carte), Snatch (haltérophilie, hors carte) |
+| 141 | grand fessier 1 · trapèze sup. 0,75 · quadriceps 0,75 (droit fémoral 0) · ischios 0,75 · delt. ant. 0,5 · lombaires 0,5 · trapèze moy. 0,5 · rhomboïdes 0,5 · trapèze inf. 0,5 · delt. lat. 0,25 · triceps lat./méd. 0,25 · gastrocnémiens 0,25 | Dumbbell Snatch, Hang Snatch (haltérophilie, hors carte), Kettlebell Snatch, Power Snatch (haltérophilie, hors carte), Snatch (haltérophilie, hors carte) |
 | 142 | grand fessier 1 · ischios 0,5 · moyen fessier 0,25 | Glute Kickback (Machine), Glute Kickback on Floor, Rear Kick (Machine), Standing Cable Glute Kickbacks |
 | 143 | grand fessier 1 · adducteurs 1 · quadriceps 0,75 (droit fémoral 0,25) | Sumo Squat, Sumo Squat (Barbell), Sumo Squat (Dumbbell), Sumo Squat (Kettlebell) |
 | 144 | grand fessier 1 · ischios 0,75 · lombaires 0,5 · delt. ant. 0,25 · fléch. avant-bras 0,25 · grand droit 0,25 | Kettlebell Swing |
 | 145 | grand fessier 1 · ischios 0,75 · lombaires 0,25 | Cable Pull Through |
-| 146 | grand fessier 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · adducteurs 0,5 · trapèze moy./rhomboïdes 0,25 | Deadlift (Trap bar) |
+| 146 | grand fessier 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · adducteurs 0,5 · trapèze moy. 0,25 · rhomboïdes 0,25 · trapèze inf. 0,25 | Deadlift (Trap bar) |
 | 147 | grand fessier 1 · moyen fessier 0,25 · adducteurs 0,25 | Frog Pumps (Dumbbell) |
 | 148 | grand fessier 1 · lombaires 0,75 · ischios 0,75 | Reverse Hyperextension |
-| 149 | grand fessier 1 · adducteurs 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · trapèze moy./rhomboïdes 0,25 | Sumo Deadlift |
+| 149 | grand fessier 1 · adducteurs 1 · lombaires 0,75 · quadriceps 0,75 (droit fémoral 0) · fléch. avant-bras 0,5 · trapèze sup. 0,5 · ischios 0,5 · trapèze moy. 0,25 · rhomboïdes 0,25 · trapèze inf. 0,25 | Sumo Deadlift |
 | 150 | grand fessier 1 · quadriceps 0,75 (droit fémoral 0,25) · lombaires 0,5 · adducteurs 0,5 | Box Squat (Barbell) |
 | 151 | grand fessier 1 · quadriceps 0,75 (droit fémoral 0) · moyen fessier 0,75 · adducteurs 0,5 | Curtsy Lunge (Dumbbell) |
 | 152 | moyen fessier 1 · grand fessier 0,25 | Clamshell, Hip Abduction (Cable), Hip Abduction (Machine), Lateral Band Walks, Lateral Leg Raises |
@@ -211,24 +214,37 @@ Arraché, épaulé et jeté travaillent la technique et la puissance plus que le
 
 Exercices concernés : Snatch, Power Snatch, Hang Snatch, Press Under, Clean, Power Clean, Hang Clean, Split Jerk, Clean and Jerk. Les variantes très pratiquées ailleurs comptent : Dumbbell Snatch, Kettlebell Snatch, Kettlebell Clean, Clean and Press, Push Press, Front Squat.
 
+## Haut du dos (détaillé le 22/12/2026)
+
+« Trapèze moyen et inférieur, rhomboïdes » ne formait qu'un muscle : il en fait trois, et deux muscles s'ajoutent, soit 31 en tout.
+
+| Muscle | Poids | Appui |
+|---|---|---|
+| Trapèze moyen | celui de l'ancien groupe | mesuré : 74–108 % de la contraction maximale sur les rowings, 54–80 % sur les tractions, 108 % sur les relevés I-Y-T ([Edelburg 2017](https://minds.wisconsin.edu/handle/1793/76924)) |
+| Trapèze inférieur | 0,5 sur les rowings et les tractions, 1 sur les relevés en Y et les tractions scapulaires, 0 sur le haussement sauté, sinon comme le trapèze moyen | mesuré : 81 % sur les relevés I-Y-T, 34–68 % sur les rowings, 48–61 % sur les tirages verticaux (Edelburg 2017) ; rowing haut plus fort que rowing bas ([2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7734360)) |
+| Rhomboïdes | comme le trapèze moyen, 0,5 sur les relevés en Y et les tractions scapulaires | **estimation** : trop profonds pour des électrodes de surface. Le rowing fait partie des exercices de base pour eux à l'électrode fine ([Moseley et al. 1992](https://pubmed.ncbi.nlm.nih.gov/1558238/)) |
+| Grand rond | 0,5 sur les tractions, tirages verticaux, tirages bras tendus et pull-over, 0,25 sur les rowings | **estimation** d'après l'anatomie : extension et adduction du bras, avec le grand dorsal |
+| Infra-épineux et petit rond | 0,75 sur le face pull, 0,5 sur l'oiseau, les tractions et les rowings, 0,25 sur les tirages verticaux | mesuré : 42–55 % sur les rowings, 51–53 % sur les tractions, 37 % sur le tirage vertical (Edelburg 2017) ; face pull : **estimation**, pour la rotation externe |
+
+L'infra-épineux et le petit rond restent ensemble : même action, mêmes activations (62 et 67 %, [Reinold et al. 2004](https://pubmed.ncbi.nlm.nih.gov/15296366/)), rien ne permettrait de leur donner des poids différents.
+
 ## Muscles en option et parties anatomiques (retirés le 22/12/2026)
 
-L'application ne les compte plus : la liste est la même pour tout le monde, 27 muscles. Cette section garde la trace des poids et des sources, au cas où. Une partie comptait comme son muscle entier, sauf là où le tableau dit autrement (0 = pas travaillée).
+L'application ne les compte plus : la liste est la même pour tout le monde. Cette section garde la trace des poids et des sources, au cas où. Une partie comptait comme son muscle entier, sauf là où le tableau dit autrement (0 = pas travaillée).
+
+Le grand rond, l'infra-épineux avec le petit rond et le trapèze inférieur sont revenus dans la liste (voir ci-dessus).
 
 **Muscles en option** (choisis parce qu'un culturiste peut vouloir les suivre et que la figure peut les montrer ; coiffe profonde, petit pectoral, transverse et autres muscles invisibles laissés de côté) :
 
 | Muscle | Exercices et poids |
 |---|---|
 | Dentelé antérieur | pompes 0,5 ; développés au-dessus de la tête (barre, haltères, machine, Arnold, militaire, push press, landmine, pompes piquées et en équilibre) 0,5 ; Y raise debout à la poulie 0,5 ; Y raise buste appuyé et pull-over 0,25 |
-| Grand rond | tractions, tirages verticaux, tirages bras tendus et pull-over 0,5 ; rowings 0,25 |
-| Infra-épineux et petit rond | face pull 0,75 ; oiseau et écartés arrière 0,5 ; tractions 0,5 ; tirages verticaux 0,25 |
 
 **Parties** :
 
 | Muscle | Parties | Écarts par rapport au muscle entier |
 |---|---|---|
 | Milieu et bas des pectoraux | milieu (sterno-costal), bas (abdominal) | bas 0,25 sur le développé et les écartés inclinés, l'écarté poulie basse vers le haut et les pompes pieds surélevés |
-| Trapèze moyen et inférieur, rhomboïdes | trapèze moyen et rhomboïdes, trapèze inférieur | inférieur 0,5 sur les rowings ; 0 sur le jump shrug |
 | Quadriceps | droit fémoral, vaste latéral, vaste médial | droit fémoral 1 sur le leg extension et le sissy squat lesté, 0,25 sur squats, presses, fentes et épaulés, 0 ailleurs ; vastes : aucun |
 | Adducteurs | grand adducteur, long et court adducteurs | long et court : 0,25 sur squats, fentes, presses et soulevés (0 là où les adducteurs ne comptaient que 0,25) ; pleins sur la machine, les positions sumo et les fentes latérales |
 | Gastrocnémiens | jumeau interne, jumeau externe | aucun |
@@ -244,6 +260,6 @@ L'application ne les compte plus : la liste est la même pour tout le monde, 27 
 - **Abdos.** Le relevé de genoux suspendu donne la plus forte activité du grand droit, des obliques et même du grand dorsal ; la roue abdominale, le relevé de bassin incliné et le sit-up jambes fléchies sollicitent le plus les fléchisseurs de hanche ([Escamilla et al. 2006](https://pubmed.ncbi.nlm.nih.gov/16649890/)) : obliques 0,5 et grand dorsal 0,25 sur les relevés suspendus, fléch. hanche 0,5 sur la roue, obliques 0,25 sur le relevé de bassin.
 - **Jambes.** Le squat ne fait pas grossir les ischios, quelle que soit la profondeur, mais le squat complet fait plus grossir les adducteurs et le grand fessier que le demi-squat ([Kubo et al. 2019](https://link.springer.com/doi/10.1007/s00421-019-04181-y)) ; il fait peu ou pas grossir le droit fémoral, contrairement au leg extension (Zabaleta-Korta et al. 2021, J Sports Sci). D'où : droit fémoral 0,25 sur squats, presses et fentes, adducteurs 0,75 sur les squats libres, plus d'ischios sur le box squat. Hip thrust et squat font autant grossir les fessiers, mais le hip thrust ne fait presque pas grossir quadriceps, adducteurs, moyen fessier ni ischios ([Plotkin et al. 2023](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2023.1279170/full)) : ischios 0,25 et plus de moyen fessier. Les mollets debout font nettement grossir les gastrocnémiens, alors que la version assise ne les fait pas grossir, et les deux font autant grossir le soléaire ([Kinoshita et al. 2023](https://www.frontiersin.org/articles/10.3389/fphys.2023.1272106/full)) : soléaire 0,75 debout, plus de gastrocnémiens assis. Le leg curl assis fait plus grossir les ischios que le couché ([Maeo et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33009197/)) : les deux restent « cible », la différence porte sur l'efficacité, pas sur le muscle travaillé.
 - **Muscles en option.** Dentelé antérieur : l'activité est la plus forte dans les exercices qui demandent le plus de rotation vers le haut de l'omoplate, bras au-dessus de la tête ([Ekstrom et al. 2003](https://pubmed.ncbi.nlm.nih.gov/12774999/)), et les pompes le sollicitent nettement ([Ludewig et al. 2004](https://pubmed.ncbi.nlm.nih.gov/14977678/)) : 0,5 sur ces deux familles. Infra-épineux et petit rond : la rotation externe couché sur le côté donne la plus forte activité (62 et 67 % de la contraction maximale, [Reinold et al. 2004](https://pubmed.ncbi.nlm.nih.gov/15296366/)), aucune rotation externe n'est dans la base de Hevy, d'où le face pull en tête ; les tractions l'activent fortement (71–79 %, [Youdas et al. 2010](https://pubmed.ncbi.nlm.nih.gov/21068680/)). Grand rond : aucune étude exploitable ; poids déduits de l'anatomie (extension et adduction du bras, avec le grand dorsal) : estimations.
-- **Parties.** Trapèze inférieur : le relevé de bras au-dessus de la tête à plat ventre (Y raise) donne sa plus forte activité, le haussement d'épaules ne le sollicite pas ([Ekstrom et al. 2003](https://pubmed.ncbi.nlm.nih.gov/12774999/)), et les tractions l'activent (45–56 %, [Youdas et al. 2010](https://pubmed.ncbi.nlm.nih.gov/21068680/)) ; le 0,5 sur les rowings est une estimation. Bas des pectoraux : le plus actif à plat parmi cinq inclinaisons de 0 à 60°, comme le milieu ([Rodríguez-Ridao et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505), 30 pratiquants entraînés), et plus actif en décliné qu'en incliné (Glass et Armstrong 1997, cités par cette étude) : 0,25 en incliné. Vastes : changer l'orientation de la jambe ne favorise pas le vaste médial ([Smith et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19212898/), revue de 20 études) : les deux parties comptent pareil. Jumeaux : pointes de pied vers l'extérieur ou l'intérieur font grossir davantage le jumeau interne ou externe ([Nunes et al. 2020](https://www.pubmed.gov/32735428/)), mais Hevy n'enregistre pas la position des pieds : les deux comptent pareil, à ajuster sur ses exercices perso. Adducteurs : le squat complet fait grossir les adducteurs dans leur ensemble ([Kubo et al. 2019](https://link.springer.com/doi/10.1007/s00421-019-04181-y)) ; la part du grand adducteur, extenseur de hanche, et le 0,25 des long et court adducteurs sont des estimations d'après l'anatomie.
+- **Parties.** Trapèze inférieur : le relevé de bras au-dessus de la tête à plat ventre (Y raise) donne sa plus forte activité, le haussement d'épaules ne le sollicite pas ([Ekstrom et al. 2003](https://pubmed.ncbi.nlm.nih.gov/12774999/)), et les tractions l'activent (45–56 %, [Youdas et al. 2010](https://pubmed.ncbi.nlm.nih.gov/21068680/)) ; sur les rowings, 0,5 d'après Edelburg 2017 (34–68 %). Bas des pectoraux : le plus actif à plat parmi cinq inclinaisons de 0 à 60°, comme le milieu ([Rodríguez-Ridao et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505), 30 pratiquants entraînés), et plus actif en décliné qu'en incliné (Glass et Armstrong 1997, cités par cette étude) : 0,25 en incliné. Vastes : changer l'orientation de la jambe ne favorise pas le vaste médial ([Smith et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19212898/), revue de 20 études) : les deux parties comptent pareil. Jumeaux : pointes de pied vers l'extérieur ou l'intérieur font grossir davantage le jumeau interne ou externe ([Nunes et al. 2020](https://www.pubmed.gov/32735428/)), mais Hevy n'enregistre pas la position des pieds : les deux comptent pareil, à ajuster sur ses exercices perso. Adducteurs : le squat complet fait grossir les adducteurs dans leur ensemble ([Kubo et al. 2019](https://link.springer.com/doi/10.1007/s00421-019-04181-y)) ; la part du grand adducteur, extenseur de hanche, et le 0,25 des long et court adducteurs sont des estimations d'après l'anatomie.
 - **Non vérifiés faute d'étude trouvée.** Soulevés de terre et soulevé de terre roumain (aucune IRM), abduction et adduction, fentes en détail, cou, exercices de conditionnement et de kettlebell : ce sont des estimations raisonnées.
 - **Limites.** L'EMG mesure l'activation, pas la croissance ; les échantillons sont petits ; il n'existe pas de mesure directe du brachial en curl marteau. Les coefficients sont des estimations étayées, pas des mesures.

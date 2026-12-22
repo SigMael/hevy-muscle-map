@@ -12,7 +12,7 @@ const EN = {
 
   'connect.title': 'See which muscles your workouts really train',
   'connect.pitch':
-    'Hevy counts your sets by broad muscle group: “Shoulders” lumps the front, side and rear delts together, “Biceps” hides the brachialis… Muscle Map splits your Hevy workouts over 27 muscles, with research-based weights for every exercise.',
+    'Hevy counts your sets by broad muscle group: “Shoulders” lumps the front, side and rear delts together, “Biceps” hides the brachialis… Muscle Map splits your Hevy workouts over 31 muscles, with research-based weights for every exercise.',
   'connect.button': 'Connect with Hevy',
   'connect.demo': 'Try the demo first',
   'connect.privacy.title': 'What happens with your data',
@@ -343,7 +343,7 @@ const FR: Record<TranslationKey, string> = {
 
   'connect.title': 'Voyez quels muscles vos séances travaillent vraiment',
   'connect.pitch':
-    'Hevy compte vos séries par grand groupe musculaire : « Épaules » mélange l’avant, le côté et l’arrière de l’épaule, « Biceps » cache le brachial… Muscle Map répartit vos séances Hevy sur 27 muscles, avec pour chaque exercice des coefficients tirés de la recherche.',
+    'Hevy compte vos séries par grand groupe musculaire : « Épaules » mélange l’avant, le côté et l’arrière de l’épaule, « Biceps » cache le brachial… Muscle Map répartit vos séances Hevy sur 31 muscles, avec pour chaque exercice des coefficients tirés de la recherche.',
   'connect.button': 'Se connecter avec Hevy',
   'connect.demo': 'Voir la démo d’abord',
   'connect.privacy.title': 'Ce que deviennent vos données',

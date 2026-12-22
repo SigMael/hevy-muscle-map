@@ -166,7 +166,7 @@ describe('comparisons', () => {
       [
         muscle('delt_front', 8),
         muscle('delt_rear', 0),
-        muscle('mid_back', 6, 'back'),
+        muscle('mid_traps', 6, 'back'),
         muscle('lats', 0, 'back'),
       ],
       [
@@ -188,7 +188,7 @@ describe('recommendations', () => {
       exercise('Gorilla Row', { delt_rear: 0.75, lats: 1 }),
       exercise('Rear Delt Reverse Fly (Dumbbell)', { delt_rear: 1 }, { common: true }),
       exercise('Rear Delt Reverse Fly (Cable)', { delt_rear: 1 }, { common: true }),
-      exercise('Face Pull', { delt_rear: 1, mid_back: 0.5 }, { common: true, working_sets: 12 }),
+      exercise('Face Pull', { delt_rear: 1, mid_traps: 0.5 }, { common: true, working_sets: 12 }),
       exercise('Bent Over Row', { delt_rear: 0.5, lats: 1 }, { working_sets: 20 }),
       exercise('Snatch', {}, { working_sets: 10 }),
     ],
