@@ -9,13 +9,14 @@ import { Updates } from './core/updates';
 interface Tab {
   path: string;
   label: TranslationKey;
-  icon: 'figure' | 'list' | 'plan' | 'dumbbell';
+  icon: 'figure' | 'list' | 'target' | 'plan' | 'dumbbell';
   exact: boolean;
 }
 
 const TABS: Tab[] = [
   { path: '', label: 'nav.overview', icon: 'figure', exact: true },
   { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
+  { path: 'goals', label: 'nav.goals', icon: 'target', exact: false },
   { path: 'routines', label: 'nav.routines', icon: 'plan', exact: false },
   { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
 ];
@@ -78,6 +79,12 @@ const TABS: Tab[] = [
         <rect x="3" y="5" width="13" height="3" rx="1.5" />
         <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
         <rect x="3" y="16" width="8" height="3" rx="1.5" />
+      </symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24">
+        <path
+          fill-rule="evenodd"
+          d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 2.2a7.3 7.3 0 1 0 0 14.6 7.3 7.3 0 0 0 0-14.6zm0 2.8a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"
+        />
       </symbol>
       <symbol id="icon-plan" viewBox="0 0 24 24">
         <path

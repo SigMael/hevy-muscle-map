@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::auth::session_user;
 use crate::corrections::overrides_of;
 use crate::error::ApiError;
+use crate::goals::WithGoals;
 use crate::report::{MuscleLine, muscle_lines};
 use crate::store::Account;
 use crate::sync::synced_account;
@@ -61,19 +62,14 @@ pub async fn library(
     State(state): State<AppState>,
     jar: SignedCookieJar,
     Query(params): Query<LibraryParams>,
-) -> Result<Json<Library>, ApiError> {
+) -> Result<Json<WithGoals<Library>>, ApiError> {
     let user_id = session_user(&jar)?;
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
     let overrides = overrides_of(&state.engine, &account, &corrections);
-    Ok(Json(build(
-        &state.engine,
-        &account,
-        &overrides,
-        weeks,
-        Utc::now(),
-    )))
+    let library = build(&state.engine, &account, &overrides, weeks, Utc::now());
+    WithGoals::read(&state, &user_id, library).await
 }
 
 /// The library over the `weeks` weeks before `now`: our built-in catalog, the user's

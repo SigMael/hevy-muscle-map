@@ -13,15 +13,16 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
-import { Focus } from '../../core/focus';
+import { isIgnored, missingSets, targetOf } from '../../core/goals';
+import { GoalsStore } from '../../core/goals-store';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Verdict, comparisons, missingSets, verdictOf } from '../../core/insights';
+import { Verdict, comparisons, verdictOf } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
-import { ACCESSORY_MUSCLES, ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
+import { ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
 import { PeriodPicker } from '../../shared/period-picker';
 import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
@@ -68,7 +69,7 @@ export class DashboardPage {
   protected readonly period = inject(Period);
   private readonly dark = prefersDark();
 
-  private readonly focus = inject(Focus);
+  private readonly goalsStore = inject(GoalsStore);
   protected readonly report = httpResource<Report>(() =>
     this.api.reportUrl(this.period.weeks(), this.demo()),
   );
@@ -79,6 +80,9 @@ export class DashboardPage {
     source: () => (this.report.hasValue() ? this.report.value() : undefined),
     computation: (next, previous) => next ?? previous?.value,
   });
+  /** What the user wants of each muscle: what is enough depends on it. */
+  protected readonly goals = computed(() => this.goalsStore.of(this.demo(), this.shown()?.goals));
+  protected readonly goalsPath = computed(() => (this.demo() ? '/demo/goals' : '/goals'));
   /** The page cannot show anything: nothing loaded yet, or no account to load from. */
   protected readonly blocked = computed(() => {
     const error = this.report.error();
@@ -148,16 +152,26 @@ export class DashboardPage {
   /** Hevy's numbers against the muscles they stand for, the most telling group first. */
   protected readonly comparisons = computed(() => {
     const report = this.shown();
-    return report ? comparisons(report.muscles, report.hevy_groups) : [];
+    return report ? comparisons(report.muscles, report.hevy_groups, this.goals()) : [];
   });
   protected readonly selectedLine = computed<MuscleLine | undefined>(() =>
     this.shown()?.muscles.find((m) => m.id === this.selected()),
   );
-  /** What to say of the selected muscle, and the sets a week it lacks to reach its target. */
-  protected readonly selectedVerdict = computed(() => {
-    const sets = this.selectedLine()?.sets_per_week ?? 0;
-    const focused = this.focus.of(this.demo()).includes(this.selected() ?? '');
-    return { key: verdictOf(sets, focused), missing: missingSets(sets, focused) };
+  /** The selected muscle against its target. */
+  protected readonly selectedGoal = computed(() => {
+    const muscle = this.selectedLine();
+    if (!muscle) return undefined;
+    const goals = this.goals();
+    return {
+      verdict: verdictOf(goals, muscle),
+      target: targetOf(goals, muscle.id),
+      missing: missingSets(goals, muscle),
+    };
+  });
+  /** The target of each muscle that has one, by id. */
+  protected readonly targets = computed(() => {
+    const goals = this.goals();
+    return new Map((this.shown()?.muscles ?? []).map((m) => [m.id, targetOf(goals, m.id)]));
   });
 
   protected readonly setsPerWeek = computed(() => {
@@ -173,15 +187,15 @@ export class DashboardPage {
     const values = [...this.values()];
     return [...ZONES].reverse().map((zone) => ({
       zone,
-      count: values.filter(([id, sets]) => inZone(id, sets, zone)).length,
+      count: values.filter(([id, sets]) => this.inZone(id, sets, zone)).length,
       color: zoneColor(zone, this.dark()),
     }));
   });
-  /** Small accessory muscles left untrained: neutral on the figure, not counted as lacking. */
-  protected readonly restingAccessories = computed(
+  /** Ignored muscles left untrained: neutral on the figure, not counted as lacking. */
+  protected readonly restingIgnored = computed(
     () =>
       [...this.values()].filter(
-        ([id, sets]) => zoneOf(sets) === 'none' && ACCESSORY_MUSCLES.has(id),
+        ([id, sets]) => zoneOf(sets) === 'none' && isIgnored(this.goals(), id),
       ).length,
   );
 
@@ -220,7 +234,7 @@ export class DashboardPage {
   }
 
   protected zoneColorOf(muscle: MuscleLine): string {
-    return muscleColor(muscle.id, muscle.sets_per_week, this.dark());
+    return this.colorOf(muscle.id, muscle.sets_per_week);
   }
 
   protected verdictKey(verdict: Verdict): TranslationKey {
@@ -243,24 +257,33 @@ export class DashboardPage {
     if (!confirm(this.i18n.t('settings.forgetConfirm'))) return;
     this.forgetFailed.set(false);
     this.api.forgetMe().subscribe({
-      next: () => this.report.reload(),
+      next: () => {
+        this.goalsStore.forget();
+        this.report.reload();
+      },
       error: () => this.forgetFailed.set(true),
     });
   }
 
   private fillsOf(values: ReadonlyMap<string, number>): Map<string, string> {
-    return new Map([...values].map(([id, sets]) => [id, muscleColor(id, sets, this.dark())]));
+    return new Map([...values].map(([id, sets]) => [id, this.colorOf(id, sets)]));
   }
 
   /** The muscles in the zone picked in the legend; null when none is. */
   private inPickedZone(values: ReadonlyMap<string, number>): ReadonlySet<string> | null {
     const zone = this.zoneFilter();
     if (zone === null) return null;
-    return new Set([...values].filter(([id, sets]) => inZone(id, sets, zone)).map(([id]) => id));
+    return new Set(
+      [...values].filter(([id, sets]) => this.inZone(id, sets, zone)).map(([id]) => id),
+    );
   }
-}
 
-/** Whether a muscle counts in a zone: an accessory muscle at zero is in none of them. */
-function inZone(id: string, sets: number, zone: Zone): boolean {
-  return zoneOf(sets) === zone && !(zone === 'none' && ACCESSORY_MUSCLES.has(id));
+  private colorOf(id: string, sets: number): string {
+    return muscleColor(sets, isIgnored(this.goals(), id), this.dark());
+  }
+
+  /** Whether a muscle counts in a zone: an ignored one at zero is in none of them. */
+  private inZone(id: string, sets: number, zone: Zone): boolean {
+    return zoneOf(sets) === zone && !(zone === 'none' && isIgnored(this.goals(), id));
+  }
 }

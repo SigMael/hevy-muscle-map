@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::auth::session_user;
 use crate::corrections::overrides_with_planned;
 use crate::error::ApiError;
+use crate::goals::WithGoals;
 use crate::hevy::{HevyError, Routine, RoutineFolder};
 use crate::library::weights_of;
 use crate::report::{MuscleLine, muscle_lines, round};
@@ -70,7 +71,7 @@ struct ExerciseLine {
 pub async fn routines(
     State(state): State<AppState>,
     jar: SignedCookieJar,
-) -> Result<Json<Routines>, ApiError> {
+) -> Result<Json<WithGoals<Routines>>, ApiError> {
     let user_id = session_user(&jar)?;
     let mut account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
@@ -95,14 +96,15 @@ pub async fn routines(
         .flat_map(|r| &r.exercises)
         .map(|e| e.exercise_template_id.as_str());
     know_templates(&state, &user_id, &mut account, planned).await?;
-    Ok(Json(build(
+    let routines = build(
         &state.engine,
         &account,
         &corrections,
         &routines,
         folders,
         Utc::now(),
-    )))
+    );
+    WithGoals::read(&state, &user_id, routines).await
 }
 
 pub fn build(

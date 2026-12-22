@@ -4,9 +4,9 @@ import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
 import { Cycles } from '../../core/cycle';
-import { Focus } from '../../core/focus';
+import { categoryOf, coverageOf, inCategory, isIgnored, targetOf } from '../../core/goals';
+import { GoalsStore } from '../../core/goals-store';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { targetOf } from '../../core/insights';
 import { Library, MuscleInfo, MuscleLine, Routine, Routines } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import {
@@ -14,7 +14,6 @@ import {
   Fix,
   LONGEST_CYCLE,
   addFix,
-  coverageOf,
   currentFolder,
   fixFor,
   mainMuscles,
@@ -26,7 +25,7 @@ import {
   withFixes,
 } from '../../core/program';
 import { prefersDark } from '../../core/theme';
-import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../../core/zones';
+import { HIGH_ABOVE, muscleColor } from '../../core/zones';
 import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from '../dashboard/body-3d';
@@ -60,7 +59,7 @@ export class RoutinesPage {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(Api);
   private readonly dark = prefersDark();
-  private readonly focus = inject(Focus);
+  private readonly goalsStore = inject(GoalsStore);
   private readonly cycles = inject(Cycles);
 
   protected readonly data = httpResource<Routines>(() => this.api.routinesUrl(this.demo()));
@@ -69,8 +68,6 @@ export class RoutinesPage {
     this.data.hasValue() ? this.api.libraryUrl(LIBRARY_WEEKS, this.demo()) : undefined,
   );
 
-  protected readonly minimum = GROWTH_FROM;
-  protected readonly target = SOLID_FROM;
   protected readonly highAbove = HIGH_ABOVE;
   protected readonly longestCycle = LONGEST_CYCLE;
   protected readonly shortShown = SHORT_SHOWN;
@@ -131,25 +128,29 @@ export class RoutinesPage {
   protected readonly todaySets = computed(
     () => new Map(this.today().map((m) => [m.id, m.sets_per_week])),
   );
-  private readonly focused = computed(() =>
-    this.focus.of(this.demo()).filter((id) => this.today().some((m) => m.id === id)),
+  protected readonly goals = computed(() =>
+    this.goalsStore.of(this.demo(), this.data.hasValue() ? this.data.value().goals : null),
   );
   protected readonly priorities = computed(() =>
-    this.lines().filter((m) => this.focused().includes(m.id)),
+    inCategory(this.goals(), this.lines(), 'priority'),
   );
-  protected readonly coverage = computed(() => coverageOf(this.lines(), this.focused()));
+  protected readonly coverage = computed(() => coverageOf(this.lines(), this.goals()));
+  /** The muscles above the volume where more brings the least. */
+  protected readonly high = computed(() =>
+    this.lines().filter((m) => m.sets_per_week > HIGH_ABOVE && !isIgnored(this.goals(), m.id)),
+  );
 
   protected readonly allShort = signal(false);
   protected readonly short = computed(() => {
     const library = this.library.hasValue() ? this.library.value() : undefined;
     const lines = this.coverage().short;
     return (this.allShort() ? lines : lines.slice(0, SHORT_SHOWN)).map((muscle) => {
-      const focused = this.focused().includes(muscle.id);
+      const target = targetOf(this.goals(), muscle.id);
       return {
         muscle,
-        focused,
-        target: targetOf(focused),
-        fix: fixFor(muscle, focused, this.program(), this.cycleDays(), library),
+        priority: categoryOf(this.goals(), muscle.id) === 'priority',
+        target,
+        fix: fixFor(muscle, target, this.program(), this.cycleDays(), library),
       };
     });
   });
@@ -189,7 +190,7 @@ export class RoutinesPage {
     this.lines().find((m) => m.id === this.selected()),
   );
 
-  protected readonly overviewPath = computed(() => (this.demo() ? '/demo' : '/'));
+  protected readonly goalsPath = computed(() => (this.demo() ? '/demo/goals' : '/goals'));
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
   protected readonly exercisesPath = computed(() =>
     this.demo() ? '/demo/exercises' : '/exercises',
@@ -241,6 +242,9 @@ export class RoutinesPage {
   }
 
   private fillsOf(lines: MuscleLine[]): Map<string, string> {
-    return new Map(lines.map((m) => [m.id, muscleColor(m.id, m.sets_per_week, this.dark())]));
+    const goals = this.goals();
+    return new Map(
+      lines.map((m) => [m.id, muscleColor(m.sets_per_week, isIgnored(goals, m.id), this.dark())]),
+    );
   }
 }

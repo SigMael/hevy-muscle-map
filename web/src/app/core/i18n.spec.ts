@@ -28,6 +28,6 @@ describe('I18n', () => {
 
     expect(i18n.t('reco.sets', { n: 1 })).toBe('1 série/sem.');
     expect(i18n.t('reco.sets', { n: 0 })).toBe('0 série/sem.');
-    expect(i18n.t('verdict.low', { n: '1,5' })).toContain('1,5 série de plus');
+    expect(i18n.t('verdict.short', { n: '1,5' })).toContain('1,5 série de plus');
   });
 });

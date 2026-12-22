@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Goals, isIgnored } from '../../core/goals';
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { GroupComparison, hidesADifference, spreadOf } from '../../core/insights';
 import { MuscleLine } from '../../core/models';
@@ -150,6 +151,7 @@ interface Dot {
 export class HevyComparison {
   /** Every group to compare, the most telling first (see `comparisons`). */
   readonly groups = input.required<GroupComparison[]>();
+  readonly goals = input.required<Goals>();
   readonly musclesPath = input.required<string>();
   /** The busiest muscle of a group, to show it on the figure. */
   readonly explore = output<string>();
@@ -234,7 +236,7 @@ export class HevyComparison {
         muscle,
         left,
         lane: LANES.find((lane) => !taken.has(lane)) ?? 0,
-        color: muscleColor(muscle.id, muscle.sets_per_week, this.dark()),
+        color: muscleColor(muscle.sets_per_week, isIgnored(this.goals(), muscle.id), this.dark()),
       });
     }
     return dots;

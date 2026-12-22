@@ -1,26 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Goals } from '../../core/goals';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { imbalances } from '../../core/insights';
 import { MuscleInfo, MuscleLine, Report } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { VolumeBar } from '../../shared/volume-bar';
-import { FocusCard } from './focus-card';
+import { GoalsCard } from './goals-card';
 
 /** Above this estimated share, a card's conclusion may change once exercises are matched. */
 const MOSTLY_ESTIMATED = 0.5;
 
 /**
- * What the report means, in a few cards: the muscles the user wants to bring up, the biggest
+ * What the report means, in a few cards: how it meets the user's goals, the biggest
  * imbalance, and how much is only estimated.
  */
 @Component({
   selector: 'app-insight-cards',
-  imports: [TranslatePipe, RouterLink, VolumeBar, FocusCard],
+  imports: [TranslatePipe, RouterLink, VolumeBar, GoalsCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-focus-card class="card" [muscles]="report().muscles" [demo]="demo()" />
+    <app-goals-card class="card" [muscles]="report().muscles" [goals]="goals()" [demo]="demo()" />
 
     @if (imbalance(); as pair) {
       <article class="card">
@@ -122,10 +123,11 @@ const MOSTLY_ESTIMATED = 0.5;
 })
 export class InsightCards {
   readonly report = input.required<Report>();
+  readonly goals = input.required<Goals>();
   readonly demo = input(false);
 
   protected readonly i18n = inject(I18n);
-  protected readonly imbalance = computed(() => imbalances(this.report().muscles)[0]);
+  protected readonly imbalance = computed(() => imbalances(this.report().muscles, this.goals())[0]);
   protected readonly estimatedPercent = computed(() => {
     const muscles = this.report().muscles;
     const total = muscles.reduce((sum, m) => sum + m.sets_per_week, 0);

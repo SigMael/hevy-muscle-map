@@ -204,6 +204,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.source a {
+  color: var(--link);
+}
+
 .source {
   margin: 14px 0 0;
   color: var(--text-secondary);

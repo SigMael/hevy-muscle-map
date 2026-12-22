@@ -142,6 +142,7 @@ footer {
     padding: 4px;
     border-radius: 10px;
     font-size: 11px;
+    text-align: center;
   }
 
   nav a.active {

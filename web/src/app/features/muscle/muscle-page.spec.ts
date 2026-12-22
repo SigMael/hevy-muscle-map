@@ -91,16 +91,16 @@ describe('MusclePage', () => {
     ]);
 
     // A priority aims higher.
-    element.querySelector<HTMLButtonElement>('button.focus')!.click();
+    element.querySelector<HTMLButtonElement>('[data-category="priority"]')!.click();
+    TestBed.inject(HttpTestingController).expectOne('api/goals').flush(null);
     await fixture.whenStable();
     expect(element.querySelector('.verdict')!.textContent).toContain(
-      'about 7 more sets a week to reach 10',
+      'About 7 more sets a week to reach your goal of 10',
     );
     expect(recos()).toEqual([
       ['Hammer Curl', '+7 sets/week'],
       ['Preacher Curl', '10 sets/week'],
     ]);
-    localStorage.clear();
   });
 
   it('shows where the muscle’s sets come from', async () => {

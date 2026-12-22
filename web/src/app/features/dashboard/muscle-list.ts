@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Goals, isIgnored } from '../../core/goals';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine, Region } from '../../core/models';
 import { REGIONS, shortName } from '../../core/muscles';
@@ -20,7 +21,11 @@ import { VolumeBar } from '../../shared/volume-bar';
             <li>
               <a [routerLink]="[linkBase(), muscle.id]">
                 <span class="name">{{ name(muscle) }}</span>
-                <app-volume-bar [value]="muscle.sets_per_week" [mark]="marks()?.get(muscle.id)" />
+                <app-volume-bar
+                  [value]="muscle.sets_per_week"
+                  [mark]="marks()?.get(muscle.id)"
+                  [ignored]="ignored(muscle)"
+                />
                 <span class="value">{{ i18n.number(muscle.sets_per_week) }}</span>
               </a>
             </li>
@@ -82,6 +87,7 @@ import { VolumeBar } from '../../shared/volume-bar';
 })
 export class MuscleList {
   readonly muscles = input.required<MuscleLine[]>();
+  readonly goals = input.required<Goals>();
   /** Another number to set each muscle against, by id: a line across its bar. */
   readonly marks = input<ReadonlyMap<string, number>>();
   /** Each muscle links to `linkBase/<muscle id>`. */
@@ -94,6 +100,10 @@ export class MuscleList {
       muscles: this.muscles().filter((m) => m.region === region),
     })).filter((group) => group.muscles.length > 0),
   );
+
+  protected ignored(muscle: MuscleLine): boolean {
+    return isIgnored(this.goals(), muscle.id);
+  }
 
   protected name(muscle: MuscleLine): string {
     return shortName(muscle, this.i18n.lang());

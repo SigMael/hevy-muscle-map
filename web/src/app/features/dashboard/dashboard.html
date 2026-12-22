@@ -126,10 +126,17 @@
               {{ zoneKey(zoneOf(muscle)) | t }}
             </span>
           </p>
-          <app-volume-bar [value]="muscle.sets_per_week" [scale]="true" />
-          <p class="verdict">
-            {{ verdictKey(selectedVerdict().key) | t: { n: selectedVerdict().missing } }}
-          </p>
+          @if (selectedGoal(); as goal) {
+            <app-volume-bar
+              [value]="muscle.sets_per_week"
+              [mark]="goal.target"
+              [ignored]="goal.verdict === 'ignored'"
+              [scale]="true"
+            />
+            <p class="verdict">
+              {{ verdictKey(goal.verdict) | t: { n: goal.missing, target: goal.target } }}
+            </p>
+          }
           <a class="action" [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.open' | t }} →</a>
         </div>
       } @else {
@@ -171,8 +178,11 @@
               </li>
             }
           </ul>
-          @if (restingAccessories() > 0) {
-            <p class="source">{{ 'zones.accessories' | t: { n: restingAccessories() } }}</p>
+          @if (restingIgnored() > 0) {
+            <p class="source">
+              {{ 'zones.ignored' | t: { n: restingIgnored() } }}
+              <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
+            </p>
           }
           <p class="source">{{ 'zones.hint' | t }} {{ 'zones.source' | t }}</p>
         </div>
@@ -183,21 +193,27 @@
       <app-hevy-comparison
         class="card"
         [groups]="comparisons()"
+        [goals]="goals()"
         [musclesPath]="musclesPath()"
         (explore)="showOnFigure($event)"
       />
     }
 
-    <app-insight-cards [report]="data" [demo]="demo()" />
+    <app-insight-cards [report]="data" [goals]="goals()" [demo]="demo()" />
 
     @if (data.by_week.length > 1 && data.workouts > 0) {
-      <app-week-map class="card" [report]="data" [demo]="demo()" />
+      <app-week-map class="card" [report]="data" [goals]="goals()" [demo]="demo()" />
     }
 
     <section class="card">
       <h2>{{ 'muscles.title' | t }}</h2>
       <p class="note">{{ 'muscles.note' | t }}</p>
-      <app-muscle-list [muscles]="data.muscles" [linkBase]="musclesPath()" />
+      <app-muscle-list
+        [muscles]="data.muscles"
+        [goals]="goals()"
+        [marks]="targets()"
+        [linkBase]="musclesPath()"
+      />
       @if (liftingSets() > 0) {
         <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
       }

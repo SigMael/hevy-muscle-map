@@ -11,9 +11,17 @@ import {
 import { Router, RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
-import { FOCUS_LIMIT, Focus } from '../../core/focus';
+import {
+  Category,
+  categoryOf,
+  isIgnored,
+  missingSets,
+  targetOf,
+  withCategory,
+} from '../../core/goals';
+import { GoalsStore } from '../../core/goals-store';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
-import { Verdict, missingSets, recommendations, targetOf, verdictOf } from '../../core/insights';
+import { Verdict, recommendations, verdictOf } from '../../core/insights';
 import { Library, LibraryExercise, MuscleInfo, MuscleLine, Region } from '../../core/models';
 import {
   LEVELS,
@@ -28,6 +36,7 @@ import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
 import { prefersDark } from '../../core/theme';
 import { Zone, muscleColor, zoneOf } from '../../core/zones';
+import { CategoryPicker } from '../../shared/category-picker';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -59,6 +68,7 @@ const OTHERS_SHOWN = 3;
     LoadProblem,
     PeriodPicker,
     MuscleEditor,
+    CategoryPicker,
     VolumeBar,
     LevelDots,
   ],
@@ -78,7 +88,7 @@ export class MusclePage {
   private readonly period = inject(Period);
   private readonly dark = prefersDark();
 
-  private readonly focus = inject(Focus);
+  private readonly goalsStore = inject(GoalsStore);
   protected readonly library = httpResource<Library>(() =>
     this.api.libraryUrl(this.period.weeks(), this.demo()),
   );
@@ -111,25 +121,21 @@ export class MusclePage {
   protected readonly zone = computed<Zone>(() => zoneOf(this.selected()?.sets_per_week ?? 0));
   protected readonly zoneColor = computed(() => {
     const muscle = this.selected();
-    return muscle ? muscleColor(muscle.id, muscle.sets_per_week, this.dark()) : '';
+    if (!muscle) return '';
+    return muscleColor(muscle.sets_per_week, isIgnored(this.goals(), muscle.id), this.dark());
   });
-  /** Whether the user wants to bring this muscle up: it then aims for more sets. */
-  protected readonly focused = computed(() =>
-    this.focus.of(this.demo()).includes(this.selected()?.id ?? ''),
-  );
-  protected readonly focusFull = computed(() => {
-    const listed = this.shown()?.muscles ?? [];
-    const chosen = this.focus.of(this.demo()).filter((id) => listed.some((m) => m.id === id));
-    return chosen.length >= FOCUS_LIMIT;
+  private readonly goals = computed(() => this.goalsStore.of(this.demo(), this.shown()?.goals));
+  /** How much the muscle matters to the user, and so what it aims for. */
+  protected readonly category = computed(() => categoryOf(this.goals(), this.selected()?.id ?? ''));
+  protected readonly target = computed(() => targetOf(this.goals(), this.selected()?.id ?? ''));
+  protected readonly missing = computed(() => {
+    const muscle = this.selected();
+    return muscle ? missingSets(this.goals(), muscle) : 0;
   });
-  protected readonly focusLimit = FOCUS_LIMIT;
-  protected readonly target = computed(() => targetOf(this.focused()));
-  protected readonly missing = computed(() =>
-    missingSets(this.selected()?.sets_per_week ?? 0, this.focused()),
-  );
-  protected readonly verdict = computed(() =>
-    verdictOf(this.selected()?.sets_per_week ?? 0, this.focused()),
-  );
+  protected readonly verdict = computed<Verdict>(() => {
+    const muscle = this.selected();
+    return muscle ? verdictOf(this.goals(), muscle) : 'none';
+  });
   protected readonly estimatedPercent = computed(() =>
     Math.round((this.selected()?.estimated_share ?? 0) * 100),
   );
@@ -230,8 +236,8 @@ export class MusclePage {
     return `verdict.${verdict}`;
   }
 
-  protected toggleFocus(muscle: MuscleLine): void {
-    this.focus.toggle(muscle.id, this.shown()?.muscles ?? [], this.demo());
+  protected sortInto(category: Category, muscle: MuscleLine): void {
+    this.goalsStore.set(withCategory(this.goals(), muscle.id, category), this.demo());
   }
 
   protected edited(): void {

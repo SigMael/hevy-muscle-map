@@ -118,7 +118,7 @@ describe('DashboardPage', () => {
       }),
     );
     expect(cards).toEqual([
-      { title: 'Your priorities', muscles: [] },
+      { title: '3 muscles out of 4 meet your goals', muscles: [] },
       { title: 'Front and rear delts', muscles: ['delt_front', 'delt_rear'] },
     ]);
     const versus = fixture.nativeElement.querySelector('app-hevy-comparison') as HTMLElement;

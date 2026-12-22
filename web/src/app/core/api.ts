@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { Goals } from './goals';
 import { Correction, ImportProgress } from './models';
 
 /** Writes to the muscle-api. Reads go through `httpResource` in the pages. */
@@ -42,6 +43,10 @@ export class Api {
 
   deleteCorrection(templateId: string): Observable<void> {
     return this.http.delete<void>(`api/corrections/${encodeURIComponent(templateId)}`);
+  }
+
+  saveGoals(goals: Goals): Observable<void> {
+    return this.http.put<void>('api/goals', goals);
   }
 
   forgetMe(): Observable<void> {

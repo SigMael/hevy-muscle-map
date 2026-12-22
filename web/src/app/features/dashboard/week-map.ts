@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Focus } from '../../core/focus';
+import { Goals, categoryOf } from '../../core/goals';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { movers, trendOf } from '../../core/insights';
 import { MuscleLine, Report } from '../../core/models';
@@ -39,10 +39,10 @@ interface Cell {
 })
 export class WeekMap {
   readonly report = input.required<Report>();
+  readonly goals = input.required<Goals>();
   readonly demo = input(false);
 
   protected readonly i18n = inject(I18n);
-  private readonly focus = inject(Focus);
   private readonly dark = prefersDark();
 
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
@@ -52,10 +52,10 @@ export class WeekMap {
 
   protected readonly rows = computed(() => {
     const { muscles } = this.report();
-    const focus = this.focus.of(this.demo());
-    return (this.all() ? muscles : movers(muscles, focus)).map((muscle) => ({
+    const goals = this.goals();
+    return (this.all() ? muscles : movers(muscles, goals)).map((muscle) => ({
       muscle,
-      focused: focus.includes(muscle.id),
+      priority: categoryOf(goals, muscle.id) === 'priority',
       colors: (muscle.by_week ?? []).map((sets) => this.color(sets)),
       trend: trendOf(muscle.by_week ?? []),
     }));

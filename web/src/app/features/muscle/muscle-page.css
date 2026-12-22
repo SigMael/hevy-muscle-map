@@ -58,17 +58,22 @@
   font-size: 15px;
 }
 
-.focus {
-  margin-top: 12px;
+.goal {
+  margin-top: 14px;
 }
 
-.focus[aria-pressed='true'] {
-  border-color: var(--text-primary);
-  font-weight: 600;
+.goal p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.focus span {
-  color: var(--focus);
+.goal a {
+  color: var(--link);
 }
 
 .status .note {

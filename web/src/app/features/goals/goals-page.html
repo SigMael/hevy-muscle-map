@@ -1,0 +1,162 @@
+@if (blocked()) {
+  <app-load-problem [error]="report.error()" (retry)="report.reload()" />
+} @else if (shown()) {
+  <app-period-picker />
+  @if (report.error(); as error) {
+    <app-load-problem [error]="error" (retry)="report.reload()" />
+  }
+  <header class="intro">
+    <h1>{{ 'goals.title' | t }}</h1>
+    <p>{{ 'goals.intro' | t }}</p>
+  </header>
+
+  <div class="content" [class.reloading]="report.isLoading() || report.error()">
+    <div class="sections" cdkDropListGroup>
+      @for (section of sections(); track section.category) {
+        <section
+          class="card section"
+          [style.--category]="section.color"
+          [attr.aria-labelledby]="'section-' + section.category"
+        >
+          <div class="head">
+            <h2 [id]="'section-' + section.category">
+              {{ titleKey(section.category) | t }}
+              <span class="count">{{ section.muscles.length }}</span>
+            </h2>
+            @if (section.setting; as setting) {
+              <div class="stepper" role="group" [attr.aria-label]="'goals.sets' | t">
+                <button
+                  type="button"
+                  [attr.aria-label]="'goals.less' | t"
+                  [disabled]="setting.sets <= setting.least"
+                  (click)="aim(setting.category, setting.sets - 1)"
+                >
+                  −
+                </button>
+                <output aria-live="polite">
+                  <strong>{{ setting.sets }}</strong>
+                  {{ 'unit.setsPerWeek' | t }}
+                </output>
+                <button
+                  type="button"
+                  [attr.aria-label]="'goals.more' | t"
+                  [disabled]="setting.sets >= setting.most"
+                  (click)="aim(setting.category, setting.sets + 1)"
+                >
+                  +
+                </button>
+              </div>
+            }
+          </div>
+          <p class="about">{{ aboutKey(section.category) | t }}</p>
+          <div
+            class="muscles"
+            cdkDropList
+            cdkDropListOrientation="mixed"
+            cdkDropListSortingDisabled
+            [cdkDropListAutoScrollDisabled]="phone()"
+            (cdkDropListDropped)="drop($event.item.data, section.category)"
+          >
+            @for (line of section.muscles; track line.muscle.id) {
+              <button
+                type="button"
+                class="muscle"
+                cdkDrag
+                [cdkDragData]="line.muscle.id"
+                [cdkDragStartDelay]="dragDelay"
+                [attr.data-muscle]="line.muscle.id"
+                [attr.aria-expanded]="picked() === line.muscle.id"
+                [class.picked]="picked() === line.muscle.id"
+                (cdkDragStarted)="startDrag(line.muscle)"
+                (cdkDragMoved)="drag($event)"
+                (click)="pick(line.muscle)"
+              >
+                {{ name(line.muscle) }}
+                <small>
+                  {{ i18n.number(line.muscle.sets_per_week) }}
+                  @if (section.setting && line.reached) {
+                    <span aria-hidden="true">✓</span>
+                    <span class="visually-hidden">{{ 'goals.reached' | t }}</span>
+                  }
+                </small>
+              </button>
+            } @empty {
+              <p class="empty">{{ 'goals.empty' | t }}</p>
+            }
+          </div>
+          @if (section.category === 'priority' && tooMany(); as n) {
+            <p class="source">{{ 'goals.many' | t: { n } }}</p>
+          }
+        </section>
+      }
+    </div>
+
+    <aside class="card figure">
+      <p class="verdict" aria-live="polite">
+        {{ 'goals.covered' | t: { covered: coverage().covered, total: coverage().total } }}
+      </p>
+      <div class="meter" aria-hidden="true">
+        <span [style.width.%]="(100 * coverage().covered) / (coverage().total || 1)"></span>
+      </div>
+      @if (flat()) {
+        <app-body-map [muscles]="muscles()" [fills]="fills()" (picked)="picked.set($event)" />
+      } @else {
+        <app-body-3d
+          [muscles]="muscles()"
+          [fills]="fills()"
+          [(selected)]="picked"
+          hint="goals.figureHint"
+          [describe]="describe()"
+          (unsupported)="flat.set(true)"
+        />
+      }
+      <p class="source">{{ 'goals.source' | t }}</p>
+      <p class="saving">
+        @if (demo()) {
+          {{ 'editor.demo' | t }}
+        } @else {
+          @switch (saving()) {
+            @case ('saving') {
+              {{ 'goals.saving' | t }}
+            }
+            @case ('saved') {
+              {{ 'goals.saved' | t }}
+            }
+            @case ('failed') {
+              <span class="failure" role="alert">{{ 'goals.failed' | t }}</span>
+              <button type="button" class="link-button" (click)="retry()">
+                {{ 'error.retry' | t }}
+              </button>
+            }
+          }
+        }
+        <button type="button" class="link-button" (click)="reset()">
+          {{ 'goals.reset' | t }}
+        </button>
+      </p>
+    </aside>
+  </div>
+
+  <div
+    class="bar"
+    role="group"
+    [attr.aria-label]="'goals.moveTo' | t"
+    [class.open]="inBar()"
+    [inert]="!inBar()"
+  >
+    @if (lastInBar(); as muscle) {
+      <div class="bar-head">
+        <strong>{{ name(muscle) }}</strong>
+        <span>{{ i18n.number(muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</span>
+        @if (!dragged()) {
+          <a [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.details' | t }} →</a>
+          <button type="button" [attr.aria-label]="'panel.close' | t" (click)="close()">×</button>
+        }
+      </div>
+      <app-category-picker [current]="category(muscle)" [over]="over()" (picked)="choose($event)" />
+    }
+  </div>
+  <p class="visually-hidden" aria-live="polite">{{ moved() }}</p>
+} @else {
+  <p class="state" role="status">{{ 'loading' | t }}</p>
+}

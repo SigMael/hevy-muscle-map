@@ -128,14 +128,11 @@
               </div>
             </div>
 
+            <p class="need">
+              {{ 'routines.need' | t: goals().targets }}
+              <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
+            </p>
             @if (priorities().length > 0) {
-              <p class="need">
-                {{
-                  'routines.need'
-                    | t: { minimum: minimum, target: target, list: names(priorities()) }
-                }}
-                <a [routerLink]="overviewPath()">{{ 'routines.changeFocus' | t }}</a>
-              </p>
               <ul class="priorities">
                 @for (muscle of priorities(); track muscle.id) {
                   <li>
@@ -150,11 +147,6 @@
               </ul>
               <p class="source">
                 {{ 'routines.listNote' | t: { weeks: data.value().averaged_weeks } }}
-              </p>
-            } @else {
-              <p class="need">
-                {{ 'routines.needNone' | t: { minimum: minimum, target: target } }}
-                <a [routerLink]="overviewPath()">{{ 'routines.pickFocus' | t }}</a>
               </p>
             }
 
@@ -171,9 +163,9 @@
                 }}
               </p>
             }
-            @if (coverage().high.length > 0) {
+            @if (high().length > 0) {
               <p class="source">
-                {{ 'routines.high' | t: { n: highAbove, list: names(coverage().high) } }}
+                {{ 'routines.high' | t: { n: highAbove, list: names(high()) } }}
               </p>
             }
             @if (estimatedPercent() > 0) {
@@ -199,8 +191,8 @@
                 <li>
                   <div class="lack">
                     <a [routerLink]="[musclesPath(), line.muscle.id]">{{ name(line.muscle) }}</a>
-                    @if (line.focused) {
-                      <span class="badge">{{ 'focus.badge' | t }}</span>
+                    @if (line.priority) {
+                      <span class="badge">{{ 'category.priority' | t }}</span>
                     }
                     <span class="missing">
                       {{
@@ -272,7 +264,12 @@
           <p class="note">
             {{ 'routines.listNote' | t: { weeks: data.value().averaged_weeks } }}
           </p>
-          <app-muscle-list [muscles]="lines()" [marks]="todaySets()" [linkBase]="musclesPath()" />
+          <app-muscle-list
+            [muscles]="lines()"
+            [goals]="goals()"
+            [marks]="todaySets()"
+            [linkBase]="musclesPath()"
+          />
         </section>
       }
     </div>

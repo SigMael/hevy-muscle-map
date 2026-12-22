@@ -6,7 +6,8 @@
 //!   the first import got until then;
 //! - `TEMPLATES`: the exercise templates, gzipped JSON (hundreds of them, one item);
 //! - `WORKOUT#<id>`: one workout, JSON;
-//! - `CORRECTION#<template id>`: one correction, JSON.
+//! - `CORRECTION#<template id>`: one correction, JSON;
+//! - `GOALS`: what the user wants of each muscle, JSON.
 //!
 //! A `SETUP` item may remain from when users could shape their own muscle list: nothing
 //! reads it, and it goes with the rest when the user is forgotten.
@@ -28,7 +29,7 @@ use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use muscle_engine::upgrade_muscles;
 
 use crate::store::{
-    Account, Correction, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+    Account, Correction, Goals, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
 };
 
 const TOKENS: &str = "TOKENS";
@@ -36,6 +37,7 @@ const SYNC: &str = "SYNC";
 const TEMPLATES: &str = "TEMPLATES";
 const WORKOUT: &str = "WORKOUT#";
 const CORRECTION: &str = "CORRECTION#";
+const GOALS: &str = "GOALS";
 /// BatchWriteItem takes at most 25 requests.
 const BATCH_SIZE: usize = 25;
 const BATCH_ATTEMPTS: u32 = 6;
@@ -104,6 +106,20 @@ impl DynamoStore {
         Ok(())
     }
 
+    /// One item of the user, as last written.
+    async fn item(&self, user_id: &str, sort_key: &str) -> Result<Option<Item>, StoreError> {
+        let output = self
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .consistent_read(true)
+            .set_key(Some(key(user_id, sort_key)))
+            .send()
+            .await
+            .map_err(backend)?;
+        Ok(output.item)
+    }
+
     /// Writes in batches of 25, retrying what DynamoDB leaves unprocessed.
     async fn write(&self, requests: Vec<WriteRequest>) -> Result<(), StoreError> {
         for chunk in requests.chunks(BATCH_SIZE) {
@@ -138,16 +154,8 @@ impl DynamoStore {
 #[async_trait]
 impl UserStore for DynamoStore {
     async fn tokens(&self, user_id: &str) -> Result<Option<Tokens>, StoreError> {
-        let output = self
-            .client
-            .get_item()
-            .table_name(&self.table)
-            .consistent_read(true)
-            .set_key(Some(key(user_id, TOKENS)))
-            .send()
-            .await
-            .map_err(backend)?;
-        output.item.map(|item| tokens_of(&item)).transpose()
+        let item = self.item(user_id, TOKENS).await?;
+        item.map(|item| tokens_of(&item)).transpose()
     }
 
     async fn save_tokens(
@@ -208,17 +216,8 @@ impl UserStore for DynamoStore {
     }
 
     async fn sync_state(&self, user_id: &str) -> Result<SyncState, StoreError> {
-        let output = self
-            .client
-            .get_item()
-            .table_name(&self.table)
-            .consistent_read(true)
-            .set_key(Some(key(user_id, SYNC)))
-            .send()
-            .await
-            .map_err(backend)?;
-        output
-            .item
+        self.item(user_id, SYNC)
+            .await?
             .map_or(Ok(SyncState::default()), |item| sync_state_of(&item))
     }
 
@@ -356,6 +355,17 @@ impl UserStore for DynamoStore {
             .await
             .map_err(backend)?;
         Ok(())
+    }
+
+    async fn goals(&self, user_id: &str) -> Result<Option<Goals>, StoreError> {
+        let item = self.item(user_id, GOALS).await?;
+        item.map(|item| from_json(text(&item, "data")?)).transpose()
+    }
+
+    async fn save_goals(&self, user_id: &str, goals: Goals) -> Result<(), StoreError> {
+        let mut item = key(user_id, GOALS);
+        item.insert("data".into(), s(&to_json(&goals)?));
+        self.put(item).await
     }
 
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {

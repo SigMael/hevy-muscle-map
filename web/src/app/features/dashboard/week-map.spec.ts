@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { DEFAULT_GOALS } from '../../core/goals';
 import { I18n } from '../../core/i18n';
 import { MuscleLine, Report } from '../../core/models';
 import { WeekMap } from './week-map';
@@ -42,6 +43,7 @@ describe('WeekMap', () => {
     TestBed.inject(I18n).lang.set('en');
     const fixture = TestBed.createComponent(WeekMap);
     fixture.componentRef.setInput('report', REPORT);
+    fixture.componentRef.setInput('goals', DEFAULT_GOALS);
     await fixture.whenStable();
     return fixture;
   }

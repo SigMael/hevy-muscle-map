@@ -1,36 +1,21 @@
 /**
- * What the numbers say, worked out for the user: how far each muscle is from its target,
- * what is moving, the imbalances worth knowing, what Hevy's coarse groups hide, and what to
+ * What the numbers say, worked out for the user: where each muscle stands, what is moving, the imbalances worth knowing, what Hevy's coarse groups hide, and what to
  * add. Pure functions of the API's data.
  */
+import { Goals, inCategory, isIgnored, missingSets, targetOf } from './goals';
 import { GroupLine, Library, LibraryExercise, MuscleLine } from './models';
-import { ACCESSORY_MUSCLES, GROWTH_FROM, SOLID_FROM, Zone, zoneOf } from './zones';
+import { Zone, zoneOf } from './zones';
 
-/** The sets a week worth aiming for: more for the few muscles the user wants to bring up. */
-export function targetOf(focused: boolean): number {
-  return focused ? SOLID_FROM : GROWTH_FROM;
-}
+/** What to say of a muscle: how far it is from its target, or else its zone. */
+export type Verdict = Exclude<Zone, 'low'> | 'ignored' | 'short' | 'kept';
 
-/** Whole sets a week a muscle lacks to reach its target; 0 once there. */
-export function missingSets(setsPerWeek: number, focused: boolean): number {
-  return Math.max(0, Math.ceil(targetOf(focused) - setsPerWeek));
-}
-
-export type Verdict = Zone | 'focus';
-
-/** What to say of a muscle: its zone, or how far one the user wants to bring up still is. */
-export function verdictOf(setsPerWeek: number, focused: boolean): Verdict {
-  return focused && missingSets(setsPerWeek, true) > 0 ? 'focus' : zoneOf(setsPerWeek);
-}
-
-/**
- * The muscles outside the user's focus that get too little to grow, in the list's order:
- * worth knowing, not a ranking. Small accessory muscles aside.
- */
-export function underMinimum(muscles: MuscleLine[], focus: string[]): MuscleLine[] {
-  return muscles.filter(
-    (m) => !focus.includes(m.id) && !ACCESSORY_MUSCLES.has(m.id) && m.sets_per_week < GROWTH_FROM,
-  );
+export function verdictOf(goals: Goals, muscle: MuscleLine): Verdict {
+  const zone = zoneOf(muscle.sets_per_week);
+  if (isIgnored(goals, muscle.id)) return 'ignored';
+  if (zone === 'none') return 'none';
+  if (missingSets(goals, muscle) > 0) return 'short';
+  // Its target is under the least with a detectable gain.
+  return zone === 'low' ? 'kept' : zone;
 }
 
 /**
@@ -44,13 +29,14 @@ export function trendOf(byWeek: number[]): number | undefined {
   return average(byWeek.slice(-half)) - average(byWeek.slice(-2 * half, -half));
 }
 
-/** The user's focus first, then the muscles whose volume moved the most. */
-export function movers(muscles: MuscleLine[], focus: string[], limit = 8): MuscleLine[] {
+/** The user's priorities first, then the muscles whose volume moved the most. */
+export function movers(muscles: MuscleLine[], goals: Goals, limit = 8): MuscleLine[] {
+  const priorities = inCategory(goals, muscles, 'priority');
   const move = (m: MuscleLine) => Math.abs(trendOf(m.by_week ?? []) ?? 0);
   const others = muscles
-    .filter((m) => !focus.includes(m.id) && !ACCESSORY_MUSCLES.has(m.id))
+    .filter((m) => !priorities.includes(m) && !isIgnored(goals, m.id))
     .sort((a, b) => move(b) - move(a));
-  return [...muscles.filter((m) => focus.includes(m.id)), ...others].slice(0, limit);
+  return [...priorities, ...others].slice(0, limit);
 }
 
 export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
@@ -92,10 +78,13 @@ export interface Imbalance {
   ratio: number;
 }
 
-/** Pairs where one side gets at least twice the sets of the other, worst first. */
-export function imbalances(muscles: MuscleLine[]): Imbalance[] {
+/**
+ * Pairs where one side gets at least twice the sets of the other, worst first. Not those the
+ * user's goals ask for: a muscle ignored, or a gap no wider than between the two targets.
+ */
+export function imbalances(muscles: MuscleLine[], goals: Goals): Imbalance[] {
   const side = (ids: string[]): Side | undefined => {
-    const lines = muscles.filter((m) => ids.includes(m.id));
+    const lines = muscles.filter((m) => ids.includes(m.id) && !isIgnored(goals, m.id));
     if (lines.length === 0) return undefined;
     const busiest = lines.reduce((a, b) => (b.sets_per_week > a.sets_per_week ? b : a));
     return { muscle: busiest, setsPerWeek: busiest.sets_per_week };
@@ -106,7 +95,8 @@ export function imbalances(muscles: MuscleLine[]): Imbalance[] {
     const [strong, weak] = a.setsPerWeek >= b.setsPerWeek ? [a, b] : [b, a];
     if (strong.setsPerWeek < IMBALANCE_MIN_SETS) return [];
     const ratio = weak.setsPerWeek > 0 ? strong.setsPerWeek / weak.setsPerWeek : Infinity;
-    return ratio >= IMBALANCE_RATIO ? [{ pair: key, strong, weak, ratio }] : [];
+    const wanted = targetOf(goals, strong.muscle.id) / targetOf(goals, weak.muscle.id);
+    return ratio >= IMBALANCE_RATIO && ratio > wanted ? [{ pair: key, strong, weak, ratio }] : [];
   }).sort((x, y) => y.ratio - x.ratio);
 }
 
@@ -115,7 +105,7 @@ export interface GroupComparison {
   group: string;
   /** Hevy's own count: 1 for an exercise's primary group, 0.5 for each secondary one. */
   hevySetsPerWeek: number;
-  /** Busiest first; small accessory muscles aside. */
+  /** Busiest first; those the user ignores aside. */
   muscles: MuscleLine[];
 }
 
@@ -124,14 +114,18 @@ export interface GroupComparison {
  * the biggest difference first, as they show best what a single number hides; then the
  * others, by Hevy's count.
  */
-export function comparisons(muscles: MuscleLine[], hevyGroups: GroupLine[]): GroupComparison[] {
+export function comparisons(
+  muscles: MuscleLine[],
+  hevyGroups: GroupLine[],
+  goals: Goals,
+): GroupComparison[] {
   const telling = (c: GroupComparison) => (hidesADifference(c) ? spreadOf(c) : 0);
   return hevyGroups
     .map((group) => ({
       group: group.group,
       hevySetsPerWeek: group.sets_per_week,
       muscles: muscles
-        .filter((m) => m.hevy_group === group.group && !ACCESSORY_MUSCLES.has(m.id))
+        .filter((m) => m.hevy_group === group.group && !isIgnored(goals, m.id))
         .sort((a, b) => b.sets_per_week - a.sets_per_week),
     }))
     .filter((c) => c.muscles.length > 0)

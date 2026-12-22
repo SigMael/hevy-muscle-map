@@ -1,7 +1,6 @@
 import { Library, LibraryExercise, MuscleLine, Routine, RoutineExercise } from './models';
 import {
   addFix,
-  coverageOf,
   currentFolder,
   fixFor,
   mainMuscles,
@@ -90,22 +89,6 @@ describe('mainMuscles', () => {
   });
 });
 
-describe('coverageOf', () => {
-  it('asks more of the priorities, puts them first, and leaves accessory muscles aside', () => {
-    const lines = [
-      muscle('quadriceps', 22),
-      muscle('gastrocnemius', 0),
-      muscle('hamstrings', 9),
-      muscle('neck', 0),
-    ];
-    const coverage = coverageOf(lines, ['hamstrings']);
-
-    expect(coverage.short.map((m) => m.id)).toEqual(['hamstrings', 'gastrocnemius']);
-    expect([coverage.covered, coverage.total]).toEqual([1, 3]);
-    expect(coverage.high.map((m) => m.id)).toEqual(['quadriceps']);
-  });
-});
-
 describe('fixFor', () => {
   const library: Library = {
     weeks: 12,
@@ -121,7 +104,7 @@ describe('fixFor', () => {
   };
 
   it('prefers more sets of the most targeted exercise already planned', () => {
-    const fix = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 14 / 3, library)!;
+    const fix = fixFor(muscle('hamstrings', 7.5), 10, [LEGS, PUSH], 14 / 3, library)!;
 
     expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual(['Leg Curl', 'Legs', false]);
     // 2.5 sets a week missing, one session and a half a week.
@@ -129,7 +112,7 @@ describe('fixFor', () => {
   });
 
   it('else adds an exercise to the session of that region, a few sets at most', () => {
-    const fix = fixFor(muscle('gastrocnemius', 0), true, [PUSH, LEGS], 7, library)!;
+    const fix = fixFor(muscle('gastrocnemius', 0), 10, [PUSH, LEGS], 7, library)!;
 
     expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual([
       'Calf Raise',
@@ -140,13 +123,13 @@ describe('fixFor', () => {
   });
 
   it('has nothing to say of a muscle on target, nor without any exercise for it', () => {
-    expect(fixFor(muscle('hamstrings', 4), false, [LEGS], 7, library)).toBeUndefined();
-    expect(fixFor(muscle('gastrocnemius', 0), false, [LEGS], 7, undefined)).toBeUndefined();
+    expect(fixFor(muscle('hamstrings', 4), 4, [LEGS], 7, library)).toBeUndefined();
+    expect(fixFor(muscle('gastrocnemius', 0), 4, [LEGS], 7, undefined)).toBeUndefined();
   });
 
   it('can be tried: the program changes, the saved routines do not', () => {
-    const more = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 14 / 3, library)!;
-    const add = fixFor(muscle('gastrocnemius', 0), false, [LEGS, PUSH], 14 / 3, library)!;
+    const more = fixFor(muscle('hamstrings', 7.5), 10, [LEGS, PUSH], 14 / 3, library)!;
+    const add = fixFor(muscle('gastrocnemius', 0), 4, [LEGS, PUSH], 14 / 3, library)!;
     const fixes = addFix(addFix(addFix([], more), add), { ...more, sets: 1 });
     expect(fixes.map((f) => f.sets)).toEqual([3, 3]);
 

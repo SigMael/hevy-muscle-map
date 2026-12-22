@@ -60,6 +60,32 @@ pub enum Correction {
     Muscles(BTreeMap<String, f64>),
 }
 
+/// How much a muscle matters to the user.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Category {
+    Priority,
+    Maintain,
+    Low,
+    /// Never pointed out as lacking.
+    Ignore,
+}
+
+/// The sets a week to aim for in each category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Targets {
+    pub priority: u32,
+    pub maintain: u32,
+    pub low: u32,
+}
+
+/// What the user wants of each muscle, by id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Goals {
+    pub targets: Targets,
+    pub muscles: BTreeMap<String, Category>,
+}
+
 /// What one sync changed, written in one go.
 #[derive(Debug, Clone, Default)]
 pub struct SyncChanges {
@@ -133,7 +159,10 @@ pub trait UserStore: Send + Sync {
         correction: Correction,
     ) -> Result<(), StoreError>;
     async fn delete_correction(&self, user_id: &str, template_id: &str) -> Result<(), StoreError>;
-    /// Removes tokens, data and corrections.
+    /// `None` until the user sets some.
+    async fn goals(&self, user_id: &str) -> Result<Option<Goals>, StoreError>;
+    async fn save_goals(&self, user_id: &str, goals: Goals) -> Result<(), StoreError>;
+    /// Removes tokens, data, corrections and goals.
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError>;
 }
 
@@ -143,6 +172,7 @@ pub struct MemoryStore {
     tokens: Mutex<HashMap<String, Tokens>>,
     accounts: Mutex<HashMap<String, Account>>,
     corrections: Mutex<HashMap<String, BTreeMap<String, Correction>>>,
+    goals: Mutex<HashMap<String, Goals>>,
 }
 
 #[async_trait]
@@ -243,10 +273,20 @@ impl UserStore for MemoryStore {
         Ok(())
     }
 
+    async fn goals(&self, user_id: &str) -> Result<Option<Goals>, StoreError> {
+        Ok(self.goals.lock().await.get(user_id).cloned())
+    }
+
+    async fn save_goals(&self, user_id: &str, goals: Goals) -> Result<(), StoreError> {
+        self.goals.lock().await.insert(user_id.to_owned(), goals);
+        Ok(())
+    }
+
     async fn delete_user(&self, user_id: &str) -> Result<(), StoreError> {
         self.tokens.lock().await.remove(user_id);
         self.accounts.lock().await.remove(user_id);
         self.corrections.lock().await.remove(user_id);
+        self.goals.lock().await.remove(user_id);
         Ok(())
     }
 }

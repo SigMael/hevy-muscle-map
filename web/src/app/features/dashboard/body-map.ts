@@ -12,8 +12,6 @@ import {
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { BACK, FRONT, FigureGeometry, mirror } from './body-map.geometry';
-import { muscleColor } from '../../core/zones';
-import { prefersDark } from '../../core/theme';
 
 interface Hover {
   muscle: MuscleLine;
@@ -52,7 +50,7 @@ interface Figure {
                   tabindex="0"
                   role="link"
                   [attr.points]="shape.points"
-                  [attr.fill]="fill(line)"
+                  [attr.fill]="fills().get(line.id)"
                   [attr.aria-label]="ariaLabel(line)"
                   [class.active]="hover()?.muscle?.id === line.id"
                   (pointermove)="show(line, $event)"
@@ -66,7 +64,7 @@ interface Figure {
                   class="muscle"
                   aria-hidden="true"
                   [attr.points]="mirrored(shape.points)"
-                  [attr.fill]="fill(line)"
+                  [attr.fill]="fills().get(line.id)"
                   [class.active]="hover()?.muscle?.id === line.id"
                   (pointermove)="show(line, $event)"
                   (pointerleave)="hide()"
@@ -98,14 +96,13 @@ interface Figure {
 })
 export class BodyMap {
   readonly muscles = input.required<MuscleLine[]>();
-  /** The fill of each muscle, by id; by its own volume when absent. */
-  readonly fills = input<ReadonlyMap<string, string>>();
+  /** The fill of each muscle, by id. */
+  readonly fills = input.required<ReadonlyMap<string, string>>();
   /** The id of the muscle clicked, or chosen with Enter. */
   readonly picked = output<string>();
 
   protected readonly i18n = inject(I18n);
   private readonly host = inject(ElementRef<HTMLElement>);
-  private readonly dark = prefersDark();
 
   protected readonly figures: Figure[] = [
     { label: 'map.front', geometry: FRONT },
@@ -116,10 +113,6 @@ export class BodyMap {
 
   protected mirrored(points: string): string {
     return mirror(points);
-  }
-
-  protected fill(line: MuscleLine): string {
-    return this.fills()?.get(line.id) ?? muscleColor(line.id, line.sets_per_week, this.dark());
   }
 
   protected name(line: MuscleLine): string {

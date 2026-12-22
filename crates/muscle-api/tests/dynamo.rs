@@ -1,6 +1,7 @@
 //! The DynamoDB store against DynamoDB Local. Skipped unless `DYNAMODB_ENDPOINT` is set,
 //! e.g. `http://localhost:8000` (the CI starts DynamoDB Local as a service).
 
+use std::collections::BTreeMap;
 use std::env;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -11,7 +12,8 @@ use aws_sdk_dynamodb::types::{
 };
 use chrono::{Duration, TimeZone, Utc};
 use muscle_api::{
-    Correction, DynamoStore, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+    Category, Correction, DynamoStore, Goals, Import, StoreError, SyncChanges, SyncState, Targets,
+    Tokens, UserStore,
 };
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
 use serde_json::json;
@@ -70,6 +72,20 @@ fn tokens(version: u64) -> Tokens {
         refresh_token: format!("refresh-{version}"),
         expires_at: Utc.with_ymd_and_hms(2026, 12, 20, 12, 0, 0).unwrap(),
         version,
+    }
+}
+
+fn goals(priority: u32) -> Goals {
+    Goals {
+        targets: Targets {
+            priority,
+            maintain: 4,
+            low: 2,
+        },
+        muscles: BTreeMap::from([
+            ("lats".to_owned(), Category::Priority),
+            ("neck".to_owned(), Category::Ignore),
+        ]),
     }
 }
 
@@ -194,10 +210,22 @@ async fn an_import_is_kept_page_after_page_until_the_sync_that_ends_it() {
 }
 
 #[tokio::test]
+async fn goals_are_replaced_as_a_whole() {
+    let Some(store) = store().await else { return };
+    assert_eq!(store.goals("u1").await.unwrap(), None);
+
+    store.save_goals("u1", goals(12)).await.unwrap();
+    store.save_goals("u1", goals(14)).await.unwrap();
+
+    assert_eq!(store.goals("u1").await.unwrap(), Some(goals(14)));
+}
+
+#[tokio::test]
 async fn forgetting_a_user_deletes_every_item_of_theirs_only() {
     let Some(store) = store().await else { return };
     for user in ["u1", "u2"] {
         store.save_tokens(user, tokens(0), None).await.unwrap();
+        store.save_goals(user, goals(10)).await.unwrap();
         store
             .save_correction(user, "custom-1", Correction::SameAs("ADA8623C".to_owned()))
             .await
@@ -221,6 +249,8 @@ async fn forgetting_a_user_deletes_every_item_of_theirs_only() {
     assert!(store.tokens("u1").await.unwrap().is_none());
     assert!(store.account("u1").await.unwrap().is_none());
     assert!(store.corrections("u1").await.unwrap().is_empty());
+    assert!(store.goals("u1").await.unwrap().is_none());
+    assert!(store.goals("u2").await.unwrap().is_some());
     assert_eq!(
         store.account("u2").await.unwrap().unwrap().workouts.len(),
         30

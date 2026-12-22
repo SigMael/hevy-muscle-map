@@ -2,10 +2,9 @@
  * What a program of saved routines would bring each muscle in a week, before doing it: the
  * planned sets, against what each muscle needs. Pure functions of the API's data.
  */
-import { missingSets, recommendations, targetOf } from './insights';
+import { recommendations } from './insights';
 import { Library, MuscleInfo, MuscleLine, Routine, RoutineExercise } from './models';
 import { byWeight } from './muscles';
-import { ACCESSORY_MUSCLES, HIGH_ABOVE } from './zones';
 
 export const DAYS_PER_WEEK = 7;
 /** The longest cycle to plan for, in days. */
@@ -90,34 +89,6 @@ export function isEstimated(exercise: RoutineExercise): boolean {
   return exercise.source === 'guess' || exercise.source === 'estimate';
 }
 
-/** How the program meets the user's need, muscle by muscle; small accessory ones aside. */
-export interface Coverage {
-  /** The muscles that reach their target, out of `total`. */
-  covered: number;
-  total: number;
-  /** Those that do not: the user's priorities first, then the furthest from its target. */
-  short: MuscleLine[];
-  /** Those above the volume where more brings the least. */
-  high: MuscleLine[];
-}
-
-export function coverageOf(lines: MuscleLine[], focus: string[]): Coverage {
-  const counted = lines.filter((m) => !ACCESSORY_MUSCLES.has(m.id) || focus.includes(m.id));
-  const missing = (m: MuscleLine) => missingSets(m.sets_per_week, focus.includes(m.id));
-  const short = counted
-    .filter((m) => missing(m) > 0)
-    .sort(
-      (a, b) =>
-        Number(focus.includes(b.id)) - Number(focus.includes(a.id)) || missing(b) - missing(a),
-    );
-  return {
-    covered: counted.length - short.length,
-    total: counted.length,
-    short,
-    high: counted.filter((m) => m.sets_per_week > HIGH_ABOVE),
-  };
-}
-
 /** A change to one session that brings a muscle to its target, or closer to it. */
 export interface Fix {
   routine: Routine;
@@ -136,13 +107,12 @@ export interface Fix {
  */
 export function fixFor(
   muscle: MuscleLine,
-  focused: boolean,
+  target: number,
   routines: Routine[],
   cycleDays: number,
   library: Library | undefined,
 ): Fix | undefined {
   const turns = DAYS_PER_WEEK / cycleDays;
-  const target = targetOf(focused);
   const missing = target - muscle.sets_per_week;
   if (routines.length === 0 || missing <= 0) return undefined;
   const setsOfWeight = (weight: number) =>

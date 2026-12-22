@@ -22,6 +22,7 @@ describe('BodyMap', () => {
     TestBed.inject(I18n).lang.set('en');
     const ids = [...new Set([...FRONT.shapes, ...BACK.shapes].map((s) => s.muscle))];
     const fixture = TestBed.createComponent(BodyMap);
+    fixture.componentRef.setInput('fills', new Map());
     fixture.componentRef.setInput(
       'muscles',
       ids.map((id, i) => muscle(id, i === 0 ? 0 : 6)),
@@ -37,6 +38,7 @@ describe('BodyMap', () => {
   it('opens a muscle when it is clicked', async () => {
     const fixture = TestBed.createComponent(BodyMap);
     fixture.componentRef.setInput('muscles', [muscle('neck', 0), muscle('lats', 9)]);
+    fixture.componentRef.setInput('fills', new Map());
     const picked: string[] = [];
     fixture.componentInstance.picked.subscribe((id) => picked.push(id));
     await fixture.whenStable();
@@ -48,9 +50,10 @@ describe('BodyMap', () => {
     expect(picked).toEqual(['lats']);
   });
 
-  it('paints an untrained muscle with the neutral fill', async () => {
+  it('paints each muscle with its fill', async () => {
     const fixture = TestBed.createComponent(BodyMap);
     fixture.componentRef.setInput('muscles', [muscle('neck', 0), muscle('lats', 9)]);
+    fixture.componentRef.setInput('fills', new Map([['neck', '#d9d9d9']]));
     await fixture.whenStable();
 
     const neck = fixture.nativeElement.querySelector('polygon[aria-label^="neck"]');

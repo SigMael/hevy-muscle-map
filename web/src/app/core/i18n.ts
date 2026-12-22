@@ -32,8 +32,6 @@ const EN = {
   'map.hevyGroup': 'In Hevy: {group}',
   'unit.setsPerWeek': 'sets/week',
   'muscles.title': 'All muscles',
-  'muscles.note':
-    'Sets per week for each muscle. The shaded part of each bar is 4 to 20 sets, where muscles grow.',
   'muscles.lifting':
     '{n} {n|set|sets} of snatches, cleans and jerks {n|counts|count} for no muscle: they train technique and power more than size.',
   'region.chest': 'Chest',
@@ -188,15 +186,8 @@ const EN = {
   'settings.forgetFailed': 'Nothing was deleted. Try again.',
   'exercises.undoFailed': 'Could not undo. Try again.',
   'app.short': 'Muscle Map',
-  'verdict.none':
-    'No sets for this muscle over the period. Muscle gain starts to be measurable from about {n} a week.',
-  'verdict.low':
-    'About {n} more {n|set|sets} a week to reach 4, where muscle gain starts to be measurable.',
-  'verdict.growth':
-    'Enough to grow, and where each set brings the most. To push this muscle further, make it a priority.',
   'verdict.solid':
     '10 to 20 sets a week: more growth than at a lower volume, each added set bringing a little less.',
-  'verdict.focus': 'One of your priorities: about {n} more {n|set|sets} a week to reach 10.',
   'verdict.high': 'Over 20 sets a week: more volume still helps some, with smaller returns.',
   'reco.title': 'To reach {target} sets a week',
   'reco.note': 'Any one of these is enough on its own. Exercises you already do come first.',
@@ -238,29 +229,12 @@ const EN = {
   'view.hevy': 'As in Hevy',
   'zones.hint': 'Tap a zone to show only its muscles.',
   'panel.details': 'Details',
-  'zones.accessories':
-    '{n} small accessory {n|muscle|muscles} (neck, forearms, hip flexors…) left untrained {n|stays|stay} grey: few people train them on purpose.',
   'panel.hevyKicker': 'In Hevy, a single group',
   'panel.hevySplit': 'Muscle Map splits it into {n} muscles:',
   'panel.hevyHow':
     'The line is Hevy’s number: 1 set for an exercise’s primary group, 0.5 for each secondary one, warm-ups included.',
   'panel.seeMuscle': 'See {name} on its own',
   'zones.useful': '4 to 20 sets, where muscles grow',
-  'focus.title': 'Your priorities',
-  'focus.pick':
-    'Pick up to {limit} muscles to bring up. Aim for {target} sets a week for them; the others only need to stay above {minimum}.',
-  'focus.choose': 'Choose my muscles',
-  'focus.change': 'Change',
-  'focus.done': 'Done',
-  'focus.missing': 'About {n} more {n|set|sets} a week to reach {target}',
-  'focus.reached': 'Target of {target} sets a week reached',
-  'focus.low': 'Other muscles under {minimum} sets a week, good to know but nothing urgent:',
-  'focus.noneLow': 'Every other muscle gets {minimum} sets a week or more.',
-  'focus.badge': 'Priority',
-  'focus.add': 'Make it a priority',
-  'focus.remove': 'One of my priorities',
-  'focus.full':
-    'You already have {limit} priorities: remove one from the overview to choose this muscle.',
   'weeks.title': 'Week after week',
   'weeks.note': 'One square per week, coloured like the figure.',
   'weeks.trendNote': 'On the right, the last {n} weeks against the {n} before.',
@@ -298,11 +272,6 @@ const EN = {
   'routines.pickOne': 'Tick at least one routine.',
   'routines.covered': '{covered} {covered|muscle|muscles} out of {total} {covered|gets|get} enough',
   'routines.allCovered': 'Every muscle gets enough',
-  'routines.need': 'Enough is {minimum} sets a week, {target} for your priorities: {list}.',
-  'routines.needNone':
-    'Enough is {minimum} sets a week. Pick your priorities on the overview: they aim for {target}.',
-  'routines.changeFocus': 'Change them',
-  'routines.pickFocus': 'Pick them',
   'routines.estimated':
     '{pct}% of these sets are estimated: they come from custom exercises you have not matched yet.',
   'routines.today': 'Today',
@@ -328,6 +297,60 @@ const EN = {
   'routines.listTitle': 'Muscle by muscle',
   'routines.listNote':
     'The bar is this program, the line is your average over the last {weeks} weeks.',
+  'nav.goals': 'Goals',
+  'category.priority': 'Priority',
+  'category.maintain': 'Maintain',
+  'category.low': 'Low priority',
+  'category.ignore': 'Ignored',
+  'goals.title': 'What do you want for each muscle?',
+  'goals.intro':
+    'Drag a muscle to another section, or tap it. From then on, “enough” means enough for your goals, everywhere in the app.',
+  'goals.section.priority': 'Priorities',
+  'goals.section.maintain': 'To maintain',
+  'goals.section.low': 'Low priority',
+  'goals.section.ignore': 'Ignored',
+  'goals.about.priority': 'The ones you want to bring up.',
+  'goals.about.maintain': 'Enough not to lose anything, and to grow a little more.',
+  'goals.about.low': 'Enough to keep the muscle you built, no more.',
+  'goals.about.ignore': 'Never pointed out, and left out of your goals.',
+  'goals.sets': 'Sets a week for this section',
+  'goals.less': 'One set less',
+  'goals.more': 'One set more',
+  'goals.reached': 'goal reached',
+  'goals.empty': 'Drag a muscle here.',
+  'goals.many':
+    '{n} priorities is a lot: the sets add up, and it gets hard to bring them all up at once.',
+  'goals.covered':
+    '{covered} {covered|muscle|muscles} out of {total} {covered|meets|meet} your goals',
+  'goals.figureHint': 'Each muscle in the colour of its section. Tap one to move it.',
+  'goals.source':
+    'Defaults: 10 and 4 sets after Pelland et al. (67 studies), 4 being the least with a measurable gain. 2 is our choice: in young adults, a third of the usual sets, and even a ninth, kept the muscle (Bickel et al. 2011).',
+  'goals.saving': 'Saving…',
+  'goals.saved': 'Saved with your account.',
+  'goals.failed': 'Your goals could not be saved.',
+  'goals.reset': 'Back to the defaults',
+  'goals.resetConfirm': 'Put every muscle and every number of sets back to the defaults?',
+  'goals.moveTo': 'Put this muscle in',
+  'goals.moved': '{name}: {section}',
+  'goals.change': 'Change my goals',
+  'goals.all': 'All my goals',
+  'goals.forMuscle': 'What you want for this muscle',
+  'goals.missing': 'About {n} more {n|set|sets} a week to reach {target}',
+  'goals.reachedTarget': 'Goal of {target} {target|set|sets} a week reached',
+  'goals.noPriority':
+    'No priority yet: say which muscles you want to bring up, and which matter less.',
+  'goals.others': 'Short of their goal too, in sets a week:',
+  'verdict.none': 'No sets for this muscle over the period. You aim for {target} a week.',
+  'verdict.short': 'About {n} more {n|set|sets} a week to reach your goal of {target}.',
+  'verdict.kept':
+    'Goal reached. Under 4 sets a week, expect to keep this muscle rather than to grow it.',
+  'verdict.growth': 'Goal reached: enough to grow, and where each set brings the most.',
+  'verdict.ignored': 'You ignore this muscle: it is never pointed out as lacking.',
+  'routines.need':
+    'Enough, for you, is {priority} {priority|set|sets} a week for your priorities, {maintain} for the muscles to maintain and {low} for the low priority ones.',
+  'zones.ignored': '{n} {n|muscle|muscles} you ignore, left untrained, {n|stays|stay} grey.',
+  'muscles.note':
+    'Sets per week for each muscle. The line is your goal; the shaded part of each bar is 4 to 20 sets, where muscles grow.',
 };
 
 export type TranslationKey = keyof typeof EN;
@@ -363,8 +386,6 @@ const FR: Record<TranslationKey, string> = {
   'map.hevyGroup': 'Dans Hevy : {group}',
   'unit.setsPerWeek': 'séries/sem.',
   'muscles.title': 'Tous les muscles',
-  'muscles.note':
-    'Séries par semaine pour chaque muscle. La partie ombrée de chaque barre va de 4 à 20 séries, là où un muscle progresse.',
   'muscles.lifting':
     '{n} {n|série|séries} d’arraché, d’épaulé ou de jeté ne {n|compte|comptent} pour aucun muscle : {n|elle travaille|elles travaillent} la technique et la puissance plus que le volume.',
   'region.chest': 'Pectoraux',
@@ -525,16 +546,8 @@ const FR: Record<TranslationKey, string> = {
   'settings.forgetFailed': 'Rien n’a été supprimé. Réessayez.',
   'exercises.undoFailed': 'Impossible d’annuler. Réessayez.',
   'app.short': 'Muscle Map',
-  'verdict.none':
-    'Aucune série pour ce muscle sur la période. La prise de muscle commence à se mesurer vers {n} par semaine.',
-  'verdict.low':
-    'Environ {n} {n|série|séries} de plus par semaine pour atteindre 4, là où la prise de muscle commence à se mesurer.',
-  'verdict.growth':
-    'Assez pour progresser, et là où chaque série rapporte le plus. Pour pousser ce muscle plus loin, faites-en une priorité.',
   'verdict.solid':
     'De 10 à 20 séries par semaine : plus de progrès qu’à faible volume, chaque série ajoutée rapportant un peu moins.',
-  'verdict.focus':
-    'Une de vos priorités : environ {n} {n|série|séries} de plus par semaine pour atteindre 10.',
   'verdict.high':
     'Plus de 20 séries par semaine : le volume en plus aide encore, avec des gains plus faibles.',
   'reco.title': 'Pour atteindre {target} séries par semaine',
@@ -579,30 +592,12 @@ const FR: Record<TranslationKey, string> = {
   'view.hevy': 'Comme Hevy',
   'zones.hint': 'Touchez une zone pour n’afficher que ses muscles.',
   'panel.details': 'Détails',
-  'zones.accessories':
-    '{n} {n|petit muscle annexe|petits muscles annexes} (cou, avant-bras, fléchisseurs de hanche…) non {n|travaillé reste|travaillés restent} en gris : peu de gens les travaillent exprès.',
   'panel.hevyKicker': 'Dans Hevy, un seul groupe',
   'panel.hevySplit': 'Muscle Map le découpe en {n} muscles :',
   'panel.hevyHow':
     'Le trait est le chiffre de Hevy : 1 série pour le groupe principal de l’exercice, 0,5 pour chaque groupe secondaire, échauffements compris.',
   'panel.seeMuscle': 'Voir seulement : {name}',
   'zones.useful': '4 à 20 séries, là où un muscle progresse',
-  'focus.title': 'Vos priorités',
-  'focus.pick':
-    'Choisissez jusqu’à {limit} muscles à développer. Visez {target} séries par semaine pour eux ; les autres ont seulement besoin de rester au-dessus de {minimum}.',
-  'focus.choose': 'Choisir mes muscles',
-  'focus.change': 'Modifier',
-  'focus.done': 'Terminé',
-  'focus.missing': 'Environ {n} {n|série|séries} de plus par semaine pour atteindre {target}',
-  'focus.reached': 'Objectif de {target} séries par semaine atteint',
-  'focus.low':
-    'Autres muscles sous {minimum} séries par semaine, bon à savoir mais rien d’urgent :',
-  'focus.noneLow': 'Tous les autres muscles sont à {minimum} séries par semaine ou plus.',
-  'focus.badge': 'Priorité',
-  'focus.add': 'En faire une priorité',
-  'focus.remove': 'Une de mes priorités',
-  'focus.full':
-    'Vous avez déjà {limit} priorités : retirez-en une depuis la vue d’ensemble pour choisir ce muscle.',
   'weeks.title': 'Semaine après semaine',
   'weeks.note': 'Un carré par semaine, coloré comme la figure.',
   'weeks.trendNote': 'À droite, les {n} dernières semaines comparées aux {n} précédentes.',
@@ -642,12 +637,6 @@ const FR: Record<TranslationKey, string> = {
   'routines.covered':
     '{covered} {covered|muscle|muscles} sur {total} en {covered|reçoit|reçoivent} assez',
   'routines.allCovered': 'Tous les muscles en reçoivent assez',
-  'routines.need':
-    'Assez, c’est {minimum} séries par semaine, {target} pour vos priorités : {list}.',
-  'routines.needNone':
-    'Assez, c’est {minimum} séries par semaine. Choisissez vos priorités dans la vue d’ensemble : elles visent {target}.',
-  'routines.changeFocus': 'Les modifier',
-  'routines.pickFocus': 'Les choisir',
   'routines.estimated':
     '{pct} % de ces séries sont estimées : elles viennent d’exercices perso pas encore associés.',
   'routines.today': 'Aujourd’hui',
@@ -674,6 +663,65 @@ const FR: Record<TranslationKey, string> = {
   'routines.listTitle': 'Muscle par muscle',
   'routines.listNote':
     'La barre est ce programme, le trait votre moyenne des {weeks} dernières semaines.',
+  'nav.goals': 'Objectifs',
+  'category.priority': 'Prioritaire',
+  'category.maintain': 'À maintenir',
+  'category.low': 'Moins prioritaire',
+  'category.ignore': 'Ignoré',
+  'goals.title': 'Que voulez-vous pour chaque muscle ?',
+  'goals.intro':
+    'Glissez un muscle vers une autre section, ou touchez-le. Ensuite, « assez » veut dire assez pour vos objectifs, partout dans l’application.',
+  'goals.section.priority': 'Prioritaires',
+  'goals.section.maintain': 'À maintenir',
+  'goals.section.low': 'Moins prioritaires',
+  'goals.section.ignore': 'Ignorés',
+  'goals.about.priority': 'Ceux que vous voulez faire progresser.',
+  'goals.about.maintain': 'Assez pour ne rien perdre, et progresser encore un peu.',
+  'goals.about.low': 'De quoi garder le muscle construit, sans plus.',
+  'goals.about.ignore': 'Jamais signalés, et absents de vos objectifs.',
+  'goals.sets': 'Séries par semaine pour cette section',
+  'goals.less': 'Une série de moins',
+  'goals.more': 'Une série de plus',
+  'goals.reached': 'objectif atteint',
+  'goals.empty': 'Glissez un muscle ici.',
+  'goals.many':
+    '{n} priorités, c’est beaucoup : les séries s’additionnent, et il devient difficile de tout faire progresser à la fois.',
+  'goals.covered':
+    '{covered} {covered|muscle|muscles} sur {total} {covered|atteint|atteignent} vos objectifs',
+  'goals.figureHint': 'Chaque muscle a la couleur de sa section. Touchez-en un pour le déplacer.',
+  'goals.source':
+    'Par défaut : 10 et 4 séries d’après Pelland et al. (67 études), 4 étant le minimum pour un gain mesurable. 2 est notre choix : chez de jeunes adultes, un tiers des séries habituelles, et même un neuvième, suffisait à garder le muscle (Bickel et al. 2011).',
+  'goals.saving': 'Enregistrement…',
+  'goals.saved': 'Enregistré avec votre compte.',
+  'goals.failed': 'Vos objectifs n’ont pas pu être enregistrés.',
+  'goals.reset': 'Revenir aux réglages de départ',
+  'goals.resetConfirm':
+    'Remettre tous les muscles et tous les nombres de séries aux réglages de départ ?',
+  'goals.moveTo': 'Placer ce muscle dans',
+  'goals.moved': '{name} : {section}',
+  'goals.change': 'Modifier mes objectifs',
+  'goals.all': 'Tous mes objectifs',
+  'goals.forMuscle': 'Ce que vous voulez pour ce muscle',
+  'goals.missing': 'Environ {n} {n|série|séries} de plus par semaine pour atteindre {target}',
+  'goals.reachedTarget': 'Objectif de {target} {target|série|séries} par semaine atteint',
+  'goals.noPriority':
+    'Pas encore de priorité : dites quels muscles vous voulez faire progresser, et lesquels comptent moins.',
+  'goals.others': 'Sous leur objectif aussi, en séries par semaine :',
+  'verdict.none':
+    'Aucune série pour ce muscle sur la période. Votre objectif est de {target} par semaine.',
+  'verdict.short':
+    'Environ {n} {n|série|séries} de plus par semaine pour atteindre votre objectif de {target}.',
+  'verdict.kept':
+    'Objectif atteint. Sous 4 séries par semaine, attendez-vous à garder ce muscle plutôt qu’à le développer.',
+  'verdict.growth':
+    'Objectif atteint : assez pour progresser, et là où chaque série rapporte le plus.',
+  'verdict.ignored': 'Vous ignorez ce muscle : il n’est jamais signalé comme en retard.',
+  'routines.need':
+    'Pour vous, « assez » veut dire {priority} {priority|série|séries} par semaine pour vos priorités, {maintain} pour les muscles à maintenir et {low} pour les moins prioritaires.',
+  'zones.ignored':
+    '{n} {n|muscle ignoré|muscles ignorés}, non {n|travaillé|travaillés}, {n|reste|restent} en gris.',
+  'muscles.note':
+    'Séries par semaine pour chaque muscle. Le trait est votre objectif ; la partie grisée de chaque barre va de 4 à 20 séries, là où un muscle progresse.',
 };
 
 const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en: EN, fr: FR };

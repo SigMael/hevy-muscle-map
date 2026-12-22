@@ -33,23 +33,23 @@
         </div>
         <app-volume-bar
           [value]="muscle.sets_per_week"
-          [mark]="focused() ? target() : undefined"
+          [mark]="target()"
+          [ignored]="category() === 'ignore'"
           [scale]="true"
         />
-        <p class="verdict">{{ verdictKey(verdict()) | t: { n: missing() } }}</p>
-        @if (focused() || !focusFull()) {
-          <button
-            type="button"
-            class="focus"
-            [attr.aria-pressed]="focused()"
-            (click)="toggleFocus(muscle)"
-          >
-            <span aria-hidden="true">{{ focused() ? '★' : '☆' }}</span>
-            {{ (focused() ? 'focus.remove' : 'focus.add') | t }}
-          </button>
-        } @else {
-          <p class="note">{{ 'focus.full' | t: { limit: focusLimit } }}</p>
-        }
+        <p class="verdict">{{ verdictKey(verdict()) | t: { n: missing(), target: target() } }}</p>
+        <div class="goal">
+          <p id="goal-label">
+            {{ 'goals.forMuscle' | t }}
+            <a [routerLink]="demo() ? '/demo/goals' : '/goals'">{{ 'goals.all' | t }}</a>
+          </p>
+          <app-category-picker
+            role="group"
+            aria-labelledby="goal-label"
+            [current]="category()"
+            (picked)="sortInto($event, muscle)"
+          />
+        </div>
         @if (estimatedPercent() >= 5) {
           <p class="note">
             {{ 'muscle.estimated' | t: { pct: estimatedPercent() } }}

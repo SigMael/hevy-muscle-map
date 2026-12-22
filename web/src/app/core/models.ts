@@ -1,6 +1,12 @@
 /** Shapes of the muscle-api JSON responses. */
+import type { Goals } from './goals';
 
-export interface Report {
+/** Next to what they are compared to; null until the user sets some. */
+interface WithGoals {
+  goals?: Goals | null;
+}
+
+export interface Report extends WithGoals {
   weeks: number;
   /** The weeks the averages are taken over: fewer than `weeks` for a recent account. */
   averaged_weeks: number;
@@ -98,7 +104,7 @@ export interface CustomExercise {
 }
 
 /** Every exercise that trains a muscle, with the user's sets over the period. */
-export interface Library {
+export interface Library extends WithGoals {
   weeks: number;
   /** The weeks the averages are taken over, as in the report. */
   averaged_weeks: number;
@@ -121,7 +127,7 @@ export interface LibraryExercise {
 }
 
 /** The user's saved routines, next to the volume of their last weeks. */
-export interface Routines {
+export interface Routines extends WithGoals {
   /** The weeks `muscles` and `workouts_per_week` are averaged over. */
   averaged_weeks: number;
   workouts_per_week: number;

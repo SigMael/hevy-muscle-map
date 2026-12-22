@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { prefersDark } from '../core/theme';
-import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, zoneColor, zoneOf } from '../core/zones';
+import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../core/zones';
 
 /**
  * Weekly sets as a bullet bar: the useful range (4 to 20) shaded on the track, the
@@ -92,6 +92,8 @@ export class VolumeBar {
   /** Sets per week. */
   readonly value = input.required<number>();
   readonly scale = input(false);
+  /** The user ignores this muscle: no volume is then nothing to point out. */
+  readonly ignored = input(false);
   /** The track's end, in sets a week; more fills it. */
   readonly max = input(25);
   /** Another number to set the bar against, such as Hevy's or a target: a line across the track. */
@@ -101,7 +103,7 @@ export class VolumeBar {
   protected readonly highAbove = HIGH_ABOVE;
   protected readonly ticks = [0, GROWTH_FROM, SOLID_FROM, HIGH_ABOVE];
   private readonly dark = prefersDark();
-  protected readonly color = computed(() => zoneColor(zoneOf(this.value()), this.dark()));
+  protected readonly color = computed(() => muscleColor(this.value(), this.ignored(), this.dark()));
 
   protected at(value: number): number {
     return Math.min(100, (value / this.max()) * 100);

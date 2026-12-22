@@ -35,8 +35,8 @@
 
   @for (row of rows(); track row.muscle.id) {
     <a class="name" [routerLink]="[musclesPath(), row.muscle.id]">
-      @if (row.focused) {
-        <span class="star" [attr.aria-label]="'focus.badge' | t">★</span>
+      @if (row.priority) {
+        <span class="star" [attr.aria-label]="'category.priority' | t">★</span>
       }
       {{ name(row.muscle) }}
     </a>

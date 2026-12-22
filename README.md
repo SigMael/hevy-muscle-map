@@ -71,7 +71,8 @@ workouts in sync (the whole history first, page by page over several requests, t
 | `GET /api/custom-exercises?weeks=52` | The user's custom exercises, most used first, with what they count for now and suggested built-in matches |
 | `PUT /api/corrections/{id}` | `{"same_as": "<built-in id>"}` or `{"muscles": {...}}`, for a custom exercise |
 | `DELETE /api/corrections/{id}` | Back to the estimate from Hevy's groups |
-| `DELETE /api/me` | Deletes the user's tokens, data and corrections |
+| `PUT /api/goals` | `{"targets": {"priority": 10, "maintain": 4, "low": 2}, "muscles": {"lats": "priority", ...}}`, whole. The report, the exercises and the routines come with them as `goals`, null until set |
+| `DELETE /api/me` | Deletes the user's tokens, data, corrections and goals |
 | `POST /webhooks/hevy` | Hevy's new-workout notification, HMAC-checked |
 
 Configuration comes from the environment: `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`,
@@ -97,9 +98,11 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
   (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
   a dot for each muscle it stands for.
-- **Your priorities.** Nobody brings up everything at once: pick up to three muscles to aim
-  for 10 sets a week; the others only need to stay above 4. The choice stays in the browser.
-  The next card names the biggest imbalance (front and rear delts, quads and hamstrings,
+- **Your goals.** Nobody brings up everything at once: drag each muscle to *priorities*, *to
+  maintain*, *low priority* or *ignored* (or tap it), and set how many sets a week each of
+  them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
+  page, routines included. They are saved with the account. On the overview, a card says how
+  many muscles meet them and what the others lack; the next one names the biggest imbalance (front and rear delts, quads and hamstrings,
   chest and upper back, biceps and triceps).
 - **Week after week.** Muscles by weeks, each square in its zone's colour, with all the sets
   of the week above and whether each muscle went up or down over the period. Priorities and
@@ -144,7 +147,10 @@ The marks are those of Pelland et al., the study the fractional count comes from
 muscles at 0, 0.5 and 1 only: our 0.25 and 0.75 refine it and are an extrapolation.
 
 Small muscles few people train on purpose (neck, hip flexors, forearms, brachioradialis)
-stay on the map but are never pointed out as lacking.
+are ignored unless the user says otherwise: they stay on the map but are never pointed out
+as lacking. The default goals follow the same marks: 10 sets for a priority, 4 to maintain.
+The 2 sets of a low priority are our choice: in young adults, a third of the usual sets, and
+even a ninth, kept the muscle gained ([Bickel et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21131862/)).
 
 ## Deployment (AWS)
 

@@ -577,6 +577,48 @@ async fn accepted_suggestions_are_saved_all_at_once_or_not_at_all() {
 }
 
 #[tokio::test]
+async fn goals_come_with_what_they_are_compared_to_and_go_with_the_user() {
+    let mut test = TestApp::start().await;
+    let put_goals = |priority: u32| {
+        let goals = json!({
+            "targets": { "priority": priority, "maintain": 4, "low": 2 },
+            "muscles": { "lats": "priority", "neck": "ignore", "mid_back": "low" }
+        });
+        Request::put("/api/goals")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(goals.to_string()))
+            .unwrap()
+    };
+    let nobody = test.send(put_goals(12)).await;
+    connect_with_a_custom_curl(&mut test).await;
+
+    let before = json_body(test.get("/api/report").await).await;
+    let refused = test.send(put_goals(0)).await;
+    let saved = test.send(put_goals(12)).await;
+    let report = json_body(test.get("/api/report").await).await;
+    let library = json_body(test.get("/api/exercises").await).await;
+
+    assert_eq!(nobody.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(before["goals"], Value::Null);
+    assert_eq!(refused.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(saved.status(), StatusCode::NO_CONTENT);
+    let expected = json!({
+        "targets": { "priority": 12, "maintain": 4, "low": 2 },
+        "muscles": { "lats": "priority", "neck": "ignore" }
+    });
+    assert_eq!(
+        report["goals"], expected,
+        "without the muscle no longer listed"
+    );
+    assert_eq!(library["goals"], expected);
+
+    test.store.delete_user("user-1").await.unwrap();
+    let late = test.send(put_goals(12)).await;
+    assert_eq!(late.status(), StatusCode::CONFLICT);
+    assert!(test.store.goals("user-1").await.unwrap().is_none());
+}
+
+#[tokio::test]
 async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices() {
     let mut test = TestApp::start().await;
     connect_with_a_custom_curl(&mut test).await;

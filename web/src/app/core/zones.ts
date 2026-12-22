@@ -52,26 +52,9 @@ export function zoneColor(zone: Zone, dark: boolean): string {
   return (dark ? DARK : LIGHT)[zone];
 }
 
-/** A muscle's fill: like its zone, but a small accessory muscle left alone stays neutral. */
-export function muscleColor(muscleId: string, setsPerWeek: number, dark: boolean): string {
+/** A muscle's fill: its zone's, but one the user ignores and does not train stays neutral. */
+export function muscleColor(setsPerWeek: number, ignored: boolean, dark: boolean): string {
   const zone = zoneOf(setsPerWeek);
-  if (zone === 'none' && ACCESSORY_MUSCLES.has(muscleId)) return dark ? '#b4b4b4' : '#d9d9d9';
+  if (zone === 'none' && ignored) return dark ? '#b4b4b4' : '#d9d9d9';
   return zoneColor(zone, dark);
 }
-
-/** Whether a muscle at zero sets is worth pointing out. */
-export function isAlert(muscleId: string, setsPerWeek: number): boolean {
-  return zoneOf(setsPerWeek) === 'none' && !ACCESSORY_MUSCLES.has(muscleId);
-}
-
-/**
- * Small muscles most people do not train on purpose: shown on the map, never pointed out
- * as lacking.
- */
-export const ACCESSORY_MUSCLES = new Set([
-  'neck',
-  'hip_flexors',
-  'forearm_flexors',
-  'forearm_extensors',
-  'brachioradialis',
-]);

@@ -1,0 +1,287 @@
+.intro {
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.intro p {
+  max-width: 640px;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.content {
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+}
+
+.sections {
+  display: grid;
+  gap: 12px;
+}
+
+.section {
+  padding: 16px 16px 16px 20px;
+  border-left: 6px solid var(--category);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+h2 {
+  margin: 0;
+}
+
+.count {
+  margin-left: 4px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.about {
+  margin: 2px 0 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 18px;
+}
+
+.stepper output {
+  min-width: 7em;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.stepper strong {
+  color: var(--text-primary);
+  font-size: 18px;
+}
+
+.muscles {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 -8px -8px;
+  padding: 8px;
+  border-radius: 10px;
+  transition: background 150ms;
+}
+
+/* Where the muscle can be dropped, then where it would be. */
+.cdk-drop-list-receiving {
+  background: var(--surface-2);
+}
+
+.cdk-drop-list-dragging {
+  background: color-mix(in srgb, var(--category) 25%, var(--surface-1));
+}
+
+.muscle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  border-radius: 999px;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.muscle small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.muscle.picked {
+  border-color: var(--text-primary);
+  background: var(--surface-2);
+}
+
+.cdk-drag-preview {
+  background: var(--surface-1);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  cursor: grabbing;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating {
+  transition: transform 180ms ease-out;
+}
+
+.empty {
+  align-self: center;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.source {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.figure {
+  position: sticky;
+  top: 72px;
+}
+
+.verdict {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.meter {
+  height: 8px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 300ms;
+}
+
+.saving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.saving .link-button:last-child {
+  margin-left: auto;
+}
+
+/* The four categories, for the muscle tapped or, on a phone, dragged. */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 24px;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 10px;
+  width: min(640px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 12px 40px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms,
+    visibility 150ms;
+}
+
+.bar.open {
+  opacity: 1;
+  visibility: visible;
+  /* Visible from the start, to take the focus. */
+  transition: opacity 150ms;
+}
+
+.bar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.bar-head span {
+  color: var(--text-secondary);
+}
+
+.bar-head a {
+  margin-left: auto;
+  color: var(--link);
+}
+
+.bar-head button {
+  padding: 4px 10px;
+  border: none;
+  font-size: 18px;
+}
+
+@media (max-width: 720px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figure {
+    position: static;
+  }
+
+  .section {
+    padding: 14px 12px 14px 14px;
+  }
+
+  .muscles {
+    gap: 6px;
+    margin: 0 -6px -6px;
+    padding: 6px;
+  }
+
+  .muscle {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  /* Above the finger, so that the category under it can be read. */
+  .cdk-drag-preview {
+    margin-top: -44px !important;
+  }
+
+  .stepper output {
+    min-width: 5.5em;
+  }
+
+  /* Over the tabs. */
+  .bar {
+    bottom: 0;
+    width: 100%;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+  }
+}

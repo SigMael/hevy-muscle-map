@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::auth::session_user;
 use crate::corrections::overrides_of;
 use crate::error::ApiError;
+use crate::goals::WithGoals;
 use crate::store::Account;
 use crate::sync::synced_account;
 use crate::{AppState, Engine, period};
@@ -101,19 +102,14 @@ pub async fn report(
     State(state): State<AppState>,
     jar: SignedCookieJar,
     Query(params): Query<ReportParams>,
-) -> Result<Json<Report>, ApiError> {
+) -> Result<Json<WithGoals<Report>>, ApiError> {
     let user_id = session_user(&jar)?;
     let weeks = period::weeks(params.weeks, DEFAULT_WEEKS)?;
     let account = synced_account(&state, &user_id).await?;
     let corrections = state.store.corrections(&user_id).await?;
     let overrides = overrides_of(&state.engine, &account, &corrections);
-    Ok(Json(build(
-        &state.engine,
-        &account,
-        &overrides,
-        weeks,
-        Utc::now(),
-    )))
+    let report = build(&state.engine, &account, &overrides, weeks, Utc::now());
+    WithGoals::read(&state, &user_id, report).await
 }
 
 /// The report of the `weeks` weeks before `now`.

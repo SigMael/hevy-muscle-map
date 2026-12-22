@@ -6,8 +6,10 @@
 //! - `GET  /api/report?weeks=12`: the report, as JSON.
 //! - `GET /api/custom-exercises`, `PUT /api/corrections`, `PUT|DELETE /api/corrections/{id}`:
 //!   the user's custom exercises, suggested matches and the corrections they choose.
+//! - `PUT /api/goals`: what the user wants of each muscle. The report, the exercises and the
+//!   routines come with it.
 //! - `GET /api/routines`: the user's saved routines, with what each exercise counts for.
-//! - `DELETE /api/me`: forgets the user (tokens, data and corrections).
+//! - `DELETE /api/me`: forgets the user (tokens, data, corrections and goals).
 //! - `POST /webhooks/hevy`: Hevy's notification of a new workout.
 
 mod auth;
@@ -15,6 +17,7 @@ mod config;
 mod corrections;
 mod dynamo;
 mod error;
+mod goals;
 mod hevy;
 mod library;
 mod period;
@@ -45,7 +48,8 @@ pub use library::{Library, build as build_library};
 pub use report::{Report, build as build_report};
 pub use routines::{Routines, build as build_routines};
 pub use store::{
-    Account, Correction, Import, MemoryStore, StoreError, SyncChanges, SyncState, Tokens, UserStore,
+    Account, Category, Correction, Goals, Import, MemoryStore, StoreError, SyncChanges, SyncState,
+    Targets, Tokens, UserStore,
 };
 
 /// The muscle referential and exercise catalog, shipped with the binary.
@@ -121,6 +125,7 @@ pub fn router(state: AppState) -> Router {
             "/api/corrections/{template_id}",
             put(corrections::put).delete(corrections::delete),
         )
+        .route("/api/goals", put(goals::put))
         .route("/webhooks/hevy", post(webhook::receive))
         .layer(middleware::from_fn_with_state(
             state.clone(),

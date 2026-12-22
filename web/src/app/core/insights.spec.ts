@@ -1,12 +1,11 @@
+import { DEFAULT_GOALS, Goals } from './goals';
 import {
   comparisons,
   hidesADifference,
   imbalances,
-  missingSets,
   movers,
   recommendations,
   trendOf,
-  underMinimum,
   verdictOf,
 } from './insights';
 import { Library, LibraryExercise, MuscleLine } from './models';
@@ -40,6 +39,8 @@ function exercise(
   };
 }
 
+const goals = (muscles: Goals['muscles']): Goals => ({ ...DEFAULT_GOALS, muscles });
+
 describe('zones', () => {
   it('sorts weekly sets into the research-based zones', () => {
     expect([0, 2, 4, 9.9, 10, 20, 20.5].map(zoneOf)).toEqual([
@@ -55,38 +56,24 @@ describe('zones', () => {
 });
 
 describe('muscle colours', () => {
-  it('marks an untrained muscle in red, but leaves small accessory muscles neutral', () => {
-    expect(muscleColor('glute_med', 0, false)).toBe('#dc3c3d');
-    expect(muscleColor('glute_med', 0, true)).toBe('#dc3c3d');
-    expect(muscleColor('neck', 0, false)).toBe('#d9d9d9');
-    expect(muscleColor('neck', 2, false)).toBe('#84b9f3');
+  it('marks an untrained muscle in red, but leaves one the user ignores neutral', () => {
+    expect(muscleColor(0, false, false)).toBe('#dc3c3d');
+    expect(muscleColor(0, false, true)).toBe('#dc3c3d');
+    expect(muscleColor(0, true, false)).toBe('#d9d9d9');
+    expect(muscleColor(2, true, false)).toBe('#84b9f3');
   });
 });
 
-describe('targets', () => {
-  it('asks 10 sets of a muscle the user wants to bring up, 4 of the others', () => {
-    expect([missingSets(2.5, true), missingSets(2.5, false)]).toEqual([8, 2]);
-    expect([missingSets(6, true), missingSets(6, false)]).toEqual([4, 0]);
-  });
+describe('verdictOf', () => {
+  it('measures a muscle against its target before its zone', () => {
+    const wanted = goals({ lats: 'priority', soleus: 'low', biceps_brachii: 'ignore' });
 
-  it('calls a muscle in the growth zone short only when it is a priority', () => {
-    expect([verdictOf(6, true), verdictOf(6, false), verdictOf(12, true)]).toEqual([
-      'focus',
-      'growth',
-      'solid',
-    ]);
-  });
-
-  it('lists the other muscles under the minimum in order, small accessory ones aside', () => {
-    const muscles = [
-      muscle('delt_front', 3),
-      muscle('delt_rear', 2),
-      muscle('neck', 0),
-      muscle('lats', 5),
-      muscle('soleus', 0),
-    ];
-
-    expect(underMinimum(muscles, ['delt_rear']).map((m) => m.id)).toEqual(['delt_front', 'soleus']);
+    expect(verdictOf(wanted, muscle('lats', 6))).toBe('short');
+    expect(verdictOf(wanted, muscle('lats', 12))).toBe('solid');
+    expect(verdictOf(wanted, muscle('hamstrings', 6))).toBe('growth');
+    expect(verdictOf(wanted, muscle('hamstrings', 0))).toBe('none');
+    expect(verdictOf(wanted, muscle('soleus', 2.5))).toBe('kept');
+    expect(verdictOf(wanted, muscle('biceps_brachii', 0))).toBe('ignored');
   });
 });
 
@@ -105,7 +92,7 @@ describe('week after week', () => {
       weekly('delt_side', [4, 4, 5, 5]),
     ];
 
-    expect(movers(muscles, ['lats'], 3).map((m) => m.id)).toEqual([
+    expect(movers(muscles, goals({ lats: 'priority' }), 3).map((m) => m.id)).toEqual([
       'lats',
       'delt_rear',
       'delt_side',
@@ -115,7 +102,7 @@ describe('week after week', () => {
 
 describe('imbalances', () => {
   it('compares the busiest muscle of each side and keeps ratios of two or more', () => {
-    const result = imbalances([
+    const muscles = [
       muscle('delt_front', 8),
       muscle('delt_rear', 2),
       muscle('quadriceps', 10),
@@ -124,11 +111,20 @@ describe('imbalances', () => {
       muscle('brachialis', 1.5),
       muscle('triceps_long', 3),
       muscle('triceps_lateral_medial', 2),
-    ]);
+    ];
+    const result = imbalances(muscles, DEFAULT_GOALS);
 
     expect(result.map((i) => [i.pair, i.strong.muscle.id, i.weak.muscle.id, i.ratio])).toEqual([
       ['delts', 'delt_front', 'delt_rear', 4],
     ]);
+  });
+
+  it('leaves alone a gap the user asked for', () => {
+    const muscles = [muscle('quadriceps', 10), muscle('hamstrings', 4)];
+
+    expect(imbalances(muscles, DEFAULT_GOALS).length).toBe(1);
+    expect(imbalances(muscles, goals({ quadriceps: 'priority' }))).toEqual([]);
+    expect(imbalances(muscles, goals({ hamstrings: 'ignore' }))).toEqual([]);
   });
 });
 
@@ -151,6 +147,7 @@ describe('comparisons', () => {
         { group: 'neck', sets_per_week: 2 },
         { group: 'shoulders', sets_per_week: 10 },
       ],
+      DEFAULT_GOALS,
     );
 
     expect(result.map((c) => [c.group, c.hevySetsPerWeek, hidesADifference(c)])).toEqual([
@@ -173,6 +170,7 @@ describe('comparisons', () => {
         { group: 'back', sets_per_week: 7 },
         { group: 'shoulders', sets_per_week: 12 },
       ],
+      DEFAULT_GOALS,
     );
 
     expect(result.map((c) => c.group)).toEqual(['shoulders', 'back']);
