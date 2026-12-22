@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { I18n, TranslatePipe, TranslationKey } from './core/i18n';
@@ -10,20 +17,19 @@ interface Tab {
   path: string;
   label: TranslationKey;
   icon: 'figure' | 'list' | 'target' | 'plan' | 'dumbbell';
-  exact: boolean;
 }
 
 const TABS: Tab[] = [
-  { path: '', label: 'nav.overview', icon: 'figure', exact: true },
-  { path: 'muscles', label: 'nav.byMuscle', icon: 'list', exact: false },
-  { path: 'goals', label: 'nav.goals', icon: 'target', exact: false },
-  { path: 'routines', label: 'nav.routines', icon: 'plan', exact: false },
-  { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell', exact: false },
+  { path: '', label: 'nav.routines', icon: 'plan' },
+  { path: 'goals', label: 'nav.goals', icon: 'target' },
+  { path: 'sessions', label: 'nav.sessions', icon: 'figure' },
+  { path: 'muscles', label: 'nav.byMuscle', icon: 'list' },
+  { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell' },
 ];
 
 /**
  * The shell: a top bar, and the sections as tabs (at the bottom on a phone). The demo always
- * shows the way to one's own workouts.
+ * shows the way to one's own account.
  */
 @Component({
   selector: 'app-root',
@@ -49,7 +55,7 @@ const TABS: Tab[] = [
         <a
           [routerLink]="link(tab.path)"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: tab.exact }"
+          [routerLinkActiveOptions]="tab.path ? under : onlyThis"
           ariaCurrentWhenActive="page"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -114,6 +120,15 @@ export class App {
   );
   protected readonly demo = computed(() => this.url().startsWith('/demo'));
   protected readonly tabs = TABS;
+  /** A tab stays the current one on the pages under it... */
+  protected readonly under = { exact: false };
+  /** ...but every page is under the first: only its own address counts, whatever it shows. */
+  protected readonly onlyThis: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
 
   constructor() {
     inject(Updates).watch();

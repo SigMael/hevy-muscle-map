@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '../../core/i18n';
 import { problemKey, problemOf } from '../../core/problem';
@@ -11,7 +12,7 @@ import { FirstImport } from './first-import';
  */
 @Component({
   selector: 'app-load-problem',
-  imports: [TranslatePipe, ConnectPanel, FirstImport],
+  imports: [TranslatePipe, RouterLink, ConnectPanel, FirstImport],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (problem()) {
@@ -25,6 +26,7 @@ import { FirstImport } from './first-import';
         <div class="card message">
           <p>{{ message() | t }}</p>
           <a class="allow" href="auth/login">{{ 'connect.button' | t }}</a>
+          <a class="instead" routerLink="/sessions">{{ 'routines.sessionsInstead' | t }}</a>
         </div>
       }
       @default {
@@ -55,6 +57,9 @@ import { FirstImport } from './first-import';
       color: var(--on-accent);
       font-weight: 600;
       text-decoration: none;
+    }
+    .instead {
+      color: var(--link);
     }
     p {
       flex: 1 1 220px;

@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+
+/* The way back and to the other sessions, on one line that scrolls. */
+.sessions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 2px;
+  overflow-x: auto;
+}
+
+.sessions a {
+  flex: none;
+  text-decoration: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.figure .callout {
+  margin: 0;
+}
+
+.callout p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.summary h1 + .note {
+  margin: 0 0 16px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(60px, 1fr) 2.6em;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover .name {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.parts {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0 8px 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.callout .parts {
+  padding: 6px 0 0;
+}
+
+.parts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.exercises li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding: 12px 0;
+}
+
+.exercises li + li {
+  border-top: 1px solid var(--border);
+}
+
+.exercises li:last-child {
+  padding-bottom: 0;
+}
+
+.exercises .number {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.exercises app-muscle-chips {
+  grid-column: 1 / -1;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.badge {
+  text-decoration: none;
+}

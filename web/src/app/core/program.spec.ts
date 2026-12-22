@@ -1,12 +1,11 @@
-import { Library, LibraryExercise, MuscleLine, Routine, RoutineExercise } from './models';
+import { MuscleLine, Routine, RoutineExercise } from './models';
 import {
-  addFix,
+  contributions,
   currentFolder,
-  fixFor,
+  inSession,
   mainMuscles,
   planned,
   usualCycle,
-  withFixes,
 } from './program';
 
 function muscle(id: string, setsPerWeek: number, region: MuscleLine['region'] = 'legs') {
@@ -89,57 +88,22 @@ describe('mainMuscles', () => {
   });
 });
 
-describe('fixFor', () => {
-  const library: Library = {
-    weeks: 12,
-    averaged_weeks: 12,
-    muscles: [...TODAY, muscle('chest_sternal', 6, 'chest')],
-    exercises: [
-      {
-        ...exercise('Calf Raise', 0, { gastrocnemius: 1 }),
-        custom: false,
-        source: 'curated',
-      } satisfies LibraryExercise,
-    ],
-  };
-
-  it('prefers more sets of the most targeted exercise already planned', () => {
-    const fix = fixFor(muscle('hamstrings', 7.5), 10, [LEGS, PUSH], 14 / 3, library)!;
-
-    expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual(['Leg Curl', 'Legs', false]);
-    // 2.5 sets a week missing, one session and a half a week.
-    expect(fix.sets).toBe(2);
-  });
-
-  it('else adds an exercise to the session of that region, a few sets at most', () => {
-    const fix = fixFor(muscle('gastrocnemius', 0), 10, [PUSH, LEGS], 7, library)!;
-
-    expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual([
-      'Calf Raise',
-      'Legs',
-      true,
-    ]);
-    expect(fix.sets).toBe(3);
-  });
-
-  it('has nothing to say of a muscle on target, nor without any exercise for it', () => {
-    expect(fixFor(muscle('hamstrings', 4), 4, [LEGS], 7, library)).toBeUndefined();
-    expect(fixFor(muscle('gastrocnemius', 0), 4, [LEGS], 7, undefined)).toBeUndefined();
-  });
-
-  it('can be tried: the program changes, the saved routines do not', () => {
-    const more = fixFor(muscle('hamstrings', 7.5), 10, [LEGS, PUSH], 14 / 3, library)!;
-    const add = fixFor(muscle('gastrocnemius', 0), 4, [LEGS, PUSH], 14 / 3, library)!;
-    const fixes = addFix(addFix(addFix([], more), add), { ...more, sets: 1 });
-    expect(fixes.map((f) => f.sets)).toEqual([3, 3]);
-
-    const changed = withFixes([LEGS, PUSH], fixes);
-    expect(volumes(planned(TODAY, changed, 14 / 3))).toEqual({
-      quadriceps: 8.25,
-      hamstrings: 12,
-      gastrocnemius: 4.5,
+describe('a session', () => {
+  it('brings each muscle its sets, whatever the length of the cycle', () => {
+    expect(volumes(inSession(TODAY, LEGS))).toEqual({
+      quadriceps: 5.5,
+      hamstrings: 5,
+      gastrocnemius: 0,
     });
-    expect(LEGS.exercises[2].working_sets).toBe(2);
-    expect(changed[1]).toEqual(PUSH);
+  });
+
+  it('says which exercises they come from, the biggest part first', () => {
+    const parts = contributions(LEGS, 'quadriceps');
+
+    expect(parts.map((p) => [p.exercise.title, p.weight, p.sets])).toEqual([
+      ['Squat', 1, 4],
+      ['Deadlift', 0.5, 1.5],
+    ]);
+    expect(contributions(LEGS, 'gastrocnemius')).toEqual([]);
   });
 });

@@ -2,8 +2,9 @@
 
 Hevy attributes every exercise to one of 20 fixed muscle groups: "biceps" covers the biceps
 brachii, the brachialis and the brachioradialis, and "shoulders" mixes front, side and rear
-delts. This project keeps Hevy as the place where workouts are logged, and recomputes where
-the work went with a finer muscle referential and weighted contributions per exercise.
+delts. This project keeps Hevy as the place where routines are written and workouts logged,
+and shows what each routine targets before doing it, and where the work went after, with a
+finer muscle referential and weighted contributions per exercise.
 
 ## How it would fit in Hevy
 
@@ -90,35 +91,38 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
 
 `web/` is the Angular app, in English and French, light and dark, built for the phone first.
 
-- **Overview.** A 3D figure (three.js, drag to turn, tap a muscle) coloured by volume zone,
-  the muscles counted per zone.
+- **Your routines, first.** The app opens on a folder of routines saved in Hevy, each with its
+  own small figure: what a session targets shows before doing it. Open one for the muscles it
+  trains, in sets, with the exercises behind each number, and each exercise with its muscles.
+- **The whole cycle.** Each session once, in as many days as you like (a cycle is not always a
+  week): the sets it brings each muscle per 7 days on the 3D figure, how many muscles meet your
+  goals, and a table of muscles by sessions that shows which day trains what, what is missing
+  and what is doubled. It only reads: nothing is written to Hevy.
+- **Your goals.** Nobody brings up everything at once: drag each muscle to *priorities*, *to
+  maintain*, *low priority* or *ignored* (or tap it), and set how many sets a week each of
+  them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
+  page. They are saved with the account. A card says how many muscles meet them and what the
+  others lack; in *My workouts*, another names the biggest imbalance (front and rear delts,
+  quads and hamstrings, chest and upper back, biceps and triceps).
+- **My workouts.** What was really done, in its own tab: a 3D figure (three.js, drag to
+  turn, tap a muscle) coloured by volume zone, the muscles counted per zone.
 - **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per
   group on the left, muscle by muscle on the right, with a handle to slide to either one; a
   tap reads the muscle as its side does. Below, every group on one
   scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
   (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
   a dot for each muscle it stands for.
-- **Your goals.** Nobody brings up everything at once: drag each muscle to *priorities*, *to
-  maintain*, *low priority* or *ignored* (or tap it), and set how many sets a week each of
-  them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
-  page, routines included. They are saved with the account. On the overview, a card says how
-  many muscles meet them and what the others lack; the next one names the biggest imbalance (front and rear delts, quads and hamstrings,
-  chest and upper back, biceps and triceps).
 - **Week after week.** Muscles by weeks, each square in its zone's colour, with all the sets
   of the week above and whether each muscle went up or down over the period. Priorities and
   what moved the most come first. Weeks are seven days ending today, as in the averages, so
   the last one is never half empty. Every muscle follows as a list of bullet bars.
-- **Your program, before doing it.** A folder of saved routines, each done once in a cycle
-  of as many days as you like: the sets a week it would bring each muscle, next to today's on the figure, how many muscles
-  get enough, and one change to make for each that does not. A change can be tried on the
-  spot; nothing is written to Hevy.
 - **A page per muscle.** Where it stands against its target, what would bring it there
   (more of an exercise you already do first, then staples, one variant per movement), the
   exercises that feed it now, and every exercise that trains it, folded away.
 - **Custom exercises.** The closest built-in exercise is one tap away; otherwise choose the
   muscles yourself, one to four dots each.
 - `/demo` runs on a made-up year of training, no account needed, and always shows the way to
-  one's own workouts. See `web/README.md`.
+  one's own account. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
 and the others fade, with its numbers alongside. Tap a zone to light up only its muscles.

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleInfo, MuscleWeights } from '../../core/models';
@@ -25,7 +25,11 @@ const SHOWN = 4;
     } @empty {
       <span class="more">{{ 'match.noMuscle' | t }}</span>
     }
-    @if (hidden() > 0) {
+    @if (hidden() > 0 && expandable()) {
+      <button type="button" class="link-button" (click)="all.set(true)">
+        {{ 'match.others' | t: { n: hidden() } }}
+      </button>
+    } @else if (hidden() > 0) {
       <span class="more">{{ 'match.more' | t: { n: hidden() } }}</span>
     }
   `,
@@ -49,16 +53,25 @@ const SHOWN = 4;
       color: var(--text-secondary);
       font-size: 13px;
     }
+    .link-button {
+      font-size: 13px;
+    }
   `,
 })
 export class MuscleChips {
   readonly weights = input.required<MuscleWeights>();
   readonly referential = input.required<MuscleInfo[]>();
 
+  /** Whether the others can be asked for; not within something to click already. */
+  readonly expandable = input(false);
+
   private readonly i18n = inject(I18n);
   private readonly sorted = computed(() => byWeight(this.weights(), this.referential()));
-  protected readonly shown = computed(() => this.sorted().slice(0, SHOWN));
-  protected readonly hidden = computed(() => Math.max(0, this.sorted().length - SHOWN));
+  protected readonly all = signal(false);
+  protected readonly shown = computed(() =>
+    this.all() ? this.sorted() : this.sorted().slice(0, SHOWN),
+  );
+  protected readonly hidden = computed(() => this.sorted().length - this.shown().length);
 
   protected name(muscle: MuscleInfo): string {
     return shortName(muscle, this.i18n.lang());

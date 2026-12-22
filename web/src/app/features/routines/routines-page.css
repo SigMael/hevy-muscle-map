@@ -17,21 +17,21 @@
   color: var(--text-secondary);
 }
 
-/* The program: which routines, how often. */
-.settings {
+.head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: 12px;
 }
 
-.setting {
-  display: grid;
-  gap: 4px;
+.head h2 {
+  margin: 0;
+}
+
+.folder {
   min-width: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
 }
 
 select {
@@ -42,9 +42,87 @@ select {
   border-radius: 8px;
   background: var(--surface-1);
   color: var(--text-primary);
-  /* Under 16px, a phone zooms in on a focused field. */
   font: inherit;
+  /* Under 16px, a phone zooms in on a focused field. */
   font-size: 16px;
+}
+
+/* The sessions, each with its own figure. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.cards a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.cards a:hover {
+  background: var(--surface-2);
+}
+
+.cards strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards app-body-map {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 170px;
+}
+
+.mainly {
+  font-size: 13px;
+}
+
+.cards small {
+  margin-top: auto;
+  color: var(--text-secondary);
+}
+
+/* The program: which sessions, how often. */
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.setting {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips .segment {
+  min-height: 36px;
+}
+
+.chips .segment:not(.selected) {
+  color: var(--text-secondary);
 }
 
 .stepper {
@@ -70,68 +148,29 @@ select {
   text-align: center;
 }
 
-.routines,
-.priorities,
-.fixes,
-.tried ul {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.routines li + li,
-.fixes li + li {
-  border-top: 1px solid var(--border);
-}
-
-.routines label {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  cursor: pointer;
-}
-
-.routines input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.routines .off .routine,
-.routines .off .sets {
-  opacity: 0.5;
-}
-
-.routine {
-  display: grid;
-}
-
-.routine strong {
-  font-weight: 600;
-}
-
-.routine small,
-.sets {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
 .source {
   margin: 12px 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-/* The figure and the verdict, side by side; stacked on a phone. */
+.source a,
+p.card a {
+  color: var(--link);
+}
+
+/* The figure and the goals, side by side; stacked on a phone. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: 24px;
+  margin-top: 16px;
+}
+
+.figure app-sets-scale {
+  justify-content: center;
+  margin-top: 8px;
 }
 
 @media (max-width: 720px) {
@@ -139,115 +178,4 @@ select {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-}
-
-.figure {
-  min-width: 0;
-}
-
-.verdict {
-  margin: 0 0 10px;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.meter {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.meter span {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--accent);
-  transition: width 300ms;
-}
-
-.need {
-  margin: 12px 0;
-  font-size: 14px;
-}
-
-.need a,
-.source a,
-.lack a {
-  color: var(--link);
-}
-
-.priorities {
-  gap: 10px;
-}
-
-.priorities li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 2.6em;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.value {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.picked strong {
-  display: block;
-}
-
-/* What to add. */
-.fixes li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 16px;
-  padding: 12px 0;
-}
-
-.lack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
-}
-
-.lack a {
-  font-weight: 600;
-}
-
-.missing {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.fixes p {
-  grid-column: 1;
-  margin: 0;
-  font-size: 14px;
-}
-
-.try {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-}
-
-.tried h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-}
-
-.tried ul {
-  gap: 8px;
-}
-
-.tried li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
 }

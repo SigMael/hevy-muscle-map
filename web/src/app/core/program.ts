@@ -2,17 +2,12 @@
  * What a program of saved routines would bring each muscle in a week, before doing it: the
  * planned sets, against what each muscle needs. Pure functions of the API's data.
  */
-import { recommendations } from './insights';
-import { Library, MuscleInfo, MuscleLine, Routine, RoutineExercise } from './models';
+import { MuscleInfo, MuscleLine, Routine, RoutineExercise } from './models';
 import { byWeight } from './muscles';
 
 export const DAYS_PER_WEEK = 7;
 /** The longest cycle to plan for, in days. */
 export const LONGEST_CYCLE = 28;
-/** An exercise mostly for a muscle: at least "strong" (three dots of four). */
-const MOSTLY = 0.75;
-/** The most sets worth adding to one exercise in one session. */
-const SETS_ADDED_AT_MOST = 3;
 
 /** The routines of one folder; null for Hevy's default one. */
 export function routinesIn(routines: Routine[], folder: number | null): Routine[] {
@@ -45,6 +40,32 @@ export function sessionVolume(routine: Routine): Map<string, number> {
 /** The muscles a session is for: those it gives the most sets, the biggest first. */
 export function mainMuscles(routine: Routine, muscles: MuscleInfo[], limit = 3): MuscleInfo[] {
   return byWeight(Object.fromEntries(sessionVolume(routine)), muscles).slice(0, limit);
+}
+
+/** An exercise of a session, and what its sets count for on one muscle. */
+export interface Contribution {
+  exercise: RoutineExercise;
+  weight: number;
+  sets: number;
+}
+
+/** Where a muscle's sets come from in a session, the biggest part first. */
+export function contributions(routine: Routine, muscle: string): Contribution[] {
+  return routine.exercises
+    .map((exercise) => {
+      const weight = exercise.muscles[muscle] ?? 0;
+      return { exercise, weight, sets: weight * exercise.working_sets };
+    })
+    .filter((part) => part.sets > 0)
+    .sort((a, b) => b.sets - a.sets);
+}
+
+/**
+ * Every muscle with the sets one session brings it: `sets_per_week` holds those of the
+ * session, for what draws a figure.
+ */
+export function inSession(muscles: MuscleLine[], routine: Routine): MuscleLine[] {
+  return planned(muscles, [routine], DAYS_PER_WEEK);
 }
 
 /**
@@ -87,101 +108,4 @@ export function usualCycle(sessions: number, workoutsPerWeek: number): number {
 /** A custom exercise the user has not matched yet. */
 export function isEstimated(exercise: RoutineExercise): boolean {
   return exercise.source === 'guess' || exercise.source === 'estimate';
-}
-
-/** A change to one session that brings a muscle to its target, or closer to it. */
-export interface Fix {
-  routine: Routine;
-  /** An exercise of the session, or one to add to it. */
-  exercise: RoutineExercise;
-  /** Sets to add each time the session is done. */
-  sets: number;
-  /** Whether the exercise is not in the session yet. */
-  added: boolean;
-}
-
-/**
- * The simplest change for a muscle under its target: more sets of an exercise of the program
- * that is mostly for it, or else an exercise to add, one the user knows first, to the
- * session that already trains it, or its region, the most.
- */
-export function fixFor(
-  muscle: MuscleLine,
-  target: number,
-  routines: Routine[],
-  cycleDays: number,
-  library: Library | undefined,
-): Fix | undefined {
-  const turns = DAYS_PER_WEEK / cycleDays;
-  const missing = target - muscle.sets_per_week;
-  if (routines.length === 0 || missing <= 0) return undefined;
-  const setsOfWeight = (weight: number) =>
-    Math.min(SETS_ADDED_AT_MOST, Math.ceil(missing / (weight * turns)));
-
-  const planned = mostTargeted(muscle.id, routines);
-  if (planned) {
-    return { ...planned, sets: setsOfWeight(planned.exercise.muscles[muscle.id]), added: false };
-  }
-  if (!library) return undefined;
-  const muscles = library.muscles.map((m) => (m.id === muscle.id ? muscle : m));
-  const [best] = recommendations({ ...library, muscles }, muscle.id, target, 1);
-  if (!best) return undefined;
-  const { template_id, title, source, muscles: weights } = best.exercise;
-  return {
-    routine: sessionFor(muscle, routines, library.muscles),
-    exercise: { template_id, title, source, muscles: weights, working_sets: 0 },
-    sets: setsOfWeight(best.weight),
-    added: true,
-  };
-}
-
-/** The program with changes made to it: the saved routines are left as they are. */
-export function withFixes(routines: Routine[], fixes: Fix[]): Routine[] {
-  return routines.map((routine) => {
-    const exercises = routine.exercises.map((e) => ({ ...e }));
-    for (const fix of fixes.filter((f) => f.routine.id === routine.id)) {
-      const planned = exercises.find((e) => e.template_id === fix.exercise.template_id);
-      if (planned) planned.working_sets += fix.sets;
-      else exercises.push({ ...fix.exercise, working_sets: fix.sets });
-    }
-    return { ...routine, exercises };
-  });
-}
-
-/** Adds a change to the others: one line per exercise and session, whatever it took. */
-export function addFix(fixes: Fix[], fix: Fix): Fix[] {
-  const same = fixes.findIndex((f) => sameFix(f, fix));
-  return same < 0
-    ? [...fixes, fix]
-    : fixes.map((f, index) => (index === same ? { ...f, sets: f.sets + fix.sets } : f));
-}
-
-export function sameFix(a: Fix, b: Fix): boolean {
-  return a.routine.id === b.routine.id && a.exercise.template_id === b.exercise.template_id;
-}
-
-/** The planned exercise most for a muscle; between equals, the one with the fewest sets. */
-function mostTargeted(
-  muscleId: string,
-  routines: Routine[],
-): { routine: Routine; exercise: RoutineExercise } | undefined {
-  const weight = (e: RoutineExercise) => e.muscles[muscleId] ?? 0;
-  const share = (e: RoutineExercise) =>
-    weight(e) / Object.values(e.muscles).reduce((sum, w) => sum + w, 0);
-  return routines
-    .flatMap((routine) => routine.exercises.map((exercise) => ({ routine, exercise })))
-    .filter(({ exercise }) => weight(exercise) >= MOSTLY)
-    .sort(
-      ({ exercise: a }, { exercise: b }) =>
-        weight(b) - weight(a) || share(b) - share(a) || a.working_sets - b.working_sets,
-    )[0];
-}
-
-/** The session an exercise for this muscle fits best. */
-function sessionFor(muscle: MuscleLine, routines: Routine[], muscles: MuscleInfo[]): Routine {
-  const region = muscles.filter((m) => m.region === muscle.region).map((m) => m.id);
-  const volumes = new Map(routines.map((r) => [r, sessionVolume(r)]));
-  const own = (r: Routine) => volumes.get(r)!.get(muscle.id) ?? 0;
-  const near = (r: Routine) => region.reduce((sum, id) => sum + (volumes.get(r)!.get(id) ?? 0), 0);
-  return [...routines].sort((a, b) => own(b) - own(a) || near(b) - near(a))[0];
 }

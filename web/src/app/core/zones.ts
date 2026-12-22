@@ -32,29 +32,42 @@ export function zoneOf(setsPerWeek: number): Zone {
  * lighter in the dark, checked as an ordinal ramp on both. No volume at all is an alert,
  * not a volume: the reference "critical" red, always shown with its "not trained" label.
  */
-const LIGHT: Record<Exclude<Zone, 'none'>, string> = {
-  low: '#84b9f3',
-  growth: '#338ced',
-  solid: '#1b64be',
-  high: '#0e3d7e',
-};
-const DARK: Record<Exclude<Zone, 'none'>, string> = {
-  low: '#a9cff9',
-  growth: '#6aabf1',
-  solid: '#338ced',
-  high: '#1b64be',
-};
+const LIGHT = ['#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];
+const DARK = ['#a9cff9', '#6aabf1', '#338ced', '#1b64be'];
 
 const NOT_TRAINED = '#dc3c3d';
 
 export function zoneColor(zone: Zone, dark: boolean): string {
   if (zone === 'none') return NOT_TRAINED;
-  return (dark ? DARK : LIGHT)[zone];
+  return (dark ? DARK : LIGHT)[ZONES.indexOf(zone) - 1];
 }
 
 /** A muscle's fill: its zone's, but one the user ignores and does not train stays neutral. */
 export function muscleColor(setsPerWeek: number, ignored: boolean, dark: boolean): string {
   const zone = zoneOf(setsPerWeek);
-  if (zone === 'none' && ignored) return dark ? '#b4b4b4' : '#d9d9d9';
-  return zoneColor(zone, dark);
+  return zone === 'none' && ignored ? restColor(dark) : zoneColor(zone, dark);
+}
+
+/** A muscle left alone on purpose: nothing to point out. */
+function restColor(dark: boolean): string {
+  return dark ? '#b4b4b4' : '#d9d9d9';
+}
+
+/**
+ * How much one session is for a muscle, in fractional sets: a scale to read a session by,
+ * not a recommendation. A muscle it leaves alone is neutral, since another session has it.
+ */
+export const SESSION_FROM = [0, 2, 4, 8];
+
+export function sessionColor(sets: number, dark: boolean): string {
+  return sets > 0 ? (dark ? DARK : LIGHT)[sessionStep(sets)] : restColor(dark);
+}
+
+/** The ink to write on that colour. */
+export function sessionInk(sets: number, dark: boolean): string {
+  return sessionStep(sets) >= (dark ? 3 : 2) ? '#ffffff' : '#191919';
+}
+
+function sessionStep(sets: number): number {
+  return SESSION_FROM.filter((from) => sets >= from).length - 1;
 }

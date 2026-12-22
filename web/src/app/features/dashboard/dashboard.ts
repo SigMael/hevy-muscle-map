@@ -21,6 +21,7 @@ import { MuscleLine, Report } from '../../core/models';
 import { muscleName, shortName } from '../../core/muscles';
 import { Period } from '../../core/period';
 import { isAccountProblem } from '../../core/problem';
+import { ProgramChoices } from '../../core/program-choices';
 import { prefersDark } from '../../core/theme';
 import { ZONES, Zone, muscleColor, zoneColor, zoneOf } from '../../core/zones';
 import { PeriodPicker } from '../../shared/period-picker';
@@ -37,7 +38,7 @@ import { WeekMap } from './week-map';
 const HALF = 50;
 
 /**
- * The overview: the figure coloured by volume zone, half of it as Hevy would;
+ * The workouts done: the figure coloured by volume zone, half of it as Hevy would;
  * Hevy's numbers against the muscles they stand for; what it means in a few cards; how it
  * moves week after week; then every muscle as a list.
  */
@@ -61,7 +62,7 @@ const HALF = 50;
   styleUrl: './dashboard.css',
 })
 export class DashboardPage {
-  /** Set by the `/demo` route: synthetic data, no account needed. */
+  /** Set by the `/demo/sessions` route: synthetic data, no account needed. */
   readonly demo = input(false);
 
   protected readonly i18n = inject(I18n);
@@ -70,6 +71,7 @@ export class DashboardPage {
   private readonly dark = prefersDark();
 
   private readonly goalsStore = inject(GoalsStore);
+  private readonly choices = inject(ProgramChoices);
   protected readonly report = httpResource<Report>(() =>
     this.api.reportUrl(this.period.weeks(), this.demo()),
   );
@@ -259,6 +261,7 @@ export class DashboardPage {
     this.api.forgetMe().subscribe({
       next: () => {
         this.goalsStore.forget();
+        this.choices.forget();
         this.report.reload();
       },
       error: () => this.forgetFailed.set(true),

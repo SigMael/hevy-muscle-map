@@ -1,0 +1,62 @@
+<app-sets-scale per="session" />
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'table.muscle' | t }}</span>
+        </th>
+        @for (routine of routines(); track routine.id) {
+          <th scope="col" class="session">
+            <a [routerLink]="[]" [queryParams]="{ routine: routine.id }" [title]="routine.title">{{
+              routine.title
+            }}</a>
+          </th>
+        }
+        <th scope="col" class="week">{{ 'table.week' | t }}</th>
+      </tr>
+    </thead>
+    @for (group of regions(); track group.region) {
+      <tbody>
+        <tr>
+          <th scope="rowgroup" class="region" [attr.colspan]="routines().length + 2">
+            <span>{{ regionKey(group.region) | t }}</span>
+          </th>
+        </tr>
+        @for (row of group.rows; track row.muscle.id) {
+          <tr [class.ignored]="row.ignored">
+            <th scope="row">
+              <a [routerLink]="[musclesPath(), row.muscle.id]">{{ name(row.muscle) }}</a>
+            </th>
+            @for (cell of row.cells; track $index) {
+              <td>
+                @if (cell.sets > 0) {
+                  <span class="cell" [style.background]="cell.color" [style.color]="cell.ink">{{
+                    i18n.sets(cell.sets)
+                  }}</span>
+                } @else {
+                  <span class="cell empty" aria-hidden="true"></span>
+                }
+              </td>
+            }
+            <td class="week">
+              <span class="total">{{ i18n.number(row.muscle.sets_per_week) }}</span>
+              @if (row.ignored) {
+                <span class="mark" role="img" [attr.aria-label]="'category.ignore' | t">–</span>
+              } @else {
+                <span class="target">/ {{ row.target }}</span>
+                @if (row.missing > 0) {
+                  <strong class="mark" [title]="'table.missing' | t: { n: row.missing }"
+                    >+{{ row.missing }}</strong
+                  >
+                } @else {
+                  <span class="mark" role="img" [attr.aria-label]="'table.reached' | t">✓</span>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</div>

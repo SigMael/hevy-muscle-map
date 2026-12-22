@@ -2,6 +2,14 @@
   display: block;
 }
 
+:host(.still) {
+  pointer-events: none;
+}
+
+:host(.still) .figures {
+  gap: 4px;
+}
+
 .figures {
   position: relative;
   display: grid;

@@ -74,7 +74,7 @@ const CURTAIN_GRIP = 20;
         <div class="tooltip" [style.left.px]="h.x" [style.top.px]="h.y">
           @let hovered = describe()(h.muscle, h.second);
           <strong>{{ hovered.name }}</strong>
-          <span>{{ i18n.number(hovered.value) }} {{ 'unit.setsPerWeek' | t }}</span>
+          <span>{{ i18n.number(hovered.value) }} {{ unit() | t }}</span>
         </div>
       }
       @if (selectedLine(); as muscle) {
@@ -86,7 +86,7 @@ const CURTAIN_GRIP = 20;
           <span class="chip-text">
             @let picked = describe()(muscle, selectedInSecond());
             <strong>{{ picked.name }}</strong>
-            <span>{{ i18n.number(picked.value) }} {{ 'unit.setsPerWeek' | t }}</span>
+            <span>{{ i18n.number(picked.value) }} {{ unit() | t }}</span>
           </span>
           @if (detailsBase(); as base) {
             <a [routerLink]="[base, muscle.id]">{{ 'panel.details' | t }} →</a>
@@ -356,6 +356,8 @@ export class Body3d {
   readonly comparing = input(false);
   /** What to call each side while comparing. */
   readonly sides = input<[string, string]>(['', '']);
+  /** What the values are counted in. */
+  readonly unit = input<TranslationKey>('unit.setsPerWeek');
   /** What to do with the figure, under it. */
   readonly hint = input<TranslationKey>('map3d.hint');
   /** What the tooltip and the selection strip say about a muscle, in either paint. */

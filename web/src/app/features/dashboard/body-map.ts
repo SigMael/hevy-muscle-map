@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { I18n, TranslatePipe } from '../../core/i18n';
+import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { BACK, FRONT, FigureGeometry, mirror } from './body-map.geometry';
 
@@ -24,11 +24,15 @@ interface Figure {
   geometry: FigureGeometry;
 }
 
-/** Front and back figures, each muscle filled by its sets per week. A muscle opens its page. */
+/**
+ * Front and back figures, each muscle filled by its sets. A muscle can be picked, unless the
+ * figure is only a picture next to its own text (`still`).
+ */
 @Component({
   selector: 'app-body-map',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.still]': 'still()', '[attr.aria-hidden]': 'still() || null' },
   template: `
     <div class="figures">
       @for (figure of figures; track figure.label) {
@@ -47,7 +51,7 @@ interface Figure {
               @if (line) {
                 <polygon
                   class="muscle"
-                  tabindex="0"
+                  [attr.tabindex]="still() ? null : 0"
                   role="link"
                   [attr.points]="shape.points"
                   [attr.fill]="fills().get(line.id)"
@@ -73,12 +77,14 @@ interface Figure {
               }
             }
           </svg>
-          <figcaption>{{ figure.label | t }}</figcaption>
+          @if (!still()) {
+            <figcaption>{{ figure.label | t }}</figcaption>
+          }
         </figure>
       }
       @if (hover(); as h) {
         <div class="tooltip" role="status" [style.left.px]="h.x" [style.top.px]="h.y">
-          <strong>{{ i18n.number(h.muscle.sets_per_week) }} {{ 'unit.setsPerWeek' | t }}</strong>
+          <strong>{{ i18n.number(h.muscle.sets_per_week) }} {{ unit() | t }}</strong>
           <span>{{ name(h.muscle) }}</span>
           @if (h.muscle.estimated_share >= 0.05) {
             <span class="secondary">{{
@@ -98,6 +104,9 @@ export class BodyMap {
   readonly muscles = input.required<MuscleLine[]>();
   /** The fill of each muscle, by id. */
   readonly fills = input.required<ReadonlyMap<string, string>>();
+  readonly still = input(false);
+  /** What the values are counted in. */
+  readonly unit = input<TranslationKey>('unit.setsPerWeek');
   /** The id of the muscle clicked, or chosen with Enter. */
   readonly picked = output<string>();
 
@@ -124,7 +133,7 @@ export class BodyMap {
   }
 
   protected ariaLabel(line: MuscleLine): string {
-    return `${this.name(line)}: ${this.i18n.number(line.sets_per_week)} ${this.i18n.t('unit.setsPerWeek')}`;
+    return `${this.name(line)}: ${this.i18n.number(line.sets_per_week)} ${this.i18n.t(this.unit())}`;
   }
 
   protected show(muscle: MuscleLine, event: PointerEvent): void {

@@ -1,25 +1,27 @@
 import { Routes } from '@angular/router';
 
-import { DashboardPage } from './features/dashboard/dashboard';
 import { ExercisesPage } from './features/exercises/exercises';
 import { MusclePage } from './features/muscle/muscle-page';
 import { RoutinesPage } from './features/routines/routines-page';
 
-/** Loaded when opened: only this page needs drag and drop. */
+/** Loaded when opened: the app starts on the routines. */
 const goalsPage = () => import('./features/goals/goals-page').then((m) => m.GoalsPage);
+const sessionsPage = () => import('./features/dashboard/dashboard').then((m) => m.DashboardPage);
 
 export const routes: Routes = [
-  { path: '', component: DashboardPage },
+  { path: '', component: RoutinesPage },
+  { path: 'goals', loadComponent: goalsPage },
+  { path: 'sessions', loadComponent: sessionsPage },
   { path: 'muscles', component: MusclePage },
   { path: 'muscles/:muscle', component: MusclePage },
-  { path: 'goals', loadComponent: goalsPage },
-  { path: 'routines', component: RoutinesPage },
   { path: 'exercises', component: ExercisesPage },
-  { path: 'demo', component: DashboardPage, data: { demo: true } },
+  { path: 'demo', component: RoutinesPage, data: { demo: true } },
+  { path: 'demo/goals', loadComponent: goalsPage, data: { demo: true } },
+  { path: 'demo/sessions', loadComponent: sessionsPage, data: { demo: true } },
   { path: 'demo/muscles', component: MusclePage, data: { demo: true } },
   { path: 'demo/muscles/:muscle', component: MusclePage, data: { demo: true } },
-  { path: 'demo/goals', loadComponent: goalsPage, data: { demo: true } },
-  { path: 'demo/routines', component: RoutinesPage, data: { demo: true } },
   { path: 'demo/exercises', component: ExercisesPage, data: { demo: true } },
+  // Where the routines were.
+  { path: 'demo/routines', redirectTo: 'demo' },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,115 @@
+<nav class="sessions" [attr.aria-label]="'session.others' | t">
+  <a class="segment" [routerLink]="[]">← {{ 'session.back' | t }}</a>
+  @for (other of siblings(); track other.id) {
+    <a
+      class="segment"
+      [routerLink]="[]"
+      [queryParams]="{ routine: other.id }"
+      [class.selected]="other.id === routine().id"
+      [attr.aria-current]="other.id === routine().id ? 'page' : null"
+      >{{ other.title }}</a
+    >
+  }
+</nav>
+
+<ng-template #from let-parts>
+  <ul class="parts">
+    @for (part of parts; track $index) {
+      <li>
+        <span>{{ part.exercise.title }}</span>
+        <app-level-dots [weight]="part.weight" />
+        <span class="number">{{
+          'session.part'
+            | t
+              : {
+                  n: part.exercise.working_sets,
+                  weight: part.weight.toLocaleString(i18n.lang()),
+                  sets: i18n.sets(part.sets),
+                }
+        }}</span>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<div class="content">
+  <section class="hero card">
+    <div class="figure">
+      @if (flat()) {
+        <app-body-map
+          [muscles]="lines()"
+          [fills]="fills()"
+          unit="unit.setsPerSession"
+          (picked)="selected.set($event)"
+        />
+      } @else {
+        <app-body-3d
+          [muscles]="lines()"
+          [fills]="fills()"
+          [(selected)]="selected"
+          unit="unit.setsPerSession"
+          (unsupported)="flat.set(true)"
+        />
+      }
+      <app-sets-scale per="session" />
+      @if (picked(); as line) {
+        <div class="callout" aria-live="polite">
+          <strong>{{ name(line.muscle) }}</strong>
+          @if (line.parts.length > 0) {
+            <ng-container *ngTemplateOutlet="from; context: { $implicit: line.parts }" />
+          } @else {
+            <p>{{ 'session.untouched' | t }}</p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="summary">
+      <h1>{{ routine().title }}</h1>
+      <p class="note">
+        {{ 'session.summary' | t: { sets: sets(), n: trained().length } }}
+      </p>
+      <h2>{{ 'session.muscles' | t }}</h2>
+      <p class="note">{{ 'session.musclesNote' | t }}</p>
+      <ul class="trained">
+        @for (line of trained(); track line.muscle.id) {
+          <li>
+            <details>
+              <summary>
+                <span class="name">{{ name(line.muscle) }}</span>
+                <span class="track">
+                  <span [style.width.%]="line.percent" [style.background]="line.color"></span>
+                </span>
+                <span class="number">{{ i18n.sets(line.sets) }}</span>
+              </summary>
+              <ng-container *ngTemplateOutlet="from; context: { $implicit: line.parts }" />
+            </details>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ 'session.exercises' | t }}</h2>
+    <p class="note">{{ 'session.exercisesNote' | t }}</p>
+    <ul class="exercises">
+      @for (line of exercises(); track $index) {
+        <li>
+          <span class="title">
+            <strong>{{ line.exercise.title }}</strong>
+            @if (line.estimated) {
+              <a class="badge" [routerLink]="exercisesPath()">{{ 'badge.estimate' | t }}</a>
+            }
+          </span>
+          <span class="number">{{ 'routines.sets' | t: { n: line.exercise.working_sets } }}</span>
+          <app-muscle-chips
+            [weights]="line.exercise.muscles"
+            [referential]="referential()"
+            [expandable]="true"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+</div>
