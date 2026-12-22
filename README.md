@@ -105,8 +105,8 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   of the week above and whether each muscle went up or down over the period. Priorities and
   what moved the most come first. Weeks are seven days ending today, as in the averages, so
   the last one is never half empty. Every muscle follows as a list of bullet bars.
-- **Your program, before doing it.** A folder of saved routines and a number of sessions a
-  week: the sets it would bring each muscle, next to today's on the figure, how many muscles
+- **Your program, before doing it.** A folder of saved routines, each done once in a cycle
+  of as many days as you like: the sets a week it would bring each muscle, next to today's on the figure, how many muscles
   get enough, and one change to make for each that does not. A change can be tried on the
   spot; nothing is written to Hevy.
 - **A page per muscle.** Where it stands against its target, what would bring it there

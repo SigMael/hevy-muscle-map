@@ -62,7 +62,7 @@ select {
 }
 
 .stepper output {
-  min-width: 44px;
+  min-width: 112px;
   color: var(--text-primary);
   font-size: 22px;
   font-variant-numeric: tabular-nums;

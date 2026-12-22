@@ -279,16 +279,21 @@ const EN = {
     'To read your saved routines, Muscle Map needs one more permission from Hevy. Connect again to give it: your matches are kept.',
   'routines.title': 'Does my program cover what I need?',
   'routines.intro':
-    'Pick a folder of saved routines and how often you train: each muscle gets its sets for a week, before you do them.',
+    'Pick a folder of saved routines and how long your cycle is: see what each muscle gets, before doing a single session.',
   'routines.none': 'No saved routine with sets in it. Create one in Hevy, then come back here.',
   'routines.program': 'Your program',
   'routines.folder': 'Folder',
   'routines.noFolder': 'My routines',
-  'routines.sessions': 'Sessions a week',
-  'routines.less': 'One session less',
-  'routines.more': 'One session more',
-  'routines.average': 'You averaged {n} a week over the last {weeks} weeks.',
-  'routines.turns': '{n} routines taking turns: each one comes back every {days} days or so.',
+  'routines.cycle': 'Length of the cycle',
+  'routines.less': 'One day less',
+  'routines.more': 'One day more',
+  'routines.average':
+    'At your pace over the last {weeks} weeks ({n} sessions a week), it takes about {days} {days|day|days}.',
+  'routines.turns':
+    'A cycle is each ticked routine once: {n} {n|session|sessions} in {days} {days|day|days}, or {perWeek} a week.',
+  'routines.days': '{n} {n|day|days}',
+  'routines.perWeek':
+    'Sets are then counted per 7 days, as the studies do, to compare them with what is enough.',
   'routines.sets': '{n} {n|set|sets}',
   'routines.pickOne': 'Tick at least one routine.',
   'routines.covered': '{covered} {covered|muscle|muscles} out of {total} {covered|gets|get} enough',
@@ -616,17 +621,22 @@ const FR: Record<TranslationKey, string> = {
     'Pour lire vos routines enregistrées, Muscle Map a besoin d’une autorisation de plus dans Hevy. Reconnectez-vous pour la donner : vos associations sont conservées.',
   'routines.title': 'Mon programme répond-il à mes besoins ?',
   'routines.intro':
-    'Choisissez un dossier de routines enregistrées et votre rythme : chaque muscle reçoit ses séries de la semaine, avant même de les faire.',
+    'Choisissez un dossier de routines enregistrées et la durée de votre cycle : voyez ce que chaque muscle reçoit, avant même de faire les séances.',
   'routines.none':
     'Aucune routine enregistrée avec des séries. Créez-en une dans Hevy, puis revenez ici.',
   'routines.program': 'Votre programme',
   'routines.folder': 'Dossier',
   'routines.noFolder': 'Mes routines',
-  'routines.sessions': 'Séances par semaine',
-  'routines.less': 'Une séance de moins',
-  'routines.more': 'Une séance de plus',
-  'routines.average': 'Votre moyenne : {n} par semaine sur les {weeks} dernières semaines.',
-  'routines.turns': '{n} routines à tour de rôle : chacune revient environ tous les {days} jours.',
+  'routines.cycle': 'Durée du cycle',
+  'routines.less': 'Un jour de moins',
+  'routines.more': 'Un jour de plus',
+  'routines.average':
+    'À votre rythme des {weeks} dernières semaines ({n} séances par semaine), il dure environ {days} {days|jour|jours}.',
+  'routines.turns':
+    'Un cycle, c’est chaque routine cochée une fois : {n} {n|séance|séances} en {days} {days|jour|jours}, soit {perWeek} par semaine.',
+  'routines.days': '{n} {n|jour|jours}',
+  'routines.perWeek':
+    'Les séries sont ensuite ramenées à 7 jours, l’unité des études, pour les comparer au volume suffisant.',
   'routines.sets': '{n} {n|série|séries}',
   'routines.pickOne': 'Cochez au moins une routine.',
   'routines.covered':

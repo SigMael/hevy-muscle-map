@@ -24,22 +24,22 @@
             </label>
           }
           <div class="setting">
-            <span id="sessions-label">{{ 'routines.sessions' | t }}</span>
-            <div class="stepper" role="group" aria-labelledby="sessions-label">
+            <span id="cycle-label">{{ 'routines.cycle' | t }}</span>
+            <div class="stepper" role="group" aria-labelledby="cycle-label">
               <button
                 type="button"
                 [attr.aria-label]="'routines.less' | t"
-                [disabled]="sessions() <= 1"
-                (click)="train(-1)"
+                [disabled]="cycleDays() <= 1"
+                (click)="lengthen(-1)"
               >
                 −
               </button>
-              <output aria-live="polite">{{ sessions() }}</output>
+              <output aria-live="polite">{{ 'routines.days' | t: { n: cycleDays() } }}</output>
               <button
                 type="button"
                 [attr.aria-label]="'routines.more' | t"
-                [disabled]="sessions() >= mostSessions"
-                (click)="train(1)"
+                [disabled]="cycleDays() >= longestCycle"
+                (click)="lengthen(1)"
               >
                 +
               </button>
@@ -62,7 +62,15 @@
         </ul>
         @if (program().length > 0) {
           <p class="source">
-            {{ 'routines.turns' | t: { n: program().length, days: everyDays() } }}
+            {{
+              'routines.turns'
+                | t
+                  : {
+                      n: program().length,
+                      days: cycleDays(),
+                      perWeek: i18n.number(sessionsPerWeek()),
+                    }
+            }}
             @if (data.value().workouts_per_week > 0) {
               {{
                 'routines.average'
@@ -70,9 +78,11 @@
                     : {
                         n: i18n.number(data.value().workouts_per_week),
                         weeks: data.value().averaged_weeks,
+                        days: usualDays(),
                       }
               }}
             }
+            {{ 'routines.perWeek' | t }}
           </p>
         }
       </section>

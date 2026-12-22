@@ -6,6 +6,7 @@ import {
   fixFor,
   mainMuscles,
   planned,
+  usualCycle,
   withFixes,
 } from './program';
 
@@ -47,16 +48,30 @@ function volumes(lines: MuscleLine[]): Record<string, number> {
 }
 
 describe('planned', () => {
-  it('adds up the sets of the routines taking turns, and what is estimated', () => {
-    const lines = planned(TODAY, [LEGS, PUSH], 3);
+  it('adds up the sets of a cycle, brought to a week, and what is estimated', () => {
+    const lines = planned(TODAY, [LEGS, PUSH], 14 / 3);
 
-    // Each routine is done one week and a half times: 5.5 × 1.5, 5 × 1.5.
+    // One and a half cycles a week: 5.5 × 1.5, 5 × 1.5.
     expect(volumes(lines)).toEqual({ quadriceps: 8.25, hamstrings: 7.5, gastrocnemius: 0 });
     expect(lines.map((m) => m.estimated_share)).toEqual([0, 0.4, 0]);
   });
 
+  it('brings less the longer the cycle', () => {
+    expect(volumes(planned(TODAY, [LEGS], 7))['quadriceps']).toBe(5.5);
+    expect(volumes(planned(TODAY, [LEGS], 10))['quadriceps']).toBe(3.85);
+  });
+
   it('is nothing without a routine', () => {
     expect(planned(TODAY, [], 3).every((m) => m.sets_per_week === 0)).toBe(true);
+  });
+});
+
+describe('usualCycle', () => {
+  it('is as long as the user takes for that many sessions, a week by default', () => {
+    expect(usualCycle(4, 3.5)).toBe(8);
+    expect(usualCycle(3, 6)).toBe(4);
+    expect(usualCycle(3, 0)).toBe(7);
+    expect(usualCycle(6, 0.5)).toBe(28);
   });
 });
 
@@ -106,7 +121,7 @@ describe('fixFor', () => {
   };
 
   it('prefers more sets of the most targeted exercise already planned', () => {
-    const fix = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 3, library)!;
+    const fix = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 14 / 3, library)!;
 
     expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual(['Leg Curl', 'Legs', false]);
     // 2.5 sets a week missing, one session and a half a week.
@@ -114,7 +129,7 @@ describe('fixFor', () => {
   });
 
   it('else adds an exercise to the session of that region, a few sets at most', () => {
-    const fix = fixFor(muscle('gastrocnemius', 0), true, [PUSH, LEGS], 2, library)!;
+    const fix = fixFor(muscle('gastrocnemius', 0), true, [PUSH, LEGS], 7, library)!;
 
     expect([fix.exercise.title, fix.routine.title, fix.added]).toEqual([
       'Calf Raise',
@@ -125,18 +140,18 @@ describe('fixFor', () => {
   });
 
   it('has nothing to say of a muscle on target, nor without any exercise for it', () => {
-    expect(fixFor(muscle('hamstrings', 4), false, [LEGS], 1, library)).toBeUndefined();
-    expect(fixFor(muscle('gastrocnemius', 0), false, [LEGS], 1, undefined)).toBeUndefined();
+    expect(fixFor(muscle('hamstrings', 4), false, [LEGS], 7, library)).toBeUndefined();
+    expect(fixFor(muscle('gastrocnemius', 0), false, [LEGS], 7, undefined)).toBeUndefined();
   });
 
   it('can be tried: the program changes, the saved routines do not', () => {
-    const more = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 3, library)!;
-    const add = fixFor(muscle('gastrocnemius', 0), false, [LEGS, PUSH], 3, library)!;
+    const more = fixFor(muscle('hamstrings', 7.5), true, [LEGS, PUSH], 14 / 3, library)!;
+    const add = fixFor(muscle('gastrocnemius', 0), false, [LEGS, PUSH], 14 / 3, library)!;
     const fixes = addFix(addFix(addFix([], more), add), { ...more, sets: 1 });
     expect(fixes.map((f) => f.sets)).toEqual([3, 3]);
 
     const changed = withFixes([LEGS, PUSH], fixes);
-    expect(volumes(planned(TODAY, changed, 3))).toEqual({
+    expect(volumes(planned(TODAY, changed, 14 / 3))).toEqual({
       quadriceps: 8.25,
       hamstrings: 12,
       gastrocnemius: 4.5,

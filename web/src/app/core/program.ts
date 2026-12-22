@@ -7,6 +7,9 @@ import { Library, MuscleInfo, MuscleLine, Routine, RoutineExercise } from './mod
 import { byWeight } from './muscles';
 import { ACCESSORY_MUSCLES, HIGH_ABOVE } from './zones';
 
+export const DAYS_PER_WEEK = 7;
+/** The longest cycle to plan for, in days. */
+export const LONGEST_CYCLE = 28;
 /** An exercise mostly for a muscle: at least "strong" (three dots of four). */
 const MOSTLY = 0.75;
 /** The most sets worth adding to one exercise in one session. */
@@ -46,15 +49,15 @@ export function mainMuscles(routine: Routine, muscles: MuscleInfo[], limit = 3):
 }
 
 /**
- * Every muscle with the sets a week the program would bring, the routines taking turns:
- * each one is done `sessions / routines.length` times a week.
+ * Every muscle with the sets a week the program would bring, each routine done once in
+ * a cycle of so many days. A week is what the studies count in, whatever the cycle.
  */
 export function planned(
   muscles: MuscleLine[],
   routines: Routine[],
-  sessions: number,
+  cycleDays: number,
 ): MuscleLine[] {
-  const turns = timesPerWeek(routines, sessions);
+  const turns = DAYS_PER_WEEK / cycleDays;
   const volumes = routines.map(sessionVolume);
   const estimated = routines.map((r) =>
     sessionVolume({ ...r, exercises: r.exercises.filter(isEstimated) }),
@@ -72,8 +75,14 @@ export function planned(
   });
 }
 
-export function timesPerWeek(routines: Routine[], sessions: number): number {
-  return routines.length > 0 ? sessions / routines.length : 0;
+/**
+ * How long a cycle of so many sessions takes someone who trains so often: a week without
+ * any workout to tell.
+ */
+export function usualCycle(sessions: number, workoutsPerWeek: number): number {
+  if (workoutsPerWeek <= 0) return DAYS_PER_WEEK;
+  const days = Math.round((DAYS_PER_WEEK * sessions) / workoutsPerWeek);
+  return Math.min(LONGEST_CYCLE, Math.max(1, days));
 }
 
 /** A custom exercise the user has not matched yet. */
@@ -129,13 +138,13 @@ export function fixFor(
   muscle: MuscleLine,
   focused: boolean,
   routines: Routine[],
-  sessions: number,
+  cycleDays: number,
   library: Library | undefined,
 ): Fix | undefined {
-  const turns = timesPerWeek(routines, sessions);
+  const turns = DAYS_PER_WEEK / cycleDays;
   const target = targetOf(focused);
   const missing = target - muscle.sets_per_week;
-  if (turns === 0 || missing <= 0) return undefined;
+  if (routines.length === 0 || missing <= 0) return undefined;
   const setsOfWeight = (weight: number) =>
     Math.min(SETS_ADDED_AT_MOST, Math.ceil(missing / (weight * turns)));
 

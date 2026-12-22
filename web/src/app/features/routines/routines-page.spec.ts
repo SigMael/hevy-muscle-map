@@ -65,6 +65,8 @@ describe('RoutinesPage', () => {
     TestBed.inject(I18n).lang.set('en');
   });
 
+  afterEach(() => localStorage.clear());
+
   async function render() {
     const fixture = TestBed.createComponent(RoutinesPage);
     TestBed.tick();
@@ -92,7 +94,7 @@ describe('RoutinesPage', () => {
     expect(text('option')).toEqual(['Old block', 'New block']);
     expect(element.querySelector('select')!.selectedIndex).toBe(1);
     expect(text('.routines strong')).toEqual(['Squats', 'Curls']);
-    expect(text('.stepper output')).toEqual(['2']);
+    expect(text('.stepper output')).toEqual(['7 days']);
     expect(text('.verdict')).toEqual(['1 muscle out of 2 gets enough']);
   });
 
@@ -108,11 +110,17 @@ describe('RoutinesPage', () => {
     expect(text('.verdict')).toEqual(['1 muscle out of 2 gets enough']);
   });
 
-  it('follows the folder, the routines kept and the number of sessions', async () => {
+  it('follows the routines kept and the length of the cycle, remembered by folder', async () => {
     const { fixture, element, text, press } = await render();
+    const pick = async (index: number) => {
+      const select = element.querySelector('select')!;
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
 
-    await press('.stepper button:last-child');
-    await press('.stepper button:last-child');
+    for (let day = 7; day > 3; day--) await press('.stepper button');
+    expect(text('.stepper output')).toEqual(['3 days']);
     expect(text('.verdict')).toEqual(['Every muscle gets enough']);
 
     await press('.routines input');
@@ -120,11 +128,12 @@ describe('RoutinesPage', () => {
     await press('.routines li:last-child input');
     expect(element.textContent).toContain('Tick at least one routine.');
 
-    const select = element.querySelector('select')!;
-    select.selectedIndex = 0;
-    select.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
+    await pick(0);
     expect(text('.routines strong')).toEqual(['Heavy']);
-    expect(text('.verdict')).toEqual(['1 muscle out of 2 gets enough']);
+    await press('.stepper button:last-child');
+    expect(text('.stepper output')).toEqual(['4 days']);
+    await pick(1);
+    expect(text('.stepper output')).toEqual(['3 days']);
+    expect(JSON.parse(localStorage.getItem('muscle-map.cycles')!)).toEqual({ 1: 4, 2: 3 });
   });
 });

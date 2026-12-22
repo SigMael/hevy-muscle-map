@@ -3,13 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
+import { Cycles } from '../../core/cycle';
 import { Focus } from '../../core/focus';
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { targetOf } from '../../core/insights';
 import { Library, MuscleInfo, MuscleLine, Routine, Routines } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import {
+  DAYS_PER_WEEK,
   Fix,
+  LONGEST_CYCLE,
   addFix,
   coverageOf,
   currentFolder,
@@ -19,6 +22,7 @@ import {
   routinesIn,
   sameFix,
   setsOf,
+  usualCycle,
   withFixes,
 } from '../../core/program';
 import { prefersDark } from '../../core/theme';
@@ -31,7 +35,6 @@ import { MuscleList } from '../dashboard/muscle-list';
 
 /** The library is read for what the user knows: the same weeks as today's volume. */
 const LIBRARY_WEEKS = 12;
-const MOST_SESSIONS = 7;
 const SHORT_SHOWN = 5;
 /** Below this, estimated sets hardly change the picture. */
 const ESTIMATED_WORTH_SAYING = 0.1;
@@ -58,6 +61,7 @@ export class RoutinesPage {
   private readonly api = inject(Api);
   private readonly dark = prefersDark();
   private readonly focus = inject(Focus);
+  private readonly cycles = inject(Cycles);
 
   protected readonly data = httpResource<Routines>(() => this.api.routinesUrl(this.demo()));
   /** For the exercises to suggest; the page works without. */
@@ -68,7 +72,7 @@ export class RoutinesPage {
   protected readonly minimum = GROWTH_FROM;
   protected readonly target = SOLID_FROM;
   protected readonly highAbove = HIGH_ABOVE;
-  protected readonly mostSessions = MOST_SESSIONS;
+  protected readonly longestCycle = LONGEST_CYCLE;
   protected readonly shortShown = SHORT_SHOWN;
 
   /** The routines with sets in them: the others say nothing. */
@@ -101,16 +105,16 @@ export class RoutinesPage {
   private readonly left = signal<ReadonlySet<string>>(new Set());
   private readonly saved = computed(() => this.inFolder().filter((r) => !this.left().has(r.id)));
 
-  /** As often as the user trains now, until they say otherwise. */
-  private readonly pickedSessions = signal<number | undefined>(undefined);
-  protected readonly sessions = computed(() => {
-    const usual = this.data.hasValue() ? Math.round(this.data.value().workouts_per_week) : 0;
-    const sessions = this.pickedSessions() ?? (usual || this.inFolder().length);
-    return Math.min(MOST_SESSIONS, Math.max(1, sessions));
-  });
-  /** Days between two times of the same routine. */
-  protected readonly everyDays = computed(() =>
-    Math.round((7 * this.saved().length) / this.sessions()),
+  /** The days a cycle, each routine once, takes at the pace the user trains now. */
+  protected readonly usualDays = computed(() =>
+    usualCycle(this.saved().length, this.data.hasValue() ? this.data.value().workouts_per_week : 0),
+  );
+  /** As the user said for this folder, or else at their usual pace. */
+  protected readonly cycleDays = computed(
+    () => this.cycles.daysOf(this.folder(), this.demo()) ?? this.usualDays(),
+  );
+  protected readonly sessionsPerWeek = computed(
+    () => (DAYS_PER_WEEK * this.saved().length) / this.cycleDays(),
   );
 
   private readonly fixes = signal<Fix[]>([]);
@@ -121,7 +125,9 @@ export class RoutinesPage {
   protected readonly program = computed(() => withFixes(this.saved(), this.tried()));
 
   /** Every muscle with what the program brings it. */
-  protected readonly lines = computed(() => planned(this.today(), this.program(), this.sessions()));
+  protected readonly lines = computed(() =>
+    planned(this.today(), this.program(), this.cycleDays()),
+  );
   protected readonly todaySets = computed(
     () => new Map(this.today().map((m) => [m.id, m.sets_per_week])),
   );
@@ -143,7 +149,7 @@ export class RoutinesPage {
         muscle,
         focused,
         target: targetOf(focused),
-        fix: fixFor(muscle, focused, this.program(), this.sessions(), library),
+        fix: fixFor(muscle, focused, this.program(), this.cycleDays(), library),
       };
     });
   });
@@ -206,8 +212,8 @@ export class RoutinesPage {
     });
   }
 
-  protected train(more: number): void {
-    this.pickedSessions.set(this.sessions() + more);
+  protected lengthen(days: number): void {
+    this.cycles.set(this.folder(), this.cycleDays() + days, this.demo());
   }
 
   protected try(fix: Fix): void {
