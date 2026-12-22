@@ -27,10 +27,10 @@ export function zoneOf(setsPerWeek: number): Zone {
 }
 
 /**
- * One blue, light to dark with the volume (the reverse on a dark surface, so little volume
- * recedes). Steps 250, 400, 550 and 700 of the reference ramp, checked as an ordinal ramp
- * on both surfaces. No volume at all is an alert, not a volume: the reference "critical"
- * red, always shown with its "not trained" label.
+ * One blue, deeper with the volume, on both surfaces: a deeper blue never means less. The
+ * figure stays light on a dark surface for that. Steps of the reference ramp, a little
+ * lighter in the dark, checked as an ordinal ramp on both. No volume at all is an alert,
+ * not a volume: the reference "critical" red, always shown with its "not trained" label.
  */
 const LIGHT: Record<Exclude<Zone, 'none'>, string> = {
   low: '#84b9f3',
@@ -39,10 +39,10 @@ const LIGHT: Record<Exclude<Zone, 'none'>, string> = {
   high: '#0e3d7e',
 };
 const DARK: Record<Exclude<Zone, 'none'>, string> = {
-  low: '#1757ac',
-  growth: '#257de0',
-  solid: '#6aabf1',
-  high: '#cce3fd',
+  low: '#a9cff9',
+  growth: '#6aabf1',
+  solid: '#338ced',
+  high: '#1b64be',
 };
 
 const NOT_TRAINED = '#dc3c3d';
@@ -55,7 +55,7 @@ export function zoneColor(zone: Zone, dark: boolean): string {
 /** A muscle's fill: like its zone, but a small accessory muscle left alone stays neutral. */
 export function muscleColor(muscleId: string, setsPerWeek: number, dark: boolean): string {
   const zone = zoneOf(setsPerWeek);
-  if (zone === 'none' && ACCESSORY_MUSCLES.has(muscleId)) return dark ? '#3a3a3a' : '#d9d9d9';
+  if (zone === 'none' && ACCESSORY_MUSCLES.has(muscleId)) return dark ? '#b4b4b4' : '#d9d9d9';
   return zoneColor(zone, dark);
 }
 

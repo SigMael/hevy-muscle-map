@@ -240,6 +240,8 @@ const CURTAIN_GRIP = 20;
       margin-left: -1px;
       border-radius: 1px;
       background: var(--text-primary);
+      /* Seen on the figure as on the card, whatever the theme. */
+      box-shadow: 0 0 0 1px var(--surface-1);
       pointer-events: none;
     }
     .side {
@@ -404,7 +406,7 @@ export class Body3d {
       const scene = this.scene();
       if (!scene) return;
       scene.setPaints(
-        this.dark() ? '#262626' : '#f3f3f3',
+        this.dark() ? '#d6d6d6' : '#f3f3f3',
         { fills: this.fills(), shown: this.shown() },
         this.second(),
         !this.painted,
