@@ -80,6 +80,8 @@ export class DashboardPage implements OnInit {
       : undefined,
   );
 
+  protected readonly cycleDays = this.program.cycleDays;
+
   /** WebGL missing: the flat front and back map instead of the 3D figure. */
   protected readonly flat = signal(false);
   protected readonly selected = signal<string | null>(null);

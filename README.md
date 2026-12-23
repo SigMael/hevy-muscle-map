@@ -121,7 +121,7 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   page. The muscles below their goal come first, in orange, each filled up to where it is.
   Goals are saved with the account.
 - **Workouts done.** What was really done, in its own tab: Hevy's count next to this one, then
-  the sets planned and the sets done for each muscle, over the period you choose.
+  the sets planned and the sets done for each muscle, over one week, two weeks or a month.
 - **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per
   group on the left, muscle by muscle on the right, with a handle to slide to either one; a
   tap reads the muscle as its side does. Below, every group on one

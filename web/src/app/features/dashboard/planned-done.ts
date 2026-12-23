@@ -24,7 +24,12 @@ import { Icon } from '../../shared/icon';
         'planned.title' | t: { n: lines().same.length, total: total() }
       }}
     </h2>
-    <p class="note">{{ 'planned.note' | t }}</p>
+    <p class="note">
+      {{ 'planned.note' | t }}
+      @if (cycleDays() > periodDays()) {
+        {{ 'planned.partial' | t: { days: cycleDays() } }}
+      }
+    </p>
     @if (lines().less.length > 0) {
       <h3>{{ 'planned.less' | t }}</h3>
       <ng-container *ngTemplateOutlet="rows; context: { $implicit: lines().less }" />
@@ -147,6 +152,8 @@ export class PlannedDone {
   readonly program = input.required<MuscleLine[]>();
   /** Every muscle with the sets a week of the workouts done. */
   readonly done = input.required<MuscleLine[]>();
+  readonly cycleDays = input.required<number>();
+  readonly periodDays = input.required<number>();
   readonly goals = input.required<Goals>();
   readonly musclesPath = input.required<string>();
 

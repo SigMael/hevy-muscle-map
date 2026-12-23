@@ -70,6 +70,8 @@ const ROUTINES: Routines = {
 
 describe('DashboardPage', () => {
   beforeEach(() => {
+    // The period picked in another test.
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -133,6 +135,41 @@ describe('DashboardPage', () => {
     expect(element.querySelector('app-planned-done a')!.getAttribute('href')).toBe(
       '/muscles/delt_rear',
     );
+  });
+
+  it('offers the last week, two weeks or month', async () => {
+    const { fixture, element, text } = await render();
+    expect(text('app-period-picker button')).toEqual(['1 week', '2 weeks', '1 month']);
+
+    element.querySelector<HTMLButtonElement>('app-period-picker button')!.click();
+    TestBed.tick();
+    TestBed.inject(HttpTestingController)
+      .expectOne('api/report?weeks=1')
+      .flush({ ...REPORT, weeks: 1, averaged_weeks: 1, workouts: 1 });
+    await fixture.whenStable();
+
+    expect(text('.intro p')).toEqual(['1 workout over 1 week.']);
+  });
+
+  it.each([
+    { weeks: 1, warned: true },
+    { weeks: 2, warned: false },
+  ])('warns when a cycle of 14 days is longer than $weeks week(s)', async ({ weeks, warned }) => {
+    const [pull] = ROUTINES.routines;
+    const { text } = await render(
+      { ...REPORT, weeks, averaged_weeks: weeks },
+      { ...ROUTINES, routines: [pull, { ...pull, id: 'again' }] },
+    );
+
+    expect(text('app-planned-done .note')[0].includes('Your cycle lasts 14 days')).toBe(warned);
+  });
+
+  it('says so when the period has no workout', async () => {
+    const { text } = await render({ ...REPORT, workouts: 0, empty_weeks: 4 });
+
+    expect(text('.intro p')).toEqual(['No workout in this period.']);
+    expect(text('app-planned-done')).toEqual([]);
+    expect(text('app-hevy-comparison')).toEqual([]);
   });
 
   it('has nothing to compare to without a saved routine', async () => {

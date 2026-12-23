@@ -1,5 +1,5 @@
 //! The demo data of the web front (`web/public/demo/`), computed by the real engine from a
-//! made-up year of training, so the demo pages agree with each other at every period.
+//! made-up year of training, so the demo pages agree with each other.
 //!
 //! The test fails when the committed files are out of date, for example after a change of
 //! coefficients. To write them again: `UPDATE_DEMO=1 cargo test -p muscle-api --test demo`.
@@ -16,7 +16,10 @@ use muscle_api::{
 use muscle_engine::hevy::{ExerciseTemplate, Workout, WorkoutExercise, WorkoutSet};
 use serde::Serialize;
 
-const PERIODS: [u32; 4] = [4, 12, 26, 52];
+/// Those of the workouts done.
+const PERIODS: [u32; 3] = [1, 2, 4];
+/// The exercises are listed over a year.
+const LIBRARY_WEEKS: u32 = 52;
 const CATALOG: &str = include_str!("../../../data/exercises.toml");
 
 /// One exercise of a session: a built-in exercise by its Hevy title, or a custom one by id.
@@ -223,7 +226,7 @@ fn the_demo_data_is_up_to_date() {
             &account,
             &corrections,
             &planned,
-            52,
+            LIBRARY_WEEKS,
             now,
         )),
     )];
@@ -254,11 +257,17 @@ fn the_demo_data_is_up_to_date() {
             format!("report-{weeks}.json"),
             pretty(&build_report(&engine, &account, &overrides, weeks, now)),
         ));
-        files.push((
-            format!("exercises-{weeks}.json"),
-            compact(&build_library(&engine, &account, &overrides, weeks, now)),
-        ));
     }
+    files.push((
+        format!("exercises-{LIBRARY_WEEKS}.json"),
+        compact(&build_library(
+            &engine,
+            &account,
+            &overrides,
+            LIBRARY_WEEKS,
+            now,
+        )),
+    ));
 
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/public/demo");
     if env::var_os("UPDATE_DEMO").is_some() {

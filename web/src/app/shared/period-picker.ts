@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { I18n, TranslatePipe, TranslationKey } from '../core/i18n';
 import { Period } from '../core/period';
 
-/** The period every page looks at, as one segmented control: 4 weeks to a year. */
+/** How far back the workouts done go, as one segmented control: a week to a month. */
 @Component({
   selector: 'app-period-picker',
   imports: [TranslatePipe],

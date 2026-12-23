@@ -8,77 +8,85 @@
     <h1>{{ 'sessions.title' | t }}</h1>
     <app-period-picker />
     <p>
-      {{ 'hero.workouts' | t: { n: data.workouts, weeks: data.averaged_weeks } }}
-      @if (data.averaged_weeks < data.weeks) {
-        {{ 'hero.recent' | t: { n: data.averaged_weeks } }}
-      }
-      @if (data.empty_weeks > 0 && data.workouts > 0) {
-        {{ 'hero.emptyWeeks' | t: { n: data.empty_weeks } }}
+      @if (data.workouts === 0) {
+        {{ 'hero.none' | t }}
+      } @else {
+        {{ 'hero.workouts' | t: { n: data.workouts, weeks: data.averaged_weeks } }}
+        @if (data.averaged_weeks < data.weeks) {
+          {{ 'hero.recent' | t: { n: data.averaged_weeks } }}
+        }
+        @if (data.empty_weeks > 0) {
+          {{ 'hero.emptyWeeks' | t: { n: data.empty_weeks } }}
+        }
       }
     </p>
   </header>
 
-  <div class="content" [class.reloading]="report.isLoading() || report.error()">
-    @if (planned(); as planned) {
-      <app-planned-done
-        class="card"
-        [program]="planned"
-        [done]="data.muscles"
-        [goals]="goals()"
-        [musclesPath]="musclesPath()"
-      />
-    }
+  @if (data.workouts > 0) {
+    <div class="content" [class.reloading]="report.isLoading() || report.error()">
+      @if (planned(); as planned) {
+        <app-planned-done
+          class="card"
+          [program]="planned"
+          [cycleDays]="cycleDays()"
+          [periodDays]="data.weeks * 7"
+          [done]="data.muscles"
+          [goals]="goals()"
+          [musclesPath]="musclesPath()"
+        />
+      }
 
-    @if (comparisons().length > 0) {
-      <app-hevy-comparison
-        class="card"
-        [groups]="comparisons()"
-        [goals]="goals()"
-        [musclesPath]="musclesPath()"
-        (explore)="showOnFigure($event)"
-      >
-        <div #figure class="figure">
-          @if (flat()) {
-            <div class="views" role="group" [attr.aria-label]="'view.label' | t">
-              @for (hevy of [false, true]; track hevy) {
-                <button
-                  type="button"
-                  [class.selected]="inHevy() === hevy"
-                  [attr.aria-pressed]="inHevy() === hevy"
-                  (click)="inHevy.set(hevy)"
-                >
-                  {{ (hevy ? 'view.hevy' : 'view.muscles') | t }}
-                </button>
-              }
-            </div>
-            <app-body-map
-              [muscles]="data.muscles"
-              [fills]="inHevy() ? hevyPaint().fills : fills()"
-              (picked)="selected.set($event)"
-            />
-          } @else {
-            <app-body-3d
-              [muscles]="data.muscles"
-              [fills]="fills()"
-              [(selected)]="selected"
-              [(selectedInSecond)]="inHevy"
-              [second]="hevyPaint()"
-              [(curtain)]="curtain"
-              [comparing]="true"
-              hint="map3d.compareHint"
-              [sides]="['Hevy', i18n.t('app.short')]"
-              [describe]="describe()"
-              [detailsBase]="musclesPath()"
-              (unsupported)="flat.set(true)"
-            />
-          }
-        </div>
-      </app-hevy-comparison>
-    }
-    @if (liftingSets() > 0) {
-      <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
-    }
-  </div>
+      @if (comparisons().length > 0) {
+        <app-hevy-comparison
+          class="card"
+          [groups]="comparisons()"
+          [goals]="goals()"
+          [musclesPath]="musclesPath()"
+          (explore)="showOnFigure($event)"
+        >
+          <div #figure class="figure">
+            @if (flat()) {
+              <div class="views" role="group" [attr.aria-label]="'view.label' | t">
+                @for (hevy of [false, true]; track hevy) {
+                  <button
+                    type="button"
+                    [class.selected]="inHevy() === hevy"
+                    [attr.aria-pressed]="inHevy() === hevy"
+                    (click)="inHevy.set(hevy)"
+                  >
+                    {{ (hevy ? 'view.hevy' : 'view.muscles') | t }}
+                  </button>
+                }
+              </div>
+              <app-body-map
+                [muscles]="data.muscles"
+                [fills]="inHevy() ? hevyPaint().fills : fills()"
+                (picked)="selected.set($event)"
+              />
+            } @else {
+              <app-body-3d
+                [muscles]="data.muscles"
+                [fills]="fills()"
+                [(selected)]="selected"
+                [(selectedInSecond)]="inHevy"
+                [second]="hevyPaint()"
+                [(curtain)]="curtain"
+                [comparing]="true"
+                hint="map3d.compareHint"
+                [sides]="['Hevy', i18n.t('app.short')]"
+                [describe]="describe()"
+                [detailsBase]="musclesPath()"
+                (unsupported)="flat.set(true)"
+              />
+            }
+          </div>
+        </app-hevy-comparison>
+      }
+      @if (liftingSets() > 0) {
+        <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
+      }
+    </div>
+  }
 } @else {
   <p class="state" role="status">{{ 'loading' | t }}</p>
 }

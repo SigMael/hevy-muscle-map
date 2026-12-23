@@ -32,6 +32,7 @@ const EN = {
     'Delete everything at any time. To revoke access, in Hevy: Profile › Settings › Apps and AI plugins.',
 
   'period.label': 'Period',
+  'hero.none': 'No workout in this period.',
   'hero.workouts': '{n} {n|workout|workouts} over {weeks} {weeks|week|weeks}.',
   'map.front': 'Front',
   'map.back': 'Back',
@@ -122,10 +123,9 @@ const EN = {
   'map3d.hint': 'Drag to turn · tap a muscle',
   'nav.label': 'Sections',
   'nav.languageLabel': 'Switch to French',
-  'period.short.4': '4 wk',
-  'period.short.12': '3 mo',
-  'period.short.26': '6 mo',
-  'period.short.52': '1 yr',
+  'period.short.1': '1 week',
+  'period.short.2': '2 weeks',
+  'period.short.4': '1 month',
   'versus.kicker': 'Hevy next to Muscle Map',
   'versus.headline': 'One number for “{group}” in Hevy, a {ratio} gap in your training',
   'versus.note':
@@ -389,6 +389,8 @@ const EN = {
   'planned.title': '{n} of {total} muscles trained as planned',
   'planned.note':
     'Sets per week. The line is your current program, the bar what you did: if you have just changed programs, a gap is expected.',
+  'planned.partial':
+    'Your cycle lasts {days} days, longer than this period: some sessions may be missing from it.',
   'planned.less': 'Less than planned',
   'planned.more': 'More than planned',
   'planned.same': 'As planned, within a set or two ({n})',
@@ -430,6 +432,7 @@ const FR: Record<TranslationKey, string> = {
     'Supprimez tout quand vous voulez. Pour retirer l’accès, dans Hevy : Profil › Réglages › Apps et plugins IA.',
 
   'period.label': 'Période',
+  'hero.none': 'Aucune séance sur cette période.',
   'hero.workouts': '{n} {n|séance|séances} sur {weeks} {weeks|semaine|semaines}.',
   'map.front': 'Face',
   'map.back': 'Dos',
@@ -520,10 +523,9 @@ const FR: Record<TranslationKey, string> = {
   'map3d.hint': 'Glissez pour tourner · touchez un muscle',
   'nav.label': 'Sections',
   'nav.languageLabel': 'Passer en anglais',
-  'period.short.4': '4 sem.',
-  'period.short.12': '3 mois',
-  'period.short.26': '6 mois',
-  'period.short.52': '1 an',
+  'period.short.1': '1 semaine',
+  'period.short.2': '2 semaines',
+  'period.short.4': '1 mois',
   'versus.kicker': 'Hevy et Muscle Map',
   'versus.headline':
     'Un seul chiffre pour «\u00a0{group}\u00a0» dans Hevy, un écart de\u00a0{ratio} chez vous',
@@ -799,6 +801,8 @@ const FR: Record<TranslationKey, string> = {
   'planned.title': '{n} {n|muscle|muscles} sur {total} comme prévu',
   'planned.note':
     'Séries par semaine. Le trait est votre programme actuel, la barre ce que vous avez fait : si vous venez de changer de programme, un écart est normal.',
+  'planned.partial':
+    'Votre cycle dure {days} jours, plus que cette période : il peut y manquer des séances.',
   'planned.less': 'Moins que prévu',
   'planned.more': 'Plus que prévu',
   'planned.same': 'Comme prévu, à une ou deux séries près ({n})',
