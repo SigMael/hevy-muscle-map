@@ -34,19 +34,23 @@ describe('BalanceCard', () => {
       );
   }
 
-  it('shows what is uneven, and only names what is even', async () => {
+  it('shows every pair alike, what is uneven first', async () => {
     const text = await render({
-      delt_front: 16,
-      delt_rear: 8,
+      delt_front: 8,
+      delt_rear: 7,
       biceps_brachii: 6,
       triceps_long: 8,
-      quadriceps: 10,
-      hamstrings: 9,
+      quadriceps: 16,
+      hamstrings: 8,
     });
 
     expect(text('h2')).toEqual(['Antagonists: 1 gap to fix']);
-    expect(text(':scope > ul .verdict')).toEqual(['2.0× more for the front']);
-    expect(text('summary')).toEqual(['Balanced: Biceps / triceps · Front / rear thighs']);
+    expect(text('.title span:first-child')).toEqual([
+      'Front / rear thighs',
+      'Front / rear delts',
+      'Biceps / triceps',
+    ]);
+    expect(text('.verdict')).toEqual(['2.0× more for the front', 'Balanced', 'Balanced']);
   });
 
   it('does not call balanced what leans to one side', async () => {
@@ -54,7 +58,6 @@ describe('BalanceCard', () => {
 
     expect(text('h2')).toEqual(['Antagonists: nothing to fix']);
     expect(text('.verdict')).toEqual(['1.7× more for the rear']);
-    expect(text('summary')).toEqual(['How it is judged']);
   });
 
   it('says so when everything is even', async () => {

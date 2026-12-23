@@ -89,7 +89,7 @@ describe('ChangesPage', () => {
       '−1 Leg Extension',
     ]);
     expect(text('.spared')).toEqual([
-      'quadriceps: 9, then 7 sets per week, still well above the goal of 4.',
+      'The sets removed come from a muscle that has plenty: quadriceps goes from 9 to 7 sets per week, for a goal of 4.',
     ]);
     // The thighs were 4.5 times more trained in front.
     expect(text('.summary dd')).toEqual(['1 → 2', '11 → 11', '4.5 → 1.8×']);

@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Builds web/public/models/body.bin, the 3D figure's surface, from MakeHuman's base mesh.
+"""Builds a surface of the 3D figure, web/public/models/body-{male,female}.bin, from MakeHuman's
+base mesh. Both have the same vertices in the same order: the front relies on it.
 
 Sources, released as CC0 by the MakeHuman project (see LICENSE.ASSETS.md in
 github.com/makehumancommunity/makehuman):
   makehuman/data/3dobjs/base.obj
-  makehuman/data/targets/macrodetails/{african,asian,caucasian}-male-young.target
-  makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target
+  makehuman/data/targets/macrodetails/{african,asian,caucasian}-{male,female}-young.target
+  makehuman/data/targets/macrodetails/universal-{male,female}-young-maxmuscle-averageweight.target
   makehuman/data/rigs/default.mhskel and default_weights.mhw
 
-Usage:
+Usage (the same with -female- for body-female.bin):
   python3 web/scripts/build-body.py base.obj default.mhskel default_weights.mhw \\
-      web/public/models/body.bin african-male-young.target=0.333 asian-male-young.target=0.333 \\
+      web/public/models/body-male.bin african-male-young.target=0.333 asian-male-young.target=0.333 \\
       caucasian-male-young.target=0.334 universal-male-young-maxmuscle-averageweight.target=1
 
 Keeps the skin only (the "body" group), applies the targets (MakeHuman's base mesh is
 androgynous: the gender comes with the ethnic targets, mixed here in equal parts so the
-figure is nobody in particular, then the muscle one), lowers the arms
+figure is nobody in particular, then the muscle one), smooths the tip of the chest, lowers the arms
 and brings the legs together with the default rig's skinning weights (MakeHuman's rest pose
 has the arms up at about 50 degrees), moves the feet to y = 0, converts decimetres to metres
 and writes:
@@ -33,6 +34,11 @@ import numpy as np
 # Rotations in the frontal plane, in degrees: arms down towards the body, legs together.
 ARM_DOWN = 30.0
 LEG_IN = 5.0
+# A dress form rather than a nude: the tip of the chest (a vertex of base.obj, on one side) is
+# smoothed out this far around, in metres.
+CHEST_POINT = 1793
+CHEST_RADIUS = 0.024
+CHEST_PASSES = 80
 JOINTS = [
     "joint-neck",
     "joint-head",
@@ -112,6 +118,21 @@ def pose(vertices, skeleton, weights, root, angle):
     vertices += blend[:, None] * (turned - relative)
 
 
+def smooth_chest(positions, triangles, point):
+    """Moves the vertices around the tip of the chest, both sides, to the mean of their
+    neighbours, over and over: what sticks out goes."""
+    neighbours = {}
+    for triangle in triangles:
+        for vertex in triangle:
+            neighbours.setdefault(vertex, set()).update(v for v in triangle if v != vertex)
+    centre = positions[point] * 1
+    for side in (1, -1):
+        distance = np.linalg.norm(positions - centre * [side, 1, 1], axis=1)
+        near = np.where(distance < CHEST_RADIUS)[0]
+        for _ in range(CHEST_PASSES):
+            positions[near] = [positions[list(neighbours[v])].mean(0) for v in near]
+
+
 def main(obj_path, skeleton_path, weights_path, out_path, *targets):
     vertices, groups = read_obj(obj_path)
     for target in targets:
@@ -138,6 +159,7 @@ def main(obj_path, skeleton_path, weights_path, out_path, *targets):
     floor = vertices[used][:, 1].min()
     to_metres = lambda p: (p - np.array([0, floor, 0])) / 10.0
     positions = to_metres(vertices[used])
+    smooth_chest(positions, triangles, remap[CHEST_POINT])
     low, high = positions.min(0), positions.max(0)
     quantised = np.round((positions - low) / (high - low) * 65535).astype(np.uint16)
     indices = np.array(triangles, dtype=np.uint16)

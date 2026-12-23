@@ -107,20 +107,20 @@
                   </li>
                 }
               </ul>
-            }
-            @if (card.spared; as spared) {
-              <p class="spared">
-                {{
-                  'changes.spared'
-                    | t
-                      : {
-                          name: spared.name,
-                          before: i18n.sets(spared.sets),
-                          after: i18n.sets(spared.keeps),
-                          target: spared.target,
-                        }
-                }}
-              </p>
+              @if (session.spared; as spared) {
+                <p class="spared">
+                  {{
+                    'changes.spared'
+                      | t
+                        : {
+                            name: spared.name,
+                            before: i18n.sets(spared.sets),
+                            after: i18n.sets(spared.keeps),
+                            target: spared.target,
+                          }
+                  }}
+                </p>
+              }
             }
           </li>
         }

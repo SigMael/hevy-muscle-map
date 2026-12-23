@@ -202,17 +202,22 @@ impl HevyClient {
         .await
     }
 
+    /// The user's routines, in the order the Hevy app shows them: the API lists each folder
+    /// from its last routine to its first, and gives no position.
     pub async fn routines(&self, access_token: &str) -> Result<Vec<Routine>, HevyError> {
-        self.all_pages(
-            access_token,
-            &Listing {
-                path: "/v1/routines",
-                field: "routines",
-                page_size: ROUTINES_PAGE_SIZE,
-                query: &[],
-            },
-        )
-        .await
+        let mut routines = self
+            .all_pages(
+                access_token,
+                &Listing {
+                    path: "/v1/routines",
+                    field: "routines",
+                    page_size: ROUTINES_PAGE_SIZE,
+                    query: &[],
+                },
+            )
+            .await?;
+        routines.reverse();
+        Ok(routines)
     }
 
     pub async fn routine_folders(

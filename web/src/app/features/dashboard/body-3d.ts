@@ -16,11 +16,13 @@ import {
 
 import { RouterLink } from '@angular/router';
 
+import { FIGURES, Figure, FigureChoice } from '../../core/figure-choice';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
 import { prefersDark } from '../../core/theme';
-import { decodeBody } from './body-3d.mesh';
+import { Icon } from '../../shared/icon';
+import { loadBody } from './body-3d.mesh';
 import type { BodyScene, Paint } from './body-3d.scene';
 
 /** What the figure says about a muscle under the pointer or selected. */
@@ -43,28 +45,34 @@ const DRAG_SPEED = 0.012;
 const TURN_MS = 700;
 /** How close to the curtain's edge, in pixels, a press takes hold of it. */
 const CURTAIN_GRIP = 20;
+/** What a press of the zoom buttons closes in or steps back by. */
+const ZOOM_STEP = 1.6;
+/** How fast a trackpad pinch, or the wheel with Ctrl held, zooms. */
+const WHEEL_ZOOM = 0.01;
 
 /**
  * The muscle map in 3D. Drag to turn the figure; tap a muscle to select it: the figure
  * turns to it and closes in, the muscle glows and the others fade; tap again or beside the
- * figure to let go. Given a second paint, `curtain` says how much of the width it covers,
+ * figure to let go. Pinch, or use the buttons, to zoom; a drag then also moves up and down.
+ * Given a second paint, `curtain` says how much of the width it covers,
  * from the left; `comparing` puts a handle on its edge. three.js and the body are loaded on demand; without WebGL the
  * component says so and the page shows the flat map.
  */
 @Component({
   selector: 'app-body-3d',
-  imports: [TranslatePipe, RouterLink],
+  imports: [Icon, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stage" #stage [class.ready]="ready()">
       <canvas
         #canvas
         role="img"
+        [class.zoomed]="zoomed()"
         [attr.aria-label]="'map3d.label' | t"
         (pointerdown)="down($event)"
         (pointermove)="move($event)"
         (pointerup)="up($event)"
-        (pointercancel)="cancel()"
+        (pointercancel)="cancel($event)"
         (pointerleave)="leave()"
       ></canvas>
       @if (!ready()) {
@@ -110,6 +118,38 @@ const CURTAIN_GRIP = 20;
           (input)="slide($any($event.target).valueAsNumber)"
         />
       }
+      <div class="zoom" role="group" [attr.aria-label]="'map3d.zoom' | t">
+        <button
+          type="button"
+          [attr.aria-label]="'map3d.zoomIn' | t"
+          [disabled]="zoom() >= maxZoom()"
+          (click)="zoomBy(ZOOM_STEP)"
+        >
+          <app-icon name="plus" />
+        </button>
+        <button
+          type="button"
+          [attr.aria-label]="'map3d.zoomOut' | t"
+          [disabled]="!zoomed()"
+          (click)="zoomBy(1 / ZOOM_STEP)"
+        >
+          <app-icon name="minus" />
+        </button>
+      </div>
+      <div class="views figures" role="group" [attr.aria-label]="'map3d.figure' | t">
+        @for (choice of figures; track choice) {
+          <button
+            type="button"
+            [class.selected]="figure() === choice"
+            [attr.aria-pressed]="figure() === choice"
+            [attr.aria-label]="figureNames[choice] | t"
+            [title]="figureNames[choice] | t"
+            (click)="figure.set(choice)"
+          >
+            <app-icon [name]="choice" />
+          </button>
+        }
+      </div>
       <div class="views" role="group" [attr.aria-label]="'map3d.views' | t">
         <button type="button" [class.selected]="facing() === 'front'" (click)="turnTo(0)">
           {{ 'map.front' | t }}
@@ -152,6 +192,10 @@ const CURTAIN_GRIP = 20;
       cursor: grab;
       touch-action: pan-y;
     }
+    /* Closer, a finger moves the figure in every direction rather than the page. */
+    canvas.zoomed {
+      touch-action: none;
+    }
     .ready canvas {
       opacity: 1;
     }
@@ -191,6 +235,41 @@ const CURTAIN_GRIP = 20;
       padding: 3px;
       border-radius: 999px;
       background: var(--surface-2);
+    }
+    .figures {
+      right: auto;
+      left: 4px;
+    }
+    .views.figures button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 26px;
+      padding: 0;
+    }
+    .zoom {
+      position: absolute;
+      top: 78px;
+      right: 4px;
+      display: grid;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .zoom button {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: var(--text-primary);
+    }
+    .zoom button:disabled {
+      color: var(--text-secondary);
+      opacity: 0.45;
     }
     .views button {
       padding: 4px 12px;
@@ -371,6 +450,13 @@ export class Body3d {
 
   protected readonly i18n = inject(I18n);
   protected readonly Math = Math;
+  protected readonly ZOOM_STEP = ZOOM_STEP;
+  protected readonly figures = FIGURES;
+  protected readonly figureNames: Record<Figure, TranslationKey> = {
+    male: 'map3d.male',
+    female: 'map3d.female',
+  };
+  protected readonly figure = inject(FigureChoice).figure;
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly dark = prefersDark();
@@ -380,19 +466,34 @@ export class Body3d {
   protected readonly ready = computed(() => this.scene() !== null);
   protected readonly hover = signal<Hover | null>(null);
   protected readonly facing = signal<'front' | 'back'>('front');
+  /** How close the figure is seen: 1 is all of it. */
+  protected readonly zoom = signal(1);
+  protected readonly maxZoom = signal(Infinity);
+  protected readonly zoomed = computed(() => this.zoom() > 1.01);
   private readonly byId = computed(() => new Map(this.muscles().map((m) => [m.id, m])));
   protected readonly selectedLine = computed(() => {
     const id = this.selected();
     return id ? this.byId().get(id) : undefined;
   });
 
-  private press: { x: number; y: number; rotation: number; moved: boolean } | null = null;
+  private press: {
+    x: number;
+    y: number;
+    rotation: number;
+    /** Where the last move left the pointer, down the page. */
+    lastY: number;
+    moved: boolean;
+  } | null = null;
+  /** The fingers on the figure: two of them pinch. */
+  private readonly fingers = new Map<number, { x: number; y: number }>();
   private sliding = false;
   /** Whether the curtain is being moved by hand: it follows at once. */
   private held = false;
   private turn: { from: number; to: number; start: number; duration: number } | null = null;
   private frame = 0;
   private observer: ResizeObserver | null = null;
+  /** The body on screen. */
+  private drawn: Figure = 'male';
   private painted = false;
 
   constructor() {
@@ -419,6 +520,7 @@ export class Body3d {
         selected,
         hovered: this.hover()?.muscle.id ?? null,
       });
+      this.zoom.set(scene.zoom);
       this.kick();
     });
     effect(() => {
@@ -428,6 +530,11 @@ export class Body3d {
       scene.slideCurtain(share, this.reducedMotion || this.held);
       this.held = false;
       this.kick();
+    });
+    effect(() => {
+      const scene = this.scene();
+      const figure = this.figure();
+      if (scene && figure !== this.drawn) void this.draw(scene, figure);
     });
     effect(() => {
       // Turn the selected muscle towards the viewer, whoever selected it.
@@ -458,19 +565,37 @@ export class Body3d {
   protected down(event: PointerEvent): void {
     const scene = this.scene();
     if (!scene) return;
+    this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (this.fingers.size === 2) {
+      // A second finger: a pinch, whatever the first one had started.
+      this.press = null;
+      this.sliding = false;
+      this.canvas().nativeElement.setPointerCapture(event.pointerId);
+      return;
+    }
     if (this.onCurtain(event)) {
       this.sliding = true;
       this.canvas().nativeElement.setPointerCapture(event.pointerId);
       return;
     }
     this.turn = null;
-    this.press = { x: event.clientX, y: event.clientY, rotation: scene.rotation, moved: false };
+    this.press = {
+      x: event.clientX,
+      y: event.clientY,
+      rotation: scene.rotation,
+      lastY: event.clientY,
+      moved: false,
+    };
     this.canvas().nativeElement.setPointerCapture(event.pointerId);
   }
 
   protected move(event: PointerEvent): void {
     const scene = this.scene();
     if (!scene) return;
+    if (this.fingers.size === 2 && this.fingers.has(event.pointerId)) {
+      this.pinch(scene, event);
+      return;
+    }
     if (this.sliding) {
       this.slide(this.percentAt(event));
       return;
@@ -482,7 +607,13 @@ export class Body3d {
         this.hover.set(null);
       }
       if (this.press.moved) {
-        scene.rotation = this.press.rotation + dx * DRAG_SPEED;
+        // Closer, the same turn moves the skin further across the view.
+        scene.rotation = this.press.rotation + (dx * DRAG_SPEED) / scene.zoom;
+        if (this.zoomed()) {
+          const height = this.stage().nativeElement.clientHeight;
+          scene.pan((event.clientY - this.press.lastY) / height);
+        }
+        this.press.lastY = event.clientY;
         this.updateFacing();
         this.kick();
       }
@@ -492,6 +623,7 @@ export class Body3d {
   }
 
   protected up(event: PointerEvent): void {
+    this.fingers.delete(event.pointerId);
     this.sliding = false;
     const press = this.press;
     this.press = null;
@@ -505,7 +637,8 @@ export class Body3d {
     this.selectedInSecond.set(inSecond);
   }
 
-  protected cancel(): void {
+  protected cancel(event: PointerEvent): void {
+    this.fingers.delete(event.pointerId);
     this.sliding = false;
     this.press = null;
   }
@@ -513,6 +646,72 @@ export class Body3d {
   protected leave(): void {
     if (this.press) return;
     this.hover.set(null);
+  }
+
+  /**
+   * Closes in, or steps back: around what is at `y`, from -1 at the bottom to 1 at the top,
+   * or the middle of the view.
+   */
+  protected zoomBy(factor: number, y?: number, gesture = false): void {
+    const scene = this.scene();
+    if (!scene) return;
+    scene.zoomBy(factor, y, gesture || this.reducedMotion);
+    this.zoom.set(scene.zoom);
+    this.hover.set(null);
+    this.kick();
+  }
+
+  /** Two fingers: spread to close in, moved together to go up or down. */
+  private pinch(scene: BodyScene, event: PointerEvent): void {
+    const read = () => {
+      const [a, b] = [...this.fingers.values()];
+      return { apart: Math.hypot(a.x - b.x, a.y - b.y), y: (a.y + b.y) / 2 };
+    };
+    const before = read();
+    this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const after = read();
+    const box = this.stage().nativeElement.getBoundingClientRect();
+    scene.pan((after.y - before.y) / box.height);
+    if (before.apart > 0) {
+      this.zoomBy(after.apart / before.apart, upOf(after.y, box), true);
+    }
+  }
+
+  /** The gestures the browser would take for itself, unless told not to. */
+  private keepGestures(): void {
+    const canvas = this.canvas().nativeElement;
+    canvas.addEventListener(
+      'wheel',
+      (event) => {
+        // A trackpad pinch comes as the wheel with Ctrl held; the bare wheel scrolls the page.
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const box = canvas.getBoundingClientRect();
+        this.zoomBy(Math.exp(-event.deltaY * WHEEL_ZOOM), upOf(event.clientY, box), true);
+      },
+      { passive: false },
+    );
+    canvas.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length > 1) event.preventDefault();
+      },
+      { passive: false },
+    );
+  }
+
+  /** Draws the body asked for, unless another was asked for while it loaded. */
+  private async draw(scene: BodyScene, figure: Figure): Promise<void> {
+    try {
+      const body = figure === 'male' ? null : await loadBody(figure);
+      if (this.figure() !== figure || this.scene() !== scene) return;
+      scene.setBody(body, this.reducedMotion);
+      this.drawn = figure;
+      this.kick();
+    } catch {
+      // Not loaded: the body on screen stays, and the buttons say so.
+      if (this.figure() === figure) this.figure.set(this.drawn);
+    }
   }
 
   /** Moves the curtain with the hand: at once, where a change of view slides it. */
@@ -540,14 +739,18 @@ export class Body3d {
       this.unsupported.emit();
       return;
     }
-    const [{ BodyScene }, buffer] = await Promise.all([
+    const figure = this.figure();
+    const [{ BodyScene, MAX_ZOOM }, male, other] = await Promise.all([
       import('./body-3d.scene'),
-      fetch('models/body.bin').then((response) => {
-        if (!response.ok) throw new Error(`body: ${response.status}`);
-        return response.arrayBuffer();
-      }),
+      loadBody('male'),
+      // The regions are placed on the male body: it is needed whichever is drawn.
+      figure === 'male' ? null : loadBody(figure),
     ]);
-    const scene = new BodyScene(this.canvas().nativeElement, decodeBody(buffer));
+    const scene = new BodyScene(this.canvas().nativeElement, male);
+    if (other) scene.setBody(other, true);
+    this.drawn = figure;
+    this.maxZoom.set(MAX_ZOOM);
+    this.keepGestures();
     const stage = this.stage().nativeElement;
     const resize = () => {
       scene.resize(stage.clientWidth, stage.clientHeight);
@@ -618,6 +821,11 @@ export class Body3d {
     const angle = ((this.scene()!.rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     this.facing.set(angle > Math.PI / 2 && angle < (3 * Math.PI) / 2 ? 'back' : 'front');
   }
+}
+
+/** How high a point of the page is in a box: -1 at the bottom, 1 at the top. */
+function upOf(y: number, box: DOMRect): number {
+  return 1 - (2 * (y - box.top)) / box.height;
 }
 
 function webglAvailable(): boolean {

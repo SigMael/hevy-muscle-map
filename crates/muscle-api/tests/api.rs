@@ -736,7 +736,11 @@ async fn routines_come_with_what_each_exercise_counts_for() {
             .map(|kind| json!({ "type": kind, "reps": null, "rep_range": { "start": 8, "end": 12 } }))
             .collect()
     };
+    // The API gives the last routine of a folder first.
     let page = json!({ "page": 1, "page_count": 1, "routines": [
+        { "id": "r3", "title": "More arms", "folder_id": 7, "exercises": [
+            { "exercise_template_id": "ADA8623C", "title": "Bicep Curl (Cable)", "sets": sets(&["normal"]) }
+        ]},
         { "id": "r1", "title": "Arms", "folder_id": 7, "updated_at": "2026-12-15T20:40:55.071Z", "exercises": [
             { "exercise_template_id": "ADA8623C", "title": "Bicep Curl (Cable)", "sets": sets(&["warmup", "normal", "dropset"]) },
             { "exercise_template_id": "custom-new", "title": "Curl poulie lent", "sets": sets(&["normal"]) }
@@ -786,7 +790,13 @@ async fn routines_come_with_what_each_exercise_counts_for() {
         .map(|f| f["title"].as_str().unwrap())
         .collect();
     assert_eq!(titles, ["Now", "Old"]);
-    assert_eq!(first["routines"].as_array().unwrap().len(), 1);
+    let order: Vec<_> = first["routines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(order, ["Arms", "More arms"], "as the Hevy app shows them");
     let arms = &first["routines"][0];
     assert_eq!(arms["folder_id"], 7);
     assert_eq!(arms["exercises"][0]["working_sets"], 2, "warm-ups left out");

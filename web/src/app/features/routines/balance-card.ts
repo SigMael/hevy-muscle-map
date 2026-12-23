@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -19,53 +18,40 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
 
 /**
  * Whether the program is even: antagonist muscles facing each other on one bar, split where
- * their sets split it. The mark in the middle is where they would be equal. Those that are
- * even are only named, until asked for.
+ * their sets split it. The mark in the middle is where they would be equal. Those to
+ * look at come first.
  */
 @Component({
   selector: 'app-balance-card',
-  imports: [Icon, NgTemplateOutlet, TranslatePipe, RouterLink],
+  imports: [Icon, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2><app-icon name="balance" />{{ title() | t: { n: uneven() } }}</h2>
-    @if (toSay().length > 0) {
-      <ng-container *ngTemplateOutlet="bars; context: { $implicit: toSay() }" />
-    }
+    <ul>
+      @for (line of lines(); track line.pair) {
+        <li [class.uneven]="line.state === 'uneven'">
+          <p class="title">
+            <span>{{ line.title }}</span>
+            <span class="verdict">{{ line.verdict }}</span>
+          </p>
+          <div class="split" aria-hidden="true">
+            <span [style.flex-grow]="line.shares[0]"></span>
+            <span [style.flex-grow]="line.shares[1]"></span>
+          </div>
+          <p class="sides">
+            @for (side of line.sides; track side.id) {
+              <a [routerLink]="[musclesPath(), side.id]">
+                {{ side.name }} <strong>{{ side.sets }}</strong>
+              </a>
+            }
+          </p>
+        </li>
+      }
+    </ul>
     <details>
-      <summary>
-        @if (fine().length > 0) {
-          {{ 'balance.fine' | t: { list: fineNames() } }}
-        } @else {
-          {{ 'balance.how' | t }}
-        }
-      </summary>
-      <ng-container *ngTemplateOutlet="bars; context: { $implicit: fine() }" />
+      <summary>{{ 'balance.how' | t }}</summary>
       <p class="note">{{ 'balance.note' | t }}</p>
     </details>
-
-    <ng-template #bars let-lines>
-      <ul>
-        @for (line of lines; track line.pair) {
-          <li [class.uneven]="line.state === 'uneven'">
-            <p class="title">
-              <span>{{ line.title }}</span>
-              <span class="verdict">{{ line.verdict }}</span>
-            </p>
-            <div class="split" aria-hidden="true">
-              <span [style.flex-grow]="line.shares[0]"></span>
-              <span [style.flex-grow]="line.shares[1]"></span>
-            </div>
-            <p class="sides">
-              @for (side of line.sides; track side.id) {
-                <a [routerLink]="[musclesPath(), side.id]">
-                  {{ side.name }} <strong>{{ side.sets }}</strong>
-                </a>
-              }
-            </p>
-          </li>
-        }
-      </ul>
-    </ng-template>
   `,
   styles: `
     :host {
@@ -90,9 +76,6 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
       color: var(--text-secondary);
       font-size: 14px;
       cursor: pointer;
-    }
-    details ul {
-      margin-top: 12px;
     }
     .title,
     .sides {
@@ -174,34 +157,30 @@ export class BalanceCard {
   );
   protected readonly title = computed<TranslationKey>(() => {
     if (this.uneven() > 0) return 'balance.uneven';
-    return this.toSay().length > 0 ? 'balance.none' : 'balance.even';
+    return this.lines().every((l) => l.state === 'even') ? 'balance.even' : 'balance.none';
   });
-  private readonly lines = computed(() =>
-    this.balances().map((balance) => {
-      const names = SIDES[balance.pair];
-      const [a, b] = balance.sides.map((side) => side.setsPerWeek);
-      return {
-        pair: balance.pair,
-        state: balance.state,
-        title: this.i18n.t(`balance.${balance.pair}`),
-        verdict: this.verdict(balance),
-        shares: a + b > 0 ? [a, b] : [1, 1],
-        sides: balance.sides.map((side, index) => ({
-          id: side.muscle.id,
-          name: this.i18n.t(`side.${names[index]}`),
-          sets: this.i18n.sets(side.setsPerWeek),
-        })),
-      };
-    }),
-  );
-  /** Those that are not even, or that say something else than that they are. */
-  protected readonly toSay = computed(() => this.lines().filter((l) => l.state !== 'even'));
-  protected readonly fine = computed(() => this.lines().filter((l) => l.state === 'even'));
-  protected readonly fineNames = computed(() =>
-    this.fine()
-      .map((l) => l.title)
-      .join(' · '),
-  );
+  /** Those that are not even first. */
+  protected readonly lines = computed(() => {
+    const isEven = (b: Balance) => Number(b.state === 'even');
+    return [...this.balances()]
+      .sort((a, b) => isEven(a) - isEven(b))
+      .map((balance) => {
+        const names = SIDES[balance.pair];
+        const [a, b] = balance.sides.map((side) => side.setsPerWeek);
+        return {
+          pair: balance.pair,
+          state: balance.state,
+          title: this.i18n.t(`balance.${balance.pair}`),
+          verdict: this.verdict(balance),
+          shares: a + b > 0 ? [a, b] : [1, 1],
+          sides: balance.sides.map((side, index) => ({
+            id: side.muscle.id,
+            name: this.i18n.t(`side.${names[index]}`),
+            sets: this.i18n.sets(side.setsPerWeek),
+          })),
+        };
+      });
+  });
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
 
   private verdict({ pair, sides, strong, weak, ratio, state }: Balance): string {

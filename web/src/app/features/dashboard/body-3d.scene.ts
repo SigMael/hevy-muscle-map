@@ -8,6 +8,9 @@
  * - The body can wear a second paint, such as Hevy's groups, left of a curtain that slides
  *   across the view: both paints show at once, one half each.
  *
+ * The regions are placed on the male body. The female one has the same vertices, moved: each
+ * keeps the muscle it has on the male, so one set of regions paints both.
+ *
  * All of it is read from a float texture in the fragment shader, which keeps clear of the
  * uniform limits of phone GPUs. Picking runs the same tests on the CPU.
  *
@@ -36,6 +39,7 @@ import {
   Raycaster,
   Scene,
   SRGBColorSpace,
+  Triangle,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -66,6 +70,7 @@ const INSTANCES = REGIONS.flatMap((region) =>
 const COUNT = INSTANCES.length;
 
 const VERTEX_HEAD = /* glsl */ `
+attribute vec3 onMale;
 varying vec3 vFigure;
 `;
 const FRAGMENT_HEAD = /* glsl */ `
@@ -156,7 +161,29 @@ interface Look {
 
 const COLOR_MS = 450;
 const CAMERA_MS = 700;
-const FAR = { distance: 4.4, height: 0.88 };
+const MORPH_MS = 600;
+/** How far the camera stands from the whole figure, and how close it comes. */
+const FAR = 4.4;
+const NEAR = 2.2;
+/** What is in view, in metres: the whole figure and some air, at least this wide. */
+const WHOLE = { height: 1.9, width: 0.8, centre: 0.88 };
+/** The height of the middle of the trunk, where most muscles are. */
+const TRUNK = 1.2;
+/** How much closer a selected muscle is seen. */
+const SELECTED_ZOOM = 1.75;
+export const MAX_ZOOM = 5;
+
+/** What the camera shows: how close, and around which height. */
+interface View {
+  zoom: number;
+  height: number;
+}
+
+/** A body as drawn: where its vertices are, and which way they face. */
+interface Shape {
+  positions: Float32Array;
+  normals: Float32Array;
+}
 
 function look(): Look {
   return { from: new Color(), to: new Color(), fill: new Color(), glow: 0 };
@@ -168,7 +195,13 @@ export class BodyScene {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(26, 1, 0.1, 20);
   private readonly figure = new Group();
-  private readonly mesh: Mesh;
+  private readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  private readonly male: Shape;
+  private shapeFrom: Shape;
+  private shapeTo: Shape;
+  private shapeStart = -Infinity;
+  /** Whether the vertices are where `shapeTo` puts them. */
+  private settled = true;
   private readonly material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   private readonly regionData = new Float32Array(REGION_TEXELS * 4 * COUNT);
   private readonly regionTexture = floatTexture(this.regionData, REGION_TEXELS, COUNT);
@@ -194,10 +227,12 @@ export class BodyScene {
   private curtainTo = 0;
   private curtainStart = -Infinity;
   private colorStart = -Infinity;
-  private view = { ...FAR };
-  private viewFrom = { ...FAR };
-  private viewTo = { ...FAR };
+  private view: View = { zoom: 1, height: WHOLE.centre };
+  private viewFrom = this.view;
+  private viewTo = this.view;
   private viewStart = -Infinity;
+  /** The view a selection closed in from, to go back to; none once zoomed by hand. */
+  private viewBefore: View | null = null;
   private aspect = 1;
 
   constructor(canvas: HTMLCanvasElement, surface: BodySurface) {
@@ -225,7 +260,7 @@ export class BodyScene {
         VERTEX_HEAD +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\nvFigure = position;',
+          '#include <begin_vertex>\nvFigure = onMale;',
         );
       shader.fragmentShader =
         FRAGMENT_HEAD +
@@ -234,10 +269,13 @@ export class BodyScene {
           .replace('#include <emissivemap_fragment>', FRAGMENT_GLOW);
     };
 
+    this.male = shapeOf(surface.positions, surface.indices);
+    this.shapeFrom = this.shapeTo = this.male;
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(surface.positions, 3));
+    geometry.setAttribute('position', new BufferAttribute(this.male.positions.slice(), 3));
+    geometry.setAttribute('normal', new BufferAttribute(this.male.normals.slice(), 3));
+    geometry.setAttribute('onMale', new BufferAttribute(this.male.positions, 3));
     geometry.setIndex(new BufferAttribute(surface.indices, 1));
-    geometry.computeVertexNormals();
     this.mesh = new Mesh(geometry, this.material);
     this.mesh.position.z = DEPTH_OFFSET;
     this.figure.add(this.mesh);
@@ -274,15 +312,63 @@ export class BodyScene {
   }
 
   setFocus(focus: Focus): void {
+    const before = this.focus.selected;
     this.focus = focus;
     this.retarget(false);
-    // Close in on the selected muscle, or step back to the whole figure.
+    if (focus.selected === before) return;
     const centre = focus.selected ? this.centreOf(focus.selected) : null;
-    this.viewFrom = { ...this.view };
-    this.viewTo = centre
-      ? { distance: 2.5, height: Math.min(1.35, Math.max(0.45, centre.y)) }
-      : { ...FAR };
-    this.viewStart = performance.now();
+    if (centre) {
+      // Close in on the muscle, unless it is already seen from closer.
+      if (before === null) this.viewBefore = this.viewTo;
+      this.lookAt(Math.max(SELECTED_ZOOM, this.viewTo.zoom), centre.y);
+    } else if (this.viewBefore) {
+      this.lookAt(this.viewBefore.zoom, this.viewBefore.height);
+      this.viewBefore = null;
+    }
+  }
+
+  /** How close the figure is seen, or will be once the camera stops: 1 is all of it. */
+  get zoom(): number {
+    return this.viewTo.zoom;
+  }
+
+  /**
+   * Closes in by a factor (below 1, steps back). What is at `y`, from -1 at the bottom to 1
+   * at the top, stays there; without it the view keeps its centre, or goes to the trunk when
+   * all of the figure was in view. `instant` follows a gesture.
+   */
+  zoomBy(factor: number, y?: number, instant = false): void {
+    const { zoom } = this.viewTo;
+    const height = y === undefined && zoom === 1 ? TRUNK : this.viewTo.height;
+    const next = Math.min(MAX_ZOOM, Math.max(1, zoom * factor));
+    const at = y ?? 0;
+    const held = height + at * this.halfHeight(zoom);
+    this.viewBefore = null;
+    this.lookAt(next, held - at * this.halfHeight(next), instant);
+  }
+
+  /** Moves the view up or down by a share of what is in view, following a gesture. */
+  pan(share: number): void {
+    const { zoom, height } = this.viewTo;
+    this.viewBefore = null;
+    this.lookAt(zoom, height + share * 2 * this.halfHeight(zoom), true);
+  }
+
+  /** Draws another body, given by its vertices, or the male one; the figure morphs into it. */
+  setBody(surface: BodySurface | null, instant = false): void {
+    const next = surface
+      ? shapeOf(asTallAs(this.male.positions, surface.positions), surface.indices)
+      : this.male;
+    if (next === this.shapeTo) return;
+    this.shapeFrom = this.settled
+      ? this.shapeTo
+      : {
+          positions: this.attribute('position').slice(),
+          normals: this.attribute('normal').slice(),
+        };
+    this.shapeTo = next;
+    this.settled = false;
+    this.shapeStart = instant ? -Infinity : performance.now();
   }
 
   /** The figure's rotation that turns the nearest side of a muscle towards the viewer. */
@@ -327,15 +413,16 @@ export class BodyScene {
     const v = Math.min(1, (now - this.viewStart) / CAMERA_MS);
     const e = ease(v);
     this.view = {
-      distance: this.viewFrom.distance + (this.viewTo.distance - this.viewFrom.distance) * e,
+      zoom: this.viewFrom.zoom + (this.viewTo.zoom - this.viewFrom.zoom) * e,
       height: this.viewFrom.height + (this.viewTo.height - this.viewFrom.height) * e,
     };
     this.placeCamera();
     const c = Math.min(1, (now - this.curtainStart) / CAMERA_MS);
     this.curtain = this.curtainFrom + (this.curtainTo - this.curtainFrom) * ease(c);
     this.curtainAt.value = this.curtain * this.renderer.domElement.width;
+    this.morph(now);
     // The selected muscle keeps pulsing.
-    return t < 1 || v < 1 || c < 1 || this.focus.selected !== null;
+    return !this.settled || t < 1 || v < 1 || c < 1 || this.focus.selected !== null;
   }
 
   /** The muscle under a point given in normalised device coordinates (-1 to 1). */
@@ -343,7 +430,18 @@ export class BodyScene {
     this.raycaster.setFromCamera(new Vector2(x, y), this.camera);
     const hit = this.raycaster.intersectObject(this.mesh, false)[0];
     if (!hit) return null;
-    const point = this.mesh.worldToLocal(hit.point.clone());
+    // Where that point of the skin is on the male body, which the regions are placed on.
+    const { position, onMale } = this.mesh.geometry.attributes;
+    const corners = [hit.face!.a, hit.face!.b, hit.face!.c];
+    const at = (from: typeof position) =>
+      corners.map((i) => new Vector3().fromBufferAttribute(from, i)) as [Vector3, Vector3, Vector3];
+    const point = Triangle.getInterpolation(
+      this.mesh.worldToLocal(hit.point.clone()),
+      ...at(position),
+      ...at(onMale),
+      new Vector3(),
+    );
+    if (!point) return null;
     let best = 1;
     let muscle: string | null = null;
     const local = new Vector3();
@@ -440,17 +538,75 @@ export class BodyScene {
     this.regionTexture.needsUpdate = true;
   }
 
+  private attribute(name: 'position' | 'normal'): Float32Array {
+    return this.mesh.geometry.attributes[name].array as Float32Array;
+  }
+
+  /** Moves the vertices on their way to the body asked for. */
+  private morph(now: number): void {
+    if (this.settled) return;
+    const t = Math.min(1, (now - this.shapeStart) / MORPH_MS);
+    const eased = ease(t);
+    const [from, to] = [this.shapeFrom, this.shapeTo];
+    blend(this.attribute('position'), from.positions, to.positions, eased);
+    blend(this.attribute('normal'), from.normals, to.normals, eased);
+    const { geometry } = this.mesh;
+    geometry.attributes['position'].needsUpdate = true;
+    geometry.attributes['normal'].needsUpdate = true;
+    this.settled = t === 1;
+    if (this.settled) geometry.computeBoundingSphere();
+  }
+
+  /** Half the height in view, in metres. */
+  private halfHeight(zoom: number): number {
+    return Math.max(WHOLE.height, WHOLE.width / this.aspect) / 2 / zoom;
+  }
+
+  /** Sends the camera there, without ever leaving the figure. */
+  private lookAt(zoom: number, height: number, instant = false): void {
+    // As much air above and below the figure as when all of it is seen.
+    const reach = Math.max(0, WHOLE.height / 2 - this.halfHeight(zoom));
+    this.viewFrom = this.view;
+    this.viewTo = {
+      zoom,
+      height: Math.min(WHOLE.centre + reach, Math.max(WHOLE.centre - reach, height)),
+    };
+    this.viewStart = instant ? -Infinity : performance.now();
+  }
+
   private placeCamera(): void {
-    const { distance, height } = this.view;
+    const { zoom, height } = this.view;
+    const distance = Math.max(NEAR, FAR / zoom);
     this.camera.position.set(0, height + 0.06, distance);
     this.camera.lookAt(0, height, 0);
-    // Keep the whole figure in view when stepped back; closer, a vertical slice of it.
-    const visible = (1.9 * distance) / FAR.distance;
-    const half = Math.max(visible, 0.8 / this.aspect) / 2;
-    this.camera.fov = (2 * Math.atan(half / distance) * 180) / Math.PI;
+    this.camera.fov = (2 * Math.atan(this.halfHeight(zoom) / distance) * 180) / Math.PI;
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
   }
+}
+
+function shapeOf(positions: Float32Array, indices: Uint16Array): Shape {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setIndex(new BufferAttribute(indices, 1));
+  geometry.computeVertexNormals();
+  return { positions, normals: geometry.attributes['normal'].array as Float32Array };
+}
+
+/** A body scaled to the height of another, so both fill the view. Feet are at 0. */
+function asTallAs(model: Float32Array, positions: Float32Array): Float32Array {
+  const scale = heightOf(model) / heightOf(positions);
+  return positions.map((v) => v * scale);
+}
+
+function heightOf(positions: Float32Array): number {
+  let top = 0;
+  for (let i = 1; i < positions.length; i += 3) top = Math.max(top, positions[i]);
+  return top;
+}
+
+function blend(out: Float32Array, from: Float32Array, to: Float32Array, t: number): void {
+  for (let i = 0; i < out.length; i++) out[i] = from[i] + (to[i] - from[i]) * t;
 }
 
 function floatTexture(data: Float32Array, width: number, height: number): DataTexture {

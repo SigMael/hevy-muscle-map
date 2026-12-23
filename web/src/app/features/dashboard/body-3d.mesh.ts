@@ -1,11 +1,19 @@
+import { Figure } from '../../core/figure-choice';
+
 /**
- * Reads the figure's surface from `models/body.bin`, written by web/scripts/build-body.py
+ * Reads a figure's surface from `models/body-*.bin`, written by web/scripts/build-body.py
  * from MakeHuman's CC0 base mesh: "BODY", version, vertex and index counts, the bounding
  * box, positions quantised to 16 bits within it, then 16-bit triangle indices.
  */
 export interface BodySurface {
   positions: Float32Array;
   indices: Uint16Array;
+}
+
+export async function loadBody(figure: Figure): Promise<BodySurface> {
+  const response = await fetch(`models/body-${figure}.bin`);
+  if (!response.ok) throw new Error(`body: ${response.status}`);
+  return decodeBody(await response.arrayBuffer());
 }
 
 export function decodeBody(buffer: ArrayBuffer): BodySurface {

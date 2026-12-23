@@ -86,8 +86,7 @@ export class ChangesPage implements OnInit {
         ),
         gains: change.pair ? [] : this.gainsOf(change, after),
         balance: change.pair && this.balanceOf(change, after),
-        sessions: this.bySession(change.moves),
-        spared: this.sparedBy(change),
+        sessions: this.sessionsOf(change),
       };
     }),
   );
@@ -193,6 +192,16 @@ export class ChangesPage implements OnInit {
       .sessions()
       .map((routine) => ({ routine, moves: moves.filter((m) => m.routineId === routine.id) }))
       .filter((session) => session.moves.length > 0);
+  }
+
+  /** A change session by session; what the sets removed cost is said under the last of them. */
+  private sessionsOf(change: Change) {
+    const sessions = this.bySession(change.moves);
+    const lastCut = sessions.filter((s) => s.moves.some((m) => m.sets < 0)).at(-1);
+    return sessions.map((session) => ({
+      ...session,
+      spared: session === lastCut ? this.sparedBy(change) : undefined,
+    }));
   }
 
   /** The muscle that gives the most away, with what it keeps. */
