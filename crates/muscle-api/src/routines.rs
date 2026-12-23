@@ -28,15 +28,16 @@ use crate::store::{Account, Correction};
 use crate::sync::{access_token, know_templates, synced_account};
 use crate::{AppState, Engine, period};
 
-/// Long enough for a week off not to matter.
+/// Long enough to tell a habit from a busy week.
 const WEEKS: u32 = 12;
 /// The days before their last workout that stand for a program, for a user without routines.
 const RECENT_DAYS: i64 = 7;
 
 #[derive(Serialize)]
 pub struct Routines {
-    /// The weeks `muscles` and `workouts_per_week` are averaged over.
+    /// The weeks `muscles` is averaged over.
     averaged_weeks: u32,
+    /// Over the same weeks, but those without a workout.
     workouts_per_week: f64,
     /// Every muscle with its sets per week today.
     muscles: Vec<MuscleLine>,
@@ -160,7 +161,7 @@ pub fn build(
 
     Routines {
         averaged_weeks: span.weeks,
-        workouts_per_week: round(volume.workouts as f64 / f64::from(span.weeks)),
+        workouts_per_week: round(span.pace(volume.workouts)),
         muscles: muscle_lines(engine, &volume, span.weeks),
         folders: folders
             .into_iter()

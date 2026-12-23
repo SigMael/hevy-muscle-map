@@ -428,7 +428,7 @@ const EN = {
   'routines.inCycle': 'In the cycle',
   'routines.how': 'How it is counted',
   'routines.pace':
-    'At your pace over the last {weeks} weeks ({n} sessions a week), the cycle would take about {days} {days|day|days}.',
+    'At your pace over the last {weeks} weeks, leaving out those without a workout ({n} sessions per week), the cycle would take about {days} {days|day|days}.',
   'exercises.inProgram': 'In your program',
   'exercises.others': 'Done this year, outside the program',
   'match.planned': '{n} {n|set|sets} in your program',
@@ -879,7 +879,7 @@ const FR: Record<TranslationKey, string> = {
   'routines.inCycle': 'Dans le cycle',
   'routines.how': 'Comment c’est compté',
   'routines.pace':
-    'À votre rythme des {weeks} dernières semaines ({n} séances par semaine), le cycle durerait environ {days} {days|jour|jours}.',
+    'À votre rythme des {weeks} dernières semaines, sans compter celles sans séance ({n} séances par semaine), le cycle durerait environ {days} {days|jour|jours}.',
   'exercises.inProgram': 'Dans votre programme',
   'exercises.others': 'Faits cette année, hors du programme',
   'match.planned': '{n} {n|série|séries} dans votre programme',

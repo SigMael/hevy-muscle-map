@@ -128,8 +128,9 @@ export interface LibraryExercise {
 
 /** The user's saved routines, next to the volume of their last weeks. */
 export interface Routines extends WithGoals {
-  /** The weeks `muscles` and `workouts_per_week` are averaged over. */
+  /** The weeks `muscles` is averaged over. */
   averaged_weeks: number;
+  /** Over the same weeks, but those without a workout. */
   workouts_per_week: number;
   muscles: MuscleLine[];
   /** In the user's order. */

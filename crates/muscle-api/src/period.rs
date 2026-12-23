@@ -40,6 +40,15 @@ pub struct Span {
     pub empty_weeks: u32,
 }
 
+impl Span {
+    /// Workouts a week when the user trains. Unlike the averages, a break leaves it as it
+    /// was: coming back from holidays, nobody plans to train half as often.
+    pub fn pace(self, workouts: usize) -> f64 {
+        let trained = self.weeks - self.empty_weeks;
+        workouts as f64 / f64::from(trained.max(1))
+    }
+}
+
 /// What the `weeks` weeks before `now` really cover for this user.
 pub fn span(account: &Account, weeks: u32, now: DateTime<Utc>) -> Span {
     let trained: BTreeSet<u32> = account
@@ -140,6 +149,15 @@ mod tests {
     }
 
     #[test]
+    fn a_break_does_not_slow_the_pace_down() {
+        let account = account(&[1, 3, 5, 29, 31, 33]);
+        let span = span(&account, 12, now());
+
+        assert_eq!((span.weeks, span.empty_weeks), (5, 3));
+        assert_eq!(span.pace(6), 3.0);
+    }
+
+    #[test]
     fn workouts_fall_in_seven_day_weeks_ending_now() {
         let account = account(&[0, 6, 7, 21]);
         let span = span(&account, 3, now());
@@ -160,5 +178,6 @@ mod tests {
         let span = span(&account(&[]), 4, now());
 
         assert_eq!((span.weeks, span.empty_weeks), (4, 4));
+        assert_eq!(span.pace(0), 0.0);
     }
 }
