@@ -208,7 +208,7 @@ export class ChangesPage implements OnInit {
     return most?.lost > 0 ? { ...this.lineOf(most.muscle), keeps: most.keeps } : undefined;
   }
 
-  /** The most uneven pair of opposite sides, before and after; none when all are even. */
+  /** The most uneven pair of antagonist muscles, before and after; none when all are even. */
   private widestGap() {
     const goals = this.program.goals();
     const [worst] = balances(this.before(), goals)

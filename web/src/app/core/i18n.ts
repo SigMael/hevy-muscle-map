@@ -195,7 +195,7 @@ const EN = {
   'changes.intro':
     'As few changes as possible to get closer to your goals. Untick what does not suit you.',
   'changes.nothing':
-    'Your program meets every one of your goals, and opposite sides are balanced: nothing to change.',
+    'Your program meets every one of your goals, and no gap between antagonist muscles is to fix: nothing to change.',
   'changes.none':
     'No small change would bring your program to your goals. Lower one, or rethink a session.',
   'changes.noRoutine':
@@ -223,7 +223,7 @@ const EN = {
     'More sets are not always the answer: you can also lower the goal of a muscle that matters less.',
   'changes.howTitle': 'How they are chosen',
   'changes.how':
-    'Your priorities first, then your other goals, then the balance of opposite sides. A set is taken from the same session only where a muscle is well above its goal, one per exercise. At most 3 sets more for an exercise and 4 for a session, a new exercise aside. These limits are ours, not a scientific norm.',
+    'Your priorities first, then your other goals, then the gaps between antagonist muscles. A set is taken from the same session only where a muscle is well above its goal, one per exercise. At most 3 sets more for an exercise and 4 for a session, a new exercise aside. These limits are ours, not a scientific norm.',
   'changes.link': 'See what to change',
   'changes.linkAll': 'See what to change in the whole program',
   'reco.moreCycle': '+{n} {n|set|sets} per cycle',
@@ -386,13 +386,13 @@ const EN = {
   'muscle.inProgram': 'per week in your program',
   'muscle.inRecent': 'in your last 7 days of training',
   'muscle.back': 'My program',
-  'balance.even': 'Opposite sides are balanced',
-  'balance.none': 'No clear imbalance between opposite sides',
-  'balance.uneven': '{n} {n|imbalance|imbalances} between opposite sides',
-  'balance.delts': 'Shoulders',
-  'balance.torso': 'Upper body',
-  'balance.arms': 'Arms',
-  'balance.thighs': 'Thighs',
+  'balance.even': 'Antagonists: balanced',
+  'balance.none': 'Antagonists: nothing to fix',
+  'balance.uneven': 'Antagonists: {n} {n|gap|gaps} to fix',
+  'balance.delts': 'Front / rear delts',
+  'balance.torso': 'Chest / upper back',
+  'balance.arms': 'Biceps / triceps',
+  'balance.thighs': 'Front / rear thighs',
   'balance.fine': 'Balanced: {list}',
   'balance.is.even': 'Balanced',
   'balance.is.wanted': 'A gap your goals ask for',
@@ -400,7 +400,7 @@ const EN = {
   'balance.more': '{ratio}× more for {side}',
   'balance.nothing': 'Nothing for {side}',
   'balance.note':
-    'Sets per week of the most trained muscle of each side. We call it an imbalance from twice as much: a mark of ours, not a norm.',
+    'Muscles that do the reverse work, like the biceps and the triceps. To fix when one gets at least twice the sets of the other: a mark of ours, not a norm. In each group, the most trained muscle counts.',
   'side.front': 'Front',
   'side.rear': 'Rear',
   'side.chest': 'Chest',
@@ -638,7 +638,7 @@ const FR: Record<TranslationKey, string> = {
   'changes.intro':
     'Le moins de changements possible pour approcher vos objectifs. Décochez ce qui ne vous va pas.',
   'changes.nothing':
-    'Votre programme atteint tous vos objectifs, et les côtés opposés s’équilibrent : rien à changer.',
+    'Votre programme atteint tous vos objectifs, et les muscles antagonistes n’ont pas d’écart à corriger : rien à changer.',
   'changes.none':
     'Aucun petit changement ne suffirait. Baissez un objectif, ou repensez une séance.',
   'changes.noRoutine':
@@ -666,7 +666,7 @@ const FR: Record<TranslationKey, string> = {
     'Ajouter des séries n’est pas toujours la réponse : vous pouvez aussi baisser l’objectif d’un muscle qui compte moins.',
   'changes.howTitle': 'Comment ils sont choisis',
   'changes.how':
-    'Vos priorités d’abord, puis vos autres objectifs, puis l’équilibre des côtés opposés. Une série n’est retirée dans la même séance que si un muscle est nettement au-dessus de son objectif, une seule par exercice. Au plus 3 séries ajoutées par exercice et 4 par séance, sans compter un éventuel nouvel exercice. Ces limites sont les nôtres, pas une norme scientifique.',
+    'Vos priorités d’abord, puis vos autres objectifs, puis les écarts entre muscles antagonistes. Une série n’est retirée dans la même séance que si un muscle est nettement au-dessus de son objectif, une seule par exercice. Au plus 3 séries ajoutées par exercice et 4 par séance, sans compter un éventuel nouvel exercice. Ces limites sont les nôtres, pas une norme scientifique.',
   'changes.link': 'Voir quoi changer',
   'changes.linkAll': 'Voir quoi changer dans tout le programme',
   'reco.moreCycle': '+{n} {n|série|séries} par cycle',
@@ -836,13 +836,13 @@ const FR: Record<TranslationKey, string> = {
   'muscle.inProgram': 'par semaine dans votre programme',
   'muscle.inRecent': 'sur vos 7 derniers jours d’entraînement',
   'muscle.back': 'Mon programme',
-  'balance.even': 'Les côtés opposés sont équilibrés',
-  'balance.none': 'Pas de déséquilibre net entre côtés opposés',
-  'balance.uneven': '{n} {n|déséquilibre|déséquilibres} entre côtés opposés',
-  'balance.delts': 'Épaules',
-  'balance.torso': 'Buste',
-  'balance.arms': 'Bras',
-  'balance.thighs': 'Cuisses',
+  'balance.even': 'Antagonistes : équilibrés',
+  'balance.none': 'Antagonistes : rien à corriger',
+  'balance.uneven': 'Antagonistes : {n} {n|écart|écarts} à corriger',
+  'balance.delts': 'Avant / arrière d’épaule',
+  'balance.torso': 'Pectoraux / haut du dos',
+  'balance.arms': 'Biceps / triceps',
+  'balance.thighs': 'Avant / arrière de cuisse',
   'balance.fine': 'Équilibrés : {list}',
   'balance.is.even': 'Équilibré',
   'balance.is.wanted': 'Écart voulu par vos objectifs',
@@ -850,7 +850,7 @@ const FR: Record<TranslationKey, string> = {
   'balance.more': '{ratio}× plus pour {side}',
   'balance.nothing': 'Rien pour {side}',
   'balance.note':
-    'Séries par semaine du muscle le plus travaillé de chaque côté. Déséquilibre à partir du double : un repère à nous, pas une norme.',
+    'Des muscles qui font le travail inverse, comme les biceps et les triceps. À corriger quand l’un reçoit au moins deux fois plus de séries que l’autre : notre repère, pas une norme. Dans chaque groupe, le muscle le plus travaillé compte.',
   'side.front': 'Avant',
   'side.rear': 'Arrière',
   'side.chest': 'Pectoraux',

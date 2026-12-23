@@ -163,13 +163,13 @@ describe('RoutinesPage', () => {
     });
   });
 
-  it('compares opposite sides, and names those that are even', async () => {
+  it('compares antagonist muscles, and names those that are even', async () => {
     const { text, press } = await render();
 
     // 5 sets of quads for 2 of hamstrings.
-    expect(text('app-balance-card h2')).toEqual(['1 imbalance between opposite sides']);
+    expect(text('app-balance-card h2')).toEqual(['Antagonists: 1 gap to fix']);
     expect(text('app-balance-card li')).toEqual([
-      'Thighs 2.5× more for the front Front 5.0 Rear 2.0',
+      'Front / rear thighs 2.5× more for the front Front 5.0 Rear 2.0',
     ]);
 
     await press('.cards li:first-child input');

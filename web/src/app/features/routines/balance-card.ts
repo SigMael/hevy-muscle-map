@@ -18,7 +18,7 @@ const SIDES: Record<PairKey, [SideName, SideName]> = {
 type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
 
 /**
- * Whether the program is even: opposite sides facing each other on one bar, split where
+ * Whether the program is even: antagonist muscles facing each other on one bar, split where
  * their sets split it. The mark in the middle is where they would be equal. Those that are
  * even are only named, until asked for.
  */
@@ -28,6 +28,7 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2><app-icon name="balance" />{{ title() | t: { n: uneven() } }}</h2>
+    <p class="note">{{ 'balance.note' | t }}</p>
     @if (toSay().length > 0) {
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: toSay() }" />
     }
@@ -37,7 +38,6 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
         <ng-container *ngTemplateOutlet="bars; context: { $implicit: fine() }" />
       </details>
     }
-    <p class="note">{{ 'balance.note' | t }}</p>
 
     <ng-template #bars let-lines>
       <ul>
@@ -151,7 +151,7 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
       content: '';
     }
     .note {
-      font-size: 12px;
+      line-height: 1.5;
     }
   `,
 })
@@ -195,7 +195,7 @@ export class BalanceCard {
   protected readonly fineNames = computed(() =>
     this.fine()
       .map((l) => l.title)
-      .join(', '),
+      .join(' · '),
   );
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
 

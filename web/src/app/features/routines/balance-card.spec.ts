@@ -44,20 +44,20 @@ describe('BalanceCard', () => {
       hamstrings: 9,
     });
 
-    expect(text('h2')).toEqual(['1 imbalance between opposite sides']);
+    expect(text('h2')).toEqual(['Antagonists: 1 gap to fix']);
     expect(text(':scope > ul .verdict')).toEqual(['2.0× more for the front']);
-    expect(text('summary')).toEqual(['Balanced: Arms, Thighs']);
+    expect(text('summary')).toEqual(['Balanced: Biceps / triceps · Front / rear thighs']);
   });
 
   it('does not call balanced what leans to one side', async () => {
     const text = await render({ delt_front: 6, delt_rear: 10 });
 
-    expect(text('h2')).toEqual(['No clear imbalance between opposite sides']);
+    expect(text('h2')).toEqual(['Antagonists: nothing to fix']);
     expect(text('.verdict')).toEqual(['1.7× more for the rear']);
   });
 
   it('says so when everything is even', async () => {
     const text = await render({ delt_front: 8, delt_rear: 7 });
-    expect(text('h2')).toEqual(['Opposite sides are balanced']);
+    expect(text('h2')).toEqual(['Antagonists: balanced']);
   });
 });

@@ -29,7 +29,7 @@ import { Icon } from '../../shared/icon';
 
 /**
  * Where the app starts: the sessions of the program and what each targets, then what they
- * add up to: against the user's goals, between opposite sides, and muscle by muscle. With
+ * add up to: against the user's goals, between antagonist muscles, and muscle by muscle. With
  * `?routine=`, that routine on its own.
  */
 @Component({

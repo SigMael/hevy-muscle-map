@@ -135,7 +135,7 @@ describe('proposeChanges', () => {
     ).toEqual([{ muscle: 'glute_med', cost: 3, isNew: true, moves: ['Legs: 3 Hip Abduction'] }]);
   });
 
-  it('evens out two opposite sides once the goals are met', () => {
+  it('evens out two antagonist muscles once the goals are met', () => {
     const push = session(
       'Push',
       ['Row', 6, { lats: 1 }],

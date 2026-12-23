@@ -59,7 +59,7 @@ export interface Change {
 
 /**
  * The changes that bring the program closest to the goals: those that make do with its own
- * exercises, what matters most first; then those that even out two opposite sides; then the
+ * exercises, what matters most first; then those that even out two antagonist muscles; then the
  * new exercises nothing else can replace. These come last for the others not to count on
  * them, as the user may well not want any.
  */

@@ -1,6 +1,6 @@
 /**
  * What the numbers say, worked out for the user: where each muscle stands, what is moving,
- * how opposite sides compare, what Hevy's coarse groups hide, and what to add. Pure
+ * how antagonist muscles compare, what Hevy's coarse groups hide, and what to add. Pure
  * functions of the API's data.
  */
 import { Goals, inCategory, isIgnored, missingSets, targetOf } from './goals';
@@ -42,7 +42,7 @@ export function movers(muscles: MuscleLine[], goals: Goals, limit = 8): MuscleLi
 
 export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
 
-/** Opposite sides worth keeping in balance. A side counts its busiest muscle. */
+/** Antagonist muscles worth keeping in balance. A side counts its busiest muscle. */
 const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
   { key: 'delts', sides: [['delt_front'], ['delt_rear']] },
   {
@@ -77,7 +77,7 @@ export interface Side {
 }
 
 /**
- * How two opposite sides compare. `wanted`: uneven, but no more than between the two goals.
+ * How two antagonist muscles compare. `wanted`: uneven, but no more than between the two goals.
  * `light`: neither gets enough sets to tell.
  */
 export type BalanceState = 'even' | 'leans' | 'uneven' | 'wanted' | 'light';
@@ -93,7 +93,7 @@ export interface Balance {
   state: BalanceState;
 }
 
-/** Every pair of opposite sides, but those with a side the user ignores. */
+/** Every pair of antagonist muscles, but those with a side the user ignores. */
 export function balances(muscles: MuscleLine[], goals: Goals): Balance[] {
   const side = (ids: string[]): Side | undefined => {
     const lines = muscles.filter((m) => ids.includes(m.id) && !isIgnored(goals, m.id));
