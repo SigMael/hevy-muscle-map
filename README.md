@@ -147,12 +147,13 @@ and the others fade, with its numbers alongside.
 The figure is a man or a woman, as you like, and closes in with a pinch, Ctrl and the wheel or
 its buttons; a drag then moves it up and down as well.
 
-It is [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh,
-released as CC0: the young targets of its three ethnic sets in equal parts, the muscle target, arms lowered with the default rig's weights. `web/scripts/build-body.py` turns it
-into `web/public/models/body-male.bin` and `body-female.bin` (240 KB each, the second loaded on
-demand). Each muscle is an ellipsoid region placed on the male body and coloured per pixel in the
-shader; the female body has the same vertices, so each keeps its muscle, with a groove where two meet. Without WebGL the page shows a flat front
-and back map instead.
+It is [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh, released as
+CC0: the young targets of its three ethnic sets in equal parts, the muscle target, arms
+lowered with the default rig's weights. `web/scripts/build-body.py` turns it into
+`web/public/models/body-male.bin` and `body-female.bin` (240 KB each, the second loaded on
+demand). Each muscle is an ellipsoid region placed on the male body and coloured per pixel
+in the shader; the female body has the same vertices, so each keeps its muscle, with a
+groove where two meet. Without WebGL the page shows a flat front and back map instead.
 
 ### Where the goals come from
 
