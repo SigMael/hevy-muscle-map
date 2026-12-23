@@ -60,7 +60,7 @@
               <div class="gain">
                 <span class="what">{{ first ? ('unit.setsPerWeek' | t) : gain.name }}</span>
                 <span class="value">
-                  {{ i18n.number(gain.sets) }} → <strong>{{ i18n.number(gain.after) }}</strong> /
+                  {{ i18n.sets(gain.sets) }} → <strong>{{ i18n.sets(gain.after) }}</strong> /
                   {{ gain.target }}
                   @if (gain.reached) {
                     <span aria-hidden="true">✓</span>
@@ -82,8 +82,8 @@
               <div class="gain">
                 <span class="what">{{ 'unit.setsPerWeek' | t }}</span>
                 <span class="value">
-                  {{ i18n.number(balance.before.sets) }} →
-                  <strong>{{ i18n.number(balance.after.sets) }}</strong>
+                  {{ i18n.sets(balance.before.sets) }} →
+                  <strong>{{ i18n.sets(balance.after.sets) }}</strong>
                 </span>
                 <span class="what">{{ balance.label | t }}</span>
                 <span class="value">
@@ -115,8 +115,8 @@
                     | t
                       : {
                           name: spared.name,
-                          before: i18n.number(spared.sets),
-                          after: i18n.number(spared.keeps),
+                          before: i18n.sets(spared.sets),
+                          after: i18n.sets(spared.keeps),
                           target: spared.target,
                         }
                 }}
@@ -168,7 +168,7 @@
                     [routerLink]="[musclesPath(), line.id]"
                   >
                     {{ line.name }}
-                    <small>{{ i18n.number(line.sets) }} / {{ line.target }}</small>
+                    <small>{{ i18n.sets(line.sets) }} / {{ line.target }}</small>
                   </a>
                 </li>
               }

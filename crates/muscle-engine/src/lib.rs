@@ -26,6 +26,6 @@ pub use catalog::{
 };
 pub use error::DataError;
 pub use referential::{Muscle, MuscleId, Referential};
-pub use retired::upgrade_muscles;
+pub use retired::{upgrade_categories, upgrade_muscles};
 pub use suggest::{Confidence, Suggester, Suggestion};
 pub use volume::{Volume, VolumeCalculator, VolumeReport, Week, hevy_group_sets};

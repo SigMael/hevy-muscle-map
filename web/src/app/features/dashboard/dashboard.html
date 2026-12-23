@@ -1,195 +1,33 @@
 @if (blocked()) {
   <app-load-problem [error]="report.error()" (retry)="report.reload()" />
 } @else if (shown(); as data) {
-  <app-period-picker />
   @if (report.error(); as error) {
     <app-load-problem [error]="error" (retry)="report.reload()" />
   }
   <header class="intro">
     <h1>{{ 'sessions.title' | t }}</h1>
-    <p>{{ 'sessions.intro' | t }}</p>
+    <app-period-picker />
+    <p>
+      {{ 'hero.workouts' | t: { n: data.workouts, weeks: data.averaged_weeks } }}
+      @if (data.averaged_weeks < data.weeks) {
+        {{ 'hero.recent' | t: { n: data.averaged_weeks } }}
+      }
+      @if (data.empty_weeks > 0 && data.workouts > 0) {
+        {{ 'hero.emptyWeeks' | t: { n: data.empty_weeks } }}
+      }
+    </p>
   </header>
 
   <div class="content" [class.reloading]="report.isLoading() || report.error()">
-    <section #hero class="hero card">
-      <div class="figure">
-        @if (flat()) {
-          <div class="views" role="group" [attr.aria-label]="'view.label' | t">
-            @for (hevy of [false, true]; track hevy) {
-              <button
-                type="button"
-                [class.selected]="inHevy() === hevy"
-                [attr.aria-pressed]="inHevy() === hevy"
-                (click)="showFlat(hevy)"
-              >
-                {{ (hevy ? 'view.hevy' : 'view.muscles') | t }}
-              </button>
-            }
-          </div>
-          <app-body-map
-            [muscles]="data.muscles"
-            [fills]="inHevy() ? hevyPaint().fills : fills()"
-            (picked)="selected.set($event)"
-          />
-        } @else {
-          <app-body-3d
-            [muscles]="data.muscles"
-            [fills]="fills()"
-            [shown]="highlighted()"
-            [(selected)]="selected"
-            [(selectedInSecond)]="inHevy"
-            [second]="hevyPaint()"
-            [(curtain)]="curtain"
-            [comparing]="true"
-            hint="map3d.compareHint"
-            [sides]="['Hevy', i18n.t('app.short')]"
-            [describe]="describe()"
-            [detailsBase]="musclesPath()"
-            (unsupported)="showFlat()"
-          />
-        }
-        <div class="zone-strip" role="group" [attr.aria-label]="'zones.title' | t">
-          @for (line of zones(); track line.zone) {
-            @if (line.count > 0) {
-              <button
-                type="button"
-                [class.active]="zoneFilter() === line.zone"
-                [attr.aria-pressed]="zoneFilter() === line.zone"
-                (click)="toggleZone(line.zone)"
-              >
-                <span class="swatch" [style.background]="line.color"></span>
-                {{ zoneKey(line.zone) | t }} · {{ line.count }}
-              </button>
-            }
-          }
-        </div>
-      </div>
-
-      @if (selectedGroup(); as group) {
-        <div class="summary panel" aria-live="polite">
-          <div class="panel-head">
-            <p class="kicker">{{ 'panel.hevyKicker' | t }}</p>
-            <button
-              type="button"
-              class="close"
-              [attr.aria-label]="'panel.close' | t"
-              (click)="selected.set(null)"
-            >
-              ×
-            </button>
-          </div>
-          <h2 class="muscle-name">{{ i18n.hevyGroup(group.key) }}</h2>
-          <p class="total">
-            <span class="hero-value">{{ i18n.number(group.hevy) }}</span>
-            <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
-          </p>
-          <p class="verdict">{{ 'panel.hevySplit' | t: { n: group.muscles.length } }}</p>
-          <ul class="split">
-            @for (part of group.muscles; track part.id) {
-              <li>
-                <a [routerLink]="[musclesPath(), part.id]">
-                  <span class="part">{{ short(part) }}</span>
-                  <app-volume-bar
-                    [value]="part.sets_per_week"
-                    [mark]="group.hevy"
-                    [max]="group.hevy > 24 ? group.hevy + 1 : 25"
-                  />
-                  <span class="value">{{ i18n.number(part.sets_per_week) }}</span>
-                </a>
-              </li>
-            }
-          </ul>
-          <p class="source">{{ 'panel.hevyHow' | t }}</p>
-          @if (!flat() && selectedLine(); as muscle) {
-            <button type="button" class="link-button" (click)="inHevy.set(false)">
-              {{ 'panel.seeMuscle' | t: { name: short(muscle) } }}
-            </button>
-          }
-        </div>
-      } @else if (selectedLine(); as muscle) {
-        <div class="summary panel" aria-live="polite">
-          <div class="panel-head">
-            <p class="kicker">
-              {{ 'map.hevyGroup' | t: { group: i18n.hevyGroup(muscle.hevy_group) } }}
-            </p>
-            <button
-              type="button"
-              class="close"
-              [attr.aria-label]="'panel.close' | t"
-              (click)="selected.set(null)"
-            >
-              ×
-            </button>
-          </div>
-          <h2 class="muscle-name">{{ name(muscle) }}</h2>
-          <p class="total">
-            <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
-            <span class="hero-label">{{ 'unit.setsPerWeek' | t }}</span>
-            <span class="pill">
-              <span class="dot" [style.background]="zoneColorOf(muscle)"></span>
-              {{ zoneKey(zoneOf(muscle)) | t }}
-            </span>
-          </p>
-          <app-volume-bar
-            [value]="muscle.sets_per_week"
-            [ignored]="isIgnored(muscle)"
-            [scale]="true"
-          />
-          <a class="action" [routerLink]="[musclesPath(), muscle.id]">{{ 'panel.open' | t }} →</a>
-        </div>
-      } @else {
-        <div class="summary">
-          <p class="kicker">{{ periodKey() | t }}</p>
-          <p class="total">
-            <span class="hero-value">{{ i18n.number(setsPerWeek(), 0) }}</span>
-            <span class="hero-label">{{ 'hero.sets' | t }}</span>
-          </p>
-          <p class="sessions">
-            {{ 'hero.workouts' | t: { n: data.workouts, weeks: data.averaged_weeks } }}
-          </p>
-          @if (data.averaged_weeks < data.weeks) {
-            <p class="average">{{ 'hero.recent' | t: { n: data.averaged_weeks } }}</p>
-          }
-          @if (data.empty_weeks > 0 && data.workouts > 0) {
-            <p class="average">{{ 'hero.emptyWeeks' | t: { n: data.empty_weeks } }}</p>
-          }
-
-          <h2 class="zones-title">{{ 'zones.title' | t }}</h2>
-          <ul class="zones">
-            @for (line of zones(); track line.zone) {
-              <li>
-                <button
-                  type="button"
-                  [class.active]="zoneFilter() === line.zone"
-                  [class.faded]="zoneFilter() !== null && zoneFilter() !== line.zone"
-                  [attr.aria-pressed]="zoneFilter() === line.zone"
-                  [disabled]="line.count === 0"
-                  (click)="toggleZone(line.zone)"
-                >
-                  <span class="swatch" [style.background]="line.color"></span>
-                  <span class="zone">
-                    <strong>{{ zoneKey(line.zone) | t }}</strong>
-                    <small>{{ zoneRangeKey(line.zone) | t }}</small>
-                  </span>
-                  <span class="count">{{ 'zones.muscles' | t: { n: line.count } }}</span>
-                </button>
-              </li>
-            }
-          </ul>
-          @if (restingIgnored() > 0) {
-            <p class="source">
-              {{ 'zones.ignored' | t: { n: restingIgnored() } }}
-              <a [routerLink]="goalsPath()">{{ 'goals.change' | t }}</a>
-            </p>
-          }
-          <p class="source">{{ 'zones.hint' | t }}</p>
-          <details class="fold">
-            <summary><app-icon name="info" />{{ 'zones.how' | t }}</summary>
-            <p>{{ 'zones.source' | t }}</p>
-          </details>
-        </div>
-      }
-    </section>
+    @if (planned(); as planned) {
+      <app-planned-done
+        class="card"
+        [program]="planned"
+        [done]="data.muscles"
+        [goals]="goals()"
+        [musclesPath]="musclesPath()"
+      />
+    }
 
     @if (comparisons().length > 0) {
       <app-hevy-comparison
@@ -198,49 +36,47 @@
         [goals]="goals()"
         [musclesPath]="musclesPath()"
         (explore)="showOnFigure($event)"
-      />
-    }
-
-    @if (estimatedPercent() >= 10 || notCountedPercent() >= 2) {
-      <section class="card">
-        <h2><app-icon name="help" />{{ 'insight.estimated' | t: { pct: estimatedPercent() } }}</h2>
-        <p class="note">
-          {{ 'insight.estimatedText' | t }}
-          @if (notCountedPercent() >= 2) {
-            {{ 'insight.notCounted' | t: { pct: notCountedPercent() } }}
+      >
+        <div #figure class="figure">
+          @if (flat()) {
+            <div class="views" role="group" [attr.aria-label]="'view.label' | t">
+              @for (hevy of [false, true]; track hevy) {
+                <button
+                  type="button"
+                  [class.selected]="inHevy() === hevy"
+                  [attr.aria-pressed]="inHevy() === hevy"
+                  (click)="inHevy.set(hevy)"
+                >
+                  {{ (hevy ? 'view.hevy' : 'view.muscles') | t }}
+                </button>
+              }
+            </div>
+            <app-body-map
+              [muscles]="data.muscles"
+              [fills]="inHevy() ? hevyPaint().fills : fills()"
+              (picked)="selected.set($event)"
+            />
+          } @else {
+            <app-body-3d
+              [muscles]="data.muscles"
+              [fills]="fills()"
+              [(selected)]="selected"
+              [(selectedInSecond)]="inHevy"
+              [second]="hevyPaint()"
+              [(curtain)]="curtain"
+              [comparing]="true"
+              hint="map3d.compareHint"
+              [sides]="['Hevy', i18n.t('app.short')]"
+              [describe]="describe()"
+              [detailsBase]="musclesPath()"
+              (unsupported)="flat.set(true)"
+            />
           }
-        </p>
-        <a class="action" [routerLink]="exercisesPath()">{{ 'insight.estimatedLink' | t }} →</a>
-      </section>
+        </div>
+      </app-hevy-comparison>
     }
-
-    @if (data.by_week.length > 1 && data.workouts > 0) {
-      <app-week-map class="card" [report]="data" [goals]="goals()" [demo]="demo()" />
-    }
-
-    <section class="card">
-      <h2><app-icon name="list" />{{ 'muscles.title' | t }}</h2>
-      <p class="note">{{ 'muscles.note' | t }}</p>
-      <app-muscle-list
-        [muscles]="data.muscles"
-        [goals]="goals()"
-        [marks]="targets()"
-        [linkBase]="musclesPath()"
-      />
-      @if (liftingSets() > 0) {
-        <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
-      }
-    </section>
-
-    @if (!demo()) {
-      <p class="forget">
-        <button type="button" class="link-button" (click)="forget()">
-          {{ 'settings.forget' | t }}
-        </button>
-      </p>
-      @if (forgetFailed()) {
-        <p class="failure" role="alert">{{ 'settings.forgetFailed' | t }}</p>
-      }
+    @if (liftingSets() > 0) {
+      <p class="note">{{ 'muscles.lifting' | t: { n: liftingSets() } }}</p>
     }
   </div>
 } @else {

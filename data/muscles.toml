@@ -116,8 +116,10 @@ hevy_group = "traps"
 
 [[muscle]]
 id = "mid_traps"
-name = "Mid traps"
-name_fr = "Trapèze moyen"
+name = "Mid traps and rhomboids"
+name_fr = "Trapèze moyen et rhomboïdes"
+short = "Mid traps, rhomboids"
+short_fr = "Trapèze moyen, rhomboïdes"
 region = "back"
 hevy_group = "upper_back"
 
@@ -125,13 +127,6 @@ hevy_group = "upper_back"
 id = "lower_traps"
 name = "Lower traps"
 name_fr = "Trapèze inférieur"
-region = "back"
-hevy_group = "upper_back"
-
-[[muscle]]
-id = "rhomboids"
-name = "Rhomboids"
-name_fr = "Rhomboïdes"
 region = "back"
 hevy_group = "upper_back"
 

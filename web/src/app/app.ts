@@ -20,11 +20,10 @@ interface Tab {
   icon: IconName;
 }
 
-/** The program, what is wanted of it, what its numbers rest on; then the past. */
+/** The program, what is wanted of it, and what was done of it. */
 const TABS: Tab[] = [
   { path: '', label: 'nav.routines', icon: 'plan' },
   { path: 'goals', label: 'nav.goals', icon: 'target' },
-  { path: 'exercises', label: 'nav.exercises', icon: 'dumbbell' },
   { path: 'sessions', label: 'nav.sessions', icon: 'history' },
 ];
 

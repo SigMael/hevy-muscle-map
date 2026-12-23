@@ -11,6 +11,8 @@ interface Choices {
   cycles: Record<string, number>;
   /** The ids of the routines left out of their program. */
   left: string[];
+  /** The user was asked for priorities, and has none: do not ask again. */
+  noPriority?: boolean;
 }
 
 /**
@@ -54,6 +56,14 @@ export class ProgramChoices {
     }));
   }
 
+  hasNoPriority(demo: boolean): boolean {
+    return !!this.of(demo)().noPriority;
+  }
+
+  sayNoPriority(demo: boolean): void {
+    this.change(demo, (choices) => ({ ...choices, noPriority: true }));
+  }
+
   /** The account's data was deleted: what is kept here goes too. */
   forget(): void {
     this.saved.set({ cycles: {}, left: [] });
@@ -81,7 +91,7 @@ export class ProgramChoices {
 }
 
 function read(): Choices {
-  const { folder, cycles, left } = stored(KEY);
+  const { folder, cycles, left, noPriority } = stored(KEY);
   return {
     folder: folder === null || Number.isInteger(folder) ? (folder as number | null) : undefined,
     cycles: Object.fromEntries(
@@ -90,6 +100,7 @@ function read(): Choices {
       ),
     ),
     left: Array.isArray(left) ? left.filter((id) => typeof id === 'string') : [],
+    noPriority: noPriority === true || undefined,
   };
 }
 

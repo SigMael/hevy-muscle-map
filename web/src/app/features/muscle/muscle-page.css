@@ -35,8 +35,19 @@
   margin: 0 0 8px 16px;
 }
 
-.status app-volume-bar {
+.meter {
   clear: both;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 6px;
 }
 
 .hevy {
@@ -53,21 +64,9 @@
   margin-bottom: 12px;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+.hero-target {
+  color: var(--text-secondary);
+  font-size: 24px;
 }
 
 .verdict {
@@ -142,13 +141,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.plus {
-  flex: none;
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .tag {

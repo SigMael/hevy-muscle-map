@@ -84,7 +84,7 @@ interface Figure {
       }
       @if (hover(); as h) {
         <div class="tooltip" role="status" [style.left.px]="h.x" [style.top.px]="h.y">
-          <strong>{{ i18n.number(h.muscle.sets_per_week) }} {{ unit() | t }}</strong>
+          <strong>{{ i18n.sets(h.muscle.sets_per_week) }} {{ unit() | t }}</strong>
           <span>{{ name(h.muscle) }}</span>
           @if (h.muscle.estimated_share >= 0.05) {
             <span class="secondary">{{
@@ -133,7 +133,7 @@ export class BodyMap {
   }
 
   protected ariaLabel(line: MuscleLine): string {
-    return `${this.name(line)}: ${this.i18n.number(line.sets_per_week)} ${this.i18n.t(this.unit())}`;
+    return `${this.name(line)}: ${this.i18n.sets(line.sets_per_week)} ${this.i18n.t(this.unit())}`;
   }
 
   protected show(muscle: MuscleLine, event: PointerEvent): void {

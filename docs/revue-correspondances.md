@@ -218,6 +218,8 @@ Exercices concernés : Snatch, Power Snatch, Hang Snatch, Press Under, Clean, Po
 
 « Trapèze moyen et inférieur, rhomboïdes » ne formait qu'un muscle : il en fait trois, et deux muscles s'ajoutent, soit 31 en tout.
 
+Le 23/12/2026, le trapèze moyen et les rhomboïdes sont revenus sur une seule ligne, « Trapèze moyen et rhomboïdes », soit 30 muscles : leurs poids étaient les mêmes dans 87 exercices sur 89, et ceux des rhomboïdes étaient une estimation. La ligne garde les poids du trapèze moyen. Les tableaux de ce document montrent encore les deux.
+
 | Muscle | Poids | Appui |
 |---|---|---|
 | Trapèze moyen | celui de l'ancien groupe | mesuré : 74–108 % de la contraction maximale sur les rowings, 54–80 % sur les tractions, 108 % sur les relevés I-Y-T ([Edelburg 2017](https://minds.wisconsin.edu/handle/1793/76924)) |

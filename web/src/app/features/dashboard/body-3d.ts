@@ -74,7 +74,7 @@ const CURTAIN_GRIP = 20;
         <div class="tooltip" [style.left.px]="h.x" [style.top.px]="h.y">
           @let hovered = describe()(h.muscle, h.second);
           <strong>{{ hovered.name }}</strong>
-          <span>{{ i18n.number(hovered.value) }} {{ unit() | t }}</span>
+          <span>{{ i18n.sets(hovered.value) }} {{ unit() | t }}</span>
         </div>
       }
       @if (selectedLine(); as muscle) {
@@ -86,7 +86,7 @@ const CURTAIN_GRIP = 20;
           <span class="chip-text">
             @let picked = describe()(muscle, selectedInSecond());
             <strong>{{ picked.name }}</strong>
-            <span>{{ i18n.number(picked.value) }} {{ unit() | t }}</span>
+            <span>{{ i18n.sets(picked.value) }} {{ unit() | t }}</span>
           </span>
           @if (detailsBase(); as base) {
             <a [routerLink]="[base, muscle.id]">{{ 'panel.details' | t }} →</a>
@@ -206,14 +206,13 @@ const CURTAIN_GRIP = 20;
       color: var(--text-primary);
       font-weight: 600;
     }
-    /* On a phone the panel is below the fold: the essentials over the figure. */
     .chip-bar {
       position: absolute;
       z-index: 1;
       right: 6px;
       bottom: 6px;
       left: 6px;
-      display: none;
+      display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 8px 8px 12px;
@@ -223,11 +222,6 @@ const CURTAIN_GRIP = 20;
         0 0 0 1px var(--border),
         0 6px 18px rgba(0, 0, 0, 0.14);
       backdrop-filter: blur(8px);
-    }
-    @media (max-width: 720px) {
-      .chip-bar {
-        display: flex;
-      }
     }
     .chip-bar.raised {
       bottom: 42px;

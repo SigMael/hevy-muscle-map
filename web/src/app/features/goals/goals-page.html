@@ -77,7 +77,7 @@
               >
                 {{ name(line.muscle) }}
                 <small>
-                  {{ i18n.number(line.muscle.sets_per_week) }}
+                  {{ i18n.sets(line.muscle.sets_per_week) }}
                   @if (line.share !== undefined) {
                     / {{ target(line.muscle) }}
                   } @else if (section.setting) {
@@ -99,13 +99,7 @@
 
     <aside>
       <div class="card summary">
-        <p class="verdict" aria-live="polite">
-          <app-icon class="title-icon" name="target" />
-          {{ 'goals.covered' | t: { covered: coverage().covered, total: coverage().total } }}
-        </p>
-        <div class="meter" aria-hidden="true">
-          <span [style.width.%]="(100 * coverage().covered) / (coverage().total || 1)"></span>
-        </div>
+        <app-goals-score [muscles]="muscles()" [goals]="goals()" />
         @if (coverage().short.length; as n) {
           <p class="below">{{ 'goals.belowAll' | t: { n } }}</p>
           @if (program.improvable()) {
@@ -170,7 +164,7 @@
       <div class="bar-head">
         <strong>{{ name(muscle) }}</strong>
         <span [class.below]="isBelow(muscle)">
-          {{ i18n.number(muscle.sets_per_week) }}
+          {{ i18n.sets(muscle.sets_per_week) }}
           @if (isBelow(muscle)) {
             / {{ target(muscle) }}
           }

@@ -38,6 +38,7 @@ interface Dot {
 /**
  * Hevy next to Muscle Map, group by group on one scale: a line at Hevy's one number, a dot
  * for each muscle it stands for. A group opens on its muscles, each against that number.
+ * The figure that shows the same goes in as content, under the title.
  */
 @Component({
   selector: 'app-hevy-comparison',
@@ -46,109 +47,114 @@ interface Dot {
   template: `
     <p class="kicker">{{ 'versus.kicker' | t }}</p>
     <h2><app-icon name="compare" />{{ headline() }}</h2>
-    <ul class="legend">
-      <li><span class="hevy-key"></span>{{ 'versus.legendHevy' | t }}</li>
-      <li>
-        <span class="dot-keys"><span></span><span></span></span>{{ 'versus.legendYou' | t }}
-      </li>
-      <li><span class="band-key"></span>{{ 'zones.useful' | t }}</li>
-    </ul>
+    <div class="sides">
+      <ng-content />
+      <div>
+        <ul class="legend">
+          <li><span class="hevy-key"></span>{{ 'versus.legendHevy' | t }}</li>
+          <li>
+            <span class="dot-keys"><span></span><span></span></span>{{ 'versus.legendYou' | t }}
+          </li>
+          <li><span class="band-key"></span>{{ 'zones.useful' | t }}</li>
+        </ul>
 
-    <ul class="groups">
-      @for (row of rows(); track row.group.group) {
-        <li>
-          <button
-            type="button"
-            class="group"
-            [attr.aria-expanded]="open() === row.group.group"
-            (click)="toggle(row.group.group)"
-          >
-            <span class="head">
-              <strong>{{ i18n.hevyGroup(row.group.group) }}</strong>
-              <span class="numbers">
-                {{ 'versus.hevyNumber' | t: { n: i18n.number(row.group.hevySetsPerWeek) } }}
-                · <b>{{ range(row.group) }}</b>
-              </span>
-              <span class="chevron" aria-hidden="true"></span>
-            </span>
-            <span class="track" aria-hidden="true">
-              <span
-                class="band"
-                [style.left.%]="at(growthFrom)"
-                [style.width.%]="at(highAbove) - at(growthFrom)"
-              ></span>
-              <span
-                class="spread"
-                [style.left.%]="row.from"
-                [style.width.%]="row.to - row.from"
-              ></span>
-              <span class="hevy" [style.left.%]="at(row.group.hevySetsPerWeek)"></span>
-              @for (dot of row.dots; track dot.muscle.id) {
-                <span
-                  class="dot"
-                  [style.left.%]="dot.left"
-                  [style.margin-top.px]="dot.lane"
-                  [style.background]="dot.color"
-                  [title]="name(dot.muscle) + ' · ' + i18n.number(dot.muscle.sets_per_week)"
-                ></span>
-              }
-            </span>
-          </button>
-          @if (open() === row.group.group) {
-            <div class="detail">
-              <ul>
-                @for (muscle of row.group.muscles; track muscle.id) {
-                  <li>
-                    <a [routerLink]="[musclesPath(), muscle.id]">
-                      <span class="name">{{ name(muscle) }}</span>
-                      <app-volume-bar
-                        [value]="muscle.sets_per_week"
-                        [mark]="row.group.hevySetsPerWeek"
-                        [max]="max()"
-                      />
-                      <span class="value">{{ i18n.number(muscle.sets_per_week) }}</span>
-                    </a>
-                  </li>
-                }
-              </ul>
-              @if (mostlyEstimated(row.group)) {
-                <p class="note">{{ 'insight.mostlyEstimated' | t }}</p>
-              }
+        <ul class="groups">
+          @for (row of rows(); track row.group.group) {
+            <li>
               <button
                 type="button"
-                class="link-button"
-                (click)="explore.emit(row.group.muscles[0].id)"
+                class="group"
+                [attr.aria-expanded]="open() === row.group.group"
+                (click)="toggle(row.group.group)"
               >
-                {{ 'versus.explore' | t }} →
+                <span class="head">
+                  <strong>{{ i18n.hevyGroup(row.group.group) }}</strong>
+                  <span class="numbers">
+                    {{ 'versus.hevyNumber' | t: { n: i18n.sets(row.group.hevySetsPerWeek) } }}
+                    · <b>{{ range(row.group) }}</b>
+                  </span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </span>
+                <span class="track" aria-hidden="true">
+                  <span
+                    class="band"
+                    [style.left.%]="at(growthFrom)"
+                    [style.width.%]="at(highAbove) - at(growthFrom)"
+                  ></span>
+                  <span
+                    class="spread"
+                    [style.left.%]="row.from"
+                    [style.width.%]="row.to - row.from"
+                  ></span>
+                  <span class="hevy" [style.left.%]="at(row.group.hevySetsPerWeek)"></span>
+                  @for (dot of row.dots; track dot.muscle.id) {
+                    <span
+                      class="dot"
+                      [style.left.%]="dot.left"
+                      [style.margin-top.px]="dot.lane"
+                      [style.background]="dot.color"
+                      [title]="name(dot.muscle) + ' · ' + i18n.sets(dot.muscle.sets_per_week)"
+                    ></span>
+                  }
+                </span>
               </button>
-            </div>
+              @if (open() === row.group.group) {
+                <div class="detail">
+                  <ul>
+                    @for (muscle of row.group.muscles; track muscle.id) {
+                      <li>
+                        <a [routerLink]="[musclesPath(), muscle.id]">
+                          <span class="name">{{ name(muscle) }}</span>
+                          <app-volume-bar
+                            [value]="muscle.sets_per_week"
+                            [mark]="row.group.hevySetsPerWeek"
+                            [max]="max()"
+                          />
+                          <span class="value">{{ i18n.sets(muscle.sets_per_week) }}</span>
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                  @if (mostlyEstimated(row.group)) {
+                    <p class="note">{{ 'insight.mostlyEstimated' | t }}</p>
+                  }
+                  <button
+                    type="button"
+                    class="link-button"
+                    (click)="explore.emit(row.group.muscles[0].id)"
+                  >
+                    {{ 'versus.explore' | t }} →
+                  </button>
+                </div>
+              }
+            </li>
           }
-        </li>
-      }
-    </ul>
-    <div class="axis" aria-hidden="true">
-      @for (tick of ticks(); track tick) {
-        <span [style.left.%]="at(tick)">{{ tick }}</span>
-      }
-    </div>
+        </ul>
+        <div class="axis" aria-hidden="true">
+          @for (tick of ticks(); track tick) {
+            <span [style.left.%]="at(tick)">{{ tick }}</span>
+          }
+        </div>
 
-    @if (groups().length > groupsShown) {
-      <button type="button" class="link-button" (click)="all.set(!all())">
-        {{ (all() ? 'versus.fewer' : 'versus.all') | t: { n: groups().length } }}
-      </button>
-    }
-    <details class="fold">
-      <summary><app-icon name="info" />{{ 'versus.how' | t }}</summary>
-      <p>
-        {{ 'versus.note' | t }}
-        <a
-          href="https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work"
-          target="_blank"
-          rel="noopener"
-          >{{ 'versus.source' | t }}</a
-        >
-      </p>
-    </details>
+        @if (groups().length > groupsShown) {
+          <button type="button" class="link-button" (click)="all.set(!all())">
+            {{ (all() ? 'versus.fewer' : 'versus.all') | t: { n: groups().length } }}
+          </button>
+        }
+        <details class="fold">
+          <summary><app-icon name="info" />{{ 'versus.how' | t }}</summary>
+          <p>
+            {{ 'versus.note' | t }}
+            <a
+              href="https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work"
+              target="_blank"
+              rel="noopener"
+              >{{ 'versus.source' | t }}</a
+            >
+          </p>
+        </details>
+      </div>
+    </div>
   `,
   styleUrl: './hevy-comparison.css',
 })
@@ -217,7 +223,7 @@ export class HevyComparison {
 
   /** What the group's muscles get, from the least to the most trained. */
   protected range(comparison: GroupComparison): string {
-    const values = comparison.muscles.map((m) => this.i18n.number(m.sets_per_week));
+    const values = comparison.muscles.map((m) => this.i18n.sets(m.sets_per_week));
     const [most, least] = [values[0], values[values.length - 1]];
     return most === least
       ? this.i18n.t('versus.youNumber', { n: most })

@@ -3,6 +3,7 @@
  * for. Everything the app says of "enough" is measured against this.
  */
 import { MuscleLine } from './models';
+import { NOT_TRAINED, restColor } from './zones';
 
 /** From what matters the most to what does not. */
 export const CATEGORIES = ['priority', 'maintain', 'low', 'ignore'] as const;
@@ -56,10 +57,12 @@ export function targetOf(goals: Goals, muscleId: string): number {
   return category === 'ignore' ? 0 : goals.targets[category];
 }
 
-/** Whole sets a week a muscle lacks to reach its target; 0 once there. */
+/**
+ * Whole sets a week a muscle lacks to reach its target; 0 once there. What a set counts for
+ * on a muscle is an estimate: half a set is not a gap, and the app shows whole sets.
+ */
 export function missingSets(goals: Goals, muscle: MuscleLine): number {
-  // Averages are rounded: a hundredth of a set is not missing.
-  return Math.max(0, Math.ceil(targetOf(goals, muscle.id) - muscle.sets_per_week - 0.05));
+  return Math.max(0, targetOf(goals, muscle.id) - Math.round(muscle.sets_per_week));
 }
 
 /** How far a muscle is on the way to its target, in percent. */
@@ -141,6 +144,29 @@ const DARK: Record<TargetedCategory, string> = {
 /** On the figure, a muscle below its goal: orange, the one colour far from every violet. */
 export function belowColor(dark: boolean): string {
   return dark ? '#f0a03c' : '#e8890c';
+}
+
+/** Where a muscle stands, for a figure that says what the program lacks. */
+export type Standing = 'none' | 'below' | 'reached' | 'ignored';
+
+export function standingOf(goals: Goals, muscle: MuscleLine): Standing {
+  if (isIgnored(goals, muscle.id)) return 'ignored';
+  if (missingSets(goals, muscle) === 0) return 'reached';
+  return muscle.sets_per_week < 0.05 ? 'none' : 'below';
+}
+
+/** Orange and red are what to look at; what is fine is blue, as the volume it has. */
+export function standingColor(standing: Standing, dark: boolean): string {
+  switch (standing) {
+    case 'none':
+      return NOT_TRAINED;
+    case 'below':
+      return belowColor(dark);
+    case 'reached':
+      return dark ? '#6aabf1' : '#338ced';
+    case 'ignored':
+      return restColor(dark);
+  }
 }
 
 export function categoryColor(category: Category, dark: boolean): string {

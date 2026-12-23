@@ -57,7 +57,7 @@ export const BACK: FigureGeometry = {
   shapes: [
     { muscle: 'traps_upper', points: '92,52 100,52 100,80 80,74 62,72 88,62' },
     { muscle: 'mid_traps', points: '80,76 100,82 100,95 82,87' },
-    { muscle: 'rhomboids', points: '89,91 100,96 100,115 91,109' },
+    { muscle: 'mid_traps', points: '89,91 100,96 100,115 91,109' },
     { muscle: 'lower_traps', points: '91,110 100,116 100,140 93,124' },
     { muscle: 'infraspinatus', points: '80,87 88,91 90,107 78,99' },
     { muscle: 'teres_major', points: '77,100 90,108 91,113 75,109' },

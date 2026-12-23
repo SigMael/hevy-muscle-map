@@ -26,22 +26,20 @@
         <p class="hevy">{{ 'map.hevyGroup' | t: { group: i18n.hevyGroup(muscle.hevy_group) } }}</p>
 
         <div class="numbers">
-          <span class="hero-value">{{ i18n.number(muscle.sets_per_week) }}</span>
+          <span class="hero-value">{{ i18n.sets(muscle.sets_per_week) }}</span>
+          @if (target() > 0) {
+            <span class="hero-target">/ {{ target() }}</span>
+          }
           <span class="hero-label"
             >{{ 'unit.sets' | t }}
             {{ (program.recent() ? 'muscle.inRecent' : 'muscle.inProgram') | t }}</span
           >
-          <span class="pill">
-            <span class="swatch" [style.background]="zoneColor()"></span>
-            {{ zoneKey(zone()) | t }}
-          </span>
         </div>
-        <app-volume-bar
-          [value]="muscle.sets_per_week"
-          [mark]="target()"
-          [ignored]="category() === 'ignore'"
-          [scale]="true"
-        />
+        @if (target() > 0) {
+          <div class="meter" aria-hidden="true">
+            <span [style.width.%]="share()" [style.background]="color()"></span>
+          </div>
+        }
         <p class="verdict">{{ verdictKey(verdict()) | t: { n: missing(), target: target() } }}</p>
         <div class="goal">
           <p id="goal-label">
@@ -84,7 +82,7 @@
                 <span class="track" aria-hidden="true">
                   <span class="bar" [style.width.%]="source.width"></span>
                 </span>
-                <span class="value">{{ i18n.number(source.sets) }}</span>
+                <span class="value">{{ source.percent }} %</span>
               </li>
             }
           </ul>
@@ -109,7 +107,6 @@
                     }
                   </span>
                 </div>
-                <span class="plus">{{ plusKey(reco.planned) | t: { n: reco.sets } }}</span>
               </li>
             }
           </ul>

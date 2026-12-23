@@ -4,9 +4,8 @@ import {
   comparisons,
   hidesADifference,
   imbalances,
-  movers,
+  plannedAndDone,
   recommendations,
-  trendOf,
   verdictOf,
 } from './insights';
 import { LibraryExercise, MuscleLine } from './models';
@@ -44,7 +43,7 @@ const goals = (muscles: Goals['muscles']): Goals => ({ ...DEFAULT_GOALS, muscles
 
 describe('zones', () => {
   it('sorts weekly sets into the research-based zones', () => {
-    expect([0, 2, 4, 9.9, 10, 20, 20.5].map(zoneOf)).toEqual([
+    expect([0, 3.4, 3.6, 9.4, 10, 20.4, 20.5].map(zoneOf)).toEqual([
       'none',
       'low',
       'growth',
@@ -78,25 +77,36 @@ describe('verdictOf', () => {
   });
 });
 
-describe('week after week', () => {
-  it('sets the last half of the period against the one before', () => {
-    expect(trendOf([9, 4, 6, 8, 10])).toBe(4);
-    expect(trendOf([4, 8, 6])).toBeUndefined();
-  });
-
-  it('shows the priorities first, then what moved the most', () => {
-    const weekly = (id: string, byWeek: number[]) => ({ ...muscle(id, 5), by_week: byWeek });
-    const muscles = [
-      weekly('lats', [5, 5, 5, 5]),
-      weekly('delt_rear', [6, 6, 2, 2]),
-      weekly('neck', [0, 0, 9, 9]),
-      weekly('delt_side', [4, 4, 5, 5]),
+describe('plannedAndDone', () => {
+  it('keeps the gaps worth a look, the widest first, without the muscles ignored', () => {
+    const program = [
+      muscle('lats', 10),
+      muscle('delt_rear', 9),
+      muscle('quadriceps', 20),
+      muscle('soleus', 4),
+      muscle('hamstrings', 5),
+      muscle('neck', 6),
+    ];
+    const done = [
+      muscle('lats', 7),
+      muscle('delt_rear', 4),
+      muscle('quadriceps', 17),
+      muscle('soleus', 5),
+      muscle('hamstrings', 11),
     ];
 
-    expect(movers(muscles, goals({ lats: 'priority' }), 3).map((m) => m.id)).toEqual([
-      'lats',
-      'delt_rear',
-      'delt_side',
+    const { less, more, same } = plannedAndDone(program, done, DEFAULT_GOALS);
+    const read = (lines: typeof less) => lines.map((l) => [l.muscle.id, l.planned, l.done]);
+
+    expect(read(less)).toEqual([
+      ['delt_rear', 9, 4],
+      ['lats', 10, 7],
+    ]);
+    expect(read(more)).toEqual([['hamstrings', 5, 11]]);
+    // Three sets of twenty, or one of four, are no gap.
+    expect(read(same)).toEqual([
+      ['quadriceps', 20, 17],
+      ['soleus', 4, 5],
     ]);
   });
 });
@@ -209,23 +219,14 @@ describe('recommendations', () => {
     exercise('Bent Over Row', { delt_rear: 0.5, lats: 1 }, { working_sets: 20 }),
     exercise('Snatch', {}, { working_sets: 10 }),
   ];
-  const titles = (program: string[], missing: number) =>
-    recommendations(exercises, new Set(program), 'delt_rear', missing).map((r) => [
-      r.exercise.title,
-      r.sets,
-      r.planned,
-    ]);
 
   it('suggests more of what is planned, then of what was done, then staples', () => {
-    expect(titles(['Gorilla Row'], 6)).toEqual([
-      ['Gorilla Row', 8, true],
-      ['Face Pull', 6, false],
-      ['Rear Delt Reverse Fly (Cable)', 6, false],
-    ]);
-  });
+    const recommended = recommendations(exercises, new Set(['Gorilla Row']), 'delt_rear');
 
-  it('has nothing to add once the muscle reaches its target', () => {
-    expect(titles([], 0)).toEqual([]);
-    expect(titles([], -2)).toEqual([]);
+    expect(recommended.map((r) => [r.exercise.title, r.planned])).toEqual([
+      ['Gorilla Row', true],
+      ['Face Pull', false],
+      ['Rear Delt Reverse Fly (Cable)', false],
+    ]);
   });
 });

@@ -4,6 +4,7 @@ import {
   categoryOf,
   coverageOf,
   missingSets,
+  standingOf,
   targetOf,
   withCategory,
   withTarget,
@@ -34,9 +35,26 @@ describe('goals', () => {
     goals = withTarget(goals, 'priority', 14);
 
     expect(['lats', 'quadriceps', 'neck'].map((id) => targetOf(goals, id))).toEqual([14, 4, 0]);
-    expect(missingSets(goals, muscle('lats', 9.5))).toBe(5);
-    expect(missingSets(goals, muscle('quadriceps', 3.97))).toBe(0);
+    expect(missingSets(goals, muscle('lats', 9.4))).toBe(5);
+    // Half a set is no gap: it reads 4.
+    expect(missingSets(goals, muscle('quadriceps', 3.5))).toBe(0);
     expect(missingSets(goals, muscle('neck', 0))).toBe(0);
+  });
+
+  it('say where a muscle stands', () => {
+    const lines = [
+      muscle('lats', 0),
+      muscle('soleus', 3),
+      muscle('quadriceps', 4),
+      muscle('neck', 0),
+    ];
+
+    expect(lines.map((m) => standingOf(DEFAULT_GOALS, m))).toEqual([
+      'none',
+      'below',
+      'reached',
+      'ignored',
+    ]);
   });
 
   it('never ask less of what matters more', () => {

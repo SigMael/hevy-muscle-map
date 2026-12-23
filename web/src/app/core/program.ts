@@ -90,7 +90,6 @@ export function planned(
       ...muscle,
       sets_per_week: Math.round(sets * turns * 100) / 100,
       estimated_share: sets > 0 ? total(estimated, muscle.id) / sets : 0,
-      by_week: undefined,
     };
   });
 }

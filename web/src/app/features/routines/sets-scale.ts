@@ -1,16 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { prefersDark } from '../../core/theme';
-import { SESSION_FROM, ZONES, sessionColor, zoneColor } from '../../core/zones';
+import { SESSION_FROM, sessionColor } from '../../core/zones';
 
-/** The legend of what is coloured by sets: those of one session, or of a week. */
+/** The legend of what is coloured by the sets of one session. */
 @Component({
   selector: 'app-sets-scale',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span>{{ (per() === 'week' ? 'scale.week' : 'scale.session') | t }}</span>
+    <span>{{ 'scale.session' | t }}</span>
     @for (step of steps(); track step.label) {
       <span class="step">
         <span class="swatch" [style.background]="step.color"></span>{{ step.label }}
@@ -38,22 +38,15 @@ import { SESSION_FROM, ZONES, sessionColor, zoneColor } from '../../core/zones';
   `,
 })
 export class SetsScale {
-  readonly per = input.required<'session' | 'week'>();
-
   private readonly i18n = inject(I18n);
   private readonly dark = prefersDark();
 
   protected readonly steps = computed(() =>
-    this.per() === 'week'
-      ? ZONES.map((zone) => ({
-          color: zoneColor(zone, this.dark()),
-          label: this.i18n.t(`zoneRange.${zone}`),
-        }))
-      : SESSION_FROM.map((from, index) => ({
-          // Any number of sets above the start of the step.
-          color: sessionColor(from + 1, this.dark()),
-          label: this.rangeOf(from, SESSION_FROM[index + 1]),
-        })),
+    SESSION_FROM.map((from, index) => ({
+      // Any number of sets above the start of the step.
+      color: sessionColor(from + 1, this.dark()),
+      label: this.rangeOf(from, SESSION_FROM[index + 1]),
+    })),
   );
 
   private rangeOf(from: number, to: number | undefined): string {

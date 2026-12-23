@@ -43,6 +43,7 @@ import { LoadProblem } from '../connect/load-problem';
 import { Body3d } from '../dashboard/body-3d';
 import { BodyMap } from '../dashboard/body-map';
 import { CategorySign } from '../../shared/category-sign';
+import { GoalsScore } from '../../shared/goals-score';
 import { Icon } from '../../shared/icon';
 
 /** A finger may be about to scroll: it drags a muscle only once held for a moment. */
@@ -65,6 +66,7 @@ const DRAG_DELAY = { touch: 180, mouse: 0 };
     CdkDropList,
     CdkDropListGroup,
     CategoryPicker,
+    GoalsScore,
     LoadProblem,
     Body3d,
     BodyMap,

@@ -16,7 +16,10 @@ import {
   Category,
   categoryOf,
   isIgnored,
+  goalShare,
   missingSets,
+  standingColor,
+  standingOf,
   targetOf,
   withCategory,
 } from '../../core/goals';
@@ -33,14 +36,12 @@ import {
   muscleName,
   shortName,
 } from '../../core/muscles';
-import { DAYS_PER_WEEK, weeklyContributions } from '../../core/program';
+import { weeklyContributions } from '../../core/program';
 import { ProgramStore } from '../../core/program-store';
 import { prefersDark } from '../../core/theme';
-import { Zone, muscleColor, zoneOf } from '../../core/zones';
 import { CategoryPicker } from '../../shared/category-picker';
 import { LevelDots } from '../../shared/level-dots';
 import { MuscleEditor } from '../../shared/muscle-editor';
-import { VolumeBar } from '../../shared/volume-bar';
 import { LoadProblem } from '../connect/load-problem';
 import { BodyMap } from '../dashboard/body-map';
 import { Icon } from '../../shared/icon';
@@ -72,7 +73,6 @@ const LIBRARY_WEEKS = 52;
     LoadProblem,
     MuscleEditor,
     CategoryPicker,
-    VolumeBar,
     LevelDots,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,11 +116,15 @@ export class MusclePage implements OnInit {
     })).filter((group) => group.muscles.length > 0),
   );
 
-  protected readonly zone = computed<Zone>(() => zoneOf(this.selected()?.sets_per_week ?? 0));
-  protected readonly zoneColor = computed(() => {
+  /** The colour it has on the figure of the program. */
+  protected readonly color = computed(() => {
     const muscle = this.selected();
-    if (!muscle) return '';
-    return muscleColor(muscle.sets_per_week, isIgnored(this.goals(), muscle.id), this.dark());
+    return muscle ? standingColor(standingOf(this.goals(), muscle), this.dark()) : '';
+  });
+  /** How far it is on the way to its goal, in percent. */
+  protected readonly share = computed(() => {
+    const muscle = this.selected();
+    return muscle ? goalShare(this.goals(), muscle) : 0;
   });
   /** That muscle alone, to see where it is. */
   protected readonly where = computed(() => {
@@ -128,7 +132,7 @@ export class MusclePage implements OnInit {
     return new Map(
       this.program
         .referential()
-        .map(({ id }) => [id, id === muscle?.id ? this.zoneColor() : 'var(--untrained)']),
+        .map(({ id }) => [id, id === muscle?.id ? this.color() : 'var(--untrained)']),
     );
   });
   private readonly goals = this.program.goals;
@@ -173,13 +177,11 @@ export class MusclePage implements OnInit {
   private readonly inProgram = computed(
     () => new Set(this.program.sessions().flatMap((r) => r.exercises.map((e) => e.template_id))),
   );
-  /** What to add to reach the target, in sets of one cycle: what is planned in Hevy. */
+  /** What trains it best, when it needs more: how many sets is for the whole program to say. */
   protected readonly recommended = computed(() => {
     const muscle = this.selected();
-    if (!muscle) return [];
-    const turns = DAYS_PER_WEEK / this.program.cycleDays();
-    const missing = (this.target() - muscle.sets_per_week) / turns;
-    return recommendations(this.shown()?.exercises ?? [], this.inProgram(), muscle.id, missing);
+    if (!muscle || this.missing() === 0) return [];
+    return recommendations(this.shown()?.exercises ?? [], this.inProgram(), muscle.id);
   });
 
   /** The planned exercises that bring this muscle its sets, biggest first. */
@@ -188,7 +190,12 @@ export class MusclePage implements OnInit {
     if (!muscle) return [];
     const parts = weeklyContributions(this.program.sessions(), muscle.id, this.program.cycleDays());
     const max = parts[0]?.sets ?? 0;
-    return parts.map((part) => ({ ...part, width: (part.sets / max) * 100 }));
+    const total = parts.reduce((sum, part) => sum + part.sets, 0);
+    return parts.map((part) => ({
+      ...part,
+      width: (100 * part.sets) / max,
+      percent: Math.round((100 * part.sets) / total),
+    }));
   });
 
   protected readonly total = computed(() => this.rows().length);
@@ -221,13 +228,6 @@ export class MusclePage implements OnInit {
     return muscleName(muscle, this.i18n.lang());
   }
 
-  /** Sets a cycle, said a week when it is one. */
-  protected plusKey(planned: boolean): TranslationKey {
-    const aWeek = this.program.cycleDays() === DAYS_PER_WEEK;
-    if (planned) return aWeek ? 'reco.more' : 'reco.moreCycle';
-    return aWeek ? 'reco.sets' : 'reco.setsCycle';
-  }
-
   protected short(muscle: MuscleInfo): string {
     return shortName(muscle, this.i18n.lang());
   }
@@ -248,10 +248,6 @@ export class MusclePage implements OnInit {
 
   protected levelKey(level: Level): TranslationKey {
     return `level.${level}`;
-  }
-
-  protected zoneKey(zone: Zone): TranslationKey {
-    return `zone.${zone}`;
   }
 
   protected verdictKey(verdict: Verdict): TranslationKey {

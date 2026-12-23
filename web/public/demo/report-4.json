@@ -4,28 +4,6 @@
   "empty_weeks": 0,
   "workouts": 15,
   "working_sets": 293,
-  "by_week": [
-    {
-      "start": "2026-11-21",
-      "workouts": 4,
-      "working_sets": 77
-    },
-    {
-      "start": "2026-11-28",
-      "workouts": 4,
-      "working_sets": 77
-    },
-    {
-      "start": "2026-12-05",
-      "workouts": 3,
-      "working_sets": 62
-    },
-    {
-      "start": "2026-12-12",
-      "workouts": 4,
-      "working_sets": 77
-    }
-  ],
   "muscles": [
     {
       "id": "chest_clavicular",
@@ -36,13 +14,7 @@
       "region": "chest",
       "hevy_group": "chest",
       "sets_per_week": 7.75,
-      "estimated_share": 0.0,
-      "by_week": [
-        7.75,
-        7.75,
-        7.75,
-        7.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "chest_sternal",
@@ -53,13 +25,7 @@
       "region": "chest",
       "hevy_group": "chest",
       "sets_per_week": 8.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        8.0,
-        8.0,
-        8.0,
-        8.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "delt_front",
@@ -70,13 +36,7 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "sets_per_week": 11.75,
-      "estimated_share": 0.13,
-      "by_week": [
-        11.75,
-        11.75,
-        11.75,
-        11.75
-      ]
+      "estimated_share": 0.13
     },
     {
       "id": "delt_side",
@@ -87,13 +47,7 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "sets_per_week": 9.75,
-      "estimated_share": 0.15,
-      "by_week": [
-        9.75,
-        9.75,
-        9.75,
-        9.75
-      ]
+      "estimated_share": 0.15
     },
     {
       "id": "delt_rear",
@@ -104,13 +58,7 @@
       "region": "shoulders",
       "hevy_group": "shoulders",
       "sets_per_week": 8.0,
-      "estimated_share": 0.09,
-      "by_week": [
-        8.0,
-        8.0,
-        8.0,
-        8.0
-      ]
+      "estimated_share": 0.09
     },
     {
       "id": "biceps_brachii",
@@ -121,13 +69,7 @@
       "region": "arms",
       "hevy_group": "biceps",
       "sets_per_week": 8.75,
-      "estimated_share": 0.0,
-      "by_week": [
-        8.75,
-        8.75,
-        8.75,
-        8.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "brachialis",
@@ -138,13 +80,7 @@
       "region": "arms",
       "hevy_group": "biceps",
       "sets_per_week": 11.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        11.0,
-        11.0,
-        11.0,
-        11.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "brachioradialis",
@@ -155,13 +91,7 @@
       "region": "arms",
       "hevy_group": "forearms",
       "sets_per_week": 7.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        7.0,
-        7.0,
-        7.0,
-        7.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "triceps_long",
@@ -172,13 +102,7 @@
       "region": "arms",
       "hevy_group": "triceps",
       "sets_per_week": 9.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        9.0,
-        9.0,
-        9.0,
-        9.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "triceps_lateral_medial",
@@ -189,13 +113,7 @@
       "region": "arms",
       "hevy_group": "triceps",
       "sets_per_week": 12.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        12.0,
-        12.0,
-        12.0,
-        12.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "forearm_flexors",
@@ -206,13 +124,7 @@
       "region": "arms",
       "hevy_group": "forearms",
       "sets_per_week": 2.44,
-      "estimated_share": 0.0,
-      "by_week": [
-        3.0,
-        3.0,
-        0.75,
-        3.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "forearm_extensors",
@@ -223,13 +135,7 @@
       "region": "arms",
       "hevy_group": "forearms",
       "sets_per_week": 0.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "lats",
@@ -240,13 +146,7 @@
       "region": "back",
       "hevy_group": "lats",
       "sets_per_week": 10.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        10.5,
-        10.5,
-        9.0,
-        10.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "traps_upper",
@@ -257,30 +157,18 @@
       "region": "back",
       "hevy_group": "traps",
       "sets_per_week": 4.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        4.5,
-        4.5,
-        3.0,
-        4.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "mid_traps",
-      "name": "Mid traps",
-      "name_fr": "Trapèze moyen",
-      "short": "Mid traps",
-      "short_fr": "Trapèze moyen",
+      "name": "Mid traps and rhomboids",
+      "name_fr": "Trapèze moyen et rhomboïdes",
+      "short": "Mid traps, rhomboids",
+      "short_fr": "Trapèze moyen, rhomboïdes",
       "region": "back",
       "hevy_group": "upper_back",
       "sets_per_week": 11.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        11.5,
-        11.5,
-        10.0,
-        11.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "lower_traps",
@@ -291,30 +179,7 @@
       "region": "back",
       "hevy_group": "upper_back",
       "sets_per_week": 9.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        9.5,
-        9.5,
-        8.0,
-        9.5
-      ]
-    },
-    {
-      "id": "rhomboids",
-      "name": "Rhomboids",
-      "name_fr": "Rhomboïdes",
-      "short": "Rhomboids",
-      "short_fr": "Rhomboïdes",
-      "region": "back",
-      "hevy_group": "upper_back",
-      "sets_per_week": 11.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        11.5,
-        11.5,
-        10.0,
-        11.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "teres_major",
@@ -325,13 +190,7 @@
       "region": "back",
       "hevy_group": "lats",
       "sets_per_week": 4.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        4.0,
-        4.0,
-        4.0,
-        4.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "infraspinatus",
@@ -342,13 +201,7 @@
       "region": "back",
       "hevy_group": "shoulders",
       "sets_per_week": 6.5,
-      "estimated_share": 0.0,
-      "by_week": [
-        6.5,
-        6.5,
-        6.5,
-        6.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "lower_back",
@@ -359,13 +212,7 @@
       "region": "back",
       "hevy_group": "lower_back",
       "sets_per_week": 8.5,
-      "estimated_share": 0.0,
-      "by_week": [
-        9.25,
-        9.25,
-        6.25,
-        9.25
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "rectus_abdominis",
@@ -376,13 +223,7 @@
       "region": "core",
       "hevy_group": "abdominals",
       "sets_per_week": 3.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        3.75,
-        3.75,
-        0.75,
-        3.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "obliques",
@@ -393,13 +234,7 @@
       "region": "core",
       "hevy_group": "abdominals",
       "sets_per_week": 1.13,
-      "estimated_share": 0.0,
-      "by_week": [
-        1.5,
-        1.5,
-        0.0,
-        1.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "hip_flexors",
@@ -410,13 +245,7 @@
       "region": "core",
       "hevy_group": "abdominals",
       "sets_per_week": 2.25,
-      "estimated_share": 0.0,
-      "by_week": [
-        3.0,
-        3.0,
-        0.0,
-        3.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "quadriceps",
@@ -427,13 +256,7 @@
       "region": "legs",
       "hevy_group": "quadriceps",
       "sets_per_week": 10.94,
-      "estimated_share": 0.0,
-      "by_week": [
-        12.25,
-        12.25,
-        7.0,
-        12.25
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "hamstrings",
@@ -444,13 +267,7 @@
       "region": "legs",
       "hevy_group": "hamstrings",
       "sets_per_week": 10.5,
-      "estimated_share": 0.0,
-      "by_week": [
-        12.0,
-        12.0,
-        6.0,
-        12.0
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "glute_max",
@@ -461,13 +278,7 @@
       "region": "legs",
       "hevy_group": "glutes",
       "sets_per_week": 13.5,
-      "estimated_share": 0.0,
-      "by_week": [
-        15.75,
-        15.75,
-        6.75,
-        15.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "glute_med",
@@ -478,13 +289,7 @@
       "region": "legs",
       "hevy_group": "abductors",
       "sets_per_week": 0.56,
-      "estimated_share": 0.0,
-      "by_week": [
-        0.75,
-        0.75,
-        0.0,
-        0.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "adductors",
@@ -495,13 +300,7 @@
       "region": "legs",
       "hevy_group": "adductors",
       "sets_per_week": 8.81,
-      "estimated_share": 0.0,
-      "by_week": [
-        9.75,
-        9.75,
-        6.0,
-        9.75
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "gastrocnemius",
@@ -512,13 +311,7 @@
       "region": "legs",
       "hevy_group": "calves",
       "sets_per_week": 4.31,
-      "estimated_share": 0.0,
-      "by_week": [
-        4.5,
-        4.5,
-        3.75,
-        4.5
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "soleus",
@@ -529,13 +322,7 @@
       "region": "legs",
       "hevy_group": "calves",
       "sets_per_week": 2.25,
-      "estimated_share": 0.0,
-      "by_week": [
-        2.25,
-        2.25,
-        2.25,
-        2.25
-      ]
+      "estimated_share": 0.0
     },
     {
       "id": "neck",
@@ -546,13 +333,7 @@
       "region": "neck",
       "hevy_group": "neck",
       "sets_per_week": 0.0,
-      "estimated_share": 0.0,
-      "by_week": [
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ]
+      "estimated_share": 0.0
     }
   ],
   "not_attributed": [],

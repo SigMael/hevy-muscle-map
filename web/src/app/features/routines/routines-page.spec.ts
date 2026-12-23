@@ -104,7 +104,7 @@ describe('RoutinesPage', () => {
     expect(text('.cards strong')).toEqual(['Squats', 'Curls']);
     expect(text('.mainly')).toEqual(['quadriceps', 'hamstrings']);
     expect(text('.stepper output')).toEqual(['7 days']);
-    expect(text('app-goals-card h2')).toEqual(['1 of 2 muscles at their goal']);
+    expect(text('app-goals-score h2')).toEqual(['1 of 2 muscles at their goal']);
   });
 
   it('shows which session trains what, and the total against the goal', async () => {
@@ -113,8 +113,8 @@ describe('RoutinesPage', () => {
     expect(text('thead .session')).toEqual(['Squats', 'Curls']);
     expect(text('app-program-table tbody tr')).toEqual([
       'Legs',
-      'quadriceps 5 5.0 / 4 ✓',
-      'hamstrings 2 2.0 / 4 +2',
+      'quadriceps 5 5 / 4 ✓',
+      'hamstrings 2 2 / 4 +2',
     ]);
   });
 
@@ -143,10 +143,10 @@ describe('RoutinesPage', () => {
     const { element, text, press, pick } = await render();
 
     for (let day = 7; day > 3; day--) await press('.stepper button');
-    expect(text('app-goals-card h2')).toEqual(['2 of 2 muscles at their goal']);
+    expect(text('app-goals-score h2')).toEqual(['2 of 2 muscles at their goal']);
 
     await press('.cards li:first-child input');
-    expect(text('app-goals-card h2')).toEqual(['1 of 2 muscles at their goal']);
+    expect(text('app-goals-score h2')).toEqual(['1 of 2 muscles at their goal']);
     await press('.cards li:last-child input');
     expect(element.textContent).toContain('Keep at least one session in the cycle.');
     await press('.cards li:last-child input');
@@ -169,7 +169,7 @@ describe('RoutinesPage', () => {
     // 5 sets of quads for 2 of hamstrings.
     expect(text('app-balance-card h2')).toEqual(['Antagonists: 1 gap to fix']);
     expect(text('app-balance-card li')).toEqual([
-      'Front / rear thighs 2.5× more for the front Front 5.0 Rear 2.0',
+      'Front / rear thighs 2.5× more for the front Front 5 Rear 2',
     ]);
 
     await press('.cards li:first-child input');
@@ -193,6 +193,48 @@ describe('RoutinesPage', () => {
     expect(element.querySelector('.to-confirm a')!.getAttribute('href')).toBe('/exercises');
   });
 
+  it('asks for the muscles to bring up, until the user is done', async () => {
+    const { text, press } = await render();
+    expect(text('app-priority-picker h2')).toEqual(['Which muscles do you want to bring up?']);
+
+    await press('app-priority-picker .muscles button');
+    const request = TestBed.inject(HttpTestingController).expectOne('api/goals');
+    expect(request.request.body.muscles).toEqual({ quadriceps: 'priority' });
+    request.flush(null);
+    // One more may follow, and the score already counts this one.
+    expect(text('app-priority-picker .end p')).toEqual(['Priorities: quadriceps']);
+    expect(text('app-goals-score h2')).toEqual(['0 of 2 muscles at their goal']);
+
+    await press('app-priority-picker .done');
+    expect(text('app-priority-picker')).toEqual([]);
+  });
+
+  it('does not ask again who wants no priority', async () => {
+    const { text, press } = await render();
+
+    await press('app-priority-picker .end button');
+    expect(text('app-priority-picker')).toEqual([]);
+    expect(JSON.parse(localStorage.getItem('muscle-map.program')!).noPriority).toBe(true);
+  });
+
+  it('forgets the user on demand, and offers to connect again', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const { element, press } = await render();
+
+    await press('app-account-links button');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne({ method: 'DELETE', url: 'api/me' }).flush(null);
+    TestBed.tick();
+    http
+      .expectOne('api/routines')
+      .flush({ error: 'not_connected' }, { status: 401, statusText: 'Unauthorized' });
+
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(element.querySelector('app-connect')).not.toBeNull();
+    });
+  });
+
   describe('without a routine', () => {
     const recent = [
       { ...ROUTINES.routines[1], title: '', folder_id: null, updated_at: '2026-12-14T12:00:00Z' },
@@ -205,7 +247,7 @@ describe('RoutinesPage', () => {
       expect(text('h1')).toEqual(['What do your last workouts target?']);
       expect(text('.intro .callout')[0]).toContain('no routine saved in Hevy yet');
       expect(text('.cards strong')).toEqual(['Mon, Dec 14', 'Wed, Dec 16']);
-      expect(text('app-program-table tbody tr')[1]).toBe('quadriceps 5 5.0 / 4 ✓');
+      expect(text('app-program-table tbody tr')[1]).toBe('quadriceps 5 5 / 4 ✓');
       // Seven days are seven days: there is nothing to set.
       expect(element.querySelector('.stepper, .cards input')).toBeNull();
     });

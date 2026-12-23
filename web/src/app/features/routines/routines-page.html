@@ -66,37 +66,79 @@
           </div>
         </div>
       </div>
-      <details class="fold">
-        <summary><app-icon name="info" />{{ 'routines.how' | t }}</summary>
-        <p>
-          {{
-            'routines.turns'
-              | t
-                : {
-                    n: program.sessions().length,
-                    days: program.cycleDays(),
-                    perWeek: i18n.number(sessionsPerWeek()),
-                  }
-          }}
-          @if (program.pace() > 0) {
-            {{
-              'routines.pace'
-                | t
-                  : {
-                      n: i18n.number(program.pace()),
-                      weeks: program.paceWeeks(),
-                      days: program.usualDays(),
-                    }
-            }}
-          }
-          {{ 'routines.perWeek' | t }}
-        </p>
-      </details>
     }
   </header>
 
   @if (cards().length > 0) {
     <div class="content">
+      @if (program.sessions().length > 0) {
+        @if (askingPriorities()) {
+          <app-priority-picker
+            class="card"
+            [muscles]="program.muscles()"
+            [goals]="program.goals()"
+            [demo]="demo()"
+            (closed)="prioritiesSaid()"
+          />
+        }
+
+        <section class="card hero">
+          <div class="score">
+            <app-goals-score [muscles]="program.muscles()" [goals]="program.goals()" />
+          </div>
+          <div class="figure">
+            @if (flat()) {
+              <app-body-map
+                [muscles]="program.muscles()"
+                [fills]="fills()"
+                (picked)="selected.set($event)"
+              />
+            } @else {
+              <app-body-3d
+                [muscles]="program.muscles()"
+                [fills]="fills()"
+                [(selected)]="selected"
+                [detailsBase]="musclesPath()"
+                (unsupported)="flat.set(true)"
+              />
+            }
+            <ul class="legend">
+              @for (line of legend(); track line.standing) {
+                <li>
+                  <span class="swatch" [style.background]="line.color"></span>{{ line.label | t }}
+                </li>
+              }
+            </ul>
+          </div>
+          <div class="reading">
+            <app-goals-card
+              [muscles]="program.muscles()"
+              [goals]="program.goals()"
+              [demo]="demo()"
+            />
+            <div class="next">
+              @if (program.improvable()) {
+                <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'"
+                  ><app-icon name="swap" />{{ 'changes.link' | t }}</a
+                >
+              }
+              <a [routerLink]="demo() ? '/demo/goals' : '/goals'">{{ 'goals.change' | t }}</a>
+            </div>
+            @if (program.toConfirm().length; as n) {
+              <p class="to-confirm">
+                <app-icon name="help" /> {{ 'routines.toConfirm' | t: { n } }}
+                <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
+              </p>
+            }
+            <app-balance-card
+              [muscles]="program.muscles()"
+              [goals]="program.goals()"
+              [demo]="demo()"
+            />
+          </div>
+        </section>
+      }
+
       <section class="card strip">
         <h2><app-icon name="plan" />{{ 'routines.sessions' | t }}</h2>
         <ul class="cards">
@@ -126,59 +168,12 @@
             </li>
           }
         </ul>
-        <app-sets-scale per="session" />
+        <app-sets-scale />
       </section>
 
       @if (program.sessions().length === 0) {
         <p class="callout">{{ 'routines.pickOne' | t }}</p>
       } @else {
-        <section class="card hero">
-          <div class="figure">
-            @if (flat()) {
-              <app-body-map
-                [muscles]="program.muscles()"
-                [fills]="fills()"
-                (picked)="selected.set($event)"
-              />
-            } @else {
-              <app-body-3d
-                [muscles]="program.muscles()"
-                [fills]="fills()"
-                [(selected)]="selected"
-                [detailsBase]="musclesPath()"
-                (unsupported)="flat.set(true)"
-              />
-            }
-            <app-sets-scale per="week" />
-          </div>
-          <div class="reading">
-            @if (program.toConfirm().length; as n) {
-              <p class="to-confirm">
-                <app-icon name="help" /> {{ 'routines.toConfirm' | t: { n } }}
-                <a [routerLink]="exercisesPath()">{{ 'routines.toConfirmLink' | t: { n } }} →</a>
-              </p>
-            }
-            <app-goals-card
-              [muscles]="program.muscles()"
-              [goals]="program.goals()"
-              [demo]="demo()"
-            />
-            <app-balance-card
-              [muscles]="program.muscles()"
-              [goals]="program.goals()"
-              [demo]="demo()"
-            />
-            @if (program.improvable()) {
-              <a class="button" [routerLink]="demo() ? '/demo/changes' : '/changes'"
-                ><app-icon name="swap" />{{ 'changes.link' | t }}</a
-              >
-            }
-            @if (high(); as list) {
-              <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
-            }
-          </div>
-        </section>
-
         <section class="card">
           <h2><app-icon name="table" />{{ 'table.title' | t }}</h2>
           <p class="note">{{ 'table.note' | t }}</p>
@@ -188,8 +183,40 @@
             [goals]="program.goals()"
             [demo]="demo()"
           />
+          @if (high(); as list) {
+            <p class="source">{{ 'routines.high' | t: { n: highAbove, list } }}</p>
+          }
+          @if (!program.recent()) {
+            <details class="fold">
+              <summary><app-icon name="info" />{{ 'routines.how' | t }}</summary>
+              <p>
+                {{
+                  'routines.turns'
+                    | t
+                      : {
+                          n: program.sessions().length,
+                          days: program.cycleDays(),
+                          perWeek: i18n.number(sessionsPerWeek()),
+                        }
+                }}
+                @if (program.pace() > 0) {
+                  {{
+                    'routines.pace'
+                      | t
+                        : {
+                            n: i18n.number(program.pace()),
+                            weeks: program.paceWeeks(),
+                            days: program.usualDays(),
+                          }
+                  }}
+                }
+                {{ 'routines.perWeek' | t }}
+              </p>
+            </details>
+          }
         </section>
       }
     </div>
   }
+  <app-account-links [demo]="demo()" />
 }

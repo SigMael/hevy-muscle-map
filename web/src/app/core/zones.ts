@@ -20,9 +20,11 @@ export const HIGH_ABOVE = 20;
 
 export function zoneOf(setsPerWeek: number): Zone {
   if (setsPerWeek < 0.05) return 'none';
-  if (setsPerWeek < GROWTH_FROM) return 'low';
-  if (setsPerWeek < SOLID_FROM) return 'growth';
-  if (setsPerWeek <= HIGH_ABOVE) return 'solid';
+  // As it reads: the app shows whole sets.
+  const sets = Math.round(setsPerWeek);
+  if (sets < GROWTH_FROM) return 'low';
+  if (sets < SOLID_FROM) return 'growth';
+  if (sets <= HIGH_ABOVE) return 'solid';
   return 'high';
 }
 
@@ -35,7 +37,7 @@ export function zoneOf(setsPerWeek: number): Zone {
 const LIGHT = ['#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];
 const DARK = ['#a9cff9', '#6aabf1', '#338ced', '#1b64be'];
 
-const NOT_TRAINED = '#dc3c3d';
+export const NOT_TRAINED = '#dc3c3d';
 
 export function zoneColor(zone: Zone, dark: boolean): string {
   if (zone === 'none') return NOT_TRAINED;
@@ -49,7 +51,7 @@ export function muscleColor(setsPerWeek: number, ignored: boolean, dark: boolean
 }
 
 /** A muscle left alone on purpose: nothing to point out. */
-function restColor(dark: boolean): string {
+export function restColor(dark: boolean): string {
   return dark ? '#b4b4b4' : '#d9d9d9';
 }
 
@@ -69,5 +71,5 @@ export function sessionInk(sets: number, dark: boolean): string {
 }
 
 function sessionStep(sets: number): number {
-  return SESSION_FROM.filter((from) => sets >= from).length - 1;
+  return SESSION_FROM.filter((from) => Math.round(sets) >= from).length - 1;
 }

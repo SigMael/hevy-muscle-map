@@ -34,6 +34,8 @@ const NEW_EXERCISE_SETS = { least: 2, most: 4 };
 const TO_SPARE = 1.5;
 /** Rounded averages: a hundredth of a set is not a difference. */
 const EPSILON = 0.05;
+/** A goal is met once the sets round to it. */
+const ROUNDS_UP = 0.5 - EPSILON;
 
 /** Sets more, or fewer, of one exercise of a session. */
 export interface Move {
@@ -87,7 +89,8 @@ export function proposeChanges(
       // One of the changes before may have been enough.
       if (missingSets(goals, muscle) === 0) continue;
       // What is missing, in sets of one cycle.
-      const missing = (targetOf(goals, id) - muscle.sets_per_week) * (cycleDays / DAYS_PER_WEEK);
+      const missing =
+        (targetOf(goals, id) - ROUNDS_UP - muscle.sets_per_week) * (cycleDays / DAYS_PER_WEEK);
       const proposal = change(id, missing);
       if (proposal) changes.push(proposal);
     }
@@ -267,10 +270,13 @@ function newExercise(
 ): Change | undefined {
   const known = new Set(routines.flatMap((r) => r.exercises.map((e) => e.template_id)));
   const unknown = library.filter((e) => !known.has(e.template_id));
-  const [best] = recommendations(unknown, new Set(), muscle, missing, 1);
+  const [best] = recommendations(unknown, new Set(), muscle, 1);
   if (!best) return undefined;
   const { exercise } = best;
-  const sets = Math.min(NEW_EXERCISE_SETS.most, Math.max(NEW_EXERCISE_SETS.least, best.sets));
+  const sets = Math.min(
+    NEW_EXERCISE_SETS.most,
+    Math.max(NEW_EXERCISE_SETS.least, Math.ceil(missing / best.weight)),
+  );
   const fit = new Map(routines.map((r) => [r, likeness(r, exercise.muscles)]));
   const [routine] = [...routines].sort(
     (a, b) => fit.get(b)! - fit.get(a)! || setsOf(a) - setsOf(b),

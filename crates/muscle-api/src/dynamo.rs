@@ -26,7 +26,7 @@ use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use muscle_engine::hevy::{ExerciseTemplate, Workout};
-use muscle_engine::upgrade_muscles;
+use muscle_engine::{upgrade_categories, upgrade_muscles};
 
 use crate::store::{
     Account, Correction, Goals, Import, StoreError, SyncChanges, SyncState, Tokens, UserStore,
@@ -359,7 +359,12 @@ impl UserStore for DynamoStore {
 
     async fn goals(&self, user_id: &str) -> Result<Option<Goals>, StoreError> {
         let item = self.item(user_id, GOALS).await?;
-        item.map(|item| from_json(text(&item, "data")?)).transpose()
+        item.map(|item| {
+            let mut goals: Goals = from_json(text(&item, "data")?)?;
+            upgrade_categories(&mut goals.muscles);
+            Ok(goals)
+        })
+        .transpose()
     }
 
     async fn save_goals(&self, user_id: &str, goals: Goals) -> Result<(), StoreError> {

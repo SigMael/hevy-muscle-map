@@ -1,9 +1,9 @@
 /**
- * What the numbers say, worked out for the user: where each muscle stands, what is moving,
- * how antagonist muscles compare, what Hevy's coarse groups hide, and what to add. Pure
+ * What the numbers say, worked out for the user: where each muscle stands, how what is
+ * done compares to what is planned, how antagonist muscles compare, what Hevy's coarse groups hide, and what to add. Pure
  * functions of the API's data.
  */
-import { Goals, inCategory, isIgnored, missingSets, targetOf } from './goals';
+import { Goals, isIgnored, missingSets, targetOf } from './goals';
 import { GroupLine, LibraryExercise, MuscleLine } from './models';
 import { Zone, zoneOf } from './zones';
 
@@ -19,25 +19,43 @@ export function verdictOf(goals: Goals, muscle: MuscleLine): Verdict {
   return zone === 'low' ? 'kept' : zone;
 }
 
-/**
- * How a muscle's volume moves: the average of the period's last half less that of the half
- * before (the oldest week of an odd number aside). Undefined under four weeks.
- */
-export function trendOf(byWeek: number[]): number | undefined {
-  const half = Math.floor(byWeek.length / 2);
-  if (half < 2) return undefined;
-  const average = (weeks: number[]) => weeks.reduce((sum, sets) => sum + sets, 0) / half;
-  return average(byWeek.slice(-half)) - average(byWeek.slice(-2 * half, -half));
+/** What a muscle was planned to get in a week, and what it got. */
+export interface PlannedAndDone {
+  muscle: MuscleLine;
+  planned: number;
+  done: number;
 }
 
-/** The user's priorities first, then the muscles whose volume moved the most. */
-export function movers(muscles: MuscleLine[], goals: Goals, limit = 8): MuscleLine[] {
-  const priorities = inCategory(goals, muscles, 'priority');
-  const move = (m: MuscleLine) => Math.abs(trendOf(m.by_week ?? []) ?? 0);
-  const others = muscles
-    .filter((m) => !priorities.includes(m) && !isIgnored(goals, m.id))
-    .sort((a, b) => move(b) - move(a));
-  return [...priorities, ...others].slice(0, limit);
+/** From how many sets, and how much of the larger number, a difference is worth a look. */
+const NOTABLE_SETS = 2;
+const NOTABLE_SHARE = 0.25;
+
+/**
+ * The sets a week done against those planned: which muscles got notably less, notably more,
+ * the widest gap first, and which got about what was planned. Ignored ones aside.
+ */
+export function plannedAndDone(
+  program: MuscleLine[],
+  done: MuscleLine[],
+  goals: Goals,
+): Record<'less' | 'more' | 'same', PlannedAndDone[]> {
+  const doneById = new Map(done.map((m) => [m.id, m.sets_per_week]));
+  const lines = program
+    .filter((m) => !isIgnored(goals, m.id))
+    .map((muscle) => ({
+      muscle,
+      planned: muscle.sets_per_week,
+      done: doneById.get(muscle.id) ?? 0,
+    }));
+  const gap = (line: PlannedAndDone) => Math.round(line.done) - Math.round(line.planned);
+  const notable = (line: PlannedAndDone) =>
+    Math.abs(gap(line)) >=
+    Math.max(NOTABLE_SETS, NOTABLE_SHARE * Math.max(line.planned, line.done));
+  return {
+    less: lines.filter((l) => notable(l) && gap(l) < 0).sort((a, b) => gap(a) - gap(b)),
+    more: lines.filter((l) => notable(l) && gap(l) > 0).sort((a, b) => gap(b) - gap(a)),
+    same: lines.filter((l) => !notable(l)),
+  };
 }
 
 export type PairKey = 'delts' | 'thighs' | 'torso' | 'arms';
@@ -49,7 +67,7 @@ const PAIRS: { key: PairKey; sides: [string[], string[]] }[] = [
     key: 'torso',
     sides: [
       ['chest_sternal', 'chest_clavicular'],
-      ['mid_traps', 'rhomboids', 'lats'],
+      ['mid_traps', 'lats'],
     ],
   },
   {
@@ -185,18 +203,16 @@ export function spreadOf(comparison: GroupComparison): number {
   return bottom > 0 ? Math.max(...values) / bottom : Infinity;
 }
 
-/** An exercise worth adding for a muscle, and how many sets a week would close the gap. */
+/** An exercise worth adding for a muscle. */
 export interface Recommendation {
   exercise: LibraryExercise;
   weight: number;
-  /** Sets of this exercise alone that would be enough, in the unit of what is missing. */
-  sets: number;
   /** Already in the program: a set more of it is the easy way. */
   planned: boolean;
 }
 
 /**
- * What would bring a muscle the `missing` sets: exercises where it does most of the
+ * What would bring a muscle more sets: exercises where it does most of the
  * work, those of the program first (the most targeted of them first), then those the user has
  * done, then staples, then the most targeted; one variant per movement.
  */
@@ -204,10 +220,8 @@ export function recommendations(
   exercises: LibraryExercise[],
   program: ReadonlySet<string>,
   muscleId: string,
-  missing: number,
   limit = 3,
 ): Recommendation[] {
-  if (missing <= 0) return [];
   const isPlanned = (e: LibraryExercise) => program.has(e.template_id);
   const specificity = (e: LibraryExercise) =>
     e.muscles[muscleId] / Object.values(e.muscles).reduce((sum, w) => sum + w, 0);
@@ -229,11 +243,9 @@ export function recommendations(
     const movement = movementOf(exercise.title);
     if (movements.has(movement)) continue;
     movements.add(movement);
-    const weight = exercise.muscles[muscleId];
     picked.push({
       exercise,
-      weight,
-      sets: Math.max(1, Math.ceil(missing / weight)),
+      weight: exercise.muscles[muscleId],
       planned: isPlanned(exercise),
     });
     if (picked.length === limit) break;

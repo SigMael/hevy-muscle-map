@@ -24,7 +24,7 @@
               : {
                   n: part.exercise.working_sets,
                   weight: part.weight.toLocaleString(i18n.lang()),
-                  sets: i18n.sets(part.sets),
+                  sets: part.sets.toLocaleString(i18n.lang()),
                 }
         }}</span>
       </li>
@@ -51,7 +51,7 @@
           (unsupported)="flat.set(true)"
         />
       }
-      <app-sets-scale per="session" />
+      <app-sets-scale />
       @if (picked(); as line) {
         <div class="callout" aria-live="polite">
           <strong>{{ name(line.muscle) }}</strong>

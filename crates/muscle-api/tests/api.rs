@@ -237,20 +237,6 @@ async fn a_connected_user_gets_their_report_and_a_second_report_reuses_the_sync(
         "3 sets over 4 weeks"
     );
     assert_eq!(muscle(&report, "brachialis"), 0.56, "3 × 0.75 over 4 weeks");
-    let weekly_sets: Vec<_> = report["by_week"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|week| week["working_sets"].as_u64().unwrap())
-        .collect();
-    assert_eq!(weekly_sets, [3, 0, 0, 0], "oldest week first");
-    let biceps = report["muscles"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|m| m["id"] == "biceps_brachii")
-        .unwrap();
-    assert_eq!(biceps["by_week"], json!([3.0, 0.0, 0.0, 0.0]));
     assert_eq!(
         second.status(),
         StatusCode::OK,
@@ -503,7 +489,7 @@ async fn a_custom_exercise_gets_suggestions_and_a_correction_replaces_the_estima
         .await;
     let corrected = json_body(test.get("/api/report?weeks=4").await).await;
 
-    assert_eq!(customs["muscles"].as_array().unwrap().len(), 31);
+    assert_eq!(customs["muscles"].as_array().unwrap().len(), 30);
     let custom = &customs["exercises"][0];
     assert_eq!(custom["template_id"], "custom-1");
     assert_eq!(custom["working_sets"], 3);
@@ -582,7 +568,7 @@ async fn goals_come_with_what_they_are_compared_to_and_go_with_the_user() {
     let put_goals = |priority: u32| {
         let goals = json!({
             "targets": { "priority": priority, "maintain": 4, "low": 2 },
-            "muscles": { "lats": "priority", "neck": "ignore", "mid_back": "low" }
+            "muscles": { "lats": "priority", "neck": "ignore", "serratus_anterior": "low" }
         });
         Request::put("/api/goals")
             .header(header::CONTENT_TYPE, "application/json")
@@ -634,7 +620,7 @@ async fn the_library_ranks_every_exercise_by_muscle_with_the_users_own_choices()
     let customs = json_body(test.get("/api/custom-exercises").await).await;
 
     assert_eq!(before["weeks"], 4);
-    assert_eq!(before["muscles"].as_array().unwrap().len(), 31);
+    assert_eq!(before["muscles"].as_array().unwrap().len(), 30);
     assert_eq!(
         muscle(&before, "biceps_brachii"),
         0.75,

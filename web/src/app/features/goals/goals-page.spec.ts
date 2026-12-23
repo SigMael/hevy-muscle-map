@@ -26,7 +26,7 @@ const ROUTINES: Routines = {
   averaged_weeks: 12,
   workouts_per_week: 1,
   // What was really done: not what this page shows.
-  muscles: [muscle('lats', 2), muscle('rhomboids', 1), muscle('neck', 3)],
+  muscles: [muscle('lats', 2), muscle('mid_traps', 1), muscle('neck', 3)],
   folders: [],
   routines: [
     {
@@ -40,7 +40,7 @@ const ROUTINES: Routines = {
           title: 'Row',
           working_sets: 10,
           source: 'curated',
-          muscles: { lats: 0.9, rhomboids: 0.5 },
+          muscles: { lats: 0.9, mid_traps: 0.5 },
         },
       ],
     },
@@ -82,16 +82,14 @@ describe('GoalsPage', () => {
   it('sorts the muscles as the user did, the others by default', async () => {
     const { element, sections } = await render();
 
-    expect(sections()).toEqual([['lats'], ['rhomboids'], [], ['neck']]);
+    expect(sections()).toEqual([['lats'], ['mid_traps'], [], ['neck']]);
     expect([...element.querySelectorAll('.stepper strong')].map((s) => s.textContent)).toEqual([
       '12',
       '6',
       '2',
     ]);
-    expect(element.querySelector('.verdict')!.textContent).toContain('0 of 2 muscles');
-    expect(element.querySelector('[data-muscle="lats"] small')!.textContent).toMatch(
-      /9\.0\s+\/ 12/,
-    );
+    expect(element.querySelector('app-goals-score h2')!.textContent).toContain('0 of 2 muscles');
+    expect(element.querySelector('[data-muscle="lats"] small')!.textContent).toMatch(/9\s+\/ 12/);
   });
 
   it('points out the muscles below their goal, the furthest first', async () => {
@@ -105,7 +103,7 @@ describe('GoalsPage', () => {
     // The neck is ignored: 0 sets, and nothing to say.
     expect(below()).toEqual([
       ['lats', 75],
-      ['rhomboids', 83],
+      ['mid_traps', 83],
     ]);
     expect(element.querySelector('.section .below')!.textContent).toContain('1 below the goal.');
     expect(element.querySelector('.summary .below')!.textContent).toContain('2 below, in orange.');
@@ -113,18 +111,18 @@ describe('GoalsPage', () => {
     await press('.section:nth-child(2) .stepper button');
 
     expect(below()).toEqual([['lats', 75]]);
-    expect(element.querySelector('[data-muscle="rhomboids"]')!.textContent).toContain('✓');
+    expect(element.querySelector('[data-muscle="mid_traps"]')!.textContent).toContain('✓');
   });
 
   it('moves a muscle dropped in another section, and saves', async () => {
     const { fixture, sections, saved } = await render();
     const [, , low] = fixture.debugElement.queryAll(By.directive(CdkDropList));
 
-    low.triggerEventHandler('cdkDropListDropped', { item: { data: 'rhomboids' } });
+    low.triggerEventHandler('cdkDropListDropped', { item: { data: 'mid_traps' } });
     await fixture.whenStable();
 
-    expect(sections()).toEqual([['lats'], [], ['rhomboids'], ['neck']]);
-    expect((await saved()).muscles).toEqual({ lats: 'priority', rhomboids: 'low' });
+    expect(sections()).toEqual([['lats'], [], ['mid_traps'], ['neck']]);
+    expect((await saved()).muscles).toEqual({ lats: 'priority', mid_traps: 'low' });
   });
 
   it('moves a muscle without dragging: tap it, then its category', async () => {
@@ -147,7 +145,7 @@ describe('GoalsPage', () => {
     await press('.section:nth-child(2) .stepper button');
 
     expect((await saved()).targets).toEqual({ priority: 12, maintain: 5, low: 2 });
-    expect(element.querySelector('.verdict')!.textContent).toContain('1 of 2 muscles');
+    expect(element.querySelector('app-goals-score h2')!.textContent).toContain('1 of 2 muscles');
     expect(element.querySelector('.saving')!.textContent).toContain('Saved with your account.');
   });
 });

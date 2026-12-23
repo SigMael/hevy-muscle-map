@@ -2,7 +2,8 @@ import { Injectable, effect, signal } from '@angular/core';
 
 const KEY = 'muscle-map.weeks';
 const OPTIONS = [4, 12, 26, 52] as const;
-const DEFAULT_WEEKS = 12;
+/** Long enough for a few cycles, short enough to be those of the current program. */
+const DEFAULT_WEEKS = 4;
 
 /**
  * The period every page looks at, kept when moving between pages and for the rest of the

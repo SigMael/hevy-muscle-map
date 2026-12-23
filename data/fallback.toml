@@ -33,7 +33,6 @@ lats = 1.0
 
 [group.upper_back]
 mid_traps = 1.0
-rhomboids = 1.0
 lower_traps = 0.5
 
 [group.traps]

@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { Api } from '../../core/api';
 import { I18n, TranslatePipe, TranslationKey } from '../../core/i18n';
@@ -40,12 +41,13 @@ type Tab = 'toMatch' | 'matched';
  */
 @Component({
   selector: 'app-exercises',
-  imports: [Icon, TranslatePipe, LoadProblem, MatchCard, MuscleChips, MuscleEditor],
+  imports: [Icon, RouterLink, TranslatePipe, LoadProblem, MatchCard, MuscleChips, MuscleEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (exercises.error(); as error) {
       <app-load-problem [error]="error" (retry)="exercises.reload()" />
     } @else {
+      <a class="back" [routerLink]="demo() ? '/demo' : '/'">← {{ 'muscle.back' | t }}</a>
       <header class="intro">
         <h1>{{ 'exercises.title' | t }}</h1>
         <p>{{ 'exercises.intro' | t }}</p>
@@ -231,6 +233,12 @@ type Tab = 'toMatch' | 'matched';
       gap: 12px;
       max-width: 760px;
       margin: 0 auto;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: var(--link);
+      font-size: 14px;
     }
     .intro h1 {
       margin: 0 0 4px;

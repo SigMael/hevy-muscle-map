@@ -95,7 +95,7 @@ export const REGIONS: Region[] = [
   // Back
   { muscle: 'traps_upper', at: [-0.08, 1.46, -0.01], size: [0.1, 0.06, 0.07] },
   { muscle: 'mid_traps', at: [-0.065, 1.392, -0.07], size: [0.1, 0.042, 0.06] },
-  { muscle: 'rhomboids', at: [-0.035, 1.305, -0.085], size: [0.044, 0.066, 0.055] },
+  { muscle: 'mid_traps', at: [-0.035, 1.305, -0.085], size: [0.044, 0.066, 0.055] },
   { muscle: 'lower_traps', at: [-0.03, 1.2, -0.075], size: [0.04, 0.095, 0.055] },
   { muscle: 'infraspinatus', at: [-0.108, 1.33, -0.07], size: [0.05, 0.05, 0.055] },
   {

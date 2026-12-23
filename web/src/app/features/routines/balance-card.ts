@@ -28,16 +28,20 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2><app-icon name="balance" />{{ title() | t: { n: uneven() } }}</h2>
-    <p class="note">{{ 'balance.note' | t }}</p>
     @if (toSay().length > 0) {
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: toSay() }" />
     }
-    @if (fine().length > 0) {
-      <details>
-        <summary>{{ 'balance.fine' | t: { list: fineNames() } }}</summary>
-        <ng-container *ngTemplateOutlet="bars; context: { $implicit: fine() }" />
-      </details>
-    }
+    <details>
+      <summary>
+        @if (fine().length > 0) {
+          {{ 'balance.fine' | t: { list: fineNames() } }}
+        } @else {
+          {{ 'balance.how' | t }}
+        }
+      </summary>
+      <ng-container *ngTemplateOutlet="bars; context: { $implicit: fine() }" />
+      <p class="note">{{ 'balance.note' | t }}</p>
+    </details>
 
     <ng-template #bars let-lines>
       <ul>
@@ -151,6 +155,7 @@ type SideName = 'front' | 'rear' | 'chest' | 'back' | 'biceps' | 'triceps';
       content: '';
     }
     .note {
+      margin-top: 12px;
       line-height: 1.5;
     }
   `,
@@ -184,7 +189,7 @@ export class BalanceCard {
         sides: balance.sides.map((side, index) => ({
           id: side.muscle.id,
           name: this.i18n.t(`side.${names[index]}`),
-          sets: this.i18n.number(side.setsPerWeek),
+          sets: this.i18n.sets(side.setsPerWeek),
         })),
       };
     }),

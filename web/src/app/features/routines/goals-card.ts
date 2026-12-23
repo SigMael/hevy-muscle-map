@@ -5,33 +5,16 @@ import { Goals, categoryOf, coverageOf, goalShare, targetOf } from '../../core/g
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { MuscleLine } from '../../core/models';
 import { shortName } from '../../core/muscles';
-import { Icon } from '../../shared/icon';
 
 /** The most muscles named: the page of the goals has them all. */
 const MOST_NAMED = 6;
 
-/**
- * How the program meets the user's goals: how many muscles get what they aim for, and those
- * that fall short, the priorities first.
- */
+/** The muscles the program leaves short of their goal, the priorities first. */
 @Component({
   selector: 'app-goals-card',
-  imports: [Icon, TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="head">
-      <h2>
-        <app-icon name="target" />{{
-          'goals.covered' | t: { covered: coverage().covered, total: coverage().total }
-        }}
-      </h2>
-      <a [routerLink]="goalsPath()" [attr.aria-label]="'goals.change' | t">{{
-        'goals.edit' | t
-      }}</a>
-    </div>
-    <div class="meter" aria-hidden="true">
-      <span [style.width.%]="(100 * coverage().covered) / (coverage().total || 1)"></span>
-    </div>
     @if (short().length > 0) {
       <p>{{ 'goals.short' | t }}</p>
       <ul>
@@ -44,7 +27,7 @@ const MOST_NAMED = 6;
               [routerLink]="[musclesPath(), line.muscle.id]"
             >
               {{ line.name }}
-              <small>{{ i18n.number(line.muscle.sets_per_week) }} / {{ line.target }}</small>
+              <small>{{ i18n.sets(line.muscle.sets_per_week) }} / {{ line.target }}</small>
             </a>
           </li>
         }
@@ -55,48 +38,11 @@ const MOST_NAMED = 6;
         }
       </ul>
     }
-    @if (!hasPriority()) {
-      <p>{{ 'goals.noPriority' | t }}</p>
-    }
   `,
   styles: `
     :host {
       display: grid;
       gap: 10px;
-    }
-    .head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .head a {
-      flex: none;
-      font-size: 13px;
-    }
-    h2 {
-      margin: 0;
-      font-size: 17px;
-    }
-    @media (max-width: 720px) {
-      h2 {
-        font-size: 16px;
-      }
-    }
-    a {
-      color: var(--link);
-    }
-    .meter {
-      height: 8px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-    .meter span {
-      display: block;
-      height: 100%;
-      border-radius: 4px;
-      background: var(--accent);
     }
     p {
       margin: 0;
@@ -158,9 +104,6 @@ export class GoalsCard {
   );
   /** How many more there are. */
   protected readonly unnamed = computed(() => this.coverage().short.length - this.short().length);
-  protected readonly hasPriority = computed(() =>
-    this.muscles().some((m) => categoryOf(this.goals(), m.id) === 'priority'),
-  );
   protected readonly goalsPath = computed(() => (this.demo() ? '/demo/goals' : '/goals'));
   protected readonly musclesPath = computed(() => (this.demo() ? '/demo/muscles' : '/muscles'));
 }

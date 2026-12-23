@@ -13,9 +13,9 @@ proposal comes in two levels, the second one opt-in, so nobody gets more than th
 
 1. **Default: Hevy as it is.** Same groups, same charts, same exercise pages. Nothing new
    to learn, nothing in the way of logging a workout.
-2. **Detailed muscle map, a setting.** 31 muscles instead of 17 groups (the three delts,
+2. **Detailed muscle map, a setting.** 30 muscles instead of 17 groups (the three delts,
    biceps and brachialis, upper and lower chest...), counted in fractional sets from
-   research-based profiles of every built-in exercise; the 3D heatmap by volume zone;
+   research-based profiles of every built-in exercise; a 3D figure that shows what is missing;
    what to train next and why. Hevy's own view stays alongside.
 
 It asks nothing of the logging flow. The mapping is a table keyed by exercise template
@@ -27,7 +27,7 @@ split, merge and hide muscles, which made the app harder to read for very little
 
 ## Layout
 
-- `data/muscles.toml`: the 31 muscles, each tied to the Hevy group it is counted under.
+- `data/muscles.toml`: the 30 muscles, each tied to the Hevy group it is counted under.
 - `data/exercises.toml`: how each Hevy built-in exercise contributes to those muscles
   (fractional sets: 1 = target muscle, 0.5 = significant synergist...). Snatches, cleans and
   jerks are marked `weightlifting`: they train technique and power more than muscle size, so
@@ -95,10 +95,13 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   own small figure: what a session targets shows before doing it. Open one for the muscles it
   trains, in sets, with the exercises behind each number, and each exercise with its muscles.
 - **The whole cycle.** Each session once, in as many days as you like (a cycle is not always a
-  week): the sets it brings each muscle per 7 days on the 3D figure (three.js, drag to turn,
-  tap a muscle), how many muscles meet your goals, and a table of muscles by sessions that
+  week). The page opens on the answer: how many muscles meet your goals, the 3D figure (three.js,
+  drag to turn, tap a muscle) with what is short in orange and what gets nothing in red, and the
+  way to *What to change*. Then the sessions, one by one, and a table of muscles by sessions that
   shows which day trains what, what is missing and what is doubled. It only reads: nothing is
   written to Hevy.
+- **What do you want to bring up?** Asked at the top of that page until answered, since four sets
+  a week are enough to maintain and make almost any program look fine. Pick muscles, or none.
 - **Antagonists.** Front and rear delts, chest and upper back, biceps and triceps, quads
   and hamstrings, against each other. Twice as many sets for one of them is a gap to fix,
   unless your goals ask for it. That mark is a reading aid of ours, not a norm.
@@ -117,31 +120,29 @@ data from DynamoDB. Store tests run against DynamoDB Local when `DYNAMODB_ENDPOI
   them asks for: 10, 4 and 2 by default. "Enough" then means enough for these goals on every
   page. The muscles below their goal come first, in orange, each filled up to where it is.
   Goals are saved with the account.
-- **Workouts done.** What was really done, in its own tab: the 3D figure coloured by volume
-  zone, the muscles counted per zone.
+- **Workouts done.** What was really done, in its own tab: Hevy's count next to this one, then
+  the sets planned and the sets done for each muscle, over the period you choose.
 - **Hevy next to Muscle Map.** The figure wears both at once: Hevy's one number per
   group on the left, muscle by muscle on the right, with a handle to slide to either one; a
   tap reads the muscle as its side does. Below, every group on one
   scale: a line at [Hevy's number](https://help.hevyapp.com/hc/en-us/articles/44128140257431-How-Does-Sets-per-Muscle-Group-Work)
   (1 set for an exercise's primary group, 0.5 for each secondary one, warm-ups included) and
   a dot for each muscle it stands for.
-- **Week after week.** Muscles by weeks, each square in its zone's colour, with all the sets
-  of the week above and whether each muscle went up or down over the period. Priorities and
-  what moved the most come first. Weeks are seven days ending today, as in the averages, so
-  the last one is never half empty. Every muscle follows as a list of bullet bars.
+- **Whole sets.** Everything is said in sets per week, rounded: a goal is met when the rounded
+  number reaches it. Only a session and the edits to make in Hevy count in sets of that session.
 - **A page per muscle.** Where it stands against its target, the planned exercises that feed it,
   session by session, what would bring it there (more of an exercise of the program first, then
   staples, one variant per movement), and every exercise that trains it, folded away.
 - **Custom exercises.** The program says how many of its exercises have guessed muscles, and
-  they come first in the list to check. The closest built-in exercise is one tap away;
-  otherwise choose the muscles yourself, one to four dots each.
+  that notice opens the list, the ones to check first. The closest built-in exercise is one
+  tap away; otherwise choose the muscles yourself, one to four dots each.
 - **The first page.** Without an account, the 3D figure comes first: the sessions of the demo, one
   tap apart, with what each targets. Connecting and the demo stay at hand under it.
 - `/demo` runs on a made-up year of training, no account needed, and always shows the way to
   one's own account. See `web/README.md`.
 
 On the figure, tap a muscle: it turns towards you, the camera closes in, the muscle lights up
-and the others fade, with its numbers alongside. Tap a zone to light up only its muscles.
+and the others fade, with its numbers alongside.
 
 The figure is [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh,
 released as CC0: the young male targets of its three ethnic sets in equal parts, the muscle
@@ -150,10 +151,11 @@ into `web/public/models/body.bin` (240 KB). Each muscle is an ellipsoid region c
 pixel in the shader, with a groove where two meet. Without WebGL the page shows a flat front
 and back map instead.
 
-### Volume zones
+### Where the goals come from
 
-Weekly sets per muscle, each set counted for the exercise's weight on it (fractional sets,
-as in Pelland et al. 2024):
+The default goals and the mark for a high volume (20 sets) follow these zones. Weekly sets,
+each set counted for the exercise's weight on it (fractional sets, as in Pelland et al.
+2024):
 
 | Zone | Sets per week | Why |
 |---|---|---|

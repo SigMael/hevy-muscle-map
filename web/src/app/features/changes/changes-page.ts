@@ -161,13 +161,14 @@ export class ChangesPage implements OnInit {
       .map((muscle) => {
         const then = after.find((m) => m.id === muscle.id)!;
         // The track goes a little past the goal, for the mark to show.
-        const end = 1.2 * Math.max(targetOf(goals, muscle.id), then.sets_per_week / 1.1);
+        const end =
+          1.2 * Math.max(targetOf(goals, muscle.id), Math.round(then.sets_per_week) / 1.1);
         return {
           ...this.lineOf(muscle),
           after: then.sets_per_week,
           reached: missingSets(goals, then) === 0,
-          from: (100 * muscle.sets_per_week) / end,
-          to: (100 * then.sets_per_week) / end,
+          from: (100 * Math.round(muscle.sets_per_week)) / end,
+          to: (100 * Math.round(then.sets_per_week)) / end,
           mark: (100 * targetOf(goals, muscle.id)) / end,
         };
       });
@@ -205,7 +206,9 @@ export class ChangesPage implements OnInit {
       .map((muscle, i) => ({ muscle, lost: lost(muscle, i), keeps: after[i].sets_per_week }))
       .filter(({ muscle }) => !isIgnored(goals, muscle.id))
       .sort((a, b) => b.lost - a.lost);
-    return most?.lost > 0 ? { ...this.lineOf(most.muscle), keeps: most.keeps } : undefined;
+    // Not worth a word when the number shown stays the same.
+    const shows = most && Math.round(most.keeps) < Math.round(most.muscle.sets_per_week);
+    return shows ? { ...this.lineOf(most.muscle), keeps: most.keeps } : undefined;
   }
 
   /** The most uneven pair of antagonist muscles, before and after; none when all are even. */

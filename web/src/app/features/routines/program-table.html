@@ -39,7 +39,7 @@
               </td>
             }
             <td class="week">
-              <span class="total">{{ i18n.number(row.muscle.sets_per_week) }}</span>
+              <span class="total">{{ i18n.sets(row.muscle.sets_per_week) }}</span>
               @if (row.ignored) {
                 <span class="mark" role="img" [attr.aria-label]="'category.ignore' | t">–</span>
               } @else {

@@ -54,6 +54,7 @@ describe('BalanceCard', () => {
 
     expect(text('h2')).toEqual(['Antagonists: nothing to fix']);
     expect(text('.verdict')).toEqual(['1.7× more for the rear']);
+    expect(text('summary')).toEqual(['How it is judged']);
   });
 
   it('says so when everything is even', async () => {

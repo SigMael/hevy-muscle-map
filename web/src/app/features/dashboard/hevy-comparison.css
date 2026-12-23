@@ -255,3 +255,18 @@ ul {
 .link-button {
   justify-self: start;
 }
+
+/* The figure and the groups, side by side; stacked on a phone. */
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+@media (max-width: 720px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

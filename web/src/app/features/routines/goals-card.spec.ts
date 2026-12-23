@@ -33,17 +33,16 @@ describe('GoalsCard', () => {
       );
   }
 
-  it('says how many muscles meet their goal, then which fall short', async () => {
+  it('names the muscles that fall short of their goal', async () => {
     const text = await render(
       [muscle('a', 6.4), muscle('b', 12), muscle('c', 1), muscle('d', 1), muscle('e', 0)],
       { ...DEFAULT_GOALS, muscles: { a: 'priority', b: 'priority', d: 'low', e: 'ignore' } },
     );
 
-    expect(text('h2')).toEqual(['1 of 4 muscles at their goal']);
     // The priorities first, then the furthest from its goal.
     expect(text('p')).toEqual(['Below their goal, in sets per week:']);
-    expect(text('li')).toEqual(['a 6.4 / 10', 'c 1.0 / 4', 'd 1.0 / 2']);
-    expect(text('.priority')).toEqual(['a 6.4 / 10']);
+    expect(text('li')).toEqual(['a 6 / 10', 'c 1 / 4', 'd 1 / 2']);
+    expect(text('.priority')).toEqual(['a 6 / 10']);
   });
 
   it('names the first ones only when many fall short', async () => {
@@ -54,12 +53,5 @@ describe('GoalsCard', () => {
 
     expect(text('li').length).toBe(7);
     expect(text('.others')).toEqual(['+2 others']);
-  });
-
-  it('asks for priorities when there are none', async () => {
-    const text = await render([muscle('a', 5)], DEFAULT_GOALS);
-
-    expect(text('p').length).toBe(1);
-    expect(text('p')[0]).toContain('No priority yet');
   });
 });

@@ -151,22 +151,63 @@ select {
   accent-color: var(--accent);
 }
 
-/* The figure and what to read of it, side by side; stacked on a phone. */
+/* The score, the figure that shows what is missing, then the muscles by name and what to do. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template: 'figure score' auto 'figure reading' 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 24px;
+  gap: 16px 24px;
 }
 
-.figure app-sets-scale {
+.score {
+  grid-area: score;
+}
+
+.figure {
+  grid-area: figure;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: 8px;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
 }
 
 .reading {
   display: grid;
-  gap: 24px;
+  grid-area: reading;
+  gap: 18px;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.next a:not(.button) {
+  color: var(--link);
+  font-size: 14px;
 }
 
 .to-confirm {
@@ -184,15 +225,22 @@ select {
 }
 
 .source {
-  margin: 0;
+  margin: 12px 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
 
 @media (max-width: 720px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    grid-template: 'score' auto 'figure' auto 'reading' auto / minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .hero app-body-3d {
+    --stage-height: 40vh;
+    /* As wide as the card: the buttons stay clear of the figure. */
+    --stage-ratio: auto;
   }
 
   .strip {

@@ -3,15 +3,17 @@
 //! Users could once detail a muscle into its anatomical parts, or add muscles the list
 //! left out. The list is the same for everyone now: a part no longer listed counts for its
 //! whole muscle, and the mid back, once a single muscle, for each of those it is made of.
+//! The rhomboids are back with the mid traps: nearly every exercise counts the same for both.
 
 use std::collections::BTreeMap;
 
 /// Each retired muscle, and those it counts for now.
-const RETIRED: [(&str, &[&str]); 13] = [
+const RETIRED: [(&str, &[&str]); 14] = [
     ("chest_sternocostal", &["chest_sternal"]),
     ("chest_abdominal", &["chest_sternal"]),
-    ("mid_back", &["mid_traps", "rhomboids", "lower_traps"]),
-    ("mid_traps_rhomboids", &["mid_traps", "rhomboids"]),
+    ("mid_back", &["mid_traps", "lower_traps"]),
+    ("mid_traps_rhomboids", &["mid_traps"]),
+    ("rhomboids", &["mid_traps"]),
     ("quads_vasti", &["quadriceps"]),
     ("quads_rectus_femoris", &["quadriceps"]),
     ("vastus_lateralis", &["quadriceps"]),
@@ -39,6 +41,25 @@ pub fn upgrade_muscles(muscles: &mut BTreeMap<String, f64>) {
     }
     upgraded.append(&mut kept);
     *muscles = upgraded;
+}
+
+/// What a user wants of each muscle, saved with retired ids: a muscle takes what was said of
+/// one it replaces, unless it has its own.
+pub fn upgrade_categories<T: Copy>(categories: &mut BTreeMap<String, T>) {
+    for (id, category) in std::mem::take(categories) {
+        match replacements(&id) {
+            Some(replacements) => {
+                for replacement in replacements {
+                    categories
+                        .entry((*replacement).to_owned())
+                        .or_insert(category);
+                }
+            }
+            None => {
+                categories.insert(id, category);
+            }
+        }
+    }
 }
 
 fn replacements(id: &str) -> Option<&'static [&'static str]> {
@@ -81,7 +102,28 @@ mod tests {
     fn the_mid_back_counts_for_each_of_its_muscles_unless_one_was_set_apart() {
         assert_eq!(
             upgraded(&[("mid_back", 1.0), ("lower_traps", 0.5)]),
-            muscles(&[("mid_traps", 1.0), ("rhomboids", 1.0), ("lower_traps", 0.5)])
+            muscles(&[("mid_traps", 1.0), ("lower_traps", 0.5)])
+        );
+    }
+
+    #[test]
+    fn a_muscle_takes_the_category_of_one_it_replaces_unless_it_has_its_own() {
+        let categories = |entries: &[(&str, char)]| -> BTreeMap<String, char> {
+            entries.iter().map(|(id, c)| (id.to_string(), *c)).collect()
+        };
+        let upgraded = |entries| {
+            let mut categories = categories(entries);
+            upgrade_categories(&mut categories);
+            categories
+        };
+
+        assert_eq!(
+            upgraded(&[("rhomboids", 'a'), ("lats", 'b')]),
+            categories(&[("mid_traps", 'a'), ("lats", 'b')])
+        );
+        assert_eq!(
+            upgraded(&[("mid_back", 'a'), ("mid_traps", 'b')]),
+            categories(&[("mid_traps", 'b'), ("lower_traps", 'a')])
         );
     }
 

@@ -113,19 +113,13 @@ describe('MusclePage', () => {
     const fixture = await render('brachialis');
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelector('.hero-value')!.textContent!.trim()).toBe('3.0');
-    expect(element.querySelector('.pill')!.textContent!.trim()).toBe('Light');
+    expect(element.querySelector('.hero-value')!.textContent!.trim()).toBe('3');
+    expect(element.querySelector('.hero-target')!.textContent!.trim()).toBe('/ 4');
     expect(element.querySelector('.verdict')!.textContent).toContain('About 1 more set per week');
     const recos = () =>
-      [...element.querySelectorAll('.recos li')].map((li) => [
-        li.querySelector('strong')!.textContent!.trim(),
-        li.querySelector('.plus')!.textContent!.trim(),
-      ]);
+      [...element.querySelectorAll('.recos strong')].map((e) => e.textContent!.trim());
     // More of what is planned first; the competition lift is never suggested.
-    expect(recos()).toEqual([
-      ['Hammer Curl', '+1 set/week'],
-      ['Preacher Curl', '2 sets/week'],
-    ]);
+    expect(recos()).toEqual(['Hammer Curl', 'Preacher Curl']);
 
     // A priority aims higher.
     element.querySelector<HTMLButtonElement>('[data-category="priority"]')!.click();
@@ -134,10 +128,6 @@ describe('MusclePage', () => {
     expect(element.querySelector('.verdict')!.textContent).toContain(
       'About 7 more sets per week to reach your goal of 10',
     );
-    expect(recos()).toEqual([
-      ['Hammer Curl', '+7 sets/week'],
-      ['Preacher Curl', '10 sets/week'],
-    ]);
   });
 
   it('shows where the muscle’s sets come from', async () => {
@@ -152,8 +142,8 @@ describe('MusclePage', () => {
       li.querySelector('.value')!.textContent!.trim(),
     ]);
     expect(sources).toEqual([
-      ['Hammer Curl · Day A', '2.0'],
-      ['My cable curl · Day B', '1.0'],
+      ['Hammer Curl · Day A', '67 %'],
+      ['My cable curl · Day B', '33 %'],
     ]);
   });
 

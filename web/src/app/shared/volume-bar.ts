@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { prefersDark } from '../core/theme';
-import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../core/zones';
+import { GROWTH_FROM, HIGH_ABOVE, muscleColor } from '../core/zones';
 
 /**
  * Weekly sets as a bullet bar: the useful range (4 to 20) shaded on the track, the
- * bar in its zone's colour. `scale` shows the 0, 4, 10 and 20 marks under it.
+ * bar in its zone's colour.
  */
 @Component({
   selector: 'app-volume-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="track" [class.large]="scale()">
+    <span class="track">
       <span
         class="band"
         [style.left.%]="at(growthFrom)"
@@ -22,13 +22,6 @@ import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../core/zones'
         <span class="mark" [style.left.%]="at(sets)"></span>
       }
     </span>
-    @if (scale()) {
-      <span class="ticks" aria-hidden="true">
-        @for (tick of ticks; track tick) {
-          <span [style.left.%]="at(tick)">{{ tick }}</span>
-        }
-      </span>
-    }
   `,
   styles: `
     :host {
@@ -42,10 +35,6 @@ import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../core/zones'
       border-radius: 4px;
       background: var(--surface-2);
       overflow: hidden;
-    }
-    .track.large {
-      height: 14px;
-      border-radius: 7px;
     }
     .band {
       position: absolute;
@@ -70,30 +59,11 @@ import { GROWTH_FROM, HIGH_ABOVE, SOLID_FROM, muscleColor } from '../core/zones'
       background: var(--text-primary);
       box-shadow: 0 0 0 1.5px var(--surface-1);
     }
-    .ticks {
-      position: relative;
-      display: block;
-      height: 16px;
-      margin-top: 4px;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-    }
-    .ticks span {
-      position: absolute;
-      transform: translateX(-50%);
-    }
-    .ticks span:first-child {
-      transform: none;
-    }
   `,
 })
 export class VolumeBar {
   /** Sets per week. */
   readonly value = input.required<number>();
-  readonly scale = input(false);
-  /** The user ignores this muscle: no volume is then nothing to point out. */
-  readonly ignored = input(false);
   /** The track's end, in sets a week; more fills it. */
   readonly max = input(25);
   /** Another number to set the bar against, such as Hevy's or a target: a line across the track. */
@@ -101,9 +71,8 @@ export class VolumeBar {
 
   protected readonly growthFrom = GROWTH_FROM;
   protected readonly highAbove = HIGH_ABOVE;
-  protected readonly ticks = [0, GROWTH_FROM, SOLID_FROM, HIGH_ABOVE];
   private readonly dark = prefersDark();
-  protected readonly color = computed(() => muscleColor(this.value(), this.ignored(), this.dark()));
+  protected readonly color = computed(() => muscleColor(this.value(), false, this.dark()));
 
   protected at(value: number): number {
     return Math.min(100, (value / this.max()) * 100);

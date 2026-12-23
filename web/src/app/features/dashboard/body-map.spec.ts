@@ -32,7 +32,7 @@ describe('BodyMap', () => {
     const focusable = fixture.nativeElement.querySelectorAll('polygon.muscle[tabindex="0"]');
     expect(focusable.length).toBe(FRONT.shapes.length + BACK.shapes.length);
     const brachialis = fixture.nativeElement.querySelector('polygon[aria-label^="brachialis"]');
-    expect(brachialis.getAttribute('aria-label')).toBe('brachialis: 6.0 sets/week');
+    expect(brachialis.getAttribute('aria-label')).toBe('brachialis: 6 sets/week');
   });
 
   it('opens a muscle when it is clicked', async () => {
